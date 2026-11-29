@@ -18,11 +18,11 @@ namespace DG.Tweening
         public static CustomYieldInstruction WaitForStart(this Tween t, bool returnCustomYieldInstruction) { return default; }
         public static TweenerCore<Vector2, Vector2, VectorOptions> DOOffset(this Material target, Vector2 endValue, int propertyID, float duration) { return default; }
         public static TweenerCore<Vector2, Vector2, VectorOptions> DOTiling(this Material target, Vector2 endValue, int propertyID, float duration) { return default; }
-        public static async Task AsyncWaitForCompletion(this Tween t) { return default; }
-        public static async Task AsyncWaitForRewind(this Tween t) { return default; }
-        public static async Task AsyncWaitForKill(this Tween t) { return default; }
-        public static async Task AsyncWaitForElapsedLoops(this Tween t, int elapsedLoops) { return default; }
-        public static async Task AsyncWaitForPosition(this Tween t, float position) { return default; }
-        public static async Task AsyncWaitForStart(this Tween t) { return default; }
+        public static Task AsyncWaitForCompletion(this Tween t) { return default; }
+        public static Task AsyncWaitForRewind(this Tween t) { return default; }
+        public static Task AsyncWaitForKill(this Tween t) { return default; }
+        public static Task AsyncWaitForElapsedLoops(this Tween t, int elapsedLoops) { return default; }
+        public static Task AsyncWaitForPosition(this Tween t, float position) { return default; }
+        public static Task AsyncWaitForStart(this Tween t) { return default; }
     }
 }

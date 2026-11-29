@@ -250,7 +250,7 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
 
         private bool IsSwimming { get => default; }
 
-        public WalkMode(MVAvatarLocal mvAvatar) { }
+        public WalkMode(MVAvatarLocal mvAvatar) : base(default(MVAvatarLocal), default(int)) { }
 
         public override void Activate(AvatarRuntimeState fromMode) { }
         public override void DeActivate(AvatarRuntimeState toMode) { }

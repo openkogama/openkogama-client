@@ -34,7 +34,7 @@ public class AdvancedGhostVisualizaton : MonoBehaviour
 
     private class Die : EffectBase
     {
-        public Die(float duration, AdvancedGhostVisualizaton ghostVisualizaton) { }
+        public Die(float duration, AdvancedGhostVisualizaton ghostVisualizaton) : base(default(float)) { }
 
         protected override void UpdateEffect(AdvancedGhostVisualizaton ghostVisualizaton) { }
         private Vector3 UpdateScale(AdvancedGhostVisualizaton ghostVisualizaton) { return default; }

@@ -5,8 +5,8 @@ namespace CSUACSelfElevation
 {
     internal class SafeTokenHandle : SafeHandleZeroOrMinusOneIsInvalid
     {
-        private SafeTokenHandle() { }
-        internal SafeTokenHandle(IntPtr handle) { }
+        private SafeTokenHandle() : base(true) { }
+        internal SafeTokenHandle(IntPtr handle) : base(true) { }
 
         internal static extern bool CloseHandle(IntPtr handle);
         protected override bool ReleaseHandle() { return default; }

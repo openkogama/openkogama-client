@@ -12,6 +12,6 @@ namespace UGUI.Portal.Scripts
 
         public WebResponse() { }
 
-        public static async Task<WebResponse> FromHttpResponseMessage(HttpResponseMessage httpResponseMessage) { return default; }
+        public static Task<WebResponse> FromHttpResponseMessage(HttpResponseMessage httpResponseMessage) { return default; }
     }
 }
