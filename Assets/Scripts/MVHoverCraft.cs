@@ -1,3 +1,4 @@
+using WorldObjectTypes.VehiclesBase.Shared;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
