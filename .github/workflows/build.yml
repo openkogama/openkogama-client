@@ -48,7 +48,6 @@ jobs:
           grep -oE 'error CS[0-9]+' clean.txt | sort | uniq -c | sort -rn | head -20 >> short.txt
           split -l 40 short.txt part_
           for f in part_*; do
-            msg=$(sed ':a;N;$!ba;s/%/%25/g;s/
-/%0A/g' $f)
+            msg=$(sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g' $f)
             echo "::error title=$f::$msg"
           done
