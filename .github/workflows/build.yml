@@ -43,7 +43,10 @@ jobs:
           gh api repos/${{ github.repository }}/actions/jobs/$job/logs > log.txt || true
           wc -l log.txt
           cut -c30- log.txt | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/<email>/g' > clean.txt
-          grep -E 'error CS[0-9]+|error:|Error:|Exception|BuildFailed|Scripts have compiler errors' clean.txt | cut -c1-300 | sort -u | head -360 > short.txt
+          grep -iE 'error|exception|failed|cannot|could not|not found|invalid' clean.txt | cut -c1-300 | awk '!seen[$0]++' | head -300 > short.txt
+          echo "---- tail" >> short.txt
+          tail -50 clean.txt | cut -c1-300 >> short.txt
+          echo "log lines: $(wc -l < log.txt)" >> short.txt
           echo "total error lines: $(grep -cE 'error CS[0-9]+' clean.txt)" >> short.txt
           grep -oE 'error CS[0-9]+' clean.txt | sort | uniq -c | sort -rn | head -20 >> short.txt
           split -l 40 short.txt part_
