@@ -1,0 +1,27 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace WorldObjectTypes.MVDoor
+{
+    public class MVDoorBlueprint : MVBlueprintBase
+    {
+        private MVDoor doorLogic;
+        private EditableCubeModelWrapper editableCubeModelWrapper;
+        private MVCubeModelInstance editableCubeModel;
+
+        public override MVWorldObjectDocumentationType DocumentationType { get => default; }
+        public MVDoor DoorLogic { get => default; }
+
+        public MVDoorBlueprint(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+
+        public override void InitializeInventory() { }
+        public override void Initialize() { }
+        private void SetCubeSize() { }
+        public override void OnDataUpdate() { }
+        public override void Select(Color color) { }
+        public override void DeSelect() { }
+        public override bool OnEnterObject(EditorStateMachine e) { return default; }
+        public override bool OnExitObject(EditorStateMachine e) { return default; }
+    }
+}

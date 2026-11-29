@@ -1,0 +1,5 @@
+{
+    "name": "MVWorldObject",
+    "references": ["MVCommon"],
+    "autoReferenced": true
+}

@@ -1,0 +1,19 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+
+[ExecuteInEditMode]
+[RequireComponent(typeof(CanvasRenderer))]
+public class RoundedRectangle : Image
+{
+    public float radius;
+    public float borderThickness;
+    public Color borderColor;
+
+    public Rect Rectangle { get => default; }
+
+    public RoundedRectangle() { }
+
+    protected override void OnPopulateMesh(VertexHelper vh) { }
+    protected override void OnDestroy() { }
+}

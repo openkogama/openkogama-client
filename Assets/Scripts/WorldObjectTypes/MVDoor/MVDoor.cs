@@ -1,0 +1,79 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using Assets.Scripts.WorldObjectTypes.MVDoor;
+using UnityEngine;
+
+namespace WorldObjectTypes.MVDoor
+{
+    public class MVDoor : MVLogicObject, IIsLogicObjectFiringEventHandler, ILogicWorldObject
+    {
+        public MVCubeModelInstance doorModelInstance;
+        private const float serverResponseTimeoutSeconds = 1f;
+        private MVDoorObject doorObject;
+        private UseInteractor useInteractor;
+        private DoorConfiguration doorConfig;
+        private Dictionary<object, object> useInteractorData;
+        private IEnumerator doorAnimationRoutine;
+        private IEnumerator collisionCheckRoutine;
+        private IEnumerator serverResponseTimeoutRoutine;
+        private bool localIsOpen;
+        private bool storedBeginOpen;
+        private bool storedReverseOpenDirection;
+
+        public IInputSignalReceiver InputSignalReceiver { get; private set; }
+        public override bool HasInputConnector { get => default; }
+        public override bool HasOutputConnector { get => default; }
+        public DoorConfiguration DoorConfig { get => default; }
+        public DoorType DoorType { get => default; }
+        public MVDoorObject DoorObject { get => default; }
+        public override Vector3 InputConnectorOffset { get => default; }
+        public override Quaternion InputConnectorRotation { get => default; }
+        protected override bool HasVisualsInPlaymode { get => default; }
+        private bool IsOpen { get => default; set { } }
+        public MVDoorBlueprint DoorBlueprint { get; set; }
+
+        public struct DoorConfiguration
+        {
+            public string name;
+            public bool beginOpen;
+            public bool playersCanOpen;
+            public bool reverseOpenDirection;
+            public float openValue;
+            public float closeValue;
+            public float toggleTime;
+            public MVWorldObjectDocumentationType docType;
+            public DoorType doorType;
+        }
+
+        public MVDoor(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+
+        public override void Initialize() { }
+        private void InputStateUpdateCallback(LogicInputState logicInputState, LogicObjectManager logicObjectManager) { }
+        public override void OnDataUpdate() { }
+        public void SetUseInteractorData(Dictionary<object, object> data) { }
+        public void UpdateUseInteractor() { }
+        private bool CheckIfOpen() { return default; }
+        private void UpdateBeginOpen() { }
+        private void UpdateReverseOpen() { }
+        private DoorConfiguration ReadWorldObjectData() { return default; }
+        private static DoorConfiguration CreateDefaultDoorConfig(DoorType doorType) { return default; }
+        public bool Use(int userWoID) { return default; }
+        public override void Reset() { }
+        private void ToggleDoor(bool state) { }
+        private void StartDoorAnimation(float from, float to) { }
+        private IEnumerator AnimationCoroutine(float from, float to) { return default; }
+        private void CollisionCheck() { }
+        private IEnumerator CollisionCheckCoroutine() { return default; }
+        private bool IntersectsWithDoor(Bounds bound) { return default; }
+        private void ToggleDoorColliders(bool val) { }
+        private void DestroyUseInteractor() { }
+        public override void Destroy() { }
+        private IEnumerator BeginOpenCoroutine() { return default; }
+        public void OnIsFiringChanged(bool isFiring) { }
+        private void OnEditModeChange(EditModeChangeArgs arg) { }
+        public ValueTuple<float, float> GetOpenCloseValues() { return default; }
+        public override bool OnClickHandler(EditorStateMachine esm, Collider collider) { return default; }
+        private IEnumerator ServerResponseTimeoutRoutine() { return default; }
+    }
+}

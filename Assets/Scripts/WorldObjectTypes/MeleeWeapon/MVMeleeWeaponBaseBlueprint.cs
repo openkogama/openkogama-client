@@ -1,0 +1,17 @@
+using System;
+using System.Collections.Generic;
+using Assets.Scripts.WorldObjectTypes.EditablePickupItem;
+
+namespace Assets.Scripts.WorldObjectTypes.MeleeWeapon
+{
+    public class MVMeleeWeaponBaseBlueprint : MVEditablePickupItemBaseBlueprint
+    {
+        public const int LegacySwordVariantId = 1;
+
+        public override MVWorldObjectDocumentationType DocumentationType { get => default; }
+
+        public MVMeleeWeaponBaseBlueprint(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+
+        public override void OnEndEditing() { }
+    }
+}

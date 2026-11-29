@@ -1,0 +1,40 @@
+using System;
+using System.Collections.Generic;
+using MV.WorldObject;
+using UnityEngine;
+
+namespace Assets.Scripts.WorldObjectTypes.Costume
+{
+    public static class CostumeData
+    {
+        private static readonly Dictionary<object, object> defaultItemValues;
+        private static readonly Dictionary<object, object> minValues;
+        private static readonly Dictionary<object, object> maxValues;
+
+        public abstract class Keys
+        {
+            public const string CubeModelId = "CubeModelId";
+            public const string Name = "Name";
+            public const string Health = "Health";
+            public const string MovementSpeed = "MovementSpeed";
+            public const string PlayerInvisible = "PlayerInvisible";
+            public const string PlayersCanCollide = "PlayersCanCollide";
+            public const string TrailEnabled = "TrailEnabled";
+            public const string TrailLength = "TrailLength";
+            public const string TrailColor = "TrailColor";
+
+            protected Keys() { }
+        }
+
+        static CostumeData() { }
+
+        public static Dictionary<object, object> DefaultData() { return default; }
+        public static Dictionary<object, object> DefaultItemData() { return default; }
+        public static object DefaultValue(string key) { return default; }
+        public static Color DefaultColor(string colorKey) { return default; }
+        public static float MinValue(string key) { return default; }
+        public static float MaxValue(string key) { return default; }
+        public static ValueTuple<float, float> MinMaxValue(string key) { return default; }
+        public static ValueTuple<IntVector, IntVector> GetEditPoints() { return default; }
+    }
+}

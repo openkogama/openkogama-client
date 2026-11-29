@@ -1,0 +1,16 @@
+using System;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
+
+namespace MV.Common
+{
+    public enum FriendStatus
+    {
+        Invalid = -1,
+        Pending = 1,
+        Accepted = 2,
+        Rejected = 3,
+        Deleted = 4
+    }
+}

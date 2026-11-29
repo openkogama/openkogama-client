@@ -1,0 +1,10 @@
+using System;
+
+public enum UpdatePriority
+{
+    PRE_UPDATEBUCKET_20 = 0,
+    PRE_UPDATEBUCKET_10 = 1,
+    UPDATEBUCKET_STANDARD = 2,
+    POST_UPDATEBUCKET_10 = 3,
+    POST_UPDATEBUCKET_20 = 4
+}

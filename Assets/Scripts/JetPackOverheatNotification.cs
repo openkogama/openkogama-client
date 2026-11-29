@@ -1,0 +1,11 @@
+using System;
+using System.Collections.Generic;
+
+public class JetPackOverheatNotification : Notification
+{
+    protected override NotificationLifetime Lifetime { get => default; }
+
+    public JetPackOverheatNotification() { }
+
+    public override void Initialize(Dictionary<object, object> data) { }
+}

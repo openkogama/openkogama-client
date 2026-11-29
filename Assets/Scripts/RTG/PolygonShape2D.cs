@@ -1,0 +1,63 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace RTG
+{
+    public class PolygonShape2D : Shape2D
+    {
+        private Rect _rect;
+        private bool _isRectDirty;
+        private bool _isClosed;
+        private List<Vector2> _cwPolyPoints;
+        private List<Vector2> _thickCwBorderPoints;
+        private bool _isThickBorderDirty;
+        private PolygonEpsilon _epsilon;
+        private Shape2DPtContainMode _ptContainMode;
+        private BorderRenderDescriptor _borderRenderDesc;
+
+        public int NumPoints { get => default; }
+        public PolygonEpsilon Epsilon { get => default; set { } }
+        public float AreaEps { get => default; set { } }
+        public float WireEps { get => default; set { } }
+        public float ThickWireEps { get => default; set { } }
+        public bool IsClosed { get => default; }
+        public Shape2DPtContainMode PtContainMode { get => default; set { } }
+        public BorderRenderDescriptor BorderRenderDesc { get => default; }
+
+        public enum ThickBorderFillMode
+        {
+            Filled = 0,
+            Border = 1
+        }
+
+        public class BorderRenderDescriptor
+        {
+            private Shape2DBorderType _borderType;
+            private float _thickness;
+            private Shape2DBorderDirection _direction;
+            private ThickBorderFillMode _fillMode;
+
+            public Shape2DBorderType BorderType { get => default; set { } }
+            public float Thickness { get => default; set { } }
+            public Shape2DBorderDirection Direction { get => default; set { } }
+            public ThickBorderFillMode FillMode { get => default; set { } }
+
+            public BorderRenderDescriptor() { }
+        }
+
+        public PolygonShape2D() { }
+
+        public Vector2 GetExtentPoint(Shape2DExtentPoint extentPt) { return default; }
+        public override void RenderArea(Camera camera) { }
+        public override void RenderBorder(Camera camera) { }
+        public List<Vector2> GetPoints() { return default; }
+        public override Rect GetEncapsulatingRect() { return default; }
+        public void CopyPoints(PolygonShape2D sourcePoly) { }
+        public void SetClockwisePoints(List<Vector2> cwBorderPoints, bool isClosed) { }
+        public void MakeSphereBorder(Vector3 sphereCenter, float sphereRadius, int numPoints, Camera camera) { }
+        public override bool ContainsPoint(Vector2 point) { return default; }
+        private void CalculateRect() { }
+        private void CalculateThickBorderPoints() { }
+    }
+}

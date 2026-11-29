@@ -1,0 +1,10 @@
+using System;
+
+namespace RTG
+{
+    public enum GizmoDblAxisScaleMode
+    {
+        Independent = 0,
+        Proportional = 1
+    }
+}

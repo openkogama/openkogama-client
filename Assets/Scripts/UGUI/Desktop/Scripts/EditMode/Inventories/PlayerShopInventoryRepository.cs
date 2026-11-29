@@ -1,0 +1,45 @@
+using System;
+using System.Collections.Generic;
+using ExitGames.Client.Photon;
+using MV.WorldObject;
+
+namespace UGUI.Desktop.Scripts.EditMode.Inventories
+{
+    public class PlayerShopInventoryRepository
+    {
+        private long lastKnownInventoryVersion;
+        public Action OnFailedToAddItem;
+        public Action OnInventoryChanged;
+        public Action OnFailedToLoadItem;
+        public Action<int, int, bool> OnInventoryItemAdded;
+        public float ItemLoadingTick;
+
+        private ClientShopRepository clientShopRepository { get; set; }
+        private PlayerInventoryRepository playerInventoryRepository { get; set; }
+        public Dictionary<InventoryCategoryType, string> InventoryCategories { get => default; }
+        public Dictionary<InventoryCategoryType, string> ShopCategories { get => default; }
+
+        public PlayerShopInventoryRepository() { }
+
+        public int ShopCategoryItemCount(InventoryCategoryType category) { return default; }
+        public List<ShopItem> GetShopItemsInCategorySlow(string category) { return default; }
+        public void Setup(ExitGames.Client.Photon.EventData photonEvent) { }
+        public void RemoveItemFromInventory(int itemID) { }
+        public void AddShopItems(Dictionary<object, object> outData, bool isDone) { }
+        public void FailedToAddItem() { }
+        public void AddItemToInventory(InventoryItem item) { }
+        public void UpdatePlayerShopInventoryID(int itemID, int shopInventoryID) { }
+        public int HighestSlotIndex(InventoryCategoryType categoryID) { return default; }
+        public InventoryItem AddPurchasedItem(ShopItem shopItem) { return default; }
+        public bool HasShopWorldObjectType(WorldObjectType worldObjectType) { return default; }
+        public void RemoveInventoryItem(InventoryItem previewedItem) { }
+        public int CountInventoryItemsWithOriginalID(InventoryItem item) { return default; }
+        public List<InventoryItem> GetInventoryItemsInCategorySlow(string s) { return default; }
+        public void SwapInventoryItemSlotPositions(InventoryItem source, InventoryItem destination) { }
+        public string GetShopCategoryStringFromId(InventoryCategoryType inventoryCategoryType) { return default; }
+        public bool GetInventoryItemByWorldObjectTypeInCategory(InventoryCategoryType pickups, WorldObjectType worldObjectType, out InventoryItem item) { item = default; return default; }
+        public bool GetShopItemByWorldObjectTypeInCategory(InventoryCategoryType pickups, WorldObjectType woType, out ShopItem item) { item = default; return default; }
+        public void UpdateItemData(int itemID, int itemCategoryID, byte[] data) { }
+        public void RefreshInventory(Dictionary<object, object> inventoryData, long inventoryVersion) { }
+    }
+}

@@ -1,0 +1,108 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace RTG
+{
+    [Serializable]
+    public class Gizmo
+    {
+        private bool _isEnabled;
+        private GizmoHandleCollection _handles;
+        private GizmoBehaviourCollection _behaviours;
+        private GizmoHoverInfo _hoverInfo;
+        private GizmoDragInfo _dragInfo;
+        private IGizmoHandle _hoveredHandle;
+        private Priority _genericHoverPriority;
+        private Priority _hoverPriority3D;
+        private Priority _hoverPriority2D;
+        private IGizmoDragSession _activeDragSession;
+        private GizmoTransform _transform;
+        [NonSerialized]
+        private MoveGizmo _moveGizmo;
+        [NonSerialized]
+        private RotationGizmo _rotationGizmo;
+        [NonSerialized]
+        private ScaleGizmo _scaleGizmo;
+        [NonSerialized]
+        private UniversalGizmo _universalGizmo;
+        [NonSerialized]
+        private ObjectTransformGizmo _objectTransformGizmo;
+
+        public static int InputDeviceDragButtonIndex { get => default; }
+        public int NumHandles { get => default; }
+        public Camera FocusCamera { get => default; }
+        public bool IsEnabled { get => default; }
+        public Priority GenericHoverPriority { get => default; }
+        public Priority HoverPriority3D { get => default; }
+        public Priority HoverPriority2D { get => default; }
+        public GizmoTransform Transform { get => default; }
+        public GizmoHoverInfo HoverInfo { get => default; }
+        public bool IsHovered { get => default; }
+        public int HoverHandleId { get => default; }
+        public GizmoDimension HoverHandleDimension { get => default; }
+        public Vector3 HoverPoint { get => default; }
+        public GizmoDragInfo DragInfo { get => default; }
+        public bool IsDragged { get => default; }
+        public GizmoDragChannel ActiveDragChannel { get => default; }
+        public int DragHandleId { get => default; }
+        public Vector3 DragBeginPoint { get => default; }
+        public GizmoDimension DragHandleDimension { get => default; }
+        public Vector3 TotalDragOffset { get => default; }
+        public Quaternion TotalDragRotation { get => default; }
+        public Vector3 TotalDragScale { get => default; }
+        public Vector3 RelativeDragOffset { get => default; }
+        public Quaternion RelativeDragRotation { get => default; }
+        public Vector3 RelativeDragScale { get => default; }
+        public MoveGizmo MoveGizmo { get => default; }
+        public RotationGizmo RotationGizmo { get => default; }
+        public ScaleGizmo ScaleGizmo { get => default; }
+        public UniversalGizmo UniversalGizmo { get => default; }
+        public ObjectTransformGizmo ObjectTransformGizmo { get => default; }
+
+        public event GizmoPostEnabledHandler PostEnabled;
+        public event GizmoPostDisabledHandler PostDisabled;
+        public event GizmoPreUpdateBeginHandler PreUpdateBegin;
+        public event GizmoPostUpdateEndHandler PostUpdateEnd;
+        public event GizmoPreHoverEnterHandler PreHoverEnter;
+        public event GizmoPostHoverEnterHandler PostHoverEnter;
+        public event GizmoPreHoverExitHandler PreHoverExit;
+        public event GizmoPostHoverExitHandler PostHoverExit;
+        public event GizmoPreDragBeginHandler PreDragBegin;
+        public event GizmoPostDragBeginHandler PostDragBegin;
+        public event GizmoPreDragEndHandler PreDragEnd;
+        public event GizmoPostDragEndHandler PostDragEnd;
+        public event GizmoPreDragUpdateHandler PreDragUpdate;
+        public event GizmoPostDragUpdateHandler PostDragUpdate;
+        public event GizmoPreHandlePickedHandler PreHandlePicked;
+        public event GizmoPostHandlePickedHandler PostHandlePicked;
+        public event GizmoPreDragBeginAttemptHandler PreDragBeginAttempt;
+        public event GizmoPostDragBeginAttemptHandler PostDragBeginAttempt;
+        public event GizmoOffsetDragAxisModifyHandler OffsetDragAxisModify;
+
+        public Gizmo() { }
+
+        public Camera GetWorkCamera() { return default; }
+        public GizmoHandle CreateHandle(int id) { return default; }
+        public void SetEnabled(bool enabled) { }
+        public BehaviourType AddBehaviour<BehaviourType>() where BehaviourType : class, IGizmoBehaviour, new() { return default; }
+        public bool AddBehaviour(IGizmoBehaviour behaviour) { return default; }
+        public bool RemoveBehaviour(IGizmoBehaviour behaviour) { return default; }
+        public List<BehaviourType> GetBehavioursOfType<BehaviourType>() where BehaviourType : class, IGizmoBehaviour { return default; }
+        public BehaviourType GetFirstBehaviourOfType<BehaviourType>() where BehaviourType : class, IGizmoBehaviour { return default; }
+        public IGizmoBehaviour GetFirstBehaviourOfType(System.Type behaviourType) { return default; }
+        public List<GizmoHandleHoverData> GetAllHandlesHoverData(Ray hoverRay) { return default; }
+        public IGizmoHandle GetHandleById_SystemCall(int handleId) { return default; }
+        public void OnGUI_SystemCall() { }
+        public void OnUpdateBegin_SystemCall() { }
+        public void OnUpdateEnd_SystemCall() { }
+        public void UpdateHandleHoverInfo_SystemCall(GizmoHoverInfo hoverInfo) { }
+        public void Render_SystemCall(Camera camera, Plane[] worldFrustumPlanes) { }
+        public void HandleInputDeviceEvents_SystemCall() { }
+        private void OnInputDevicePickButtonDown() { }
+        private void OnInputDevicePickButtonUp() { }
+        private void EndDragSession() { }
+        private void OnInputDeviceMoved() { }
+        private void TryActivateDragSession() { }
+    }
+}

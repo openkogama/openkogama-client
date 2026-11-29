@@ -1,0 +1,20 @@
+using System;
+using MV.Common;
+
+public class LogicInteractable : MVInteractableBase
+{
+    public event EventHandler<TakeDamageEventArgs> OnDamageEvent;
+
+    public LogicInteractable() { }
+
+    public override void TakeDamage(float amount, MVPlayer damageDealer, PlayerKilledByType damageType) { }
+    public override void TakeDamageOverTime(AvatarModifierPackageType type, MVPlayer damageDealer, PlayerKilledByType damageType) { }
+    public override void Heal(float amount, MVPlayer healer) { }
+    public override void HealOverTime(AvatarModifierPackageType type, MVPlayer healer) { }
+    public override void AddModifier(AvatarModifierPackageType type, int id = -1, AvatarModifierPackage.AvatarModifier[] additionalModifers = null) { }
+    public override bool HasModifier(AvatarModifierPackageType type) { return default; }
+    public override void RemoveModifier(AvatarModifierPackageType type, int id = -1) { }
+    public override float HandleModifierEffect(AvatarModifierEffect avatarModifierEffect, float baseValue) { return default; }
+    public override void ClearModifiers() { }
+    public override bool HasModifierEffect(AvatarModifierEffect avatarModifierEffect) { return default; }
+}

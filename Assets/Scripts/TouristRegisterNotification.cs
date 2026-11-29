@@ -1,0 +1,20 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Serialization;
+using UnityEngine.UI;
+
+public class TouristRegisterNotification : Notification
+{
+    [SerializeField]
+    private UnityEngine.UI.Text label;
+    [FormerlySerializedAs("TertiaryNotificationUI")]
+    [SerializeField]
+    private TertiaryNotificationUI tertiaryNotificationUI;
+
+    protected override NotificationLifetime Lifetime { get => default; }
+
+    public TouristRegisterNotification() { }
+
+    public override void Initialize(Dictionary<object, object> data) { }
+}

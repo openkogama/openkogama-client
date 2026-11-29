@@ -1,0 +1,35 @@
+using System;
+
+public enum AvatarModifierEffect
+{
+    Density = 0,
+    Weight = 1,
+    JumpPower = 2,
+    Speed = 3,
+    VelocityDamping = 4,
+    Scale = 5,
+    DamageMultiplier = 6,
+    DisablePickups = 7,
+    DisableWeapons = 8,
+    DisableVehicles = 9,
+    Invulnerable = 10,
+    PoisonImmune = 11,
+    Friction = 12,
+    Bounciness = 13,
+    EnvironmentDamagePrSec = 14,
+    EnvironmentHealingPrSec = 15,
+    Softness = 16,
+    StaticFriction = 17,
+    WallJump = 18,
+    FlamerDamagePrSec = 19,
+    ThrustFactor = 20,
+    OverHeal = 21,
+    PoisonDamagePrSec = 22,
+    LethalDamagePrSec = 23,
+    HealingMat = 24,
+    SlowMat = 25,
+    SpeedMat = 26,
+    CrumbleMat = 27,
+    Size = 28,
+    RayHealEnemyDamagePrSec = 29
+}

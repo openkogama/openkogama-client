@@ -1,0 +1,67 @@
+using System;
+using System.Collections.Generic;
+using UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Camera;
+using UnityEngine;
+
+[RequireComponent(typeof(Camera))]
+public class PostProcessingManager : MonoBehaviour
+{
+    private static readonly Dictionary<PostProcessKey, Pass> PostProcessKeyToPassMap;
+    public static Action<bool> OnGameHasPostProcessingChanged;
+    public static Action<bool> OnIsPostProcessEffectsEnabledChanged;
+    public static Action<bool> OnPostProcessCameraCubeAddedRemoved;
+    public static PostProcessingSettings CurrentPostProcessingSettings;
+    private static bool isPostProcessEffectsEnabled;
+    private static bool hasGamePostProcessEffects;
+    [SerializeField]
+    private Shader postProcessShader;
+    [SerializeField]
+    private Shader resampleShader;
+    private Material postProcessMaterial;
+    private Material resampleMaterial;
+    private Vector2Int storedTextureResolution;
+    private int resampleIterations;
+    private readonly Dictionary<PostProcessKey, string> activeEffectsStrings;
+    private readonly HashSet<PostProcessKey> activeEffects;
+    private readonly Dictionary<Pass, int> activePasses;
+
+    public static bool IsPostProcessEffectsEnabled { get => default; set { } }
+    public static bool HasGamePostProcessEffects { get => default; set { } }
+
+    private enum Pass
+    {
+        AO_DOF = 0,
+        BLOOM = 1,
+        COLOR_VIGNETTE_GRAIN = 2,
+        LENS_DISTORTION = 3
+    }
+
+    private enum PostProcessKey
+    {
+        AMBIENT_OCCLUSION = 0,
+        BLOOM = 1,
+        DOF = 2,
+        COLORS = 3,
+        VINGETTE = 4,
+        GRAIN = 5,
+        LENS_DISTORTION = 6
+    }
+
+    public PostProcessingManager() { }
+    static PostProcessingManager() { }
+
+    private void Awake() { }
+    public bool Initialize(PostProcessingSettings data) { return default; }
+    private void OnRenderImage(RenderTexture src, RenderTexture dst) { }
+    private RenderTexture GetReSampledTexture(RenderTexture src) { return default; }
+    private void SetEffectActiveState(PostProcessKey key, bool isActive) { }
+    private bool SetPostProcessingColorValues(PostProcessingColorSettings colorSettings) { return default; }
+    private bool SetPostProcessingBloomValues(PostProcessingBloomSettings bloomSettings) { return default; }
+    private bool SetPostProcessingAmbientOcclusionValues(PostProcessingAmbientOcclusionSettings aoSettings) { return default; }
+    private bool SetPostProcessingDepthOfFieldValues(PostProcessingDepthOfFieldSettings dofSettings) { return default; }
+    private bool SetPostProcessingVignetteValues(PostProcessingVignetteSettings vignetteSettings) { return default; }
+    private bool SetPostProcessingGrainValues(PostProcessingGrainSettings grainSettings) { return default; }
+    private bool SetPostProcessingLensDistortionValues(PostProcessingLensDistortionSettings lensDistortionSettings) { return default; }
+    private void HandlePostProcessCubeAddedRemoved(bool cubeAddedRemoved) { }
+    private void OnDestroy() { }
+}

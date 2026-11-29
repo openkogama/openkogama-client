@@ -1,0 +1,25 @@
+using System;
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+[RequireComponent(typeof(ToggleStatHandlerBase))]
+public class ShortcutHandlerDirect : MonoBehaviour
+{
+    [SerializeField]
+    private KogamaControls kogamaControl;
+    [SerializeField]
+    private KeyState keyState;
+    [SerializeField]
+    private ToggleStatHandlerBase toggleStatHandlerBase;
+
+    public KogamaControls KogamaControl { get => default; }
+
+    public ShortcutHandlerDirect() { }
+
+    private void Start() { }
+    private void Reset() { }
+    protected virtual void Callback() { }
+    private void OnDestroy() { }
+    public void RegisterShortcutKey() { }
+    public void UnRegisterShortcutKey() { }
+}

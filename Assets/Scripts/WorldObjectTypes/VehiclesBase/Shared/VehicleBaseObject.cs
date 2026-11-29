@@ -1,0 +1,18 @@
+using System;
+using UnityEngine;
+
+namespace WorldObjectTypes.VehiclesBase.Shared
+{
+    public class VehicleBaseObject : ObjectPrefab
+    {
+        [SerializeField]
+        private AudioSource vehicleEnergyPickupSound;
+        [SerializeField]
+        protected BulletImpactVisualizer bulletImpactVisualizer;
+
+        public IBulletImpactVisualizer BulletImpactVisualizer { get => default; }
+        public AudioSource VehicleEnergyPickupSound { get => default; }
+
+        public VehicleBaseObject() { }
+    }
+}
