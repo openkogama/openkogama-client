@@ -1,0 +1,30 @@
+name: report
+
+on:
+  workflow_run:
+    workflows: [build]
+    types: [completed]
+
+jobs:
+  report:
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run view ${{ github.event.workflow_run.id }} --repo ${{ github.repository }} --log-failed > log.txt || true
+          cut -f3- log.txt | cut -c30- | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/<email>/g' > clean.txt
+          grep -iE 'error|exception|failed|cannot|could not|not found|invalid' clean.txt | cut -c1-300 | awk '!seen[$0]++' | head -300 > short.txt
+          echo "---- tail" >> short.txt
+          tail -40 clean.txt | cut -c1-300 >> short.txt
+          echo "log lines: $(wc -l < log.txt)" >> short.txt
+          echo "total error lines: $(grep -cE 'error CS[0-9]+' clean.txt)" >> short.txt
+          grep -oE 'error CS[0-9]+' clean.txt | sort | uniq -c | sort -rn | head -20 >> short.txt
+          split -l 40 short.txt part_
+          for f in part_*; do
+            msg=$(sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g' $f)
+            echo "::error title=$f::$msg"
+          done
