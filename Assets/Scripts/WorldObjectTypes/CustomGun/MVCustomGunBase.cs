@@ -7,7 +7,7 @@ namespace Assets.Scripts.WorldObjectTypes.CustomGun
 {
     internal class MVCustomGunBase : MVEditablePickupItemBase
     {
-        public MVCustomGunBase(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+        public MVCustomGunBase(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
 
         public override ValueTuple<IntVector, IntVector> GetEditPoints() { return default; }
     }

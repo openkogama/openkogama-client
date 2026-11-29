@@ -48,7 +48,7 @@ public abstract class MVLocalPlayer : MVPlayer
     public bool IsAdmin { get => default; }
     public bool IsChatLocked { get => default; }
 
-    public MVLocalPlayer(int actorNumber, int profileID, string regionCode, int planetOwnershipTypeID, List<int> planetPermissionIDs, UserProfileData userProfileData) { }
+    public MVLocalPlayer(int actorNumber, int profileID, string regionCode, int planetOwnershipTypeID, List<int> planetPermissionIDs, UserProfileData userProfileData) : base(default(int), default(int), default(string), default(BuildTarget), default(UserProfileData), default(bool), default(bool)) { }
 
     private void SpawnRoleModeOnOnChange(SpawnRoleModeType value) { }
     public void SetupPlayerWorldObjects(int defaultBodyWoId, SpawnRolesRuntimeData spawnRolesRuntimeData) { }

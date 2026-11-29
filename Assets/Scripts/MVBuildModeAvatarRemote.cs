@@ -10,7 +10,7 @@ public class MVBuildModeAvatarRemote : MVBuildModeAvatar, ISpawnRoleRemote
 
     int ISpawnRoleRemote.Id { get => default; }
 
-    public MVBuildModeAvatarRemote(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVBuildModeAvatarRemote(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(GameObject), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     private void InitializeLaserPointerAndEditCube() { }

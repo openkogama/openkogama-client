@@ -10,8 +10,8 @@ public class Cube : CubeBase
 
     public byte HiddenSides { get => default; set { } }
 
-    public Cube(byte[] byteCorners, byte[] faceMaterials) { }
-    public Cube(BytePacker bp, byte byteFlags) { }
+    public Cube(byte[] byteCorners, byte[] faceMaterials) : base(default(byte)) { }
+    public Cube(BytePacker bp, byte byteFlags) : base(default(byte)) { }
     static Cube() { }
 
     public Cube Clone() { return default; }

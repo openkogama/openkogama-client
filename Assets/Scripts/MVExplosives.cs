@@ -16,7 +16,7 @@ public class MVExplosives : MVLogicObject, ILogicWorldObject
     protected override bool HasVisualsInPlaymode { get => default; }
     public IInputSignalReceiver InputSignalReceiver { get; private set; }
 
-    public MVExplosives(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVExplosives(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     private void InputStateUpdateCallback(LogicInputState logicInputState, LogicObjectManager logicObjectManager) { }

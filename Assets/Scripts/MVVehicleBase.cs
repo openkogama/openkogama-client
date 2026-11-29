@@ -50,7 +50,7 @@ public abstract class MVVehicleBase : MVBlueprintBase, IBulletImpactVisualizer
         public abstract void RollbackVehicleRefillEnergyPrediction(int spawnerId);
     }
 
-    protected MVVehicleBase(Dictionary<object, object> data, ObjectPrefab vehiclePrefab, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    protected MVVehicleBase(Dictionary<object, object> data, ObjectPrefab vehiclePrefab, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     protected abstract VehicleEnergyContainerConfig SetupVehicleEnergyContainerConfig();
     public override void OnDataUpdate() { }

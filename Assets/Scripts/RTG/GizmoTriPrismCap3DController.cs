@@ -5,7 +5,7 @@ namespace RTG
 {
     public class GizmoTriPrismCap3DController : GizmoCap3DController
     {
-        public GizmoTriPrismCap3DController(GizmoCap3DControllerData controllerData) { }
+        public GizmoTriPrismCap3DController(GizmoCap3DControllerData controllerData) : base(default(GizmoCap3DControllerData)) { }
 
         public override void UpdateHandles() { }
         public override void UpdateTransforms(float zoomFactor) { }

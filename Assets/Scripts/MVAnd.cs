@@ -11,7 +11,7 @@ public class MVAnd : MVLogicObject, ILogicWorldObject
     protected override bool HasVisualsInPlaymode { get => default; }
     public IInputSignalReceiver InputSignalReceiver { get; private set; }
 
-    public MVAnd(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVAnd(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     private void SignalCallback(bool b, bool wasHot, LogicObjectManager logicObjectManager) { }

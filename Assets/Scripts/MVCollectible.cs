@@ -29,7 +29,7 @@ public class MVCollectible : MVGamePointRewardLogicObject
         PickingUp = 4
     }
 
-    public MVCollectible(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVCollectible(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     private void Create() { }
     public override void Initialize() { }

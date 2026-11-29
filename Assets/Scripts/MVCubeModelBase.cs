@@ -33,7 +33,7 @@ public class MVCubeModelBase : MVWorldObjectClient, ICubeModel, ICubeModelCollid
         public float alphaToUse;
     }
 
-    public MVCubeModelBase(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects, Dictionary<int, RuntimePrototypeCubeModel> prototypes) { }
+    public MVCubeModelBase(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects, Dictionary<int, RuntimePrototypeCubeModel> prototypes) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
     static MVCubeModelBase() { }
 
     public override void Initialize() { }

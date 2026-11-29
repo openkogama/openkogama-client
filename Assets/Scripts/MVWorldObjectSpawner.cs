@@ -15,8 +15,8 @@ public abstract class MVWorldObjectSpawner : MVBlueprintBase
 
     public override MVWorldObjectDocumentationType DocumentationType { get => default; }
 
-    protected MVWorldObjectSpawner(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
-    protected MVWorldObjectSpawner(Dictionary<object, object> data, ObjectPrefab prefabObject, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    protected MVWorldObjectSpawner(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
+    protected MVWorldObjectSpawner(Dictionary<object, object> data, ObjectPrefab prefabObject, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     private SpawnStateWrapper.SpawnStateConfiguration ReadRespawnStateConfiguration() { return default; }

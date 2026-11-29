@@ -28,7 +28,7 @@ namespace RTG
         public GizmoCap2DLookAndFeel LookAndFeel { get => default; }
         public GizmoCap2DLookAndFeel SharedLookAndFeel { get => default; set { } }
 
-        public GizmoCap2D(Gizmo gizmo, int handleId) { }
+        public GizmoCap2D(Gizmo gizmo, int handleId) : base(default(Gizmo), default(int)) { }
 
         public void RegisterTransformAsDragTarget(IGizmoDragSession dragSession) { }
         public void UnregisterTransformAsDragTarget(IGizmoDragSession dragSession) { }

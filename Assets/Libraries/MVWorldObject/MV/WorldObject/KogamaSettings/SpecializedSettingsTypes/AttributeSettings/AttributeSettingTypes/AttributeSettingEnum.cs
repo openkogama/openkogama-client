@@ -14,8 +14,8 @@ namespace MV.WorldObject.KogamaSettings.SpecializedSettingsTypes.AttributeSettin
         public AttributeSettingsExclusivityFlag ExclusivityFlag { get; private set; }
         public int AttributeValue { get => default; }
 
-        private AttributeSettingEnum(string key, int value, Dictionary<int, int> valueAttributeValueMap, int min, int max, KogamaSettingsCollectionBase parent) { }
-        public AttributeSettingEnum(string key, int value, Dictionary<int, int> valueAttributeValueMap, int min, int max, AttributeSettingsExclusivityFlag attributeSettingsExclusivityFlag, KogamaSettingsCollectionBase parent) { }
+        private AttributeSettingEnum(string key, int value, Dictionary<int, int> valueAttributeValueMap, int min, int max, KogamaSettingsCollectionBase parent) : base(default(string), default(int), default(int), default(int), default(KogamaSettingsCollectionBase)) { }
+        public AttributeSettingEnum(string key, int value, Dictionary<int, int> valueAttributeValueMap, int min, int max, AttributeSettingsExclusivityFlag attributeSettingsExclusivityFlag, KogamaSettingsCollectionBase parent) : base(default(string), default(int), default(int), default(int), default(KogamaSettingsCollectionBase)) { }
 
         public override string ToString() { return default; }
     }

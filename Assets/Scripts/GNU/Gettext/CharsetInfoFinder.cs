@@ -8,7 +8,7 @@ namespace GNU.Gettext
 
         public string Charset { get => default; }
 
-        public CharsetInfoFinder(string text) { }
+        public CharsetInfoFinder(string text) : base(default(string), default(Encoding)) { }
 
         protected override bool OnEntry(string msgid, string msgidPlural, bool hasPlural, string[] translations, string flags, string[] references, string comment, string[] autocomments, string msgctxt) { return default; }
     }

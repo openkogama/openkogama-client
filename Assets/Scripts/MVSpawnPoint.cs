@@ -12,7 +12,7 @@ public abstract class MVSpawnPoint : MVLogicObject
     protected override bool HasVisualsInPlaymode { get => default; }
     public bool SpawnPointOnlyFirstDeath { get => default; }
 
-    public MVSpawnPoint(Dictionary<object, object> data, ObjectPrefab prefabObject, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVSpawnPoint(Dictionary<object, object> data, ObjectPrefab prefabObject, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     public override void Destroy() { }

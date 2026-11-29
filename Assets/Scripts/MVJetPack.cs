@@ -74,7 +74,7 @@ public class MVJetPack : MVVehicleBase
         public IInputToPlayerMovement HandleWalkMode(IInputToPlayerMovement movementMap) { return default; }
     }
 
-    public MVJetPack(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVJetPack(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     protected override VehicleEnergyContainerConfig SetupVehicleEnergyContainerConfig() { return default; }
     public override void Initialize() { }

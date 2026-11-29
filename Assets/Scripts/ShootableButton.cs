@@ -23,7 +23,7 @@ public class ShootableButton : MVLogicObject, IIsLogicObjectFiringEventHandler, 
     private int CurrentTime { get => default; set { } }
     private bool IsActive { get => default; set { } }
 
-    public ShootableButton(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public ShootableButton(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     public override void InitializeInventory() { }

@@ -13,7 +13,7 @@ public class MVWorldObjectSpawnerVehicle : MVWorldObjectSpawner
 
     public int SpawnWorldObjectID { get => default; }
 
-    public MVWorldObjectSpawnerVehicle(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVWorldObjectSpawnerVehicle(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override Vector3 GetClosestGridPoint(float gridSize, Vector3 position) { return default; }
     public override void OnDataUpdate() { }

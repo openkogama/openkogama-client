@@ -14,8 +14,8 @@ namespace MV.WorldObject.KogamaSettings.SpecializedSettingsTypes.AttributeSettin
         public int AttributeValue { get => default; }
         public AttributeSettingsExclusivityFlag ExclusivityFlag { get; private set; }
 
-        private AttributeSettingFloat(string key, float value, float min, float max, IAttributePointFloatCalculator calculator, KogamaSettingsCollectionBase parent) { }
-        public AttributeSettingFloat(string key, float value, float min, float max, IAttributePointFloatCalculator calculator, AttributeSettingsExclusivityFlag attributeSettingsExclusivityFlag, KogamaSettingsCollectionBase parent) { }
+        private AttributeSettingFloat(string key, float value, float min, float max, IAttributePointFloatCalculator calculator, KogamaSettingsCollectionBase parent) : base(default(string), default(float), default(float), default(float), default(KogamaSettingsCollectionBase)) { }
+        public AttributeSettingFloat(string key, float value, float min, float max, IAttributePointFloatCalculator calculator, AttributeSettingsExclusivityFlag attributeSettingsExclusivityFlag, KogamaSettingsCollectionBase parent) : base(default(string), default(float), default(float), default(float), default(KogamaSettingsCollectionBase)) { }
 
         public override string ToString() { return default; }
     }

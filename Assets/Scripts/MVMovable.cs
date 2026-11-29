@@ -37,7 +37,7 @@ public class MVMovable : MVBlueprintBase
     public MVMovable RootMover { get => default; }
     public override bool Visible { get => default; set { } }
 
-    public MVMovable(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVMovable(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
     static MVMovable() { }
 
     public override void Initialize() { }

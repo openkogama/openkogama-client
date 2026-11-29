@@ -29,7 +29,7 @@ namespace RTG
         public GizmoCap3DLookAndFeel LookAndFeel { get => default; }
         public GizmoCap3DLookAndFeel SharedLookAndFeel { get => default; set { } }
 
-        public GizmoCap3D(Gizmo gizmo, int handleId) { }
+        public GizmoCap3D(Gizmo gizmo, int handleId) : base(default(Gizmo), default(int)) { }
 
         public void RegisterTransformAsDragTarget(IGizmoDragSession dragSession) { }
         public void UnregisterTransformAsDragTarget(IGizmoDragSession dragSession) { }

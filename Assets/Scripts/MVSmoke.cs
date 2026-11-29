@@ -13,7 +13,7 @@ public class MVSmoke : MVLogicObject, ILogicWorldObject
     protected override bool HasVisualsInPlaymode { get => default; }
     public IInputSignalReceiver InputSignalReceiver { get; private set; }
 
-    public MVSmoke(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVSmoke(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     protected CullingSubscriberBase SetupSmokeCulling(float radius, GameObject lodGameObject) { return default; }

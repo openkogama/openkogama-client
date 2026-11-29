@@ -46,7 +46,7 @@ namespace WorldObjectTypes.MVDoor
             public DoorType doorType;
         }
 
-        public MVDoor(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+        public MVDoor(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
         public override void Initialize() { }
         private void InputStateUpdateCallback(LogicInputState logicInputState, LogicObjectManager logicObjectManager) { }

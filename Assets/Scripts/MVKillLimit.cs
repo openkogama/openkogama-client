@@ -10,7 +10,7 @@ public class MVKillLimit : MVGamePointRewardLogicObject
     private int KillLimit { get => default; }
     protected override int GamePointRewardAmount { get => default; }
 
-    public MVKillLimit(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVKillLimit(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     public override void OnDataUpdate() { }

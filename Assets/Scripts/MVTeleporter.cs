@@ -21,7 +21,7 @@ public class MVTeleporter : MVLogicObject
     protected override bool HasVisualsInPlaymode { get => default; }
     public MVTeleporter Target { set { } }
 
-    public MVTeleporter(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVTeleporter(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     public override void InitializeInventory() { }

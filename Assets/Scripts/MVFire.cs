@@ -22,7 +22,7 @@ public class MVFire : MVLogicObject, ILogicWorldObject
     public override Vector3 InputConnectorOffset { get => default; }
     public IInputSignalReceiver InputSignalReceiver { get; private set; }
 
-    public MVFire(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVFire(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     private void OnFireObjectPlaced() { }

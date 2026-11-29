@@ -4,7 +4,7 @@ namespace RTG
 {
     public class GizmoThinRATriangle3DBorderController : GizmoRATriangle3DBorderController
     {
-        public GizmoThinRATriangle3DBorderController(GizmoRATriangle3DBorderControllerData controllerData) { }
+        public GizmoThinRATriangle3DBorderController(GizmoRATriangle3DBorderControllerData controllerData) : base(default(GizmoRATriangle3DBorderControllerData)) { }
 
         public override void UpdateHandles() { }
         public override void UpdateEpsilons(float zoomFactor) { }

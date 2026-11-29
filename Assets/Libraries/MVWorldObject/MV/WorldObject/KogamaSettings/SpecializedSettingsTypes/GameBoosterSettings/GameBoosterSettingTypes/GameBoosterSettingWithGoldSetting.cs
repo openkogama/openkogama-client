@@ -15,7 +15,7 @@ namespace MV.WorldObject.KogamaSettings.SpecializedSettingsTypes.GameBoosterSett
         public KogamaSettingNumericBase<int> GoldPrice { get => default; }
         public KogamaSettingValueWrapperBase Setting { get => default; }
 
-        public GameBoosterSettingWithGoldSetting(string key, KogamaSettingsCollectionBase kogamaSettingsCollection) { }
+        public GameBoosterSettingWithGoldSetting(string key, KogamaSettingsCollectionBase kogamaSettingsCollection) : base(default(string), default(KogamaSettingsCollectionBase)) { }
 
         public override void AddChild(KogamaSettingWrapperBase kogamaSetting) { }
         public override KogamaSettingsCollectionBase CopyWithOutChildren(KogamaSettingsCollectionBase parent) { return default; }

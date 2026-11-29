@@ -62,7 +62,7 @@ namespace RTG
         public bool IsRotating { get => default; }
         public bool IsScaling { get => default; }
 
-        public GizmoPlaneSlider3D(Gizmo gizmo, int handleId) { }
+        public GizmoPlaneSlider3D(Gizmo gizmo, int handleId) : base(default(Gizmo), default(int)) { }
 
         public void SetBorderVisible(bool isVisible) { }
         public void SetBorderHoverable(bool isHoverable) { }

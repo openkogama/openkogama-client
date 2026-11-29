@@ -57,7 +57,7 @@ namespace RTG
         public GizmoLineSlider3DLookAndFeel LookAndFeel { get => default; }
         public GizmoLineSlider3DLookAndFeel SharedLookAndFeel { get => default; set { } }
 
-        public GizmoLineSlider3D(Gizmo gizmo, int handleId, int capHandleId) { }
+        public GizmoLineSlider3D(Gizmo gizmo, int handleId, int capHandleId) : base(default(Gizmo), default(int)) { }
 
         public bool IsScalerHandleRegistered(int handleId) { return default; }
         public bool IsScalerHandleRegistered(int handleId, int scaleDragAxisIndex) { return default; }

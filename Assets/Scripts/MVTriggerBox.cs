@@ -11,7 +11,7 @@ public class MVTriggerBox : MVLogicObject, ITriggerBoxEventsHandler
     protected override bool HasVisualsInPlaymode { get => default; }
     public override Vector3 OutputConnectorOffset { get => default; }
 
-    public MVTriggerBox(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVTriggerBox(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override Vector3 GetClosestGridPoint(float gridSize, Vector3 position) { return default; }
     private void triggerBoxEvents_TriggerEnter(object sender, TriggerEventArgs e) { }

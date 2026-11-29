@@ -41,7 +41,7 @@ public class MVGhostInstance : MVWorldObjectClient, IUpdatecontrollerSubscriberU
         InstanceActive = 1
     }
 
-    public MVGhostInstance(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVGhostInstance(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     private void SetupCulling() { }

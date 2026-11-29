@@ -8,7 +8,7 @@ namespace GoogleMobileAds.Api
     {
         private ILoadAdErrorClient _client;
 
-        public LoadAdError(ILoadAdErrorClient client) { }
+        public LoadAdError(ILoadAdErrorClient client) : base(default(IAdErrorClient)) { }
 
         public override string ToString() { return default; }
     }

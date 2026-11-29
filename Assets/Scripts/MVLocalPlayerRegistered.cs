@@ -5,7 +5,7 @@ using UnityEngine.Networking;
 
 public class MVLocalPlayerRegistered : MVLocalPlayer
 {
-    public MVLocalPlayerRegistered(int actorNumber, int profileID, string regionCode, int planetOwnershipTypeId, List<int> planetPermissionIDs, UserProfileData userProfileData) { }
+    public MVLocalPlayerRegistered(int actorNumber, int profileID, string regionCode, int planetOwnershipTypeId, List<int> planetPermissionIDs, UserProfileData userProfileData) : base(default(int), default(int), default(string), default(int), default(List<int>), default(UserProfileData)) { }
 
     public override void InitializeLeveling(InitialLevelData initialLevelData) { }
     private void OnXPProgressDataChangeRegistered(XPProgressData xpProgress) { }

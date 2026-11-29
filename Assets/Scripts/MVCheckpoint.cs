@@ -13,7 +13,7 @@ public class MVCheckpoint : MVLogicObject
     public override MVWorldObjectDocumentationType DocumentationType { get => default; }
     public override Vector3 WorldPivot { get => default; }
 
-    public MVCheckpoint(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVCheckpoint(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override Vector3 GetClosestGridPoint(float gridSize, Vector3 position) { return default; }
     protected override void OnUpdate() { }

@@ -8,7 +8,7 @@ public class ModelingDynamicBoxConstraint : ModelingBoxConstraint
 
     public ObscuredIntVector Size { get; private set; }
 
-    public ModelingDynamicBoxConstraint(MVCubeModelBase cubeModel, IntVector constraintSize) { }
+    public ModelingDynamicBoxConstraint(MVCubeModelBase cubeModel, IntVector constraintSize) : base(default(IntVector)) { }
 
     public void DetachFromCubeModel() { }
     public override bool CanAddCubeAt(IntVector pos) { return default; }

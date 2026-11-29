@@ -21,7 +21,7 @@ public class MVPressurePlate : MVLogicObject, IIsLogicObjectFiringEventHandler, 
     public IInputSignalReceiver InputSignalReceiver { get; private set; }
     public override Vector3 WorldPivot { get => default; }
 
-    public MVPressurePlate(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVPressurePlate(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     public override Vector3 GetClosestGridPoint(float gridSize, Vector3 position) { return default; }

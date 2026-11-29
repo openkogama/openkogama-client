@@ -13,6 +13,6 @@ namespace MV.WorldObject.KogamaSettings.KogamaSettingsCore.KogamaSettingTypes
         public bool ValueBool { get => default; set { } }
         public override IKogamaSetting KogamaSetting { get => default; }
 
-        public KogamaSettingBoolBase(string key, bool value, KogamaSettingsCollectionBase parent) { }
+        public KogamaSettingBoolBase(string key, bool value, KogamaSettingsCollectionBase parent) : base(default(string), default(KogamaSettingsCollectionBase)) { }
     }
 }

@@ -30,7 +30,7 @@ public class MVGamePointChest : MVGamePointRewardLogicObject
         Open = 2
     }
 
-    public MVGamePointChest(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVGamePointChest(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
     static MVGamePointChest() { }
 
     public override void Initialize() { }

@@ -14,7 +14,7 @@ public class MVCubeModelInstance : MVCubeModelBase
 
     public bool IsVisibleSet { get => default; private set { } }
 
-    public MVCubeModelInstance(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects, Dictionary<int, RuntimePrototypeCubeModel> prototypes) { }
+    public MVCubeModelInstance(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects, Dictionary<int, RuntimePrototypeCubeModel> prototypes) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>), default(Dictionary<int, RuntimePrototypeCubeModel>)) { }
 
     public override void Initialize() { }
     private static void MVCubeModelBase_BeingEditedChanged(object sender, EditStateEventArgs e) { }

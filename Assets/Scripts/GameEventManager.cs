@@ -17,7 +17,7 @@ public class GameEventManager
     {
         public T ValueSet { set { } }
 
-        public GameEventSubscribableVariable(T value) { }
+        public GameEventSubscribableVariable(T value) : base(default(T)) { }
     }
 
     public class GameStateManager

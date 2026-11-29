@@ -13,7 +13,7 @@ namespace WorldObjectTypes.MVDoor
         public override MVWorldObjectDocumentationType DocumentationType { get => default; }
         public MVDoor DoorLogic { get => default; }
 
-        public MVDoorBlueprint(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+        public MVDoorBlueprint(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
 
         public override void InitializeInventory() { }
         public override void Initialize() { }

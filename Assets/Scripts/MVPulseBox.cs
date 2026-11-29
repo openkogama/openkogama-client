@@ -13,7 +13,7 @@ public class MVPulseBox : MVLogicObject, ILogicWorldObject
     public IInputSignalReceiver InputSignalReceiver { get; private set; }
     public int CurrentStartTime { get => default; set { } }
 
-    public MVPulseBox(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVPulseBox(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     private void OnSignal(bool isHot, bool wasHot, LogicObjectManager logicObjectManager) { }

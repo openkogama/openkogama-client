@@ -18,7 +18,7 @@ public class TriggerCube : MVLogicObject, IIsLogicObjectFiringEventHandler, ILog
     public override Vector3 OutputConnectorOffset { get => default; }
     public IInputSignalReceiver InputSignalReceiver { get; private set; }
 
-    public TriggerCube(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public TriggerCube(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     public override void InitializeInventory() { }

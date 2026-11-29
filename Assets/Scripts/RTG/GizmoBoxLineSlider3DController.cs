@@ -5,7 +5,7 @@ namespace RTG
 {
     public class GizmoBoxLineSlider3DController : GizmoLineSlider3DController
     {
-        public GizmoBoxLineSlider3DController(GizmoLineSlider3DControllerData controllerData) { }
+        public GizmoBoxLineSlider3DController(GizmoLineSlider3DControllerData controllerData) : base(default(GizmoLineSlider3DControllerData)) { }
 
         public override void UpdateHandles() { }
         public override void UpdateTransforms(float zoomFactor) { }

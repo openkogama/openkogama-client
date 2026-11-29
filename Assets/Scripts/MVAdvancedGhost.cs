@@ -21,7 +21,7 @@ public class MVAdvancedGhost : MVBlueprintBase, IGameStateControllerSubscriber, 
     private MVTeam Team { get => default; }
     public override Vector3 WorldPivot { get => default; }
 
-    public MVAdvancedGhost(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVAdvancedGhost(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     private new void OnPositionChanged(MVWorldObjectClient arg0, PositionChangedEventArgs positionChangedEventArgs) { }

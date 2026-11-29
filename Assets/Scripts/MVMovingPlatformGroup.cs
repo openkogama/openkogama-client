@@ -17,7 +17,7 @@ public class MVMovingPlatformGroup : MVBlueprintBase
     public MVMovingPlatform Platform { get => default; }
     public override bool Visible { get => default; set { } }
 
-    public MVMovingPlatformGroup(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVMovingPlatformGroup(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     public override void InitializeInventory() { }

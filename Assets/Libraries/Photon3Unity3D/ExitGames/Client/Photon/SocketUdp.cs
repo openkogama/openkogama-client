@@ -10,7 +10,7 @@ namespace ExitGames.Client.Photon
         private Socket sock;
         private readonly object syncer;
 
-        public SocketUdp(PeerBase npeer) { }
+        public SocketUdp(PeerBase npeer) : base(default(PeerBase)) { }
 
         ~SocketUdp() { }
         public void Dispose() { }

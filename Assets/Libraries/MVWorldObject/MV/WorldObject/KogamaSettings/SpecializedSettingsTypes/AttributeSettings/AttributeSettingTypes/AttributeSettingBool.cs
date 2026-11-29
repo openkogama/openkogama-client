@@ -13,8 +13,8 @@ namespace MV.WorldObject.KogamaSettings.SpecializedSettingsTypes.AttributeSettin
         public int AttributeValue { get => default; }
         public AttributeSettingsExclusivityFlag ExclusivityFlag { get; private set; }
 
-        private AttributeSettingBool(string key, bool value, int attributePointsValue, KogamaSettingsCollectionBase kogamaSettingsCollection) { }
-        public AttributeSettingBool(string key, bool value, int attributePointsValue, AttributeSettingsExclusivityFlag attributeSettingsExclusivityFlag, KogamaSettingsCollectionBase kogamaSettingsCollection) { }
+        private AttributeSettingBool(string key, bool value, int attributePointsValue, KogamaSettingsCollectionBase kogamaSettingsCollection) : base(default(string), default(bool), default(KogamaSettingsCollectionBase)) { }
+        public AttributeSettingBool(string key, bool value, int attributePointsValue, AttributeSettingsExclusivityFlag attributeSettingsExclusivityFlag, KogamaSettingsCollectionBase kogamaSettingsCollection) : base(default(string), default(bool), default(KogamaSettingsCollectionBase)) { }
 
         public override string ToString() { return default; }
     }

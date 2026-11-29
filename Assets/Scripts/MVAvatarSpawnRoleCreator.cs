@@ -26,7 +26,7 @@ public class MVAvatarSpawnRoleCreator : MVBlueprintBase, ISpawnRolePreviewObject
     public MVTeam Team { get => default; set { } }
     public GamePassTier Tier { get => default; set { } }
 
-    public MVAvatarSpawnRoleCreator(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVAvatarSpawnRoleCreator(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     public override void InitializeInventory() { }

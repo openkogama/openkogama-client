@@ -29,7 +29,7 @@ public class MVSentryGun : MVLogicObject, ILogicWorldObject
     public HashSet<int> RaycastIgnoreWorldObjectIds { get; set; }
     public SentryGunBeamType BeamType { get => default; }
 
-    public MVSentryGun(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVSentryGun(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
     static MVSentryGun() { }
 
     public override void Initialize() { }

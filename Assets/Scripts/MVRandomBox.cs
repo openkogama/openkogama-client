@@ -19,7 +19,7 @@ public class MVRandomBox : MVLogicObject, ILogicWorldObject
     private int CurrentValue { get => default; set { } }
     private ObscuredInt[] CurrentRandomValues { get => default; }
 
-    public MVRandomBox(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVRandomBox(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     public void SetRandomIndex(int randomIndex) { }

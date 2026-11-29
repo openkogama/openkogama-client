@@ -4,7 +4,7 @@ namespace RTG
 {
     public class GizmoThinCircle2DBorderController : GizmoCircle2DBorderController
     {
-        public GizmoThinCircle2DBorderController(GizmoCircle2DBorderControllerData data) { }
+        public GizmoThinCircle2DBorderController(GizmoCircle2DBorderControllerData data) : base(default(GizmoCircle2DBorderControllerData)) { }
 
         public override void UpdateHandles() { }
         public override void UpdateEpsilons() { }

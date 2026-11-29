@@ -17,7 +17,7 @@ public class MVLocalPlayerBuilder : MVLocalPlayerRegistered
         public int previousSpawnRoleId;
     }
 
-    public MVLocalPlayerBuilder(int actorNumber, int profileID, string regionCode, int planetOwnershipTypeID, List<int> planetPermissionIDs, UserProfileData userProfileData) { }
+    public MVLocalPlayerBuilder(int actorNumber, int profileID, string regionCode, int planetOwnershipTypeID, List<int> planetPermissionIDs, UserProfileData userProfileData) : base(default(int), default(int), default(string), default(int), default(List<int>), default(UserProfileData)) { }
 
     public void SetToDefaultPlayModeSpawnRole() { }
     public void SetToBuildModeSpawnRole() { }

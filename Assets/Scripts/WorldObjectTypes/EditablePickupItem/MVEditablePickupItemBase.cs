@@ -10,7 +10,7 @@ namespace Assets.Scripts.WorldObjectTypes.EditablePickupItem
 
         public new MVEditablePickupItemBaseObject BaseObject { get => default; private set { } }
 
-        public MVEditablePickupItemBase(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+        public MVEditablePickupItemBase(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
 
         private new void SetupUseInteractor() { }
         public override void Initialize() { }

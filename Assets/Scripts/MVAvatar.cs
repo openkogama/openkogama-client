@@ -44,7 +44,7 @@ public abstract class MVAvatar : MVGroup, IHealRayAttachementObject, IUpdatecont
     public abstract Vector3 VelocityAbsolute { get; }
     public MVWorldObjectClient WorldObjectClient { get => default; }
 
-    public MVAvatar(Dictionary<object, object> data, GameObject avatarPrefab, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVAvatar(Dictionary<object, object> data, GameObject avatarPrefab, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     protected virtual void OnSeatedChanged(bool isSeated) { }
     public virtual void BeforeVehicleEntered() { }

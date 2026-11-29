@@ -20,7 +20,7 @@ public class MVSkybox : MVLogicObject, ILogicWorldObject
     public IInputSignalReceiver InputSignalReceiver { get; private set; }
     public bool SkyboxActive { get => default; }
 
-    public MVSkybox(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVSkybox(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     public override void InitializeInventory() { }

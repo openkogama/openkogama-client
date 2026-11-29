@@ -59,7 +59,7 @@ namespace Assets.Scripts.Network.Player.SpawnRoles.SpawnRoleData.Mediator
         {
             public SubscribableVariable<T> SubscribableVariable { get => default; }
 
-            public SpawnRoleVariableInternal(T value) { }
+            public SpawnRoleVariableInternal(T value) : base(default(T)) { }
         }
 
         public SpawnRoleDataMediator() { }

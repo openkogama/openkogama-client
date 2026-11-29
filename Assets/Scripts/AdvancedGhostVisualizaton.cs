@@ -43,7 +43,7 @@ public class AdvancedGhostVisualizaton : MonoBehaviour
 
     private class Respawn : EffectBase
     {
-        public Respawn(float duration, AdvancedGhostVisualizaton ghostVisualizaton) { }
+        public Respawn(float duration, AdvancedGhostVisualizaton ghostVisualizaton) : base(default(float)) { }
 
         protected override void UpdateEffect(AdvancedGhostVisualizaton ghostVisualizaton) { }
         private Vector3 UpdateScale(AdvancedGhostVisualizaton ghostVisualizaton) { return default; }

@@ -58,7 +58,7 @@ namespace RTG
         public GizmoLineSlider2DLookAndFeel LookAndFeel { get => default; }
         public GizmoLineSlider2DLookAndFeel SharedLookAndFeel { get => default; set { } }
 
-        public GizmoLineSlider2D(Gizmo gizmo, int handleId, int capHandleId) { }
+        public GizmoLineSlider2D(Gizmo gizmo, int handleId, int capHandleId) : base(default(Gizmo), default(int)) { }
 
         public override void SetSnapEnabled(bool isEnabled) { }
         public void Set2DCapVisible(bool isVisible) { }

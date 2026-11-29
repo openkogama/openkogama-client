@@ -19,7 +19,7 @@ public class MVAvatarRemote : MVAvatar, IBulletImpactVisualizer, ISpawnRoleRemot
     public override Vector3 VelocityAbsolute { get => default; }
     int ISpawnRoleRemote.Id { get => default; }
 
-    public MVAvatarRemote(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVAvatarRemote(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(GameObject), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     private void OnResume() { }

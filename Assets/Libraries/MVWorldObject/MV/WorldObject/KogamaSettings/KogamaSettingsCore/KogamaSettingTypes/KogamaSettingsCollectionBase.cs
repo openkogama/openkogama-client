@@ -12,7 +12,7 @@ namespace MV.WorldObject.KogamaSettings.KogamaSettingsCore.KogamaSettingTypes
 
         public Dictionary<string, KogamaSettingWrapperBase> Children { get => default; }
 
-        public KogamaSettingsCollectionBase(string key, KogamaSettingsCollectionBase kogamaSettingsCollection) { }
+        public KogamaSettingsCollectionBase(string key, KogamaSettingsCollectionBase kogamaSettingsCollection) : base(default(string), default(KogamaSettingsCollectionBase)) { }
 
         public virtual void AddChild(KogamaSettingWrapperBase kogamaSetting) { }
         public virtual KogamaSettingsCollectionBase CopyWithOutChildren(KogamaSettingsCollectionBase parent) { return default; }

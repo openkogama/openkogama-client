@@ -22,10 +22,10 @@ public class MVHoverCraft : MVSimpleOneSeatVehicle
 
     protected class LocalObjectsHoverCraft : MVSimpleOneSeatVehicle.LocalObjectsSimpleVehicle
     {
-        public LocalObjectsHoverCraft(MVSimpleOneSeatVehicle vehicleBase, SmoothCharacterController smoothController, SimpleVehicleMotorBase hoverCraftMotor) { }
+        public LocalObjectsHoverCraft(MVSimpleOneSeatVehicle vehicleBase, SmoothCharacterController smoothController, SimpleVehicleMotorBase hoverCraftMotor) : base(default(MVSimpleOneSeatVehicle), default(SmoothCharacterController), default(SimpleVehicleMotorBase)) { }
     }
 
-    public MVHoverCraft(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVHoverCraft(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(VehicleBaseObject), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     private HoverCraftVisualization.HoverCraftVisualizationSettings CreateHoverCraftVisualizationSettings() { return default; }

@@ -14,7 +14,7 @@ public class MVPointLight : MVLogicObject, ILogicWorldObject
     public override bool HasOutputConnector { get => default; }
     public IInputSignalReceiver InputSignalReceiver { get; private set; }
 
-    public MVPointLight(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVPointLight(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     protected void SetupLightCulling(float radius) { }

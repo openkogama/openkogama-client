@@ -13,7 +13,7 @@ public class MVNetworkListener : MVNetworkObject
 
     public override bool RemoveFromUpdate { get => default; }
 
-    public MVNetworkListener(MVWorldObjectClient owner) { }
+    public MVNetworkListener(MVWorldObjectClient owner) : base(default(MVWorldObjectClient)) { }
 
     private NetworkTransformPackage CreateCurPosTransformPackage() { return default; }
     public void SetToCurrentPosition() { }

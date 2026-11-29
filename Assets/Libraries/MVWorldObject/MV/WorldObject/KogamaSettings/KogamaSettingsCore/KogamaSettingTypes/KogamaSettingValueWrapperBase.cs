@@ -12,7 +12,7 @@ namespace MV.WorldObject.KogamaSettings.KogamaSettingsCore.KogamaSettingTypes
 
         public abstract IKogamaSetting KogamaSetting { get; }
 
-        protected KogamaSettingValueWrapperBase(string key, KogamaSettingsCollectionBase parent) { }
+        protected KogamaSettingValueWrapperBase(string key, KogamaSettingsCollectionBase parent) : base(default(string), default(KogamaSettingsCollectionBase)) { }
 
         protected void KogamaSettingOnOnValueChange(IKogamaSetting obj) { }
         public override string ToString() { return default; }

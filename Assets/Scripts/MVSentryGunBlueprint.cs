@@ -9,7 +9,7 @@ public class MVSentryGunBlueprint : MVBlueprintBase
     public override MVWorldObjectDocumentationType DocumentationType { get => default; }
     public MVCubeModelBase EditableCubesWO { get => default; }
 
-    public MVSentryGunBlueprint(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVSentryGunBlueprint(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     public override void InitializeInventory() { }

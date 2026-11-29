@@ -20,13 +20,13 @@ public class MVHamsterWheel : MVSimpleOneSeatVehicle
 
     protected class LocalObjectsHamsterWheel : MVSimpleOneSeatVehicle.LocalObjectsSimpleVehicle
     {
-        public LocalObjectsHamsterWheel(MVHamsterWheel vehicle, SmoothCharacterController smoothController, SimpleVehicleMotorBase hamsterWheelMotor) { }
+        public LocalObjectsHamsterWheel(MVHamsterWheel vehicle, SmoothCharacterController smoothController, SimpleVehicleMotorBase hamsterWheelMotor) : base(default(MVSimpleOneSeatVehicle), default(SmoothCharacterController), default(SimpleVehicleMotorBase)) { }
 
         public override void Leave() { }
         public override IInputToPlayerMovement FixedUpdate(IInputToPlayerMovement movementMap) { return default; }
     }
 
-    public MVHamsterWheel(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVHamsterWheel(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(VehicleBaseObject), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     protected override VehicleEnergyContainerConfig SetupVehicleEnergyContainerConfig() { return default; }
     public override void Initialize() { }

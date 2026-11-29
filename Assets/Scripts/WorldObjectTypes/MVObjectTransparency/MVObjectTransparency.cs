@@ -18,7 +18,7 @@ namespace WorldObjectTypes.MVObjectTransparency
         public bool ShowingOutline { get; private set; }
         public float Transparency { get; private set; }
 
-        public MVObjectTransparency(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+        public MVObjectTransparency(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
         public override bool ValidateObjectLinkTarget(MVWorldObjectClient wo) { return default; }
         public override void Initialize() { }

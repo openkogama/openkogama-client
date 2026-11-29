@@ -13,6 +13,6 @@ namespace MV.WorldObject.KogamaSettings.KogamaSettingsCore.KogamaSettingTypes
         public override IKogamaSetting KogamaSetting { get => default; }
         public int EnumValue { get => default; }
 
-        public KogamaSettingEnumBase(string key, int value, int min, int max, KogamaSettingsCollectionBase parent) { }
+        public KogamaSettingEnumBase(string key, int value, int min, int max, KogamaSettingsCollectionBase parent) : base(default(string), default(KogamaSettingsCollectionBase)) { }
     }
 }

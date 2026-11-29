@@ -9,7 +9,7 @@ public class MVRoundCube : MVLogicObject
     public int DurationInMilliseconds { get => default; }
     protected override bool HasVisualsInPlaymode { get => default; }
 
-    public MVRoundCube(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVRoundCube(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     public override bool IsSingletonObject() { return default; }

@@ -12,7 +12,7 @@ public class MVMovingPlatform : MVMovable
     public MVMovingPlatformNode End { get => default; }
     protected override Vector3 WorldVelocity { get => default; }
 
-    public MVMovingPlatform(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVMovingPlatform(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     public void OnStateChanged(CullingGroupEvent cullingGroupEvent) { }

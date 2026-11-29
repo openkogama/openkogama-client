@@ -11,7 +11,7 @@ public abstract class MVBuildModeAvatar : MVGroup, IUpdatecontrollerSubscriberLa
 
     public AvatarLimbManager LimbManager { get => default; }
 
-    public MVBuildModeAvatar(Dictionary<object, object> data, GameObject prefabObject, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVBuildModeAvatar(Dictionary<object, object> data, GameObject prefabObject, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     public override void Destroy() { }

@@ -15,7 +15,7 @@ public class MVFlag : MVGamePointRewardLogicObject
     protected override bool HasVisualsInPlaymode { get => default; }
     public override Vector3 WorldPivot { get => default; }
 
-    public MVFlag(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVFlag(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override Vector3 GetClosestGridPoint(float gridSize, Vector3 position) { return default; }
     public override void Initialize() { }

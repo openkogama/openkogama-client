@@ -32,7 +32,7 @@ namespace WorldObjectTypes.VehicleEnergy
             public int energyAmount;
         }
 
-        public MVVehicleEnergy(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+        public MVVehicleEnergy(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
 
         public override void Initialize() { }
         private void UpdateVehicleEnergyConfig() { }

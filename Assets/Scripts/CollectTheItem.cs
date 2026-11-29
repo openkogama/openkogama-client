@@ -19,7 +19,7 @@ public class CollectTheItem : MVBlueprintBase
         Collectable = 1
     }
 
-    public CollectTheItem(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public CollectTheItem(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     public void SetupReferences() { }

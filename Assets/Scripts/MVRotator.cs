@@ -15,7 +15,7 @@ public class MVRotator : MVMovable
     public bool Vertical { get => default; }
     public override Vector3 WorldPivot { get => default; }
 
-    public MVRotator(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVRotator(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
     static MVRotator() { }
 
     public override void Initialize() { }

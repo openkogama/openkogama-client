@@ -23,7 +23,7 @@ public class UseLever : MVLogicObject, IIsLogicObjectFiringEventHandler, ILogicW
     public IInputSignalReceiver InputSignalReceiver { get; private set; }
     private bool IsActivated { get => default; set { } }
 
-    public UseLever(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public UseLever(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override Vector3 GetClosestGridPoint(float gridSize, Vector3 position) { return default; }
     public override void Initialize() { }

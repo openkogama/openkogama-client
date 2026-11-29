@@ -25,7 +25,7 @@ public class CollectTheItemDropOff : MVBlueprintBase, ILogicWorldObject
     public bool IsActive { get => default; }
     public bool DoOnce { get => default; }
 
-    public CollectTheItemDropOff(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public CollectTheItemDropOff(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public void InitializeWithController(CollectTheItem controller) { }
     public override void Initialize() { }

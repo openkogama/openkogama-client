@@ -33,7 +33,7 @@ public class MVBody : MVBlueprintBase, IWorldObjectWithModelingConstraint
     private bool CollidersEnabled { get => default; set { } }
     public bool AccessoryMoveOverride { get => default; set { } }
 
-    public MVBody(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVBody(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public bool IsAccessorySlotOccupied(AccessorySlotType accessorySlotType) { return default; }
     public float GetAccessoryOffset(AccessorySlotType slot) { return default; }

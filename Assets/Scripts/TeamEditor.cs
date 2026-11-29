@@ -8,7 +8,7 @@ public class TeamEditor : MVLogicObject
     public override bool HasOutputConnector { get => default; }
     protected override bool HasVisualsInPlaymode { get => default; }
 
-    public TeamEditor(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public TeamEditor(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override bool IsSingletonObject() { return default; }
     public override void Initialize() { }

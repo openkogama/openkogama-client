@@ -8,7 +8,7 @@ public class MVCubeModelFineGrainedTerrain : MVCubeModelBase
 
     public bool RequiresResetToEdit { get => default; }
 
-    public MVCubeModelFineGrainedTerrain(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects, Dictionary<int, RuntimePrototypeCubeModel> prototypes) { }
+    public MVCubeModelFineGrainedTerrain(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects, Dictionary<int, RuntimePrototypeCubeModel> prototypes) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>), default(Dictionary<int, RuntimePrototypeCubeModel>)) { }
 
     public override void Initialize() { }
     public override void Destroy() { }

@@ -20,7 +20,7 @@ public class CollectTheItemCollectable : MVBlueprintBase
     public int CollectableModelId { get => default; }
     public int DropOffId { get => default; }
 
-    public CollectTheItemCollectable(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public CollectTheItemCollectable(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public void InitializeWithController(CollectTheItem controller) { }
     private void SetupCollectableModel() { }

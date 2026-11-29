@@ -12,7 +12,7 @@ public class MVGamePassProgressionDataObject : MVWorldObjectClient
     public GamePassProgressionDataObjectSharedValidator GamePassProgressionDataObjectSharedValidator { get => default; }
     public bool EnableProgression { get => default; }
 
-    public MVGamePassProgressionDataObject(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVGamePassProgressionDataObject(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void OnDataUpdate() { }
 }

@@ -26,7 +26,7 @@ public class MVPickupItemBase : MVLogicObject, IPickupStateHandler, IUpdatecontr
     public MVPickupItemBaseObject BaseObject { get; protected set; }
     public override MVWorldObjectDocumentationType DocumentationType { get => default; }
 
-    public MVPickupItemBase(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVPickupItemBase(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
     static MVPickupItemBase() { }
 
     private static ObjectPrefab GetPickupPrefabName(Dictionary<object, object> data) { return default; }

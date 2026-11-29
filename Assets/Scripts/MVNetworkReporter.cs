@@ -24,7 +24,7 @@ public class MVNetworkReporter : MVNetworkObject
         public override int GetHashCode() { return default; }
     }
 
-    public MVNetworkReporter(MVWorldObjectClient owner) { }
+    public MVNetworkReporter(MVWorldObjectClient owner) : base(default(MVWorldObjectClient)) { }
 
     public override void Update(MVNetworkGame game) { }
 }

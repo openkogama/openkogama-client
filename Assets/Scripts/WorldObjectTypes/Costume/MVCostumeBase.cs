@@ -7,7 +7,7 @@ namespace Assets.Scripts.WorldObjectTypes.Costume
 {
     public class MVCostumeBase : MVEditablePickupItemBase
     {
-        public MVCostumeBase(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+        public MVCostumeBase(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
 
         public override ValueTuple<IntVector, IntVector> GetEditPoints() { return default; }
     }

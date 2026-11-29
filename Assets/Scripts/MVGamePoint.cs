@@ -25,7 +25,7 @@ public class MVGamePoint : MVGamePointRewardLogicObject
         Invisible = 3
     }
 
-    public MVGamePoint(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVGamePoint(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     private void Create() { }
     public override void Initialize() { }

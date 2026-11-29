@@ -8,7 +8,7 @@ public class ThemeWorldObject : MVWorldObjectClient
     public string Identifier { get => default; }
     public Theme Visualization { get; private set; }
 
-    public ThemeWorldObject(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public ThemeWorldObject(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     public override void Destroy() { }

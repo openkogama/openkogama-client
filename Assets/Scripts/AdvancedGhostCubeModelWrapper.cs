@@ -8,7 +8,7 @@ public class AdvancedGhostCubeModelWrapper : EditableCubeModelWrapper
 
     public bool CubeModelIsBeingEdited { get => default; }
 
-    public AdvancedGhostCubeModelWrapper(MVCubeModelInstance cubeModelBase, Transform transformParent) { }
+    public AdvancedGhostCubeModelWrapper(MVCubeModelInstance cubeModelBase, Transform transformParent) : base(default(MVCubeModelInstance)) { }
 
     public bool OnEnterObject(EditorStateMachine e, Transform transform) { return default; }
     public override bool OnExitObject(EditorStateMachine e) { return default; }

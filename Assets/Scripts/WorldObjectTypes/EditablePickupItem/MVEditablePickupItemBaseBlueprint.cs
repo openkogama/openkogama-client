@@ -20,7 +20,7 @@ namespace Assets.Scripts.WorldObjectTypes.EditablePickupItem
         public int CubeModelPid { get => default; }
         protected virtual float CubeModelScale { get => default; }
 
-        public MVEditablePickupItemBaseBlueprint(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+        public MVEditablePickupItemBaseBlueprint(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
 
         public override void InitializeInventory() { }
         public override void Initialize() { }

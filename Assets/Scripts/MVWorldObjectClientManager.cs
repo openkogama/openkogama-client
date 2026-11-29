@@ -44,12 +44,12 @@ public abstract class MVWorldObjectClientManager : IWorldObjectManager
     private class WOCMWorldObjectClientRef<T> : WorldObjectClientRef<T>
         where T : MVWorldObjectClient
     {
-        public WOCMWorldObjectClientRef(int woId) { }
+        public WOCMWorldObjectClientRef(int woId) : base(default(int)) { }
     }
 
     private class WOCMWorldObjectClientRef : WorldObjectClientRef
     {
-        public WOCMWorldObjectClientRef(int woId) { }
+        public WOCMWorldObjectClientRef(int woId) : base(default(int)) { }
     }
 
     public MVWorldObjectClientManager() { }

@@ -15,7 +15,7 @@ public class MVTextMsg : MVLogicObject, ILogicWorldObject
     protected override bool HasVisualsInPlaymode { get => default; }
     public IInputSignalReceiver InputSignalReceiver { get; private set; }
 
-    public MVTextMsg(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVTextMsg(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override Bounds GetLocalBounds(BoundsContext boundsContext) { return default; }
     public override void Initialize() { }

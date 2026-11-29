@@ -14,6 +14,6 @@ namespace MV.WorldObject.KogamaSettings.KogamaSettingsCore.KogamaSettingTypes
         public override IKogamaSetting KogamaSetting { get => default; }
         public T NumericValue { get => default; set { } }
 
-        public KogamaSettingNumericBase(string key, T value, T min, T max, KogamaSettingsCollectionBase parent) { }
+        public KogamaSettingNumericBase(string key, T value, T min, T max, KogamaSettingsCollectionBase parent) : base(default(string), default(KogamaSettingsCollectionBase)) { }
     }
 }

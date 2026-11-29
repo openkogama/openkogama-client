@@ -104,7 +104,7 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
             public AvatarInputControllerDead() { }
         }
 
-        public DeadMode(MVAvatarLocal mvAvatar) { }
+        public DeadMode(MVAvatarLocal mvAvatar) : base(default(MVAvatarLocal), default(int)) { }
 
         public override void Activate(AvatarRuntimeState fromMode) { }
         private void HandleDeathBriefingPause(int localPlayerActorNr, int dmgDealerActorNr, PlayerKilledByType damageType) { }
@@ -120,7 +120,7 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
 
     public abstract class EditAvatarModeBase : AvatarMode
     {
-        protected EditAvatarModeBase(MVAvatarLocal mvAvatar, int modeTypes) { }
+        protected EditAvatarModeBase(MVAvatarLocal mvAvatar, int modeTypes) : base(default(MVAvatarLocal), default(int)) { }
 
         protected void SetToEditMode() { }
     }
@@ -129,7 +129,7 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
     {
         private bool haveSetTransparency;
 
-        public GhostMode(MVAvatarLocal mvAvatar) { }
+        public GhostMode(MVAvatarLocal mvAvatar) : base(default(MVAvatarLocal), default(int)) { }
 
         public override void Activate(AvatarRuntimeState fromMode) { }
         public override void DeActivate(AvatarRuntimeState toMode) { }
@@ -143,7 +143,7 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
 
     protected class LobbyMode : AvatarMode
     {
-        public LobbyMode(MVAvatarLocal mvAvatar) { }
+        public LobbyMode(MVAvatarLocal mvAvatar) : base(default(MVAvatarLocal), default(int)) { }
 
         public override void Activate(AvatarRuntimeState fromMode) { }
         public override void DeActivate(AvatarRuntimeState toMode) { }
@@ -170,7 +170,7 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
             public AvatarInputControllerDead() { }
         }
 
-        public ReviveMode(MVAvatarLocal mvAvatar) { }
+        public ReviveMode(MVAvatarLocal mvAvatar) : base(default(MVAvatarLocal), default(int)) { }
 
         public override void Activate(AvatarRuntimeState fromMode) { }
         public override void DeActivate(AvatarRuntimeState toMode) { }
@@ -182,7 +182,7 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
 
     protected class ReviveWaitMode : AvatarMode
     {
-        public ReviveWaitMode(MVAvatarLocal mvAvatar) { }
+        public ReviveWaitMode(MVAvatarLocal mvAvatar) : base(default(MVAvatarLocal), default(int)) { }
 
         public override void Activate(AvatarRuntimeState fromMode) { }
         public override void DeActivate(AvatarRuntimeState toMode) { }
@@ -206,7 +206,7 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
         private const float maxFallBelow = 200f;
         private const float interpolationDuration = 0.4f;
 
-        public TimeAttackFlagDebriefingMode(MVAvatarLocal mvAvatar) { }
+        public TimeAttackFlagDebriefingMode(MVAvatarLocal mvAvatar) : base(default(MVAvatarLocal), default(int)) { }
 
         public override void Activate(AvatarRuntimeState fromMode) { }
         public override void DeActivate(AvatarRuntimeState toMode) { }
@@ -225,7 +225,7 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
     {
         private readonly IAvatarInputController avatarInputController;
 
-        public WaitMode(MVAvatarLocal mvAvatar) { }
+        public WaitMode(MVAvatarLocal mvAvatar) : base(default(MVAvatarLocal), default(int)) { }
 
         public override void Activate(AvatarRuntimeState fromMode) { }
         public override void DeActivate(AvatarRuntimeState toMode) { }
@@ -274,7 +274,7 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
 
     private delegate void SpawnRoleDataReceiverActionDelegate(SpawnRoleDataReceiver spawnRoleDataReceiver);
 
-    public MVAvatarLocal(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVAvatarLocal(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(GameObject), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public bool IsSpawnRoleActive() { return default; }
     public bool IsPlaying() { return default; }

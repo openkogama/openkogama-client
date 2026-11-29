@@ -13,7 +13,7 @@ public class MVGameOptionDataObject : MVWorldObjectClient
     public GameBoosterSettingsManager GameBoosterSettingsManager { get => default; }
     public GameOptionSettingsManager GameOptionSettingsManager { get => default; }
 
-    public MVGameOptionDataObject(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVGameOptionDataObject(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public void UpdateSetting(KogamaSettingWrapperBase obj) { }
     public void RemoveSetting(KogamaSettingWrapperBase obj) { }

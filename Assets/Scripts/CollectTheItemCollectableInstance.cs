@@ -17,7 +17,7 @@ public class CollectTheItemCollectableInstance : MVBlueprintBase, ITriggerBoxEve
     public bool HasArrowIndicator { get => default; }
     private int CollectTheItemCollectableID { get => default; }
 
-    public CollectTheItemCollectableInstance(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public CollectTheItemCollectableInstance(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     public override void Reset() { }

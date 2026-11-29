@@ -16,7 +16,7 @@ public class MVObjectEnabler : MVLogicObject, ILogicWorldObject
     public IInputSignalReceiver InputSignalReceiver { get; private set; }
     public bool ShowingOutline { get => default; }
 
-    public MVObjectEnabler(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVObjectEnabler(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override bool ValidateObjectLinkTarget(MVWorldObjectClient wo) { return default; }
     public override void Initialize() { }

@@ -93,7 +93,7 @@ public class MVBuildModeAvatarLocal : MVBuildModeAvatar, ILocalObject, ISpawnRol
             public ESEditCubeTutorialData(int focusWoId) { }
         }
 
-        public EditMode(MVBuildModeAvatarLocal buildModeAvatar) { }
+        public EditMode(MVBuildModeAvatarLocal buildModeAvatar) : base(default(MVBuildModeAvatarLocal)) { }
 
         public override void Activate(AvatarBuildModes fromMode) { }
         private void SetCamera(CameraType cameraType) { }
@@ -142,7 +142,7 @@ public class MVBuildModeAvatarLocal : MVBuildModeAvatar, ILocalObject, ISpawnRol
 
     private delegate void SpawnRoleDataReceiverActionDelegate(SpawnRoleDataReceiver spawnRoleDataReceiver);
 
-    public MVBuildModeAvatarLocal(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) { }
+    public MVBuildModeAvatarLocal(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(GameObject), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override void Initialize() { }
     private void InitializeLaserPointerAndEditCube() { }
