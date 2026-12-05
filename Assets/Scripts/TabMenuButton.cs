@@ -12,7 +12,29 @@ public class TabMenuButton : TabMenuButtonBase
 
     public TabMenuButton() { }
 
-    public override void Initialize(int tabId, string categoryName) { }
-    public override void SetAsSelected() { }
-    public override void SetAsDeselected() { }
+    public override void Initialize(int tabId, string categoryName)
+    {
+        buttonText.text = categoryName;
+        button.onClick.AddListener(() =>
+        {
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (ITabSelected x, BaseEventData y) =>
+            {
+                x.TabSelected(tabId);
+            });
+        });
+    }
+
+    public override void SetAsSelected()
+    {
+        ColorBlock colors = button.colors;
+        colors.normalColor = colors.pressedColor;
+        button.colors = colors;
+    }
+
+    public override void SetAsDeselected()
+    {
+        ColorBlock colors = button.colors;
+        colors.normalColor = colors.disabledColor;
+        button.colors = colors;
+    }
 }

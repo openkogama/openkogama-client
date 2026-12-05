@@ -5,5 +5,8 @@ public class LookAtMainCamera : MonoBehaviour
 {
     public LookAtMainCamera() { }
 
-    protected void LateUpdate() { }
+    protected void LateUpdate()
+    {
+        transform.rotation = MVGameControllerBase.MainCameraManager.MainCamera.transform.rotation;
+    }
 }

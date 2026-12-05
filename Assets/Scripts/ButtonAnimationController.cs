@@ -17,9 +17,9 @@ public class ButtonAnimationController : MonoBehaviour, IPointerUpHandler, IPoin
     private UnityEngine.UI.Button button;
     [SerializeField]
     private ButtonType buttonType;
-    private float pressedMoveAmount;
-    private float hoverMoveAmount;
-    private float disableMoveAmount;
+    private float pressedMoveAmount = -25f;
+    private float hoverMoveAmount = 10f;
+    private float disableMoveAmount = -10f;
     private float originalValue;
     private short buttonPressedState;
     private short buttonHighlightedState;
@@ -32,13 +32,114 @@ public class ButtonAnimationController : MonoBehaviour, IPointerUpHandler, IPoin
 
     public ButtonAnimationController() { }
 
-    private void Start() { }
-    private void Update() { }
-    public void OnPointerUp(PointerEventData eventData) { }
-    public void OnPointerEnter(PointerEventData eventData) { }
-    public void OnPointerExit(PointerEventData eventData) { }
-    public void OnPointerDown(PointerEventData eventData) { }
-    private void OnDisable() { }
-    private void HandleButtonDisabled() { }
-    private void SetMoveAmount() { }
+    private void Start()
+    {
+        originalValue = transformToMove.localPosition.y;
+        HandleButtonDisabled();
+        SetMoveAmount();
+    }
+
+    private void Update()
+    {
+        if (!button.IsInteractable())
+        {
+            HandleButtonDisabled();
+        }
+    }
+
+    public void OnPointerUp(PointerEventData eventData)
+    {
+        if (eventData.button == PointerEventData.InputButton.Left && button.interactable && buttonPressedState != 0)
+        {
+            buttonPressedState--;
+            if (buttonPressedState == 0)
+            {
+                transformToMove.localPosition = new Vector3(transformToMove.localPosition.x, originalValue, transformToMove.localPosition.z);
+            }
+            if (buttonPressedState == 0 && buttonHighlightedState > 0)
+            {
+                buttonHighlightedState--;
+                OnPointerEnter(eventData);
+            }
+            HandleButtonDisabled();
+        }
+    }
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (button.interactable)
+        {
+            buttonHighlightedState++;
+            if (buttonPressedState == 0)
+            {
+                transformToMove.localPosition = new Vector3(transformToMove.localPosition.x, originalValue + hoverMoveAmount, transformToMove.localPosition.z);
+            }
+            else
+            {
+                buttonPressedState--;
+                OnPointerDown(eventData);
+            }
+            HandleButtonDisabled();
+        }
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        if (button.interactable || buttonHighlightedState != 0)
+        {
+            buttonHighlightedState--;
+            buttonPressedState = 0;
+            if (buttonHighlightedState == 0)
+            {
+                transformToMove.localPosition = new Vector3(transformToMove.localPosition.x, originalValue, transformToMove.localPosition.z);
+            }
+            HandleButtonDisabled();
+            button.OnDeselect(eventData);
+            button.enabled = false;
+            button.enabled = true;
+        }
+    }
+
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        if (eventData.button == PointerEventData.InputButton.Left && button.interactable)
+        {
+            buttonPressedState++;
+            transformToMove.localPosition = new Vector3(transformToMove.localPosition.x, originalValue + pressedMoveAmount, transformToMove.localPosition.z);
+            HandleButtonDisabled();
+        }
+    }
+
+    private void OnDisable()
+    {
+        buttonPressedState = 0;
+        buttonHighlightedState = 0;
+        transformToMove.localPosition = new Vector3(transformToMove.localPosition.x, originalValue, transformToMove.localPosition.z);
+        HandleButtonDisabled();
+    }
+
+    private void HandleButtonDisabled()
+    {
+        if (!button.interactable)
+        {
+            transformToMove.localPosition = new Vector3(transformToMove.localPosition.x, originalValue + disableMoveAmount, transformToMove.localPosition.z);
+        }
+    }
+
+    private void SetMoveAmount()
+    {
+        switch (buttonType)
+        {
+        case ButtonType.Square:
+            pressedMoveAmount = -15f;
+            hoverMoveAmount = 0f;
+            disableMoveAmount = -10f;
+            break;
+        case ButtonType.Small:
+            pressedMoveAmount = -3f;
+            hoverMoveAmount = 0f;
+            disableMoveAmount = -1f;
+            break;
+        }
+    }
 }

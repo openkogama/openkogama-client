@@ -6,6 +6,13 @@ public class SentryTowerIcePackage : InteractionPackage
 {
     public SentryTowerIcePackage() { }
 
-    public static InteractionData Create(Vector3 impulse) { return default; }
-    public override void ParseAndHandlePackage(MVWorldObjectClient worldObjectClient, MVPlayer shooter, InteractionData interactionStruct) { }
+    public static InteractionData Create(Vector3 impulse)
+    {
+        return new InteractionData(InteractionPackageType.SentryTowerIce, impulse);
+    }
+
+    public override void ParseAndHandlePackage(MVWorldObjectClient worldObjectClient, MVPlayer shooter, InteractionData interactionStruct)
+    {
+        HandlePackage(worldObjectClient, interactionStruct.Impulse, AvatarModifierPackageType.Frozen);
+    }
 }

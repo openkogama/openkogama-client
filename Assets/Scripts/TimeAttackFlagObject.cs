@@ -11,11 +11,13 @@ public class TimeAttackFlagObject : ObjectPrefab
     private TintObject tintObject;
     public GameObject useInteractionRotator;
 
-    public GameObject VisualObject { get => default; }
-    public TriggerBoxEvents TriggerBoxEvents { get => default; }
-    public TintObject TintObject { get => default; }
+    public GameObject VisualObject => visualObject;
+    public TriggerBoxEvents TriggerBoxEvents => triggerBoxEvents;
+    public TintObject TintObject => tintObject;
 
     public TimeAttackFlagObject() { }
 
-    protected override void OnValidate() { }
+    protected override void OnValidate()
+    {
+    }
 }

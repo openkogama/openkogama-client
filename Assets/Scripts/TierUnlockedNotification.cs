@@ -12,9 +12,13 @@ public class TierUnlockedNotification : Notification
     [SerializeField]
     private TertiaryNotificationUI tertiaryNotificationUI;
 
-    protected override NotificationLifetime Lifetime { get => default; }
+    protected override NotificationLifetime Lifetime => NotificationLifetime.Low;
 
     public TierUnlockedNotification() { }
 
-    public override void Initialize(Dictionary<object, object> data) { }
+    public override void Initialize(Dictionary<object, object> data)
+    {
+        base.Initialize(data);
+        tierUnlockedText.text = " YOU HAVE UNLOCKED TIER " + data[(byte)4].ToString() + "!";
+    }
 }

@@ -10,5 +10,8 @@ public class ChatConsoleModeDef : MonoBehaviour
 
     public ChatConsoleModeDef() { }
 
-    public void Set(ref RectTransform targetRectTransform) { }
+    public void Set(ref RectTransform targetRectTransform)
+    {
+        targetRectTransform.position = rectTransform.position;
+    }
 }

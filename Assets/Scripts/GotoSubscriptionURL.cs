@@ -5,5 +5,8 @@ public class GotoSubscriptionURL : MonoBehaviour
 {
     public GotoSubscriptionURL() { }
 
-    public void OnGotoSubscription() { }
+    public void OnGotoSubscription()
+    {
+        BrowserCommGotoRequests.GotoEliteUpgrade(newTab: true);
+    }
 }

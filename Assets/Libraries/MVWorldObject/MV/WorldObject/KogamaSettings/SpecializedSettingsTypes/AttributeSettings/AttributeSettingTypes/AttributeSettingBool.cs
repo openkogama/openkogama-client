@@ -10,12 +10,35 @@ namespace MV.WorldObject.KogamaSettings.SpecializedSettingsTypes.AttributeSettin
     {
         public readonly int AttributePointsValue;
 
-        public int AttributeValue { get => default; }
+        public int AttributeValue
+    {
+        get
+        {
+            if (ValueBool)
+            {
+                return AttributePointsValue;
+            }
+            return 0;
+        }
+    }
+
         public AttributeSettingsExclusivityFlag ExclusivityFlag { get; private set; }
 
-        private AttributeSettingBool(string key, bool value, int attributePointsValue, KogamaSettingsCollectionBase kogamaSettingsCollection) : base(default(string), default(bool), default(KogamaSettingsCollectionBase)) { }
-        public AttributeSettingBool(string key, bool value, int attributePointsValue, AttributeSettingsExclusivityFlag attributeSettingsExclusivityFlag, KogamaSettingsCollectionBase kogamaSettingsCollection) : base(default(string), default(bool), default(KogamaSettingsCollectionBase)) { }
+        private AttributeSettingBool(string key, bool value, int attributePointsValue, KogamaSettingsCollectionBase kogamaSettingsCollection)
+        : base(key, value, kogamaSettingsCollection)
+    {
+        AttributePointsValue = attributePointsValue;
+    }
 
-        public override string ToString() { return default; }
+        public AttributeSettingBool(string key, bool value, int attributePointsValue, AttributeSettingsExclusivityFlag attributeSettingsExclusivityFlag, KogamaSettingsCollectionBase kogamaSettingsCollection)
+        : this(key, value, attributePointsValue, kogamaSettingsCollection)
+    {
+        ExclusivityFlag = attributeSettingsExclusivityFlag;
+    }
+
+        public override string ToString()
+    {
+        return $"AttributeValue {AttributeValue}. AttributePointsValue {AttributePointsValue}. ExclusivityFlag {ExclusivityFlag}. {KogamaSettingBool}";
+    }
     }
 }

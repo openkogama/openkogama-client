@@ -11,7 +11,24 @@ public class OwnerToolController : MonoBehaviour
 
     public OwnerToolController() { }
 
-    public void Initialize(string playerNameString) { }
-    public void OnKickClicked() { }
+    public void Initialize(string playerNameString)
+    {
+        playerName.text = playerNameString;
+        text.text = playerNameString + " " + TM._("will be kicked and unable to rejoin.");
+    }
+
+    public void OnKickClicked()
+    {
+        MVPlayer player = GetPlayer(playerName.text);
+        if (player != null)
+        {
+            OwnerOps.RevokeEditRightsAndKick(this, player);
+        }
+        else
+        {
+            Debug.LogWarning("Player is not present in session.");
+        }
+    }
+
     private static MVPlayer GetPlayer(string userName) { return default; }
 }

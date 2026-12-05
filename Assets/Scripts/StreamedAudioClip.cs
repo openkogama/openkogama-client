@@ -12,6 +12,13 @@ public class StreamedAudioClip : StreamingAsset<AudioClip, AudioClip>
 
     public StreamedAudioClip() { }
 
-    public void Initialize(IReceiver receiver) { }
-    protected override void OnAssetSet() { }
+    public void Initialize(IReceiver receiver)
+    {
+        this.receiver = receiver;
+    }
+
+    protected override void OnAssetSet()
+    {
+        receiver.OnAudioReceived(Asset);
+    }
 }

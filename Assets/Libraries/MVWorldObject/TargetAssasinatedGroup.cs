@@ -5,7 +5,10 @@ using System.Runtime.Versioning;
 
 public class TargetAssasinatedGroup : WinningConditionOr
 {
-    public override bool IsSingleton { get => default; }
+    public override bool IsSingleton => true;
 
-    public TargetAssasinatedGroup(WinningCondition parent, int id, GameStatCounterManager gameCounterManager) : base(default(WinningCondition), default(int), default(GameStatCounterManager), default(bool), default(GameStatCounterType), default(WinningConditionPresentStyle)) { }
+    public TargetAssasinatedGroup(WinningCondition parent, int id, GameStatCounterManager gameCounterManager)
+        : base(parent, id, gameCounterManager, isBriefingNode: true, GameStatCounterType.Kill, WinningConditionPresentStyle.OneWinner)
+    {
+    }
 }

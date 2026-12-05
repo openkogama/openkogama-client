@@ -9,5 +9,14 @@ public class GizmoButton : MonoBehaviour, IPointerDownHandler
 
     public GizmoButton() { }
 
-    public void OnPointerDown(PointerEventData eventData) { }
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        if (eventData.button == PointerEventData.InputButton.Left)
+        {
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IGizmoHandler handler, BaseEventData data) =>
+            {
+                handler.Handle(gizmoAction);
+            });
+        }
+    }
 }

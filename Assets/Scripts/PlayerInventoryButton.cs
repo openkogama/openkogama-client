@@ -6,5 +6,11 @@ public class PlayerInventoryButton : MonoBehaviour
 {
     public PlayerInventoryButton() { }
 
-    public void OnClick() { }
+    public void OnClick()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IPlayerInventory x, BaseEventData y) =>
+        {
+            x.Activate(UIPushOption.Blocking);
+        });
+    }
 }

@@ -1,7 +1,8 @@
 using System;
+using MV.Common;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.EventSystems;
+using UnityEngine.Events;
 
 public class DesktopPlayModeController : ModeControllerBase, IPlayModeUI, IActivateUIElement, ILeaveEditPlayModeHandler, ICanvasController, IAccessoryPopupHandler
 {
@@ -49,35 +50,174 @@ public class DesktopPlayModeController : ModeControllerBase, IPlayModeUI, IActiv
     private InGameMenu inGameMenu;
     private GameObject playModeState;
 
-    public ILockCursorManager LockCursorManager { get => default; }
-    public GameObject InGameUIRoot { get => default; }
+    public ILockCursorManager LockCursorManager => lockCursorManager;
+    public GameObject InGameUIRoot => inGameController.gameObject;
 
     public DesktopPlayModeController() { }
 
-    private void Awake() { }
-    private void Start() { }
-    private void Update() { }
-    protected void OnDestroy() { }
+    private void Awake()
+    {
+        uiStack.Push(stackBottom, UIPushOption.None, null, UIGroupFlags.StackBottom);
+        CreateGUI();
+        lockCursorManager = gameObject.AddComponent<LockCursorManager3DMode>();
+        MVGameControllerDesktop.RegisterPlayModeController(this);
+        if (MVGameControllerBase.Game.LocalPlayer.IsReady)
+        {
+            SetUIReady();
+        }
+        else
+        {
+            MVGameControllerBase.OnFirstFrameUpdateActorReady = (Action)Delegate.Combine(MVGameControllerBase.OnFirstFrameUpdateActorReady, new Action(SetUIReady));
+        }
+    }
+
+    private void Start()
+    {
+        RegisterHotkeys();
+    }
+
+    private void Update()
+    {
+        HandleFpsShortcut();
+        HandleInput();
+    }
+
+    protected void OnDestroy()
+    {
+        MVGameControllerDesktop.UnregisterPlayModeController();
+    }
+
     private void OnStackChanged() { }
     private void HandleInput() { }
-    private void RegisterHotkeys() { }
-    private void Respawn() { }
+
+    private void RegisterHotkeys()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IShortcutKeyRegister x, BaseEventData y) =>
+        {
+            x.RegisterShortcutKey(KogamaControls.Respawn, KeyState.Down, Respawn);
+        });
+    }
+
+    private void Respawn()
+    {
+        MVGameControllerBase.GameEventManager.AvatarCommandsPlayMode.KillSelf();
+    }
+
     public override void Initialize() { }
     private void ActivateAdminButton(bool active) { }
-    private void HideUI() { }
-    private void ToggleLogicVisibility() { }
-    private void CreateGUI() { }
-    private void OnShowTimeAttackFlagDebriefing(int captureTime) { }
-    private void OnShowTimeAttackFlagCountDown() { }
-    private void OnHideTimeAttackFlagCountDown() { }
-    private void OnRoundEnd(IWinningCondition winningCondition) { }
-    private void LeavePlayMode() { }
+
+    private void HideUI()
+    {
+        gameObject.SetActive(value: false);
+    }
+
+    private void ToggleLogicVisibility()
+    {
+        MVGameControllerBase.MainCameraManager.IsLogicRendered = !MVGameControllerBase.MainCameraManager.IsLogicRendered;
+    }
+
+    private void CreateGUI()
+    {
+        chatController = UnityEngine.Object.Instantiate(chatController);
+        chatController.transform.SetParent(stackBottom.transform, worldPositionStays: false);
+        chatController.SubscribeToMessages();
+        playModeState = UnityEngine.Object.Instantiate(fullscreenPlayModeStateTransform);
+        uiStack.Push(playModeState, UIPushOption.None, null, UIGroupFlags.MainUI);
+        inGameController = UnityEngine.Object.Instantiate(inGameController);
+        inGameController.Initialize();
+        inGameController.transform.SetParent(playModeState.transform, worldPositionStays: false);
+        playerListButton = UnityEngine.Object.Instantiate(playerListButton);
+        playerListButton.transform.SetParent(playModeState.transform, worldPositionStays: false);
+        notificationsManager = UnityEngine.Object.Instantiate(notificationsManager);
+        notificationsManager.transform.SetParent(stackBottom.transform, worldPositionStays: false);
+    }
+
+    private void OnShowTimeAttackFlagDebriefing(int captureTime)
+    {
+        timeAttackFlagDebriefing.gameObject.SetActive(value: true);
+        timeAttackFlagDebriefing.Initialize(captureTime);
+        lobbyStateRect.gameObject.SetActive(value: false);
+        inGameMenu.gameObject.SetActive(value: false);
+        playerListButton.gameObject.SetActive(value: false);
+    }
+
+    private void OnShowTimeAttackFlagCountDown()
+    {
+        timeAttackFlagDebriefing.InitializeCountDown();
+        timeAttackFlagDebriefing.gameObject.SetActive(value: true);
+        lobbyStateRect.gameObject.SetActive(value: false);
+        inGameMenu.gameObject.SetActive(value: false);
+        playerListButton.gameObject.SetActive(value: false);
+    }
+
+    private void OnHideTimeAttackFlagCountDown()
+    {
+        timeAttackFlagDebriefing.gameObject.SetActive(value: false);
+        playerListButton.gameObject.SetActive(value: true);
+    }
+
+    private void OnRoundEnd(IWinningCondition winningCondition)
+    {
+        if (timeAttackFlagDebriefing.isActiveAndEnabled)
+        {
+            timeAttackFlagDebriefing.OnRoundEnd();
+            timeAttackFlagDebriefing.gameObject.SetActive(value: false);
+            lobbyStateRect.gameObject.SetActive(value: true);
+            inGameMenu.gameObject.SetActive(value: true);
+        }
+    }
+
+    private void LeavePlayMode()
+    {
+        timeAttackFlagDebriefing.OnLeavePlayMode();
+    }
+
     public override void ShowEUseIcon(ShowUseOption option, int woID = 0) { }
     public override void HideEUseIcon() { }
     public override IGUICrossHair GetCrossHair() { return default; }
-    public void Activate(ActivateUIElement element) { }
-    public void LeaveEditPlayMode() { }
-    public void SetPixelPerfect(bool pixelPerfect) { }
-    public void SetUIReady() { }
-    public void OpenInventoryAtItem(UIPushOption pushOption, AccessoryDataClient displayShopItems) { }
+
+    public void Activate(ActivateUIElement element)
+    {
+        switch (element)
+        {
+        case ActivateUIElement.AvatarAccessoryShop:
+            accessoryShopController.Activate(UIPushOption.HideAll);
+            break;
+        case ActivateUIElement.AvatarAccessoryShopBundles:
+            accessoryShopController.Activate(UIPushOption.HideAll, AccessoryCategoryClient.Bundles);
+            break;
+        case ActivateUIElement.BoosterMenu:
+        {
+            BoostMenuController boostMenuController = UnityEngine.Object.Instantiate(boosterMenu);
+            boostMenuController.Initialize();
+            uiStack.Push(boostMenuController.gameObject, UIPushOption.InvisibleBlocker, null, UIGroupFlags.GameObjectUI);
+            break;
+        }
+        }
+    }
+
+    public void LeaveEditPlayMode()
+    {
+        LeavePlayMode();
+        if (OnLeaveEditPlayMode != null)
+        {
+            OnLeaveEditPlayMode();
+        }
+    }
+
+    public void SetPixelPerfect(bool pixelPerfect)
+    {
+        canvas.pixelPerfect = pixelPerfect;
+    }
+
+    public void SetUIReady()
+    {
+        uiStack.SetStackReady();
+        MVGameControllerBase.OnFirstFrameUpdateActorReady = (Action)Delegate.Remove(MVGameControllerBase.OnFirstFrameUpdateActorReady, new Action(SetUIReady));
+    }
+
+    public void OpenInventoryAtItem(UIPushOption pushOption, AccessoryDataClient displayShopItems)
+    {
+        accessoryShopController.OpenInventoryAtItem(pushOption, displayShopItems);
+    }
 }

@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class VehicleSeatBase : MonoBehaviour
 {
-    private int seatID;
+    private int seatID = -1;
     private MVAvatar owner;
     private MVCameraBase seatCamera;
     [SerializeField]
@@ -18,17 +18,83 @@ public class VehicleSeatBase : MonoBehaviour
     private ControlType joystickType;
 
     public bool IsOccupied { get; set; }
-    public MVAvatar Owner { get => default; }
-    public MVCameraBase Camera { get => default; }
-    public int SeatID { get => default; set { } }
+    public MVAvatar Owner => owner;
+    public MVCameraBase Camera => seatCamera;
+
+    public int SeatID
+    {
+        get
+        {
+            return seatID;
+        }
+        set
+        {
+            if (seatID == -1)
+            {
+                seatID = value;
+            }
+            else
+            {
+                Debug.LogError("Trying to re-set seatID");
+            }
+        }
+    }
 
     public VehicleSeatBase() { }
 
-    private void Awake() { }
-    public void SetCamera() { }
-    public virtual void RemoveCamera() { }
-    public virtual void Attach(MVAvatar avatar) { }
-    public virtual void Detach(MVAvatar avatar) { }
+    private void Awake()
+    {
+        seatCamera = DesktopCamera;
+    }
+
+    public void SetCamera()
+    {
+        if (seatCamera == null)
+        {
+            Debug.LogWarning("Camera is null");
+            return;
+        }
+        ((IVehicleCamera)seatCamera).Initialize((MVAvatarLocal)Owner);
+        ((AvatarLocal)Owner.Avatar).CameraController.PushCamera(seatCamera);
+    }
+
+    public virtual void RemoveCamera()
+    {
+        if (seatCamera == null)
+        {
+            Debug.LogWarning("Camera is null");
+        }
+        else
+        {
+            ((AvatarLocal)Owner.Avatar).CameraController.RemoveCamera(seatCamera);
+        }
+    }
+
+    public virtual void Attach(MVAvatar avatar)
+    {
+        if (UnequipVehicleUser)
+        {
+            MVEquipable component = avatar.GameObject.GetComponent<MVEquipable>();
+            if (component != null)
+            {
+                component.Holster();
+            }
+        }
+        owner = avatar;
+    }
+
+    public virtual void Detach(MVAvatar avatar)
+    {
+        if (UnequipVehicleUser)
+        {
+            MVEquipable component = avatar.GameObject.GetComponent<MVEquipable>();
+            if (component != null)
+            {
+                component.Unholster();
+            }
+        }
+    }
+
     public void PushJoystick() { }
     public void PopJoystick() { }
 }

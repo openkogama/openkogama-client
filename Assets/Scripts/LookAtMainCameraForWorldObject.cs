@@ -7,6 +7,13 @@ public class LookAtMainCameraForWorldObject : MonoBehaviour
 
     public LookAtMainCameraForWorldObject() { }
 
-    private void Start() { }
-    private void LateUpdate() { }
+    private void Start()
+    {
+        mainCamera = Camera.main;
+    }
+
+    private void LateUpdate()
+    {
+        transform.up = -mainCamera.transform.forward;
+    }
 }

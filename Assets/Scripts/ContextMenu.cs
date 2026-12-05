@@ -1,7 +1,8 @@
 using System;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.EventSystems;
+using UnityEngine.Events;
+using Object = UnityEngine.Object;
 
 public class ContextMenu : MonoBehaviour
 {
@@ -18,14 +19,67 @@ public class ContextMenu : MonoBehaviour
 
     public ContextMenu() { }
 
-    public void Initialize(int woID, Vector3 worldPosition) { }
-    public void InitializeLink(int linkID, Vector3 worldPosition) { }
-    private void PopWoDestroyed(object obj, WorldObjectDestroyedEventArgs args) { }
-    public void Pop() { }
-    public void AddButton(string buttonText, UnityAction onClickCallback) { }
+    public void Initialize(int woID, Vector3 worldPosition)
+    {
+        this.woID = woID;
+        MVGameControllerBase.WOCM.SubscribeWODestroyedEvent(woID, PopWoDestroyed);
+        this.worldPosition = worldPosition;
+        SetToScreenPoint();
+    }
+
+    public void InitializeLink(int linkID, Vector3 worldPosition)
+    {
+        linkMenu = true;
+        this.worldPosition = worldPosition;
+        SetToScreenPoint();
+    }
+
+    private void PopWoDestroyed(object obj, WorldObjectDestroyedEventArgs args)
+    {
+        Pop();
+    }
+
+    private void Pop()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack handler, BaseEventData data) =>
+        {
+            handler.PopGroups(UIGroupFlags.GameObjectUI);
+        });
+    }
+
+    public void AddButton(string buttonText, UnityAction onClickCallback)
+    {
+        ContextMenuButton contextMenuButton = Object.Instantiate(contextMenuButtonPrefab);
+        contextMenuButton.Initialize(buttonText, onClickCallback);
+        contextMenuButton.transform.SetParent(transform, worldPositionStays: false);
+    }
+
     public void AddLockedButton(string buttonText) { }
-    private void Update() { }
-    private void SetToScreenPoint() { }
-    private void LateUpdate() { }
-    private void OnDestroy() { }
+
+    private void Update()
+    {
+        SetToScreenPoint();
+    }
+
+    private void SetToScreenPoint()
+    {
+        Vector3 position = MVGameControllerBase.MainCameraManager.MainCamera.WorldToScreenPoint(worldPosition);
+        rectTransform.transform.position = position;
+    }
+
+    private void LateUpdate()
+    {
+        if (MVInputWrapper.GetBooleanControlUp(KogamaControls.PointerSelect) && !EventSystem.current.IsPointerOverGameObject())
+        {
+            Pop();
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (!linkMenu)
+        {
+            MVGameControllerBase.WOCM.UnsubscribeWODestroyedEvent(woID, PopWoDestroyed);
+        }
+    }
 }

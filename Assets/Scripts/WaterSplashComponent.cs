@@ -1,4 +1,5 @@
 using System;
+using MV.Common;
 using UnityEngine;
 
 public class WaterSplashComponent : MonoBehaviour
@@ -10,7 +11,29 @@ public class WaterSplashComponent : MonoBehaviour
 
     public WaterSplashComponent() { }
 
-    public virtual void Initialize(IMovable obj) { }
-    protected virtual void Start() { }
-    protected virtual void Update() { }
+    public virtual void Initialize(IMovable obj)
+    {
+        movingObject = obj;
+        bounds = obj.Bounds;
+        offset = bounds.center - obj.Position;
+        enabled = true;
+    }
+
+    protected virtual void Start()
+    {
+        if (MVGameControllerBase.GameMode == MVGameMode.Edit || MVGameControllerBase.WaterPlaneManager.IsActive)
+        {
+            waterObjectID = MVGameControllerBase.WaterPlaneManager.Splash.NewObjectID;
+        }
+        enabled = false;
+    }
+
+    protected virtual void Update()
+    {
+        if (MVGameControllerBase.WaterPlaneManager.IsActive)
+        {
+            bounds.center = movingObject.Position + offset;
+            MVGameControllerBase.WaterPlaneManager.Splash.WaterSplash(bounds, movingObject.Velocity, waterObjectID);
+        }
+    }
 }

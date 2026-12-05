@@ -14,8 +14,27 @@ public class AvatarSelectionSlot : MonoBehaviour
 
     public AvatarSelectionSlot() { }
 
-    private void Awake() { }
-    public void BuildAvatarSelectionSlot(int index, Texture2D texture) { }
-    public void SlotClicked() { }
-    public void ToggleActive(bool active) { }
+    private void Awake()
+    {
+        selectionOutline.gameObject.SetActive(value: false);
+    }
+
+    public void BuildAvatarSelectionSlot(int index, Texture2D texture)
+    {
+        BodyIndex = index;
+        image.texture = texture;
+    }
+
+    public void SlotClicked()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IAvatarSlotClicked x, BaseEventData y) =>
+        {
+            x.AvatarSlotClicked(BodyIndex);
+        });
+    }
+
+    public void ToggleActive(bool active)
+    {
+        selectionOutline.gameObject.SetActive(active);
+    }
 }

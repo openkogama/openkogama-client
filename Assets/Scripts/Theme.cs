@@ -9,26 +9,75 @@ public abstract class Theme : MonoBehaviour
     private bool overrideSkyboxManager;
     [SerializeField]
     private RectTransform themeButtonImagePrefab;
-    private List<ThemeComponent> components;
+    private List<ThemeComponent> components = new List<ThemeComponent>();
 
-    public bool OverrideSkyboxManager { get => default; }
-    public RectTransform ThemeButtonImagePrefab { get => default; }
+    public bool OverrideSkyboxManager => overrideSkyboxManager;
+    public RectTransform ThemeButtonImagePrefab => themeButtonImagePrefab;
     public abstract string Identifier { get; }
     public abstract string DisplayName { get; }
     public abstract string Description { get; }
     public SettingsWrapper Settings { get; private set; }
-    public virtual List<RectTransform> Controllers { get => default; }
+    public virtual List<RectTransform> Controllers => new List<RectTransform>(0);
 
     protected Theme() { }
 
     protected abstract void InitializeComponents();
     protected abstract void InitializeAttributes();
-    public void InitializeForPreview() { }
-    public void Initialize(int woid) { }
-    private void Initialize() { }
-    public void Activate() { }
-    public void Deactivate() { }
-    public void Add(ThemeComponent component) { }
-    public void Purchase(int id) { }
-    public virtual void ThemeReset() { }
+
+    public void InitializeForPreview()
+    {
+        Settings = new SettingsPreview();
+        Initialize();
+    }
+
+    public void Initialize(int woid)
+    {
+        Settings = new SettingsSerialized(woid);
+        Initialize();
+    }
+
+    private void Initialize()
+    {
+        InitializeAttributes();
+        Settings.Initialize();
+        InitializeComponents();
+    }
+
+    public void Activate()
+    {
+        if (overrideSkyboxManager)
+        {
+            MVGameControllerBase.SkyboxManager.Disable();
+        }
+        foreach (ThemeComponent component in components)
+        {
+            component.Activate();
+        }
+    }
+
+    public void Deactivate()
+    {
+        if (overrideSkyboxManager)
+        {
+            MVGameControllerBase.SkyboxManager.Enable();
+        }
+        foreach (ThemeComponent component in components)
+        {
+            component.Deactivate();
+        }
+    }
+
+    public void Add(ThemeComponent component)
+    {
+        components.Add(component);
+    }
+
+    public void Purchase(int id)
+    {
+        MVGameControllerBase.OperationRequests.PurchaseSwitchTheme(id, Settings.Data);
+    }
+
+    public virtual void ThemeReset()
+    {
+    }
 }

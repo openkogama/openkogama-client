@@ -6,8 +6,8 @@ public class SkinnedMeshOptimizer : MonoBehaviour
 {
     [SerializeField]
     private List<MeshData> meshData;
-    private SkinnedMeshOptimizeManager.SkinnedMeshOptimizationData optimizationData;
-    private bool isEnabled;
+    private SkinnedMeshOptimizeManager.SkinnedMeshOptimizationData optimizationData = default;
+    private bool isEnabled = true;
 
     [Serializable]
     private struct MeshData
@@ -18,8 +18,42 @@ public class SkinnedMeshOptimizer : MonoBehaviour
 
     public SkinnedMeshOptimizer() { }
 
-    public void TurnOffMesh() { }
-    public void DisableOptimizer() { }
-    private void Start() { }
-    private void OnDestroy() { }
+    public void TurnOffMesh()
+    {
+        for (int i = 0; i < meshData.Count; i++)
+        {
+            meshData[i].mesh.enabled = false;
+        }
+    }
+
+    public void DisableOptimizer()
+    {
+        isEnabled = false;
+        MVGameControllerBase.SkinnedMeshOptimizeManager.RemoveoptimizationData(optimizationData);
+    }
+
+    private void Start()
+    {
+        List<SkinnedMeshRenderer> list = new List<SkinnedMeshRenderer>();
+        List<MeshRenderer> list2 = new List<MeshRenderer>();
+        for (int i = 0; i < meshData.Count; i++)
+        {
+            list.Add(meshData[i].skinnedMesh);
+            list2.Add(meshData[i].mesh);
+        }
+        optimizationData.skinnedMesh = list;
+        optimizationData.mesh = list2;
+        if (isEnabled)
+        {
+            MVGameControllerBase.SkinnedMeshOptimizeManager.AddOptimizationData(optimizationData);
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (MVGameControllerBase.IsAlive && MVGameControllerBase.Game != null && isEnabled)
+        {
+            MVGameControllerBase.SkinnedMeshOptimizeManager.RemoveoptimizationData(optimizationData);
+        }
+    }
 }

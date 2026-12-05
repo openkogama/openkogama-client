@@ -9,7 +9,14 @@ public class TranslateData
     public Vector3 prevGridifiedPosition;
     public Vector3 localDirCamToObject;
 
-    public MVWorldObjectClient Wo { get => default; }
+    public MVWorldObjectClient Wo => worldObjectClientRef.WorldObjectClient;
 
-    public TranslateData(MVWorldObjectClient wo, float gridSize) { }
+    public TranslateData(MVWorldObjectClient wo, float gridSize)
+    {
+        worldObjectClientRef = MVGameControllerBase.WOCM.GetWorldObjectClientRef(wo.Id);
+        ungridifiedPosition = wo.WorldPosition;
+        gridifiedPosition = wo.GetClosestGridPoint(gridSize, ungridifiedPosition);
+        localDirCamToObject = Vector3.zero;
+        prevGridifiedPosition = gridifiedPosition;
+    }
 }

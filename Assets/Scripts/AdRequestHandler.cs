@@ -1,4 +1,6 @@
 using System;
+using Newtonsoft.Json;
+using UnityEngine;
 using UnityEngine.Scripting;
 
 public static class AdRequestHandler
@@ -24,12 +26,91 @@ public static class AdRequestHandler
         public ShouldReward() { }
     }
 
-    public static void GetHealthAdAvailable(Action<bool> OnAdAvailable) { }
-    private static void HealthAdAvailable(bool success, string availableJsonString) { }
-    public static void ShowHealthVideoAd(Action<bool> OnAdShown) { }
-    private static void ShowHealthVideoAdCallback(bool success, string showVideoJsonString) { }
-    public static void GetGoldAdAvailable(Action<bool> OnAdAvailable) { }
-    private static void GoldAdAvailable(bool success, string availableJsonString) { }
-    public static void ShowGoldVideoAd(Action<bool> OnAdShown) { }
-    private static void ShowGoldVideoAdCallback(bool success, string showVideoJsonString) { }
+    public static void GetHealthAdAvailable(Action<bool> OnAdAvailable)
+    {
+        OnHealthAdAvailableCallback = OnAdAvailable;
+        BrowserComm.ToJavaScript.ExternalCall("requestVideoAd", HealthAdAvailable);
+    }
+
+    private static void HealthAdAvailable(bool success, string availableJsonString)
+    {
+        if (!success)
+        {
+            Debug.Log("Ad not available");
+            return;
+        }
+        Available available = JsonConvert.DeserializeObject<Available>(availableJsonString);
+        OnHealthAdAvailableCallback(available.available);
+        OnHealthAdAvailableCallback = null;
+    }
+
+    public static void ShowHealthVideoAd(Action<bool> OnAdShown)
+    {
+        OnHealthAdShownCallback = OnAdShown;
+        BrowserComm.ToJavaScript.ExternalCall("showVideoAd", ShowHealthVideoAdCallback);
+    }
+
+    private static void ShowHealthVideoAdCallback(bool success, string showVideoJsonString)
+    {
+        if (!success)
+        {
+            Debug.Log("Ad not shown");
+            return;
+        }
+        ShouldReward shouldReward = JsonConvert.DeserializeObject<ShouldReward>(showVideoJsonString);
+        if (!shouldReward.shouldReward)
+        {
+            Debug.Log("User did not finish watching ad");
+        }
+        else
+        {
+            OnHealthAdShownCallback(shouldReward.shouldReward);
+        }
+    }
+
+    public static void GetGoldAdAvailable(Action<bool> OnAdAvailable)
+    {
+        OnGoldAdAvailableCallback = OnAdAvailable;
+        BrowserComm.ToJavaScript.ExternalCall("requestGoldVideoAd", GoldAdAvailable);
+    }
+
+    private static void GoldAdAvailable(bool success, string availableJsonString)
+    {
+        if (!success)
+        {
+            Debug.Log("Ad not available");
+            return;
+        }
+        Available available = JsonConvert.DeserializeObject<Available>(availableJsonString);
+        if (OnGoldAdAvailableCallback != null)
+        {
+            OnGoldAdAvailableCallback(available.available);
+            OnGoldAdAvailableCallback = null;
+        }
+    }
+
+    public static void ShowGoldVideoAd(Action<bool> OnAdShown)
+    {
+        OnGoldAdShownCallback = OnAdShown;
+        BrowserComm.ToJavaScript.ExternalCall("showGoldVideoAd", ShowGoldVideoAdCallback);
+    }
+
+    private static void ShowGoldVideoAdCallback(bool success, string showVideoJsonString)
+    {
+        if (!success)
+        {
+            Debug.Log("Ad not shown");
+            return;
+        }
+        ShouldReward shouldReward = JsonConvert.DeserializeObject<ShouldReward>(showVideoJsonString);
+        if (!shouldReward.shouldReward)
+        {
+            Debug.Log("User did not finish watching ad");
+        }
+        else if (OnGoldAdShownCallback != null)
+        {
+            OnGoldAdShownCallback(shouldReward.shouldReward);
+            OnGoldAdShownCallback = null;
+        }
+    }
 }

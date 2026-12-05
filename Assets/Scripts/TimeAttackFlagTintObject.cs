@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 public class TimeAttackFlagTintObject : TintObject
 {
@@ -10,7 +11,19 @@ public class TimeAttackFlagTintObject : TintObject
 
     public TimeAttackFlagTintObject() { }
 
-    private void Awake() { }
-    private void OnDestroy() { }
-    public override void Tint(Color c) { }
+    private void Awake()
+    {
+        meshRenderer.materials = new Material[1] { materialToTint };
+        materialToTint = meshRenderer.materials[0];
+    }
+
+    private void OnDestroy()
+    {
+        Object.Destroy(materialToTint);
+    }
+
+    public override void Tint(Color c)
+    {
+        materialToTint.color = c;
+    }
 }

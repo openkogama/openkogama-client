@@ -6,5 +6,12 @@ public class ToggleSnapToGrid : ToggleHandler
 {
     public ToggleSnapToGrid() { }
 
-    public override void ExecuteToggleState(bool toggleState, UnityAction<bool> toggleCallback) { }
+    public override void ExecuteToggleState(bool toggleState, UnityAction<bool> toggleCallback)
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IGridSnapHandler handler, BaseEventData data) =>
+        {
+            handler.Set(toggleState);
+        });
+        toggleCallback(toggleState);
+    }
 }

@@ -10,7 +10,14 @@ namespace AntiHack
 
         public TextureIntegrityChecker() { }
 
-        public void Initialize() { }
-        public bool VerifyTextureIntegrity() { return default; }
+        public void Initialize()
+    {
+        materialPlaneRenderer.Initialize();
+    }
+
+        public bool VerifyTextureIntegrity()
+    {
+        return materialPlaneRenderer.VerifyTextureIntegrity();
+    }
     }
 }

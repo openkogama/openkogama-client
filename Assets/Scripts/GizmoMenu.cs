@@ -29,17 +29,103 @@ public class GizmoMenu : MonoBehaviour
     public GizmoMenu() { }
 
     public void Initialize(int id, Vector3 wp, EditorStateMachine esm) { }
-    private void Update() { }
+
+    private void Update()
+    {
+        SetToScreenPoint();
+        HandleCloningHotkey();
+    }
+
     private void Setup() { }
-    private void SetToScreenPoint() { }
-    private void HandleCloningHotkey() { }
-    public void Pop() { }
-    private void OnDestroy() { }
-    private void PopWoDestroyed(object obj, WorldObjectDestroyedEventArgs args) { }
-    private void Clone() { }
-    private void CloneRoot() { }
-    private bool CanClone() { return default; }
-    private bool CanCloneRoot() { return default; }
+
+    private void SetToScreenPoint()
+    {
+        Vector3 position = MVGameControllerBase.MainCameraManager.MainCamera.WorldToScreenPoint(worldPosition);
+        rectTransform.transform.position = position;
+    }
+
+    private void HandleCloningHotkey()
+    {
+        if (Input.GetKeyUp(KeyCode.Q))
+        {
+            if (CanClone())
+            {
+                Clone();
+            }
+            else if (CanCloneRoot())
+            {
+                CloneRoot();
+            }
+        }
+    }
+
+    private void Pop()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack handler, BaseEventData data) =>
+        {
+            handler.PopGroups(UIGroupFlags.GameObjectUI);
+        });
+    }
+
+    private void OnDestroy()
+    {
+        MVGameControllerBase.WOCM.UnsubscribeWODestroyedEvent(woID, PopWoDestroyed);
+    }
+
+    private void PopWoDestroyed(object obj, WorldObjectDestroyedEventArgs args)
+    {
+        Pop();
+    }
+
+    private void Clone()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack handler, BaseEventData data) =>
+        {
+            handler.PopGroups(UIGroupFlags.GameObjectUI);
+        });
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (ICloneHandler handler, BaseEventData data) =>
+        {
+            handler.Clone(MVGameControllerBase.WOCM.GetWorldObjectClient(woID), cloneToRoot: false, setAsPreviewItem: false);
+        });
+    }
+
+    private void CloneRoot()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack handler, BaseEventData data) =>
+        {
+            handler.PopGroups(UIGroupFlags.GameObjectUI);
+        });
+        MVWorldObjectClient root = MVGameControllerBase.WOCM.GetWorldObjectClientRoot(woID);
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (ICloneHandler handler, BaseEventData data) =>
+        {
+            handler.Clone(root, cloneToRoot: false, setAsPreviewItem: false);
+        });
+    }
+
+    private bool CanClone()
+    {
+        foreach (MVWorldObjectClient selectedWO in editorStateMachine.SelectedWOs)
+        {
+            if (!selectedWO.HasInteractionFlag(InteractionFlags.CanClone) || selectedWO.HasInteractionFlag(InteractionFlags.IsPreview))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private bool CanCloneRoot()
+    {
+        foreach (MVWorldObjectClient selectedWO in editorStateMachine.SelectedWOs)
+        {
+            if (!selectedWO.HasInteractionFlag(InteractionFlags.CanCloneRoot) || selectedWO.HasInteractionFlag(InteractionFlags.IsPreview))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public void ChangeRotationModeToX() { }
     public void ChangeRotationModeToY() { }
     public void ChangeRotationModeToZ() { }

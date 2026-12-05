@@ -4,7 +4,7 @@ using UnityEngine;
 public class FirstTimeCubeEditFadeButtons : MonoBehaviour
 {
     [SerializeField]
-    private float fadeIn;
+    private float fadeIn = 0.2f;
     [SerializeField]
     private CanvasGroup canvasGroup;
     private float currentTime;
@@ -12,9 +12,43 @@ public class FirstTimeCubeEditFadeButtons : MonoBehaviour
 
     public FirstTimeCubeEditFadeButtons() { }
 
-    private void Awake() { }
-    public void ActivateImmediate() { }
-    public bool IsEnabled() { return default; }
-    public void Activate() { }
-    private void Update() { }
+    private void Awake()
+    {
+        canvasGroup.interactable = false;
+        canvasGroup.alpha = 0f;
+    }
+
+    public void ActivateImmediate()
+    {
+        canvasGroup.alpha = 1f;
+        canvasGroup.interactable = true;
+    }
+
+    public bool IsEnabled()
+    {
+        return canvasGroup.interactable || doFading;
+    }
+
+    public void Activate()
+    {
+        currentTime = 0f;
+        doFading = true;
+        canvasGroup.alpha = 0f;
+        canvasGroup.interactable = false;
+    }
+
+    private void Update()
+    {
+        if (doFading)
+        {
+            currentTime += Time.deltaTime;
+            canvasGroup.alpha = Mathf.Clamp01(currentTime / fadeIn);
+            if (currentTime >= fadeIn)
+            {
+                doFading = false;
+                canvasGroup.alpha = 1f;
+                canvasGroup.interactable = true;
+            }
+        }
+    }
 }

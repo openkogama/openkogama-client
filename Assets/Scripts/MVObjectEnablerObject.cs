@@ -6,7 +6,7 @@ public class MVObjectEnablerObject : ObjectPrefab
     [SerializeField]
     private ObjectEnabler objectEnabler;
 
-    public ObjectEnabler ObjectEnabler { get => default; }
+    public ObjectEnabler ObjectEnabler => objectEnabler;
 
     public MVObjectEnablerObject() { }
 }

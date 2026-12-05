@@ -10,9 +10,14 @@ public class PlayerTipNotification : Notification
     [SerializeField]
     private NotificationFade fader;
 
-    protected override NotificationLifetime Lifetime { get => default; }
+    protected override NotificationLifetime Lifetime => NotificationLifetime.High;
 
     public PlayerTipNotification() { }
 
-    public override void Initialize(Dictionary<object, object> data) { }
+    public override void Initialize(Dictionary<object, object> data)
+    {
+        base.Initialize(data);
+        tipText.text = (string)data[(byte)1];
+        fader.Activate();
+    }
 }

@@ -12,6 +12,13 @@ public class GamePassesDetailHoldTrigger : MonoBehaviour, IPointerEnterHandler, 
 
     public GamePassesDetailHoldTrigger() { }
 
-    public void OnPointerEnter(PointerEventData eventData) { }
-    public void OnPointerExit(PointerEventData eventData) { }
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        gamePassesShopDetails.OnTierDetailEnter(tierToShowDetailsFor);
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        gamePassesShopDetails.OnTierDetailExit(tierToShowDetailsFor);
+    }
 }

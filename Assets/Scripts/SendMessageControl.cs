@@ -3,10 +3,11 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using Assets.Scripts.AdIntegration;
+using Assets.Scripts.AdIntegration.Web;
 using MV.Common;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.EventSystems;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 public class SendMessageControl : MonoBehaviour
@@ -51,48 +52,341 @@ public class SendMessageControl : MonoBehaviour
     [SerializeField]
     private InputField inputField;
     [SerializeField]
-    private float intervalForMessages;
+    private float intervalForMessages = 5f;
     [SerializeField]
-    private int maxMessagesPerInterval;
+    private int maxMessagesPerInterval = 5;
     private Regex whiteSpaceCheck;
     private int frameCountSent;
     private const float sendMessageDelay = 0.01f;
     private float sendMessageCooldownTime;
-    private List<float> spamList;
-    private MVGameMsgType selectedChat;
+    private List<float> spamList = new List<float>();
+    private MVGameMsgType selectedChat = MVGameMsgType.Chat;
     private bool isSayChatIconVisible;
     private Color sayChatColor;
-    private List<byte> oomBytes;
-    private int bytesPerFrame;
+    private List<byte> oomBytes = new List<byte>();
+    private int bytesPerFrame = 1048576;
 
-    public Color SayChatColor { set { } }
+    public Color SayChatColor
+    {
+        set
+        {
+            sayChatColor = value;
+        }
+    }
 
     public SendMessageControl() { }
 
-    private void Awake() { }
+    private void Awake()
+    {
+        whiteSpaceCheck = new Regex("\\S");
+        MVTeamManager teamManager = MVGameControllerBase.Game.TeamManager;
+        teamManager.OnTeamsUpdated = (MVTeamManager.OnTeamsUpdatedDelegate)Delegate.Combine(teamManager.OnTeamsUpdated, new MVTeamManager.OnTeamsUpdatedDelegate(ChangeTeamChatColor));
+        MVPlayerContainer mVPlayerContainer = MVGameControllerBase.Game.MVPlayerContainer;
+        mVPlayerContainer.OnPlayerListChanged = (Action)Delegate.Combine(mVPlayerContainer.OnPlayerListChanged, new Action(ChangeTeamChatColor));
+    }
+
     public void InitializeToSayChat(bool sayChatVisible) { }
-    private void OnDestroy() { }
-    private void Send() { }
-    public void OnInputFieldChange() { }
-    private void EnforceCharacterLimit() { }
-    private void SendChatMessage(string chatMsg) { }
+
+    private void OnDestroy()
+    {
+        if (MVGameControllerBase.IsAlive && MVGameControllerBase.Game != null)
+        {
+            MVTeamManager teamManager = MVGameControllerBase.Game.TeamManager;
+            teamManager.OnTeamsUpdated = (MVTeamManager.OnTeamsUpdatedDelegate)Delegate.Remove(teamManager.OnTeamsUpdated, new MVTeamManager.OnTeamsUpdatedDelegate(ChangeTeamChatColor));
+            MVPlayerContainer mVPlayerContainer = MVGameControllerBase.Game.MVPlayerContainer;
+            mVPlayerContainer.OnPlayerListChanged = (Action)Delegate.Remove(mVPlayerContainer.OnPlayerListChanged, new Action(ChangeTeamChatColor));
+        }
+    }
+
+    private void Send()
+    {
+        if (sendMessageCooldownTime > Time.time)
+        {
+            EnforceCharacterLimit();
+            return;
+        }
+        sendMessageCooldownTime = Time.time + 0.01f;
+        string text = inputField.text;
+        text = Regex.Replace(text, "\\r\\n?|\\n", string.Empty);
+        SanitizeMessage(ref text, "size");
+        inputField.text = string.Empty;
+        if (whiteSpaceCheck.Match(text).Length <= 0)
+        {
+            if (DoSend != null)
+            {
+                DoSend(arg0: false);
+            }
+            return;
+        }
+        for (int i = 0; i < spamList.Count; i++)
+        {
+            if (Time.timeSinceLevelLoad - spamList[i] > intervalForMessages)
+            {
+                spamList.Remove(spamList[i]);
+            }
+        }
+        if (spamList.Count > maxMessagesPerInterval)
+        {
+            if (SpamWarning != null)
+            {
+                SpamWarning();
+            }
+        }
+        else
+        {
+            spamList.Add(Time.timeSinceLevelLoad);
+            SendChatMessage(text);
+        }
+    }
+
+    public void OnInputFieldChange()
+    {
+        string text = inputField.text;
+        if (text != string.Empty && text.Substring(text.Length - 1, 1) == " " && HandleChatSwapCommand(text.Substring(0, text.Length - 1)))
+        {
+            return;
+        }
+        if (text.IndexOf("\n") >= 0)
+        {
+            frameCountSent = Time.frameCount;
+            Send();
+            return;
+        }
+        if (text.IndexOf("\t") >= 0)
+        {
+            text = text.Substring(0, text.Length - 1);
+            inputField.text = text;
+            SetToNextChat();
+            return;
+        }
+        EnforceCharacterLimit();
+        if (selectedChat == MVGameMsgType.SayChat && !isSayChatIconVisible)
+        {
+            MVGameControllerBase.OperationRequests.SetSayChatBubbleVisible(shouldShow: true);
+            isSayChatIconVisible = true;
+        }
+        else if (selectedChat != MVGameMsgType.SayChat && isSayChatIconVisible)
+        {
+            MVGameControllerBase.OperationRequests.SetSayChatBubbleVisible(shouldShow: false);
+            isSayChatIconVisible = false;
+        }
+        if (frameCountSent == Time.frameCount)
+        {
+            inputField.text = string.Empty;
+        }
+    }
+
+    private void EnforceCharacterLimit()
+    {
+        string text = inputField.text;
+        if (text.Length >= inputField.characterLimit)
+        {
+            text = text.Substring(0, inputField.characterLimit - 1);
+            inputField.text = text;
+        }
+    }
+
+    private void SendChatMessage(string chatMsg)
+    {
+        if (chatMsg == string.Empty)
+        {
+            return;
+        }
+        if (chatMsg.Length > 256)
+        {
+            chatMsg = chatMsg.Substring(0, 256);
+        }
+        if (HandleChatSwapCommand(chatMsg))
+        {
+            return;
+        }
+        if (HandleChatCommands(chatMsg))
+        {
+            if (selectedChat == MVGameMsgType.SayChat)
+            {
+                MVGameControllerBase.OperationRequests.SetSayChatBubbleVisible(shouldShow: false);
+                isSayChatIconVisible = false;
+            }
+            MVGameControllerBase.OperationRequests.PostChatMsg(new Dictionary<object, object>
+            {
+                {
+                    (byte)0,
+                    MVGameControllerBase.Game.LocalPlayer.ActorNr
+                },
+                {
+                    (byte)5,
+                    chatMsg
+                }
+            }, selectedChat);
+        }
+        if (DoSend != null)
+        {
+            DoSend(arg0: false);
+        }
+    }
+
     private bool HandleChatCommands(string chatMsg) { return default; }
-    private IEnumerator OOMTest() { return default; }
-    private void OnAdShownCallback(InterstitialAdResult interstitialResult) { }
-    private void OnAdShownCallback(RewardedAdResult result) { }
+
+    private IEnumerator OOMTest()
+    {
+        while (!MVGameControllerBase.Quitting)
+        {
+            byte[] newBytes = new byte[bytesPerFrame];
+            oomBytes.AddRange(newBytes);
+            yield return null;
+        }
+    }
+
+    private void OnAdShownCallback(InterstitialAdResult interstitialResult)
+    {
+        Debug.Log("WebGL Ad shown: " + interstitialResult);
+    }
+
+    private void OnAdShownCallback(RewardedAdResult result)
+    {
+        Debug.Log("WebGL Ad shown: " + result);
+    }
+
     private static void ShowBuildInformation() { }
-    public static string CreateHelpTxt() { return default; }
-    public static string CreateChatCommandsHelpTxt() { return default; }
+
+    public static string CreateHelpTxt()
+    {
+        string text = "\n";
+        if (!MVGameControllerBase.IsTouristSession)
+        {
+            text += TM._("\nType: /c to see available chat commands.\n\n");
+        }
+        MVGameMode mVGameMode = MVGameControllerBase.GameMode;
+        if (MVGameControllerBase.IsPlaying)
+        {
+            mVGameMode = MVGameMode.Play;
+        }
+        switch (mVGameMode)
+        {
+        case MVGameMode.CharacterEditor:
+            return string.Empty;
+        case MVGameMode.Edit:
+            text += TM._("\n<Right mouse> Hold to look\n<WASD> Move\n<Scroll wheel> Move up and down\n<Shift> Hold to move fast\n");
+            break;
+        case MVGameMode.Play:
+            text += TM._("<M> Menu");
+            text += TM._("\n<H> Toggle HD Mode\n<WASD> Move\n<Space> Jump\n<K> Respawn\n<Left Mouse> Fire Weapon\n<Q> Holster equipped weapon\n<V> Drop equipped weapon");
+            break;
+        }
+        return text;
+    }
+
+    public static string CreateChatCommandsHelpTxt()
+    {
+        string empty = string.Empty;
+        empty += "\nType: /yes to nod your head.";
+        empty += "\nType: /no to shake your head.";
+        empty += "\nType: /wave to wave your arms.";
+        empty += "\n\nType: /all to enter all chat. ";
+        empty += "\nType: /team to enter team chat.";
+        empty += "\nType: /say to enter say chat.";
+        return empty + TM._("\n\nType: /hd to enable HD mode.\n");
+    }
+
     private static void SanitizeMessage(ref string message, string tagToSanitize) { }
-    private bool HandleChatSwapCommand(string message) { return default; }
+
+    private bool HandleChatSwapCommand(string message)
+    {
+        bool result = true;
+        if (message.Equals("/all", StringComparison.OrdinalIgnoreCase))
+        {
+            SwapChat(MVGameMsgType.Chat);
+            message = string.Empty;
+            inputField.text = message;
+        }
+        else if (message.Equals("/team", StringComparison.OrdinalIgnoreCase))
+        {
+            SwapChat(MVGameMsgType.TeamChat);
+            message = string.Empty;
+            inputField.text = message;
+        }
+        else if (message.Equals("/say", StringComparison.OrdinalIgnoreCase))
+        {
+            SwapChat(MVGameMsgType.SayChat);
+            message = string.Empty;
+            inputField.text = message;
+        }
+        else
+        {
+            result = false;
+        }
+        return result;
+    }
+
     private void SwapChat(MVGameMsgType newChat) { }
-    private void ActivateAllChat() { }
-    private void ActivateTeamChat() { }
+
+    private void ActivateAllChat()
+    {
+        if (selectedChat == MVGameMsgType.SayChat)
+        {
+            MVGameControllerBase.OperationRequests.SetSayChatBubbleVisible(shouldShow: false);
+            isSayChatIconVisible = false;
+        }
+        currentChat.text = "[ All ]";
+        currentChat.color = Color.white;
+        selectedChat = MVGameMsgType.Chat;
+    }
+
+    private void ActivateTeamChat()
+    {
+        if (MVGameControllerBase.Game.TeamManager.TeamCount() >= 2)
+        {
+            if (selectedChat == MVGameMsgType.SayChat)
+            {
+                MVGameControllerBase.OperationRequests.SetSayChatBubbleVisible(shouldShow: false);
+                isSayChatIconVisible = false;
+            }
+            currentChat.text = "[ Team ]";
+            selectedChat = MVGameMsgType.TeamChat;
+            ChangeTeamChatColor();
+        }
+    }
+
     private void ActivateSayChat(bool sayChatVisible) { }
-    private void ChangeTeamChatColor() { }
-    public void SetToNextChat() { }
-    private MVGameMsgType GetNextChat() { return default; }
-    public void OnInputFocusChange(bool isFocused) { }
+
+    private void ChangeTeamChatColor()
+    {
+        if (selectedChat == MVGameMsgType.TeamChat)
+        {
+            currentChat.color = Styles.GetTeamColor(MVGameControllerBase.LocalPlayer.Team);
+        }
+    }
+
+    public void SetToNextChat()
+    {
+        MVGameMsgType nextChat = GetNextChat();
+        SwapChat(nextChat);
+    }
+
+    private MVGameMsgType GetNextChat()
+    {
+        MVGameMsgType mVGameMsgType = selectedChat;
+        mVGameMsgType++;
+        if (mVGameMsgType > MVGameMsgType.SayChat)
+        {
+            mVGameMsgType = MVGameMsgType.Chat;
+        }
+        if (mVGameMsgType == MVGameMsgType.TeamChat && MVGameControllerBase.Game.TeamManager.TeamCount() < 2)
+        {
+            mVGameMsgType = MVGameMsgType.SayChat;
+        }
+        return mVGameMsgType;
+    }
+
+    public void OnInputFocusChange(bool isFocused)
+    {
+        if (selectedChat == MVGameMsgType.SayChat)
+        {
+            MVGameControllerBase.OperationRequests.SetSayChatBubbleVisible(isFocused);
+            isSayChatIconVisible = isFocused;
+        }
+    }
+
     private void SetSayChatBubbleVisibleIfActive(bool visible) { }
     private void SetSayChatBubbleVisible(bool visible) { }
 }

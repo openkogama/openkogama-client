@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using MV.Common;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using Object = UnityEngine.Object;
 
 public class GamePassesShopDetails : MonoBehaviour
 {
@@ -18,15 +19,94 @@ public class GamePassesShopDetails : MonoBehaviour
 
     public GamePassesShopDetails() { }
 
-    private void OnDisable() { }
-    private void Update() { }
-    private void ResetHighlightEffects() { }
-    private void InstantiateGamePassesShop(GamePassTier tierToShow) { }
-    public void Exit() { }
-    public void OnTierDetailEnter(GamePassTier tierEntered) { }
-    public void OnTierDetailExit(GamePassTier tierExited) { }
-    public void OnTier1ShopPressed() { }
-    public void OnTier2ShopPressed() { }
-    public void OnTier3ShopPressed() { }
-    public void ShowHighScore() { }
+    private void OnDisable()
+    {
+        ResetHighlightEffects();
+    }
+
+    private void Update()
+    {
+        float num = Time.time - interpolationStartTime;
+        if (num > 1f + Time.deltaTime)
+        {
+            return;
+        }
+        for (int i = 0; i < tierOutlineList.Count; i++)
+        {
+            if (i == (int)(currentFocusedTier - 1))
+            {
+                tierOutlineList[(int)(currentFocusedTier - 1)].alpha = Mathf.Lerp(0f, 1f, num * 2f);
+                continue;
+            }
+            float num2 = Mathf.Lerp(tierOutlineList[i].alpha, 0f, num * 2f);
+            if (num2 < tierOutlineList[i].alpha)
+            {
+                tierOutlineList[i].alpha = num2;
+            }
+        }
+    }
+
+    private void ResetHighlightEffects()
+    {
+        currentFocusedTier = GamePassTier.Tier0;
+        interpolationStartTime = 0f;
+        for (int i = 0; i < tierOutlineList.Count; i++)
+        {
+            tierOutlineList[i].alpha = 0f;
+        }
+    }
+
+    private void InstantiateGamePassesShop(GamePassTier tierToShow)
+    {
+        GamePassesShop gamePassesShop = Object.Instantiate(gamePassesShopPrefab);
+        gamePassesShop.Initialize(tierToShow);
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Push(gamePassesShop.gameObject, UIPushOption.HideAll | UIPushOption.InvisibleBlocker, null, UIGroupFlags.InventoryUI);
+        });
+    }
+
+    public void Exit()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Pop();
+        });
+    }
+
+    public void OnTierDetailEnter(GamePassTier tierEntered)
+    {
+        currentFocusedTier = tierEntered;
+        interpolationStartTime = Time.time;
+    }
+
+    public void OnTierDetailExit(GamePassTier tierExited)
+    {
+        currentFocusedTier = GamePassTier.Tier0;
+        interpolationStartTime = Time.time;
+    }
+
+    public void OnTier1ShopPressed()
+    {
+        InstantiateGamePassesShop(GamePassTier.Tier1);
+    }
+
+    public void OnTier2ShopPressed()
+    {
+        InstantiateGamePassesShop(GamePassTier.Tier2);
+    }
+
+    public void OnTier3ShopPressed()
+    {
+        InstantiateGamePassesShop(GamePassTier.Tier3);
+    }
+
+    public void ShowHighScore()
+    {
+        GamePassesHighScoreList highScoreList = Object.Instantiate(highScoreListPrefab);
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Push(highScoreList.gameObject, UIPushOption.HideAll | UIPushOption.InvisibleBlocker, null, UIGroupFlags.InventoryUI);
+        });
+    }
 }

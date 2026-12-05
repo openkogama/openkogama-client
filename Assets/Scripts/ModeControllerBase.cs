@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using Object = UnityEngine.Object;
 
 public abstract class ModeControllerBase : MonoBehaviour, IToggleFps, ITogglePlayerIndicators, IPlayModeUI
 {
@@ -22,12 +23,34 @@ public abstract class ModeControllerBase : MonoBehaviour, IToggleFps, ITogglePla
 
     protected ModeControllerBase() { }
 
-    public virtual void Initialize() { }
+    public virtual void Initialize()
+    {
+        MVGameControllerBase.MainCameraManager.Init();
+    }
+
     public virtual void ShowEUseIcon(ShowUseOption option, int woId = 0) { }
     public virtual void HideEUseIcon() { }
     public virtual IGUICrossHair GetCrossHair() { return default; }
     protected bool CannotLeaveEditPlayMode() { return default; }
-    public void ToggleFps() { }
+
+    public void ToggleFps()
+    {
+        if (fpsCounter != null)
+        {
+            Object.Destroy(fpsCounter);
+            return;
+        }
+        fpsCounter = Object.Instantiate(fpsCounterPrefab);
+        fpsCounter.transform.SetParent(transform, worldPositionStays: false);
+    }
+
     public void TogglePlayerIndicators() { }
-    protected void HandleFpsShortcut() { }
+
+    protected void HandleFpsShortcut()
+    {
+        if (Input.GetKey(KeyCode.Alpha8) && Input.GetKeyUp(KeyCode.Alpha9))
+        {
+            ToggleFps();
+        }
+    }
 }

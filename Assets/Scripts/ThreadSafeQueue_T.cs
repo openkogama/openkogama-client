@@ -4,15 +4,64 @@ using System.Collections.Generic;
 public class ThreadSafeQueue<T>
 {
     private Queue<T> _queue;
-    private object _lock;
+    private object _lock = new object();
 
-    private Queue<T> Queue { get => default; }
-    public int Count { get => default; }
+    private Queue<T> Queue
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _queue;
+            }
+        }
+    }
 
-    public ThreadSafeQueue(int initialCap) { }
+    public int Count
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _queue.Count;
+            }
+        }
+    }
 
-    public void Clear() { }
-    public T Dequeue() { return default; }
-    public void Enqueue(T a) { }
-    public T Peek() { return default; }
+    public ThreadSafeQueue(int initialCap)
+    {
+        _queue = new Queue<T>(initialCap);
+    }
+
+    public void Clear()
+    {
+        lock (_lock)
+        {
+            _queue.Clear();
+        }
+    }
+
+    public T Dequeue()
+    {
+        lock (_lock)
+        {
+            return _queue.Dequeue();
+        }
+    }
+
+    public void Enqueue(T a)
+    {
+        lock (_lock)
+        {
+            _queue.Enqueue(a);
+        }
+    }
+
+    public T Peek()
+    {
+        lock (_lock)
+        {
+            return _queue.Peek();
+        }
+    }
 }

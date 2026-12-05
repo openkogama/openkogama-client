@@ -8,12 +8,28 @@ public class ColorStyleObject : MonoBehaviour
     [SerializeField]
     private Graphic graphic;
     [SerializeField]
-    private ColorStyle imageStyle;
+    private ColorStyle imageStyle = ColorStyle.White;
 
     public ColorStyleObject() { }
 
-    private void Awake() { }
-    private void Reset() { }
+    private void Awake()
+    {
+        Styles.SetStyle(graphic, imageStyle);
+    }
+
+    private void Reset()
+    {
+        graphic = GetComponent<Graphic>();
+        Styles.SetStyle(graphic, imageStyle);
+    }
+
     public void UpdateColorStyle(ColorStyle colorStyle) { }
-    private void OnValidate() { }
+
+    private void OnValidate()
+    {
+        if (!Application.isPlaying)
+        {
+            Styles.SetStyle(graphic, imageStyle);
+        }
+    }
 }

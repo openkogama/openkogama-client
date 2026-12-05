@@ -3,9 +3,12 @@ using UnityEngine;
 
 public class Rotate : MonoBehaviour
 {
-    public float rotationSpeed;
+    public float rotationSpeed = 360f;
 
     public Rotate() { }
 
-    private void Update() { }
+    private void Update()
+    {
+        transform.Rotate(Vector3.up, rotationSpeed * ((float)Math.PI / 180f) * Time.deltaTime, Space.World);
+    }
 }

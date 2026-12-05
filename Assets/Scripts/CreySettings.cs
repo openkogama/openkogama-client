@@ -6,5 +6,10 @@ public class CreySettings
     public string TouristPromotionCreyURL { get; private set; }
     public bool TouristPromotionCreyRedirect { get; private set; }
 
-    public CreySettings(int frequency, string url, bool shouldRedirect) { }
+    public CreySettings(int frequency, string url, bool shouldRedirect)
+    {
+        TouristPromotionCreyFrequencyPercent = frequency;
+        TouristPromotionCreyURL = url;
+        TouristPromotionCreyRedirect = shouldRedirect;
+    }
 }

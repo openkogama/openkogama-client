@@ -4,9 +4,12 @@ using MV.WorldObject;
 
 public class PickupItemGrowthGun : SizeGunBase
 {
-    public override AvatarItemType Type { get => default; }
+    public override AvatarItemType Type => AvatarItemType.GrowthGun;
 
     public PickupItemGrowthGun() { }
 
-    protected override InteractionData GetPackageData() { return default; }
+    protected override InteractionData GetPackageData()
+    {
+        return GrowthGunHitPackage.Create();
+    }
 }

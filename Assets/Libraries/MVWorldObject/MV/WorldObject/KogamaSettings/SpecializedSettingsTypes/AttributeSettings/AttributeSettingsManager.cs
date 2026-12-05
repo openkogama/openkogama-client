@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using MV.Common;
+using MV.WorldObject.KogamaSettings.KogamaSettingsCore;
 using MV.WorldObject.KogamaSettings.KogamaSettingsCore.Client;
 using MV.WorldObject.KogamaSettings.KogamaSettingsCore.KogamaSettingTypes;
 using MV.WorldObject.KogamaSettings.SpecializedSettingsTypes.AttributeSettings.AttributePrototypeSettings;
@@ -15,13 +17,46 @@ namespace MV.WorldObject.KogamaSettings.SpecializedSettingsTypes.AttributeSettin
         private readonly AttributeSettingWoType attributeSettingWoType;
         private readonly Dictionary<object, object> woData;
 
-        public KogamaSettingWrapperBase AvailableAttributeSettings { get => default; }
-        public KogamaSettingWrapperBase Settings { get => default; }
+        public KogamaSettingWrapperBase AvailableAttributeSettings
+    {
+        get
+        {
+            KogamaSettingWrapperBase root = AttributePrototypeSettingsManager.GetRoot(attributeSettingWoType);
+            Dictionary<object, object> dictionary = KogamaSettingTools.KogamaSettingsToDictionary(root);
+            CommonUtils.PartialRemoveFromHashtable(dictionary, woData, acceptMissingValuesInTarget: true);
+            return KogamaSettingTools.CreateFromValues(dictionary, root, AttributeSettingsFactory.KogamaSettingValueFactoryAttributeSettings);
+        }
+    }
 
-        public AttributeSettingsManager(Dictionary<object, object> data, AttributeSettingWoType attributeSettingWoType, SettingsReporter settingsReporter) { }
+        public KogamaSettingWrapperBase Settings
+    {
+        get
+        {
+            KogamaSettingWrapperBase root = AttributePrototypeSettingsManager.GetRoot(attributeSettingWoType);
+            return KogamaSettingTools.CreateFromValues(woData, root, AttributeSettingsFactory.KogamaSettingValueFactoryAttributeSettings);
+        }
+    }
 
-        public void UpdateSetting(KogamaSettingValueWrapperBase attributeSetting) { }
-        public void RemoveAvatarSetting(KogamaSettingValueWrapperBase attributeSetting) { }
-        public void Submit() { }
+        public AttributeSettingsManager(Dictionary<object, object> data, AttributeSettingWoType attributeSettingWoType, SettingsReporter settingsReporter)
+    {
+        woData = data;
+        this.attributeSettingWoType = attributeSettingWoType;
+        settingsManager = new SettingsManager(settingsReporter);
+    }
+
+        public void UpdateSetting(KogamaSettingValueWrapperBase attributeSetting)
+    {
+        settingsManager.UpdateSetting(attributeSetting);
+    }
+
+        public void RemoveAvatarSetting(KogamaSettingValueWrapperBase attributeSetting)
+    {
+        settingsManager.RemoveSetting(attributeSetting);
+    }
+
+        public void Submit()
+    {
+        settingsManager.Submit();
+    }
     }
 }

@@ -11,6 +11,13 @@ public class ScrollBarAutoHide : MonoBehaviour, IBeginDragHandler, IEndDragHandl
 
     public ScrollBarAutoHide() { }
 
-    public void OnBeginDrag(PointerEventData eventData) { }
-    public void OnEndDrag(PointerEventData eventData) { }
+    public void OnBeginDrag(PointerEventData eventData)
+    {
+        scrollbarCanvasGroup.alpha = 1f;
+    }
+
+    public void OnEndDrag(PointerEventData eventData)
+    {
+        scrollBarFader.Activate();
+    }
 }

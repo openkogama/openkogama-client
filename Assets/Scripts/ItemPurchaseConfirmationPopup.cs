@@ -8,7 +8,18 @@ public class ItemPurchaseConfirmationPopup : MonoBehaviour
 
     public ItemPurchaseConfirmationPopup() { }
 
-    public void Initialize(UnityAction<bool> resultCallback) { }
-    public void AcceptPurchase() { }
-    public void DeclinePurchase() { }
+    public void Initialize(UnityAction<bool> resultCallback)
+    {
+        this.resultCallback = resultCallback;
+    }
+
+    public void AcceptPurchase()
+    {
+        resultCallback(arg0: true);
+    }
+
+    public void DeclinePurchase()
+    {
+        resultCallback(arg0: false);
+    }
 }

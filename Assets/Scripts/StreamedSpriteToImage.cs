@@ -10,6 +10,16 @@ public class StreamedSpriteToImage : StreamingAsset<Sprite, Texture2D>
 
     public StreamedSpriteToImage() { }
 
-    public void Reset() { }
-    protected override void OnAssetSet() { }
+    public void Reset()
+    {
+        if (image == null)
+        {
+            image = GetComponent<Image>();
+        }
+    }
+
+    protected override void OnAssetSet()
+    {
+        image.sprite = Asset;
+    }
 }

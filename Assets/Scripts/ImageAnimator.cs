@@ -19,8 +19,25 @@ public class ImageAnimator : MonoBehaviour
 
     public ImageAnimator() { }
 
-    public void SetColor(Color start, Color end) { }
-    public float GetCurrentAlpha() { return default; }
-    private void Update() { }
-    private void OnDisable() { }
+    public void SetColor(Color start, Color end)
+    {
+        startColor = start;
+        endColor = end;
+    }
+
+    public float GetCurrentAlpha()
+    {
+        return curve.Evaluate(time * speed);
+    }
+
+    private void Update()
+    {
+        time += Time.deltaTime;
+        image.color = Color.Lerp(startColor, endColor, curve.Evaluate(time * speed));
+    }
+
+    private void OnDisable()
+    {
+        time = 0f;
+    }
 }

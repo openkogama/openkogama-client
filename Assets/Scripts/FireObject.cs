@@ -17,14 +17,20 @@ public class FireObject : ObjectPrefab
     private AnimationCurve soundIntensityScale;
     public Action OnFireObjectCreated;
 
-    public TriggerBoxEvents TriggerBoxEvents { get => default; }
-    public ParticleSystem ParticleSystem { get => default; }
-    public AudioSource AudioSource { get => default; }
-    public Collider FireCollider { get => default; }
-    public GameObject VisualObject { get => default; }
-    public AnimationCurve SoundIntensityScale { get => default; }
+    public TriggerBoxEvents TriggerBoxEvents => triggerBoxEvents;
+    public ParticleSystem ParticleSystem => fireParticleSystem;
+    public AudioSource AudioSource => audioSource;
+    public Collider FireCollider => fireCollider;
+    public GameObject VisualObject => visualObject;
+    public AnimationCurve SoundIntensityScale => soundIntensityScale;
 
     public FireObject() { }
 
-    private void OnEnable() { }
+    private void OnEnable()
+    {
+        if (OnFireObjectCreated != null)
+        {
+            OnFireObjectCreated();
+        }
+    }
 }

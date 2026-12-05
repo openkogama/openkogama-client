@@ -1,5 +1,9 @@
 using System;
+using System.Runtime.InteropServices;
+using Assets.CodeStage.AntiCheatToolkit.Scripts.ObscuredTypes;
 using CodeStage.AntiCheat.Common;
+using CodeStage.AntiCheat.Detectors;
+using UnityEngine;
 using UnityEngine.Serialization;
 
 namespace CodeStage.AntiCheat.ObscuredTypes
@@ -7,7 +11,7 @@ namespace CodeStage.AntiCheat.ObscuredTypes
     [Serializable]
     public struct ObscuredDecimal : IEquatable<CodeStage.AntiCheat.ObscuredTypes.ObscuredDecimal>, IFormattable
     {
-        private static long cryptoKey;
+        private static long cryptoKey = CryptoKeyGenerator.GenerateKey(int.MinValue, int.MaxValue);
         private long currentCryptoKey;
         [FormerlySerializedAs("hiddenValue")]
         private byte[] hiddenValueOld;
@@ -23,33 +27,226 @@ namespace CodeStage.AntiCheat.ObscuredTypes
             public ACTkByte16 b16;
         }
 
-        private ObscuredDecimal(ACTkByte16 value) : this() { }
+        private ObscuredDecimal(ACTkByte16 value)
+    {
+        currentCryptoKey = cryptoKey;
+        hiddenValue = value;
+        hiddenValueOld = null;
+        fakeValue = 0m;
+        inited = true;
+    }
+
         static ObscuredDecimal() { }
 
-        public static void SetNewCryptoKey(long newKey) { }
-        public static decimal Encrypt(decimal value) { return default; }
-        public static decimal Encrypt(decimal value, long key) { return default; }
-        private static ACTkByte16 InternalEncrypt(decimal value) { return default; }
-        private static ACTkByte16 InternalEncrypt(decimal value, long key) { return default; }
-        public static decimal Decrypt(decimal value) { return default; }
-        public static decimal Decrypt(decimal value, long key) { return default; }
-        public void ApplyNewCryptoKey() { }
-        public void RandomizeCryptoKey() { }
-        public decimal GetEncrypted() { return default; }
-        public void SetEncrypted(decimal encrypted) { }
-        public decimal GetDecrypted() { return default; }
-        private decimal InternalDecrypt() { return default; }
-        public static implicit operator ObscuredDecimal(decimal value) { return default; }
-        public static implicit operator decimal(ObscuredDecimal value) { return default; }
-        public static explicit operator ObscuredDecimal(ObscuredFloat f) { return default; }
-        public static ObscuredDecimal operator ++(ObscuredDecimal input) { return default; }
-        public static ObscuredDecimal operator --(ObscuredDecimal input) { return default; }
-        public override string ToString() { return default; }
-        public string ToString(string format) { return default; }
-        public string ToString(IFormatProvider provider) { return default; }
-        public string ToString(string format, IFormatProvider provider) { return default; }
-        public override bool Equals(object obj) { return default; }
-        public bool Equals(ObscuredDecimal obj) { return default; }
-        public override int GetHashCode() { return default; }
+        public static void SetNewCryptoKey(long newKey)
+    {
+        cryptoKey = newKey;
+    }
+
+        public static decimal Encrypt(decimal value)
+    {
+        return Encrypt(value, cryptoKey);
+    }
+
+        public static decimal Encrypt(decimal value, long key)
+    {
+        DecimalLongBytesUnion decimalLongBytesUnion = new DecimalLongBytesUnion
+        {
+            d = value
+        };
+        decimalLongBytesUnion.l1 ^= key;
+        decimalLongBytesUnion.l2 ^= key;
+        return decimalLongBytesUnion.d;
+    }
+
+        private static ACTkByte16 InternalEncrypt(decimal value)
+    {
+        return InternalEncrypt(value, 0L);
+    }
+
+        private static ACTkByte16 InternalEncrypt(decimal value, long key)
+    {
+        long num = key;
+        if (num == 0)
+        {
+            num = cryptoKey;
+        }
+        DecimalLongBytesUnion decimalLongBytesUnion = new DecimalLongBytesUnion
+        {
+            d = value
+        };
+        decimalLongBytesUnion.l1 ^= num;
+        decimalLongBytesUnion.l2 ^= num;
+        return decimalLongBytesUnion.b16;
+    }
+
+        public static decimal Decrypt(decimal value)
+    {
+        return Decrypt(value, cryptoKey);
+    }
+
+        public static decimal Decrypt(decimal value, long key)
+    {
+        DecimalLongBytesUnion decimalLongBytesUnion = new DecimalLongBytesUnion
+        {
+            d = value
+        };
+        decimalLongBytesUnion.l1 ^= key;
+        decimalLongBytesUnion.l2 ^= key;
+        return decimalLongBytesUnion.d;
+    }
+
+        public void ApplyNewCryptoKey()
+    {
+        if (currentCryptoKey != cryptoKey)
+        {
+            hiddenValue = InternalEncrypt(InternalDecrypt(), cryptoKey);
+            currentCryptoKey = cryptoKey;
+        }
+    }
+
+        public void RandomizeCryptoKey()
+    {
+        decimal value = InternalDecrypt();
+        do
+        {
+            currentCryptoKey = UnityEngine.Random.Range(int.MinValue, int.MaxValue);
+        }
+        while (currentCryptoKey == 0);
+        hiddenValue = InternalEncrypt(value, currentCryptoKey);
+    }
+
+        public decimal GetEncrypted()
+    {
+        ApplyNewCryptoKey();
+        DecimalLongBytesUnion decimalLongBytesUnion = new DecimalLongBytesUnion
+        {
+            b16 = hiddenValue
+        };
+        return decimalLongBytesUnion.d;
+    }
+
+        public void SetEncrypted(decimal encrypted)
+    {
+        inited = true;
+        DecimalLongBytesUnion decimalLongBytesUnion = new DecimalLongBytesUnion
+        {
+            d = encrypted
+        };
+        hiddenValue = decimalLongBytesUnion.b16;
+        if (ObscuredCheatingDetector.IsRunning)
+        {
+            fakeValue = InternalDecrypt();
+        }
+    }
+
+        public decimal GetDecrypted()
+    {
+        return InternalDecrypt();
+    }
+
+        private decimal InternalDecrypt()
+    {
+        if (!inited)
+        {
+            currentCryptoKey = cryptoKey;
+            hiddenValue = InternalEncrypt(0m);
+            fakeValue = 0m;
+            inited = true;
+        }
+        DecimalLongBytesUnion decimalLongBytesUnion = new DecimalLongBytesUnion
+        {
+            b16 = hiddenValue
+        };
+        decimalLongBytesUnion.l1 ^= currentCryptoKey;
+        decimalLongBytesUnion.l2 ^= currentCryptoKey;
+        decimal d = decimalLongBytesUnion.d;
+        if (ObscuredCheatingDetector.IsRunning && fakeValue != 0m && d != fakeValue)
+        {
+            ObscuredCheatingDetector.Instance.OnCheatingDetected();
+        }
+        return d;
+    }
+
+        public static implicit operator ObscuredDecimal(decimal value)
+    {
+        ObscuredDecimal result = new ObscuredDecimal(InternalEncrypt(value));
+        if (ObscuredCheatingDetector.IsRunning)
+        {
+            result.fakeValue = value;
+        }
+        return result;
+    }
+
+        public static implicit operator decimal(ObscuredDecimal value)
+    {
+        return value.InternalDecrypt();
+    }
+
+        public static explicit operator ObscuredDecimal(ObscuredFloat f)
+    {
+        return (decimal)(float)f;
+    }
+
+        public static ObscuredDecimal operator ++(ObscuredDecimal input)
+    {
+        decimal value = input.InternalDecrypt() + 1m;
+        input.hiddenValue = InternalEncrypt(value, input.currentCryptoKey);
+        if (ObscuredCheatingDetector.IsRunning)
+        {
+            input.fakeValue = value;
+        }
+        return input;
+    }
+
+        public static ObscuredDecimal operator --(ObscuredDecimal input)
+    {
+        decimal value = input.InternalDecrypt() - 1m;
+        input.hiddenValue = InternalEncrypt(value, input.currentCryptoKey);
+        if (ObscuredCheatingDetector.IsRunning)
+        {
+            input.fakeValue = value;
+        }
+        return input;
+    }
+
+        public override string ToString()
+    {
+        return InternalDecrypt().ToString();
+    }
+
+        public string ToString(string format)
+    {
+        return InternalDecrypt().ToString(format);
+    }
+
+        public string ToString(IFormatProvider provider)
+    {
+        return InternalDecrypt().ToString(provider);
+    }
+
+        public string ToString(string format, IFormatProvider provider)
+    {
+        return InternalDecrypt().ToString(format, provider);
+    }
+
+        public override bool Equals(object obj)
+    {
+        if (!(obj is ObscuredDecimal))
+        {
+            return false;
+        }
+        return Equals((ObscuredDecimal)obj);
+    }
+
+        public bool Equals(ObscuredDecimal obj)
+    {
+        return obj.InternalDecrypt().Equals(InternalDecrypt());
+    }
+
+        public override int GetHashCode()
+    {
+        return InternalDecrypt().GetHashCode();
+    }
     }
 }

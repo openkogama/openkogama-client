@@ -7,5 +7,9 @@ public class Highlight<T>
     public readonly int id;
     public readonly T highlightData;
 
-    public Highlight(int id, T highlightData) { }
+    public Highlight(int id, T highlightData)
+    {
+        this.id = id;
+        this.highlightData = highlightData;
+    }
 }

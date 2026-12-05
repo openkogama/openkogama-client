@@ -6,14 +6,39 @@ using UnityEngine;
 public class PhysicsCollisionDatasWrapper
 {
     private int length;
-    private readonly List<PhysicsCollisionData> physicsCollisionDatas;
+    private readonly List<PhysicsCollisionData> physicsCollisionDatas = new List<PhysicsCollisionData>(100);
 
-    public int Length { get => default; }
-    public PhysicsCollisionData this[int key] { get => default; }
+    public int Length => length;
+    public PhysicsCollisionData this[int key] => physicsCollisionDatas[key];
 
-    public PhysicsCollisionDatasWrapper() { }
+    public PhysicsCollisionDatasWrapper()
+    {
+        for (int i = 0; i < physicsCollisionDatas.Capacity; i++)
+        {
+            physicsCollisionDatas.Add(new PhysicsCollisionData());
+        }
+    }
 
-    public void Clear() { }
+    public void Clear()
+    {
+        for (int i = 0; i < length; i++)
+        {
+            physicsCollisionDatas[i].collider = null;
+            physicsCollisionDatas[i].transform = null;
+        }
+        length = 0;
+    }
+
     public void Add(UnityEngine.RaycastHit hit) { }
-    public void Add(Collider collider, Vector3 origin) { }
+
+    public void Add(Collider collider, Vector3 origin)
+    {
+        if (length >= 100)
+        {
+            Debug.LogWarning("PhysicsCollisionData length exceeded");
+            return;
+        }
+        physicsCollisionDatas[length].Set(collider, origin);
+        length++;
+    }
 }

@@ -13,5 +13,9 @@ public class RotationAnimator : MonoBehaviour
 
     public RotationAnimator() { }
 
-    private void Update() { }
+    private void Update()
+    {
+        float num = rotateCurve.Evaluate(Time.timeSinceLevelLoad * rotateSpeed);
+        rotateTarget.rotation = Quaternion.Euler(0f, 0f, (0f - num) * 360f);
+    }
 }

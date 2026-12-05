@@ -1,9 +1,12 @@
 using System;
+using System.Collections.Generic;
 using Assets.Scripts.AdIntegration;
 using MV.Common;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.EventSystems;
+using UnityEngine.Events;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
 
 public class ReviveUIHandlerBoosts : ReviveUIHandlerBase
 {
@@ -25,15 +28,80 @@ public class ReviveUIHandlerBoosts : ReviveUIHandlerBase
     private GameObject boostContent;
     private GamePassTier tier;
 
-    protected override AdContext AdContext { get => default; }
+    protected override AdContext AdContext => AdContext.Reboost;
 
     public ReviveUIHandlerBoosts() { }
 
     public override void Initialize(UnityAction onContinueClicked) { }
-    private void ChangeBackground() { }
-    protected override void OnAdFinishedContinue() { }
-    private bool IsInTempClass() { return default; }
-    private bool IsInTempTier() { return default; }
-    protected override void Update() { }
-    protected override void OnRewardedAdWatched(RewardedAdResult result) { }
+
+    private void ChangeBackground()
+    {
+        backgroundTier1.SetActive(tier == GamePassTier.Tier1);
+        backgroundTier2.SetActive(tier == GamePassTier.Tier2);
+        backgroundTier3.SetActive(tier == GamePassTier.Tier3);
+    }
+
+    protected override void OnAdFinishedContinue()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Pop();
+        });
+        MVGameControllerBase.GameEventManager.AvatarCommandsPlayMode.EnterPlayingState();
+    }
+
+    private bool IsInTempClass()
+    {
+        GamePassTier gamePassTier = MVGameControllerBase.LocalPlayer.SpawnRoleDataMediator.TierRequirement;
+        GamePassTier gamePassTier2 = GamePassesManager.PlayerPlanetData.gamePassTier;
+        return (int)gamePassTier > (int)gamePassTier2;
+    }
+
+    private bool IsInTempTier()
+    {
+        GamePassTier gamePassTier = MVGameControllerBase.LocalPlayer.SpawnRoleDataMediator.TierRequirement;
+        GamePassTier previewGamePassTier = GamePassesManager.PlayerPlanetData.previewGamePassTier;
+        return (int)gamePassTier > (int)previewGamePassTier;
+    }
+
+    protected override void Update()
+    {
+        bool isBlocked = false;
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            isBlocked = x.IsUIElementBlocked(gameObject);
+        });
+        if (!isBlocked)
+        {
+            base.Update();
+        }
+    }
+
+    protected override void OnRewardedAdWatched(RewardedAdResult result)
+    {
+        Debug.Log("RESULT OF REBOOST: " + result);
+        switch (result)
+        {
+        case RewardedAdResult.RewardUnlocked:
+            break;
+        case RewardedAdResult.ErrorTimeout:
+            continueButton.onClick.Invoke();
+            break;
+        case RewardedAdResult.ErrorClient:
+        case RewardedAdResult.ErrorInternal:
+        case RewardedAdResult.RewardNotUnlocked:
+        {
+            NotificationPopup popup = Object.Instantiate(errorNotification);
+            popup.Initialize(MVGameControllerBase.AdManager.RewardedAdNotAvailableText, TM._("No Ad Available"));
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+            {
+                x.Push(popup.gameObject, UIPushOption.Blocking, () =>
+                {
+                    continueButton.onClick.Invoke();
+                }, UIGroupFlags.Popup);
+            });
+            break;
+        }
+        }
+    }
 }

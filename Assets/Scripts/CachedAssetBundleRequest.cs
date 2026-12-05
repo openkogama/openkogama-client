@@ -3,7 +3,10 @@ using UnityEngine.Networking;
 
 public class CachedAssetBundleRequest : CachedGetRequest
 {
-    public CachedAssetBundleRequest(string path, Action<UnityWebRequest> callback, WWWRequestPriority requestPriority) : base(default(string), default(Action<UnityWebRequest>), default(WWWRequestPriority)) { }
+    public CachedAssetBundleRequest(string path, Action<UnityWebRequest> callback, WWWRequestPriority requestPriority)
+        : base(path, callback, requestPriority)
+    {
+    }
 
     protected override UnityWebRequest Create() { return default; }
 }

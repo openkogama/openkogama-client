@@ -9,5 +9,8 @@ public class GamePassesElitePercentTextFormatter : MonoBehaviour
 
     public GamePassesElitePercentTextFormatter() { }
 
-    private void Start() { }
+    private void Start()
+    {
+        textElement.text = string.Format(textElement.text, (1f - SubscriberRewardDataManager.VatValues.regularUserVat) * 100f, (1f - SubscriberRewardDataManager.VatValues.subscribedUserVat) * 100f);
+    }
 }

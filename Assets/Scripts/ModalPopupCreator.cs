@@ -1,8 +1,9 @@
 using System;
 using MV.Common;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.EventSystems;
+using UnityEngine.Events;
+using Object = UnityEngine.Object;
 
 public class ModalPopupCreator : MonoBehaviour, IModalPopupCreator
 {
@@ -17,10 +18,73 @@ public class ModalPopupCreator : MonoBehaviour, IModalPopupCreator
 
     public ModalPopupCreator() { }
 
-    public NotificationPopup Create(string text, string header = "") { return default; }
-    public ConfirmationPopup Create(string text, UnityAction<bool, ConfirmationPopup> resultCallback, string header = "") { return default; }
-    public PleaseWaitPopup Create() { return default; }
-    public void Create(MVPurchaseReturnCode returnCode, int priceGold) { }
-    public void CreateErrorNotificationPopup(string error, string header = "Error") { }
-    private static void OnGoldPurchaseDialogResult(bool result, ConfirmationPopup confirmationPopup) { }
+    public NotificationPopup Create(string text, string header = "")
+    {
+        NotificationPopup notificationPopup = Object.Instantiate(notificationPopupPrefab);
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Push(notificationPopup.gameObject, popupPushOption, null, UIGroupFlags.Popup);
+        });
+        notificationPopup.Initialize(text, header);
+        return notificationPopup;
+    }
+
+    public ConfirmationPopup Create(string text, UnityAction<bool, ConfirmationPopup> resultCallback, string header = "")
+    {
+        ConfirmationPopup confirmationPopup = Object.Instantiate(confirmationPopupPrefab);
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Push(confirmationPopup.gameObject, popupPushOption, null, UIGroupFlags.Popup);
+        });
+        confirmationPopup.Initialize(text, resultCallback, header);
+        return confirmationPopup;
+    }
+
+    public PleaseWaitPopup Create()
+    {
+        PleaseWaitPopup waitPopup = Object.Instantiate(waitPopupPrefab);
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Push(waitPopup.gameObject, UIPushOption.InvisibleBlocker, null, UIGroupFlags.Popup);
+        });
+        return waitPopup;
+    }
+
+    public void Create(MVPurchaseReturnCode returnCode, int priceGold)
+    {
+        if (returnCode == MVPurchaseReturnCode.InsufficientFunds)
+        {
+            ConfirmationPopup confirmationPopup = Object.Instantiate(confirmationPopupPrefab);
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+            {
+                x.Push(confirmationPopup.gameObject, popupPushOption, null, UIGroupFlags.Popup);
+            });
+            if (priceGold > 0)
+            {
+                confirmationPopup.Initialize(TM._("Get more gold now?"), OnGoldPurchaseDialogResult, TM._("Not enough gold"));
+            }
+            else
+            {
+                confirmationPopup.Initialize(TM._("Get more gold now?"), OnGoldPurchaseDialogResult, TM._("Not enough gold"));
+            }
+        }
+        else
+        {
+            CreateErrorNotificationPopup(returnCode.ToString());
+        }
+    }
+
+    public void CreateErrorNotificationPopup(string error, string header = "Error")
+    {
+        Create(error, header);
+    }
+
+    private static void OnGoldPurchaseDialogResult(bool result, ConfirmationPopup confirmationPopup)
+    {
+        confirmationPopup.Pop();
+        if (result)
+        {
+            BrowserCommGotoRequests.GotoPurchaseGold(newTab: false, modalPopup: true);
+        }
+    }
 }

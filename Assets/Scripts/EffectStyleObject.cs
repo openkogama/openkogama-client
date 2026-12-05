@@ -22,7 +22,25 @@ public class EffectStyleObject : MonoBehaviour
 
     public EffectStyleObject() { }
 
-    private void Awake() { }
-    private void Reset() { }
-    private void OnValidate() { }
+    private void Awake()
+    {
+        Styles.SetStyle(this, effectStyle);
+    }
+
+    private void Reset()
+    {
+        graphic = GetComponent<Graphic>();
+        shadow = GetComponent<ShadowEffect>();
+        outline = GetComponent<Outline>();
+        gradient = GetComponent<GradientEffect>();
+        Styles.SetStyle(this, effectStyle);
+    }
+
+    private void OnValidate()
+    {
+        if (!Application.isPlaying)
+        {
+            Styles.SetStyle(this, effectStyle);
+        }
+    }
 }

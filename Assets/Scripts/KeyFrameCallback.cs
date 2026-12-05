@@ -10,12 +10,36 @@ public class KeyFrameCallback : MonoBehaviour
     public Action callbacks;
     private bool fired;
 
-    public string KeyFrameName { get => default; }
-    public int KeyFrameIndex { get => default; }
+    public string KeyFrameName => keyFrameName;
+    public int KeyFrameIndex => keyFrameIndex;
 
     public KeyFrameCallback() { }
 
-    public void Reset() { }
-    public bool Evaluate(float timePassedSincePlay, AnimationCurve animationCurve) { return default; }
-    public override string ToString() { return default; }
+    public void Reset()
+    {
+        fired = false;
+    }
+
+    public bool Evaluate(float timePassedSincePlay, AnimationCurve animationCurve)
+    {
+        if (fired)
+        {
+            return false;
+        }
+        if (timePassedSincePlay >= animationCurve.keys[KeyFrameIndex].time)
+        {
+            fired = true;
+            if (callbacks != null)
+            {
+                callbacks();
+            }
+            return true;
+        }
+        return false;
+    }
+
+    public override string ToString()
+    {
+        return $"{keyFrameIndex} {keyFrameName}";
+    }
 }

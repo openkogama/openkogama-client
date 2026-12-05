@@ -35,7 +35,7 @@ public class DeathUIBoostMenuController : MonoBehaviour
     [SerializeField]
     private EmbeddedPlayerConfig embeddedPlayerConfig;
     private float startTime;
-    private readonly float timeUntilGhostMode;
+    private readonly float timeUntilGhostMode = 2f;
     private bool shouldPop;
     private bool wantsToPlay;
     private bool isGhost;
@@ -44,12 +44,52 @@ public class DeathUIBoostMenuController : MonoBehaviour
 
     public void Initialize() { }
     public void OpenMenu() { }
-    private void OnDestroy() { }
+
+    private void OnDestroy()
+    {
+        if (MVGameControllerBase.IsAlive)
+        {
+            MVGameControllerBase.SpawnRoleDataMediatorLocal.SpawnRoleModeTypeWrapper.OnChange -= OnAvatarStateChanged;
+        }
+    }
+
     private void Update() { }
-    private void OnEnable() { }
-    private void OnResetToSpawnPoint() { }
+
+    private void OnEnable()
+    {
+        buttonFader.Activate();
+        buttonFader.PauseAt(0f);
+    }
+
+    private void OnResetToSpawnPoint()
+    {
+        MVGameControllerBase.Game.LocalPlayer.ResetCheckpoint();
+        restartText.text = "Respawning at start...";
+        if (MVGameControllerBase.SpawnRoleDataMediatorLocal.SpawnRoleMode.Value == SpawnRoleModeType.Hidden)
+        {
+            MVGameControllerBase.GameEventManager.AvatarCommandsPlayMode.SetToSpawnPoint();
+        }
+        OnRespawn();
+    }
+
     private void OnRespawn() { }
     private void ReadyToSpawn(bool promotionPushedToStack, bool withAd) { }
-    private void LockCursorAndPop() { }
-    private void OnAvatarStateChanged(SpawnRoleModeType mode) { }
+
+    private void LockCursorAndPop()
+    {
+        MVGameControllerDesktop.LockCursorManager.CursorLock = true;
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Pop();
+        });
+        MVGameControllerBase.GameEventManager.AvatarCommandsPlayMode.EnterPlayingState();
+    }
+
+    private void OnAvatarStateChanged(SpawnRoleModeType mode)
+    {
+        if (mode != SpawnRoleModeType.Hidden && mode != SpawnRoleModeType.Dead)
+        {
+            shouldPop = true;
+        }
+    }
 }

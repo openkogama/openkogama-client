@@ -11,8 +11,8 @@ public class ThemeMenuButton : MonoBehaviour
     private UnityEngine.UI.Button button;
     [SerializeField]
     private ToolTip toolTip;
-    private static readonly string toolTipStr_ButtonDisabled;
-    private static readonly string toolTipStr_ButtonEnabled;
+    private static readonly string toolTipStr_ButtonDisabled = TM._("Themes can only be changed by the game owner");
+    private static readonly string toolTipStr_ButtonEnabled = TM._("Theme options");
 
     public interface IClickHandler : IEventSystemHandler
     {
@@ -24,5 +24,12 @@ public class ThemeMenuButton : MonoBehaviour
 
     protected void Awake() { }
     private void SetButtonAvailability(List<PlanetPermissionType> planetPermissions) { }
-    public void OnClick() { }
+
+    public void OnClick()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IClickHandler handler, BaseEventData data) =>
+        {
+            handler.OpenThemesMenu();
+        });
+    }
 }

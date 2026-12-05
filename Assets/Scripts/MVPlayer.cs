@@ -5,13 +5,14 @@ using MV.WorldObject.GamePassSystem;
 using MV.WorldObject.MetaData;
 using MV.WorldObject.SpawnRoles;
 using MV.WorldObject.Subscription;
+using UnityEngine;
 using UnityEngine.Events;
 
 public class MVPlayer
 {
-    private int checkpointWOID;
+    private int checkpointWOID = -1;
     protected PlayerPlanetDataRemote playerPlanetDataRemote;
-    protected int level;
+    protected int level = 1;
     public Action OnGoldAmountChange;
     public UnityAction<int> OnLevelChanged;
     public UnityAction OnCheckpointReached;
@@ -22,33 +23,118 @@ public class MVPlayer
     protected SpawnRolesManager spawnRolesManager;
 
     public int ProfileID { get; private set; }
-    public bool IsTourist { get => default; }
-    public int WoId { get => default; }
+    public bool IsTourist => ProfileID == 0;
+    public int WoId => spawnRolesManager.SpawnRoleId;
     public int ActorNr { get; private set; }
     public string RegionCode { get; private set; }
     public BuildTarget BuildTarget { get; private set; }
-    public PlayerPlanetDataRemote PlayerPlanetDataRemote { get => default; set { } }
+
+    public PlayerPlanetDataRemote PlayerPlanetDataRemote
+    {
+        get
+        {
+            return playerPlanetDataRemote;
+        }
+        set
+        {
+            playerPlanetDataRemote = value;
+        }
+    }
+
     public UserProfileData UserProfileData { get; private set; }
     public SubscriptionRulesWrapper SubscriptionRules { get; private set; }
     public bool IsSubscriber { get => default; }
     public PlayerGameState PlayerState { get => default; set { } }
     public bool IsReady { get => default; }
     public bool IsPlayerStateInWorld { get => default; }
-    public int Level { get => default; set { } }
+
+    public int Level
+    {
+        get
+        {
+            return level;
+        }
+        set
+        {
+            bool flag = level != value;
+            level = value;
+            if (flag && OnLevelChanged != null)
+            {
+                OnLevelChanged(level);
+            }
+        }
+    }
+
     public MVTeam Team { get; set; }
-    public SpawnRolesManager SpawnRolesManager { get => default; }
+    public SpawnRolesManager SpawnRolesManager => spawnRolesManager;
 
     public MVPlayer(int actorNumber, int profileID, string regionCode, BuildTarget buildTarget, UserProfileData userProfileData, bool isReady, bool observer) { }
     public MVPlayer(int actorNumber, int profileID, int level, string regionCode, BuildTarget buildTarget, UserProfileData userProfileData, bool isReady, bool observer, PlayerPlanetDataRemote playerPlanetDataRemote) { }
 
-    public void NotifyAvatarCreated(int id) { }
+    public void NotifyAvatarCreated(int id)
+    {
+        spawnRolesManager.OnAvatarCreated(id);
+    }
+
     public bool IsOnSameTeam(MVPlayer other) { return default; }
     public bool IsOnTeam(MVTeam otherTeam) { return default; }
-    public bool IsOnSameTeam(MVWorldObjectClient wo) { return default; }
-    public void SetCheckpoint(int woid) { }
-    public MVCheckpoint GetCheckpoint() { return default; }
-    public void ResetCheckpoint() { }
+
+    public bool IsOnSameTeam(MVWorldObjectClient wo)
+    {
+        if (MVGameControllerBase.Game.TeamManager.TeamCount() <= 1)
+        {
+            return false;
+        }
+        ITeamInteractorNPC teamInteractorNPC = wo as ITeamInteractorNPC;
+        if (wo.OwnerActorNr == 0 && teamInteractorNPC != null)
+        {
+            return teamInteractorNPC.IsOnSameTeam(Team);
+        }
+        MVPlayer player = null;
+        if (MVGameControllerBase.Game.MVPlayerContainer.TryGetValue(wo.OwnerActorNr, out player))
+        {
+            return Team == player.Team;
+        }
+        return ActorNr == wo.OwnerActorNr;
+    }
+
+    public void SetCheckpoint(int woid)
+    {
+        if (MVGameControllerBase.WOCM.IsType(woid, WorldObjectType.CheckPoint))
+        {
+            checkpointWOID = woid;
+            if (OnCheckpointReached != null)
+            {
+                OnCheckpointReached();
+            }
+            NotificationController.PushNotification(TM._("Reached new checkpoint!"));
+        }
+    }
+
+    public MVCheckpoint GetCheckpoint()
+    {
+        if (checkpointWOID == -1)
+        {
+            return null;
+        }
+        if (MVGameControllerBase.WOCM.IsType(checkpointWOID, WorldObjectType.CheckPoint))
+        {
+            return MVGameControllerBase.WOCM.GetWorldObjectClient(checkpointWOID) as MVCheckpoint;
+        }
+        checkpointWOID = -1;
+        return null;
+    }
+
+    public void ResetCheckpoint()
+    {
+        checkpointWOID = -1;
+    }
+
     public int GetGameStat(GameStatCounterType gameStatCounterType) { return default; }
     public void SetReady() { }
-    public void SetupSpawnRoleManager(ISpawnRoleChangeHandler spawnRoleChangeHandler, SpawnRolesRuntimeData spawnRolesRuntimeData) { }
+
+    public void SetupSpawnRoleManager(ISpawnRoleChangeHandler spawnRoleChangeHandler, SpawnRolesRuntimeData spawnRolesRuntimeData)
+    {
+        spawnRolesManager = new SpawnRolesManager(spawnRoleChangeHandler, spawnRolesRuntimeData);
+    }
 }

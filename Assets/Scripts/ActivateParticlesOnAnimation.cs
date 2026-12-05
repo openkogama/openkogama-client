@@ -19,6 +19,25 @@ public class ActivateParticlesOnAnimation : ActivateOnAnimationBase
 
     public ActivateParticlesOnAnimation() { }
 
-    public override void OnAvatarAnimationChange(string newAnimation) { }
-    private IEnumerator PlayParticles(float activationDelay) { return default; }
+    public override void OnAvatarAnimationChange(string newAnimation)
+    {
+        for (int i = 0; i < activationDataList.Count; i++)
+        {
+            if (activationDataList[i].activatingAnimation == newAnimation && gameObject.activeInHierarchy)
+            {
+                StartCoroutine(PlayParticles(activationDataList[i].activationDelay));
+                break;
+            }
+        }
+    }
+
+    private IEnumerator PlayParticles(float activationDelay)
+    {
+        float startTime = Time.time;
+        while (Time.time < startTime + activationDelay)
+        {
+            yield return null;
+        }
+        particles.Play();
+    }
 }

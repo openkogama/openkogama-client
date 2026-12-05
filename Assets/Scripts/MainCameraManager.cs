@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using MV.Common;
 using UnityEngine;
 
 public class MainCameraManager : MonoBehaviour
@@ -12,7 +14,7 @@ public class MainCameraManager : MonoBehaviour
     public static CameraType DefaultCameraType;
     public static bool IsCameraForcedFirstPerson;
     private static ICameraSettings cameraSettings;
-    private static float baseVolume;
+    private static float baseVolume = 0f;
     private static bool isMuted;
     private static bool isTemporarilyMuted;
     private static bool storedMuteValue;
@@ -45,40 +47,174 @@ public class MainCameraManager : MonoBehaviour
     private int cullingMask;
     private MaskMode maskMode;
 
-    public Skybox Skybox { get => default; }
-    public LineDrawManager LineDrawManager { get => default; }
-    public float FieldOfView { get => default; set { } }
-    public Camera MainCamera { get => default; }
-    public Camera TertiaryCamera { get => default; }
-    public Camera SecondaryCamera { get => default; }
-    public MVCameraBase CurrentCamera { get => default; }
-    public ProtectedTransform ProtectedTransform { get => default; }
-    public Vector3 FireDirection { get => default; }
-    public Vector3 FireOrigin { get => default; }
+    public Skybox Skybox => skybox;
+    public LineDrawManager LineDrawManager => lineDrawManager;
+
+    public float FieldOfView
+    {
+        get
+        {
+            return mainCamera.fieldOfView;
+        }
+        set
+        {
+            mainCamera.fieldOfView = value;
+        }
+    }
+
+    public Camera MainCamera => mainCamera;
+    public Camera TertiaryCamera => tertiaryCamera.GetComponent<Camera>();
+    public Camera SecondaryCamera => secondaryCamera.GetComponent<Camera>();
+    public MVCameraBase CurrentCamera => cameraController.CurCamera;
+    public ProtectedTransform ProtectedTransform => protectedTransform;
+    public Vector3 FireDirection => transform.forward;
+    public Vector3 FireOrigin => transform.position + transform.forward * CurrentCamera.cameraRadius;
     public PostProcessingManager PostProcessingManager { get => default; }
-    public bool BlueModeEnabled { get => default; set { } }
+
+    public bool BlueModeEnabled
+    {
+        get
+        {
+            return blueModeEnabled;
+        }
+        set
+        {
+            blueModeEnabled = value;
+            secondaryCamera.gameObject.SetActive(value);
+            greyScaleEffect.enabled = value;
+        }
+    }
+
     public static bool Mute { get => default; set { } }
-    public MaskMode CamMaskMode { get => default; set { } }
-    public bool TertiaryCameraActive { get => default; set { } }
-    public bool IsLogicRendered { get => default; set { } }
+
+    public MaskMode CamMaskMode
+    {
+        get
+        {
+            return maskMode;
+        }
+        set
+        {
+            maskMode = value;
+            switch (maskMode)
+            {
+            case MaskMode.Default:
+                mainCamera.cullingMask = cullingMask;
+                blueModeEnabled = false;
+                RenderLogic(isLogicRendered);
+                break;
+            case MaskMode.AvatarLobbyFocus:
+                mainCamera.cullingMask = 1 << LayerMask.NameToLayer("CamRotateTarget");
+                blueModeEnabled = true;
+                break;
+            case MaskMode.SkyBoxOnly:
+                mainCamera.cullingMask = 0;
+                break;
+            }
+        }
+    }
+
+    public bool TertiaryCameraActive
+    {
+        get
+        {
+            return tertiaryCamera.gameObject.activeInHierarchy;
+        }
+        set
+        {
+            tertiaryCamera.gameObject.SetActive(value);
+        }
+    }
+
+    public bool IsLogicRendered
+    {
+        get
+        {
+            return isLogicRendered;
+        }
+        set
+        {
+            RenderLogic(value);
+        }
+    }
 
     public event EventHandler<OnIgnoreInputTypesArgs> OnIgnoreInputTypes;
 
     public MainCameraManager() { }
     static MainCameraManager() { }
 
-    protected void Awake() { }
-    public void Init() { }
+    protected void Awake()
+    {
+        baseVolume = AudioListener.volume;
+        Mute = false;
+        protectedTransform = new ProtectedTransform(transform);
+    }
+
+    public void Init()
+    {
+        MainCamera.cullingMask = ~((1 << LayerMask.NameToLayer("UXElement")) | (1 << LayerMask.NameToLayer("Preview")) | (1 << LayerMask.NameToLayer("Hidden")) | (1 << LayerMask.NameToLayer("UXElementSecondary")));
+        if (MVGameControllerBase.GameMode == MVGameMode.Play && (MainCamera.cullingMask & LayerMask.NameToLayer("Logic")) == LayerMask.NameToLayer("Logic"))
+        {
+            MainCamera.cullingMask -= 1 << LayerMask.NameToLayer("Logic");
+        }
+        cullingMask = MainCamera.cullingMask;
+    }
+
     public void EnableScreenOptimizer() { }
-    public void PlayPlingSound() { }
-    public void SetCameraController(MVCameraController camController) { }
+
+    public void PlayPlingSound()
+    {
+        plingSound.Play();
+    }
+
+    public void SetCameraController(MVCameraController cameraController)
+    {
+        if (this.cameraController != null)
+        {
+            this.cameraController.Deactivate();
+        }
+        this.cameraController = cameraController;
+        cameraController.Activate();
+    }
+
     public void UpdateAudioListener() { }
-    public bool IsCameraControllerSet() { return default; }
+
+    public bool IsCameraControllerSet()
+    {
+        return cameraController != null;
+    }
+
     public void IgnoreInputTypes(IgnoreInputTypes inputTypes) { }
-    public void UpdateCamera() { }
-    public void StartTransitionCam(float transitionTime = 2f, bool soft = false) { }
-    public void CancelTransitionCam() { }
-    private void RenderLogic(bool renderLogic) { }
+
+    public void UpdateCamera()
+    {
+        cameraController.UpdateCamera(protectedTransform);
+        transitionCamera.UpdateCamera(cameraController, protectedTransform);
+    }
+
+    public void StartTransitionCam(float transitionTime = 2f, bool soft = false)
+    {
+        transitionCamera.InitTransition(CurrentCamera.transform, transitionTime, soft);
+    }
+
+    public void CancelTransitionCam()
+    {
+        transitionCamera.AbortTransition();
+    }
+
+    private void RenderLogic(bool renderLogic)
+    {
+        if (renderLogic)
+        {
+            MainCamera.cullingMask |= 1 << LayerMask.NameToLayer("Logic");
+        }
+        else
+        {
+            MainCamera.cullingMask &= ~(1 << LayerMask.NameToLayer("Logic"));
+        }
+        isLogicRendered = renderLogic;
+    }
+
     protected void OnDestroy() { }
     public static void TemporaryMute(bool muteTemporarily) { }
     public static void RegisterCameraWithSettings(ICameraSettings camSettings) { }

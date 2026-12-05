@@ -3,7 +3,13 @@ using UnityEngine.Networking;
 
 public class GetRequest : AsyncWebRequest
 {
-    public GetRequest(string path, Action<UnityWebRequest> callback, WWWRequestPriority requestPriority) : base(default(string), default(Action<UnityWebRequest>), default(WWWRequestPriority)) { }
+    public GetRequest(string path, Action<UnityWebRequest> callback, WWWRequestPriority requestPriority)
+        : base(path, callback, requestPriority)
+    {
+    }
 
-    protected override UnityWebRequest Create() { return default; }
+    protected override UnityWebRequest Create()
+    {
+        return UnityWebRequest.Get(path);
+    }
 }

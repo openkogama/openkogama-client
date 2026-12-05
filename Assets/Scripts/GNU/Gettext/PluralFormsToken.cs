@@ -7,8 +7,29 @@ namespace GNU.Gettext
         private Type type;
         private int number;
 
-        public Type TokenType { get => default; set { } }
-        public int Number { get => default; set { } }
+        public Type TokenType
+    {
+        get
+        {
+            return type;
+        }
+        set
+        {
+            type = value;
+        }
+    }
+
+        public int Number
+    {
+        get
+        {
+            return number;
+        }
+        set
+        {
+            number = value;
+        }
+    }
 
         public enum Type
         {
@@ -35,9 +56,19 @@ namespace GNU.Gettext
             RightBracket = 20
         }
 
-        public PluralFormsToken() { }
-        public PluralFormsToken(PluralFormsToken src) { }
+        public PluralFormsToken()
+    {
+    }
 
-        public override string ToString() { return default; }
+        public PluralFormsToken(PluralFormsToken src)
+    {
+        type = src.type;
+        number = src.number;
+    }
+
+        public override string ToString()
+    {
+        return $"[Token: Type={TokenType}, Number={Number}]";
+    }
     }
 }

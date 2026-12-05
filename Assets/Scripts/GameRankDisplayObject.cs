@@ -1,6 +1,7 @@
 using System;
 using MV.Common;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 public class GameRankDisplayObject : MonoBehaviour
 {
@@ -13,8 +14,29 @@ public class GameRankDisplayObject : MonoBehaviour
 
     public GameRankDisplayObject() { }
 
-    private void Start() { }
-    public void Destroy() { }
-    public void SetAmount(GamePassTier requiredRank) { }
-    public void SetScale(Vector3 size) { }
+    private void Start()
+    {
+        handler.StartTextureStreaming();
+    }
+
+    public void Destroy()
+    {
+        Object.Destroy(frontText);
+        Object.Destroy(backText);
+    }
+
+    public void SetAmount(GamePassTier requiredRank)
+    {
+        TextMesh textMesh = frontText;
+        int num = (int)requiredRank;
+        textMesh.text = num.ToString();
+        TextMesh textMesh2 = backText;
+        int num2 = (int)requiredRank;
+        textMesh2.text = num2.ToString();
+    }
+
+    public void SetScale(Vector3 size)
+    {
+        transform.localScale = size;
+    }
 }

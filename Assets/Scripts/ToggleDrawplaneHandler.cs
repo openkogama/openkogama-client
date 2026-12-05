@@ -11,6 +11,16 @@ public class ToggleDrawplaneHandler : ToggleHandler
 
     public ToggleDrawplaneHandler() { }
 
-    private void OnEnable() { }
-    public override void ExecuteToggleState(bool toggleState, UnityAction<bool> toggleCallback) { }
+    private void OnEnable()
+    {
+        toggleStatHandlerBase.ToggleState = DrawPlane.IsDrawPlaneActive;
+        drawPlaneControls.gameObject.SetActive(DrawPlane.IsDrawPlaneActive);
+    }
+
+    public override void ExecuteToggleState(bool toggleState, UnityAction<bool> toggleCallback)
+    {
+        DrawPlane.ToggleDrawPlane();
+        toggleCallback(DrawPlane.IsDrawPlaneActive);
+        drawPlaneControls.gameObject.SetActive(DrawPlane.IsDrawPlaneActive);
+    }
 }

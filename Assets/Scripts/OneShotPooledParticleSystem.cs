@@ -9,8 +9,28 @@ public class OneShotPooledParticleSystem : MonoBehaviour
 
     public OneShotPooledParticleSystem() { }
 
-    public static ParticleSystem Instantiate(PoolEnums type) { return default; }
+    public static ParticleSystem Instantiate(PoolEnums type)
+    {
+        OneShotPooledParticleSystem oneShotPooledParticleSystem = PrefabPool.Instance.EnumPoolManager.Instantiate<OneShotPooledParticleSystem>(type);
+        oneShotPooledParticleSystem.type = type;
+        return oneShotPooledParticleSystem.particles;
+    }
+
     public static ParticleSystem Instantiate(PoolEnums type, Vector3 position, Quaternion rotation, float? scale = default, Color? color = default) { return default; }
-    private void OnValidate() { }
-    private void Update() { }
+
+    private void OnValidate()
+    {
+        if (particles == null)
+        {
+            particles = GetComponent<ParticleSystem>();
+        }
+    }
+
+    private void Update()
+    {
+        if (particles.time >= particles.main.duration)
+        {
+            PrefabPool.Instance.EnumPoolManager.Return(this, type);
+        }
+    }
 }

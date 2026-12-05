@@ -10,5 +10,8 @@ public class DesktopUIDevController : MonoBehaviour
 
     public DesktopUIDevController() { }
 
-    private void Awake() { }
+    private void Awake()
+    {
+        uiStack.Push(stackBottom);
+    }
 }

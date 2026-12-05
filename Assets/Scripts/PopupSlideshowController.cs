@@ -17,10 +17,28 @@ public class PopupSlideshowController : MonoBehaviour
     [SerializeField]
     private UnityEngine.UI.Text currentPageText;
     [SerializeField]
-    private bool lastPageHasPageControls;
+    private bool lastPageHasPageControls = true;
 
     public PopupSlideshowController() { }
 
-    public void Start() { }
-    public void PageTurned(int dir) { }
+    public void Start()
+    {
+        currentPage = 1;
+        PageTurned(0);
+    }
+
+    public void PageTurned(int dir)
+    {
+        int num = currentPage + dir - 1;
+        pages[currentPage - 1].SetActive(value: false);
+        pages[num].SetActive(value: true);
+        currentPage = num + 1;
+        currentPageText.text = num + 1 + "/" + pages.Count;
+        if (!lastPageHasPageControls)
+        {
+            pageControls.SetActive(num != pages.Count - 1);
+        }
+        pageLeft.gameObject.SetActive(num > 0);
+        pageRight.gameObject.SetActive(num < pages.Count - 1);
+    }
 }

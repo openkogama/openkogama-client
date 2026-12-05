@@ -19,5 +19,33 @@ public class TeamTab : MonoBehaviour
 
     public TeamTab() { }
 
-    public void Initialize(MVTeam team, GameStatCounterType statToDisplay) { }
+    public void Initialize(MVTeam team, GameStatCounterType statToDisplay)
+    {
+        if (statToDisplay != GameStatCounterType.None && team != MVTeam.None)
+        {
+            score.gameObject.SetActive(value: true);
+        }
+        if (team == MVTeam.None)
+        {
+            MVTeam team2 = MVGameControllerBase.Game.TeamManager.GetTeamList()[0];
+            playerCount.text = MVGameControllerBase.Game.TeamManager.GetPlayersInTeam(team2).Count.ToString();
+            score.text = string.Empty;
+        }
+        else
+        {
+            playerCount.text = MVGameControllerBase.Game.TeamManager.GetPlayersInTeam(team).Count.ToString();
+            score.text = WinningConditionControl.MakeIntoScoreText(MVGameControllerBase.Game.TeamManager.GetScore(team, statToDisplay), statToDisplay);
+        }
+        Color teamColor = Styles.GetTeamColor(team);
+        Color teamColor2 = Styles.GetTeamColor(team, darkTeam: true);
+        for (int i = 0; i < teamColoredImages.Count; i++)
+        {
+            teamColoredImages[i].color = teamColor;
+        }
+        for (int j = 0; j < darkTeamColoredImages.Count; j++)
+        {
+            darkTeamColoredImages[j].color = teamColor2;
+        }
+        Styles.TeamToSprite(teamImage, team);
+    }
 }

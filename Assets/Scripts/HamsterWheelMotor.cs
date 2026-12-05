@@ -1,4 +1,5 @@
 using System;
+using MV.Common;
 using UnityEngine;
 using WorldObjectTypes.VehicleEnergy;
 
@@ -6,7 +7,7 @@ public class HamsterWheelMotor : SimpleVehicleMotorBase
 {
     private HamsterWheelBounceState bounceState;
     private JumpState jumpState;
-    private Vector3 curVelocity;
+    private Vector3 curVelocity = Vector3.zero;
     private float speed;
     private const float MaxSpeed = 38.8f;
     private const float MinSpeed = -10f;
@@ -22,7 +23,7 @@ public class HamsterWheelMotor : SimpleVehicleMotorBase
     public const int MaxVehicleEnergyConsumption = 11;
     private MVInteractableBase interactable;
 
-    public override Vector3 Velocity { get => default; }
+    public override Vector3 Velocity => curVelocity;
     public override bool IsMovementLocked { get; set; }
 
     public HamsterWheelMotor() { }
@@ -30,6 +31,11 @@ public class HamsterWheelMotor : SimpleVehicleMotorBase
     public override void Init(SmoothCharacterController smoothCharacterController, VehicleInteractable interactableLocalParam, VehicleEnergyContainerConfig vehicleEnergyContainerConfig) { }
     public override void VehicleUpdateFunction() { }
     public override void Reset() { }
-    private Vector3 GetVehicleVelocity(Vector3 velocity, Vector3 baseVelocity) { return default; }
+
+    private Vector3 GetVehicleVelocity(Vector3 velocity, Vector3 baseVelocity)
+    {
+        return GetVehicleVelocityClassicCam(velocity, baseVelocity);
+    }
+
     private Vector3 GetVehicleVelocityClassicCam(Vector3 velocity, Vector3 movableVelocity) { return default; }
 }

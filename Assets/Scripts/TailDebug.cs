@@ -7,5 +7,8 @@ public class TailDebug : MonoBehaviour
 
     public TailDebug() { }
 
-    private void OnValidate() { }
+    private void OnValidate()
+    {
+        transform.up = transform.position;
+    }
 }

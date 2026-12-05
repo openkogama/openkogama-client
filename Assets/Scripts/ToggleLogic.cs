@@ -9,6 +9,14 @@ public class ToggleLogic : ToggleHandler
 
     public ToggleLogic() { }
 
-    private void Update() { }
-    public override void ExecuteToggleState(bool toggleState, UnityAction<bool> toggleCallback) { }
+    private void Update()
+    {
+        toggleStatHandlerBase.ToggleState = MVGameControllerBase.MainCameraManager.IsLogicRendered;
+    }
+
+    public override void ExecuteToggleState(bool toggleState, UnityAction<bool> toggleCallback)
+    {
+        MVGameControllerBase.MainCameraManager.IsLogicRendered = toggleState;
+        toggleCallback(toggleState);
+    }
 }

@@ -5,5 +5,10 @@ public class DisableInput : MonoBehaviour
 {
     public DisableInput() { }
 
-    private void Update() { }
+    private void Update()
+    {
+        MVInputWrapper.SuppressShortcutKeys();
+        MVInputWrapper.SuppressInGameInput();
+        MVInputWrapper.SuppressAllInput();
+    }
 }

@@ -20,10 +20,22 @@ public class PreviewObject : MonoBehaviour
     [SerializeField]
     private RenderTexture renderTexture;
 
-    public RenderTexture RenderTexture { get => default; }
+    public RenderTexture RenderTexture => renderTexture;
 
     public PreviewObject() { }
 
-    private void Awake() { }
-    private void OnDestroy() { }
+    private void Awake()
+    {
+        renderTexture = new RenderTexture(width, height, depth);
+        renderTexture.antiAliasing = antiAliasing;
+        renderTexture.filterMode = filterMode;
+        renderTexture.hideFlags = HideFlags.DontSave;
+        previewCamera.targetTexture = renderTexture;
+    }
+
+    private void OnDestroy()
+    {
+        previewCamera.targetTexture = null;
+        renderTexture.Release();
+    }
 }

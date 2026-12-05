@@ -1,6 +1,7 @@
 using System;
 using MV.WorldObject;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 public class SpawnRolePlateTintObject : TintObject
 {
@@ -11,8 +12,41 @@ public class SpawnRolePlateTintObject : TintObject
 
     public SpawnRolePlateTintObject() { }
 
-    private void Awake() { }
-    private void OnDestroy() { }
-    public override void TeamTint(MVTeam team) { }
-    public override void Tint(Color c) { }
+    private void Awake()
+    {
+        meshRenderer.materials = new Material[1] { materialToTint };
+        materialToTint = meshRenderer.materials[0];
+    }
+
+    private void OnDestroy()
+    {
+        Object.Destroy(materialToTint);
+    }
+
+    public override void TeamTint(MVTeam team)
+    {
+        switch (team)
+        {
+        case MVTeam.Blue:
+            Tint(Styles.GetColor(ColorStyle.TeamBlue));
+            break;
+        case MVTeam.Red:
+            Tint(Styles.GetColor(ColorStyle.TeamRed));
+            break;
+        case MVTeam.Green:
+            Tint(Styles.GetColor(ColorStyle.TeamGreen));
+            break;
+        case MVTeam.Yellow:
+            Tint(Styles.GetColor(ColorStyle.TeamYellow));
+            break;
+        default:
+            Tint(Styles.GetColor(ColorStyle.OffWhite));
+            break;
+        }
+    }
+
+    public override void Tint(Color c)
+    {
+        materialToTint.color = c;
+    }
 }

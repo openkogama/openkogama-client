@@ -11,10 +11,25 @@ public class OpenInventoryNotification : Notification
     private int category;
     private int slot;
 
-    protected override NotificationLifetime Lifetime { get => default; }
+    protected override NotificationLifetime Lifetime => lifeTime;
 
     public OpenInventoryNotification() { }
 
-    public override void Initialize(Dictionary<object, object> data) { }
-    public void NotificationClicked() { }
+    public override void Initialize(Dictionary<object, object> data)
+    {
+        base.Initialize(data);
+        lifeTime = (NotificationLifetime)data[(byte)2];
+        category = (int)data[(byte)13];
+        slot = (int)data[(byte)14];
+        fader.Activate();
+    }
+
+    public void NotificationClicked()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IPlayerInventory x, BaseEventData y) =>
+        {
+            x.ActivateAtCategoryWithSlot(UIPushOption.Blocking, category, slot);
+        });
+        Close();
+    }
 }

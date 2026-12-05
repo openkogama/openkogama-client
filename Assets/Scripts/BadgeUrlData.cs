@@ -3,20 +3,58 @@ using UnityEngine.Scripting;
 
 public class BadgeUrlData
 {
-    private int level;
-    private string url;
-    private int friendsLimit;
+    private int level = -1;
+    private string url = string.Empty;
+    private int friendsLimit = 200;
 
-    [Preserve]
-    public int Level { get => default; set { } }
-    [Preserve]
-    public string URL { get => default; set { } }
-    [Preserve]
-    public int FriendsLimit { get => default; set { } }
+    public int Level
+    {
+        get
+        {
+            return level;
+        }
+        set
+        {
+            level = value;
+        }
+    }
 
-    [Preserve]
-    public BadgeUrlData() { }
-    public BadgeUrlData(int level, string url) { }
+    public string URL
+    {
+        get
+        {
+            return url;
+        }
+        set
+        {
+            url = value;
+        }
+    }
 
-    public override string ToString() { return default; }
+    public int FriendsLimit
+    {
+        get
+        {
+            return friendsLimit;
+        }
+        set
+        {
+            friendsLimit = value;
+        }
+    }
+
+    public BadgeUrlData()
+    {
+    }
+
+    public BadgeUrlData(int level, string url)
+    {
+        this.level = level;
+        this.url = url;
+    }
+
+    public override string ToString()
+    {
+        return $"Level {Level}. Url {URL}. FriendsLimit {FriendsLimit}.";
+    }
 }

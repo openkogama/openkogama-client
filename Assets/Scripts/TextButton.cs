@@ -14,5 +14,23 @@ public class TextButton : MonoBehaviour
 
     public TextButton() { }
 
-    protected void Reset() { }
+    protected void Reset()
+    {
+        if (button == null)
+        {
+            button = GetComponent<Button>();
+            if (button == null)
+            {
+                button = GetComponentInChildren<Button>();
+            }
+        }
+        if (text == null)
+        {
+            text = GetComponent<Text>();
+            if (text == null)
+            {
+                text = GetComponentInChildren<Text>();
+            }
+        }
+    }
 }

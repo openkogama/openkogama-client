@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 public class InGameControls : MonoBehaviour
 {
@@ -12,5 +13,11 @@ public class InGameControls : MonoBehaviour
 
     public InGameControls() { }
 
-    private void Awake() { }
+    private void Awake()
+    {
+        InGameButtons = Object.Instantiate(inGameButtonsPrefab);
+        InGameButtons.transform.SetParent(transform, worldPositionStays: false);
+        GameObject gameObject = Object.Instantiate(avatarJoystickPrefab);
+        gameObject.transform.SetParent(transform, worldPositionStays: false);
+    }
 }

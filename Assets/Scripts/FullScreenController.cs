@@ -1,13 +1,14 @@
 using System;
 using Misc;
+using UnityEngine;
 using UnityEngine.Events;
 
 public static class FullScreenController
 {
     private const bool Debugging = false;
     public static bool fullscreenSupported;
-    private static int screenWidthBeforeFullscreen;
-    private static int screenHeightBeforeFullscreen;
+    private static int screenWidthBeforeFullscreen = 940;
+    private static int screenHeightBeforeFullscreen = 482;
     private static bool fullScreen;
     private static bool fullscreenStatCollected;
     private static bool fakeFullscreen;
@@ -27,6 +28,11 @@ public static class FullScreenController
     private static void UpdateFullscreenIfApplicable() { }
     public static ValueTuple<int, int> GetWidthHeight(MVOrientation orientation, int widthInput, int heightInput) { return default; }
     public static void LateUpdate() { }
-    public static bool AllowFullscreenChange() { return default; }
+
+    public static bool AllowFullscreenChange()
+    {
+        return !(BrowserComm.BrowserName == "Microsoft Internet Explorer") || BrowserComm.BrowserVersion < 8;
+    }
+
     private static bool IsFullscreenSupported() { return default; }
 }

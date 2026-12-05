@@ -8,11 +8,25 @@ public class DamageArrow : MonoBehaviour
     [SerializeField]
     private Image image;
 
-    public Sprite Sprite { set { } }
-    public RectTransform RectTransform { get => default; }
+    public Sprite Sprite
+    {
+        set
+        {
+            image.sprite = value;
+        }
+    }
+
+    public RectTransform RectTransform => image.rectTransform;
 
     public DamageArrow() { }
 
-    protected void OnEnable() { }
-    protected void OnDisable() { }
+    protected void OnEnable()
+    {
+        image.enabled = true;
+    }
+
+    protected void OnDisable()
+    {
+        image.enabled = false;
+    }
 }

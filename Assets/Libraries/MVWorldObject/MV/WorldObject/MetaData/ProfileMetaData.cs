@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
@@ -8,11 +9,11 @@ namespace MV.WorldObject.MetaData
 {
     public class ProfileMetaData
     {
-        protected readonly bool IsInitialized;
-        public FirstTimeState FirstTimeState;
-        public ProfileHighlightState ProfileHighlightState;
+        protected readonly bool IsInitialized = true;
+        public FirstTimeState FirstTimeState = new FirstTimeState();
+        public ProfileHighlightState ProfileHighlightState = new ProfileHighlightState();
         public ProfileSettingsState ProfileSettingsState;
-        protected SerializeFlag serializeFlags;
+        protected SerializeFlag serializeFlags = SerializeFlag.All;
 
         [Flags]
         public enum SerializeFlag : byte
@@ -27,12 +28,42 @@ namespace MV.WorldObject.MetaData
             All = 127
         }
 
-        public ProfileMetaData() { }
-        protected ProfileMetaData(bool isInitialized) { }
+        public ProfileMetaData()
+    {
+    }
 
-        public bool ShouldSerializeFirstTimeState() { return default; }
-        public bool ShouldSerializeTestData() { return default; }
-        public bool ShouldSerializeProfileHighlightState() { return default; }
+        protected ProfileMetaData(bool isInitialized)
+    {
+        IsInitialized = isInitialized;
+    }
+
+        public bool ShouldSerializeFirstTimeState()
+    {
+        if (!IsInitialized)
+        {
+            throw new Exception("Can't serialize meta data. Not initialized.");
+        }
+        return (serializeFlags & SerializeFlag.FirstTimeState) != 0;
+    }
+
+        public bool ShouldSerializeTestData()
+    {
+        if (!IsInitialized)
+        {
+            throw new Exception("Can't serialize meta data. Not initialized.");
+        }
+        return (serializeFlags & SerializeFlag.TestData) != 0;
+    }
+
+        public bool ShouldSerializeProfileHighlightState()
+    {
+        if (!IsInitialized)
+        {
+            throw new Exception("Can't serialize meta data. Not initialized.");
+        }
+        return (serializeFlags & SerializeFlag.ProfileHighlightState) != 0;
+    }
+
         public bool ShouldSerializeProfileSettingsState() { return default; }
     }
 }

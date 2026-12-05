@@ -10,5 +10,10 @@ public class GrayscaleEffect : ImageEffectBase
 
     public GrayscaleEffect() { }
 
-    private void OnRenderImage(RenderTexture source, RenderTexture destination) { }
+    private void OnRenderImage(RenderTexture source, RenderTexture destination)
+    {
+        material.SetTexture("_RampTex", textureRamp);
+        material.SetFloat("_RampOffset", rampOffset);
+        Graphics.Blit(source, destination, material);
+    }
 }

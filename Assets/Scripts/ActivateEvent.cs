@@ -9,5 +9,11 @@ public class ActivateEvent : MonoBehaviour
 
     public ActivateEvent() { }
 
-    public void Activate() { }
+    public void Activate()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IActivateUIElement x, BaseEventData y) =>
+        {
+            x.Activate(activateTarget);
+        });
+    }
 }

@@ -7,15 +7,43 @@ public class BoostIconActivationEffectManager : MonoBehaviour
 {
     [SerializeField]
     private BoostIconActivationEffectController boostIconEffectPrefab;
-    private List<BoostIconActivationEffectController> boostIconEffects;
+    private List<BoostIconActivationEffectController> boostIconEffects = new List<BoostIconActivationEffectController>();
     private int nextActiveBoostEffect;
     private SpawnRoleModeType previousMode;
 
     public BoostIconActivationEffectManager() { }
 
     private void Start() { }
-    private void OnDestroy() { }
-    private void OnAvatarModeChange(SpawnRoleModeType newMode) { }
-    private void OnAvatarSpawn() { }
-    private void StartBoostIconEffect() { }
+
+    private void OnDestroy()
+    {
+        if (MVGameControllerBase.IsAlive)
+        {
+            MVGameControllerBase.LocalPlayer.SpawnRoleDataMediator.SpawnRoleMode.OnChange -= OnAvatarModeChange;
+        }
+    }
+
+    private void OnAvatarModeChange(SpawnRoleModeType newMode)
+    {
+        if ((previousMode == SpawnRoleModeType.Hidden || previousMode == SpawnRoleModeType.Dead) && newMode == SpawnRoleModeType.Playing)
+        {
+            OnAvatarSpawn();
+        }
+        previousMode = newMode;
+    }
+
+    private void OnAvatarSpawn()
+    {
+        nextActiveBoostEffect = 0;
+        StartBoostIconEffect();
+    }
+
+    private void StartBoostIconEffect()
+    {
+        if (boostIconEffects.Count > nextActiveBoostEffect)
+        {
+            nextActiveBoostEffect++;
+            boostIconEffects[nextActiveBoostEffect - 1].Activate();
+        }
+    }
 }

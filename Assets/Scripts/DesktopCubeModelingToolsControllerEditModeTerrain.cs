@@ -4,5 +4,19 @@ public class DesktopCubeModelingToolsControllerEditModeTerrain : DesktopCubeMode
 {
     public DesktopCubeModelingToolsControllerEditModeTerrain() { }
 
-    public override void SetupButtons() { }
+    public override void SetupButtons()
+    {
+        editCube.onClick.AddListener(() =>
+        {
+            SetToolActive(CubeModelingEvent.EditCubes);
+        });
+        deletecube.onClick.AddListener(() =>
+        {
+            SetToolActive(CubeModelingEvent.DeleteCubes);
+        });
+        paintCube.onClick.AddListener(() =>
+        {
+            SetToolActive(CubeModelingEvent.PaintCubes);
+        });
+    }
 }

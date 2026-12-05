@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using CodeStage.AntiCheat.ObscuredTypes;
+using UnityEngine;
 
 public abstract class MVWorldObjectSpawner : MVBlueprintBase
 {
@@ -9,24 +11,57 @@ public abstract class MVWorldObjectSpawner : MVBlueprintBase
     protected const string SpawnWorldObjectIDKey = "spawnWorldObjectID";
     protected UseInteractor useInteractor;
     protected SpawnStateWrapper spawnStateWrapper;
-    protected int spawnWorldObjectID;
+    protected int spawnWorldObjectID = -1;
     protected TriggerBoxEvents triggerBoxEvents;
     private int predictTakeTime;
 
-    public override MVWorldObjectDocumentationType DocumentationType { get => default; }
+    public override MVWorldObjectDocumentationType DocumentationType => documentationType;
 
-    protected MVWorldObjectSpawner(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
-    protected MVWorldObjectSpawner(Dictionary<object, object> data, ObjectPrefab prefabObject, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
+    protected MVWorldObjectSpawner(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects)
+        : base(data, worldObjects)
+    {
+    }
+
+    protected MVWorldObjectSpawner(Dictionary<object, object> data, ObjectPrefab prefabObject, Dictionary<int, MVWorldObjectClient> worldObjects)
+        : base(data, prefabObject, worldObjects)
+    {
+    }
 
     public override void Initialize() { }
     private SpawnStateWrapper.SpawnStateConfiguration ReadRespawnStateConfiguration() { return default; }
     private int GetDataByKey(string key, int defaultValue) { return default; }
-    public override void Destroy() { }
+
+    public override void Destroy()
+    {
+        base.Destroy();
+        if (spawnStateWrapper != null)
+        {
+            spawnStateWrapper.Destroy();
+        }
+    }
+
     public void RollbackPrediction() { }
     public void TakePrediction(int takeTime) { }
     public void Take(int takeTime) { }
     public override void OnDataUpdate() { }
-    protected virtual void OnSpawnStateChange(SpawnState spawnState) { }
+
+    protected virtual void OnSpawnStateChange(SpawnState spawnState)
+    {
+        if (spawnState == SpawnState.None)
+        {
+            Debug.LogError("SpawnState is none");
+        }
+        switch (spawnState)
+        {
+        case SpawnState.Listening:
+            Debug.Log("Switch to listening");
+            break;
+        case SpawnState.Taken:
+            Debug.Log("Switch to taken");
+            break;
+        }
+    }
+
     protected abstract bool CheckCanUse(int woId, MVInteractableBase userWoID);
     protected abstract bool Use(int userWoID);
 }

@@ -9,5 +9,11 @@ public class DeathUIPlayButton : MonoBehaviour, IPointerDownHandler
 
     public DeathUIPlayButton() { }
 
-    public void OnPointerDown(PointerEventData eventData) { }
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        if (eventData.button == PointerEventData.InputButton.Left)
+        {
+            deathUIController.OnPressPlay();
+        }
+    }
 }

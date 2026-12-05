@@ -7,5 +7,8 @@ public class CollectTheItemLineObject : ObjectPrefab
 
     public CollectTheItemLineObject() { }
 
-    protected override void OnValidate() { }
+    protected override void OnValidate()
+    {
+        lineRenderer = GetComponentInChildren<LineRenderer>();
+    }
 }

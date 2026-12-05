@@ -10,16 +10,56 @@ public class GameMeterTimeAttackFlag : GameMeterBase
     private UnityEngine.UI.Text timeAttackFlagText;
     private bool shouldUpdate;
 
-    public override GameMeterType GameMeterType { get => default; }
+    public override GameMeterType GameMeterType => GameMeterType.TimeAttackFlag;
 
     public GameMeterTimeAttackFlag() { }
 
-    public override void Initialize() { }
-    private void Update() { }
+    public override void Initialize()
+    {
+        timeAttackFlagText.text = "00:00:00";
+        FlagDebriefingControl flagDebriefingControl = MVGameControllerBase.FlagDebriefingControl;
+        flagDebriefingControl.OnFlagDebriefing = (Action<int>)Delegate.Combine(flagDebriefingControl.OnFlagDebriefing, new Action<int>(OnStartFlagCountdown));
+        FlagDebriefingControl flagDebriefingControl2 = MVGameControllerBase.FlagDebriefingControl;
+        flagDebriefingControl2.OnFlagCountDown = (Action)Delegate.Combine(flagDebriefingControl2.OnFlagCountDown, new Action(OnStartFlagCountdown));
+        FlagDebriefingControl flagDebriefingControl3 = MVGameControllerBase.FlagDebriefingControl;
+        flagDebriefingControl3.OnFlagCountDownEnd = (Action)Delegate.Combine(flagDebriefingControl3.OnFlagCountDownEnd, new Action(OnEndFlagCountdown));
+    }
+
+    private void Update()
+    {
+        if (shouldUpdate)
+        {
+            int score = Mathf.FloorToInt((Time.time - MVGameControllerBase.FlagDebriefingControl.RunStartTime) * 1000f);
+            string text = WinningConditionControl.MakeIntoScoreText(score, GameStatCounterType.TimeAttackFlag);
+            timeAttackFlagText.text = text;
+        }
+    }
+
     public override bool SetGameMeterVisibility() { return default; }
-    public override void UpdateValue() { }
-    public override void SetShowGameMeter(bool show) { }
-    private void OnStartFlagCountdown() { }
-    private void OnStartFlagCountdown(int captureTime) { }
-    private void OnEndFlagCountdown() { }
+
+    public override void UpdateValue()
+    {
+    }
+
+    public override void SetShowGameMeter(bool show)
+    {
+        timeAttackFlagBar.enabled = show;
+        timeAttackFlagText.enabled = show;
+    }
+
+    private void OnStartFlagCountdown()
+    {
+        shouldUpdate = false;
+        timeAttackFlagText.text = "00:00:00";
+    }
+
+    private void OnStartFlagCountdown(int captureTime)
+    {
+        OnStartFlagCountdown();
+    }
+
+    private void OnEndFlagCountdown()
+    {
+        shouldUpdate = true;
+    }
 }

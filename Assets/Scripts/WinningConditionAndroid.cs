@@ -15,8 +15,27 @@ public class WinningConditionAndroid : MonoBehaviour
 
     public WinningConditionAndroid() { }
 
-    public void SetSprite(Sprite sprite) { }
-    public void SetAdditionalInformation(string info) { }
-    public void SetLimit(int limit) { }
-    public void HideLimit() { }
+    public void SetSprite(Sprite sprite)
+    {
+        image.sprite = sprite;
+    }
+
+    public void SetAdditionalInformation(string info)
+    {
+        if (!(info == string.Empty))
+        {
+            infoBG.SetActive(value: true);
+            additionalInfo.text = info;
+        }
+    }
+
+    public void SetLimit(int limit)
+    {
+        this.limit.text = limit.ToString();
+    }
+
+    public void HideLimit()
+    {
+        limit.text = string.Empty;
+    }
 }

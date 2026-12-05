@@ -6,5 +6,11 @@ public class FirstTimeRequestEvaluateElementsDelayed : MonoBehaviour
 {
     public FirstTimeRequestEvaluateElementsDelayed() { }
 
-    private void OnEnable() { }
+    private void OnEnable()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IFirstTimeElementActivator x, BaseEventData y) =>
+        {
+            x.RequestEvaluateActivatableElements();
+        });
+    }
 }

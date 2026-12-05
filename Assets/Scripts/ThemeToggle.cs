@@ -14,6 +14,15 @@ public class ThemeToggle : BoolAttribute.Setter, IHandleSettingChanged
 
     public ThemeToggle() { }
 
-    public override void Initialize(BoolAttribute attrib, Action<bool> onChange) { }
-    public void OnSettingChanged(string key, object value) { }
+    public override void Initialize(BoolAttribute attrib, Action<bool> onChange)
+    {
+        this.onChange = onChange;
+        label.text = attrib.Name;
+        toggle.Initialize(attrib.Key, attrib.Value);
+    }
+
+    public void OnSettingChanged(string key, object value)
+    {
+        onChange((bool)value);
+    }
 }

@@ -5,6 +5,13 @@ public class MouseGunHitPackage : InteractionPackage
 {
     public MouseGunHitPackage() { }
 
-    public static InteractionData Create() { return default; }
-    public override void ParseAndHandlePackage(MVWorldObjectClient worldObjectClient, MVPlayer shooter, InteractionData interactionStruct) { }
+    public static InteractionData Create()
+    {
+        return new InteractionData(InteractionPackageType.MouseGunHit);
+    }
+
+    public override void ParseAndHandlePackage(MVWorldObjectClient worldObjectClient, MVPlayer shooter, InteractionData interactionStruct)
+    {
+        HandlePackage(worldObjectClient, shooter, AvatarModifierPackageType.Shrunken);
+    }
 }

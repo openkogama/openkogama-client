@@ -9,9 +9,27 @@ public class ShieldBar : MonoBehaviour
     private float previousShieldValue;
     private float elapsedInterpolationTime;
 
-    public float Shield { get => default; set { } }
+    public float Shield
+    {
+        get
+        {
+            return shieldPivot.localScale.x * 100f;
+        }
+        set
+        {
+            interpolateTowardsShield = value;
+            elapsedInterpolationTime = 0f;
+        }
+    }
 
     public ShieldBar() { }
 
-    private void Update() { }
+    private void Update()
+    {
+        elapsedInterpolationTime += Time.deltaTime;
+        float num = (previousShieldValue = Mathf.Lerp(previousShieldValue, interpolateTowardsShield, elapsedInterpolationTime));
+        Vector3 localScale = shieldPivot.localScale;
+        localScale.x = Mathf.Clamp01(num / 100f);
+        shieldPivot.localScale = localScale;
+    }
 }

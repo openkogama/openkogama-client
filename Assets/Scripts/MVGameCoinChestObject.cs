@@ -15,13 +15,15 @@ public class MVGameCoinChestObject : ObjectPrefab
     private GameObject visualObject;
     public GameObject useInteractionRotator;
 
-    public ObjectParticleEmitterScript Particles { get => default; }
-    public GameCoinChestModelSelector ModelSelector { get => default; }
-    public TriggerBoxEvents TriggerBoxEvents { get => default; }
-    public AudioSource AudioSource { get => default; }
-    public GameObject VisualObject { get => default; }
+    public ObjectParticleEmitterScript Particles => particles;
+    public GameCoinChestModelSelector ModelSelector => modelSelector;
+    public TriggerBoxEvents TriggerBoxEvents => triggerBoxEvents;
+    public AudioSource AudioSource => audioSource;
+    public GameObject VisualObject => visualObject;
 
     public MVGameCoinChestObject() { }
 
-    protected override void OnValidate() { }
+    protected override void OnValidate()
+    {
+    }
 }

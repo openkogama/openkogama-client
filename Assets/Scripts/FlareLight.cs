@@ -8,13 +8,30 @@ public class FlareLight : MonoBehaviour
     [SerializeField]
     private LensFlare lensFlare;
 
-    public Light Light { get => default; }
-    public LensFlare LensFlare { get => default; }
+    public Light Light => light;
+    public LensFlare LensFlare => lensFlare;
 
     public FlareLight() { }
 
-    protected void OnEnable() { }
-    protected void OnDisable() { }
-    private void SetEnabled(bool b) { }
-    protected void Reset() { }
+    protected void OnEnable()
+    {
+        SetEnabled(b: true);
+    }
+
+    protected void OnDisable()
+    {
+        SetEnabled(b: false);
+    }
+
+    private void SetEnabled(bool b)
+    {
+        light.enabled = b;
+        lensFlare.enabled = b;
+    }
+
+    protected void Reset()
+    {
+        light = GetComponent<Light>();
+        lensFlare = GetComponent<LensFlare>();
+    }
 }

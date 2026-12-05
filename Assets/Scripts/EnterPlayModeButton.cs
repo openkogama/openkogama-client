@@ -8,5 +8,15 @@ public class EnterPlayModeButton : MonoBehaviour
 
     public EnterPlayModeButton() { }
 
-    public void Execute() { }
+    public void Execute()
+    {
+        if (enteringPlayMode != null)
+        {
+            enteringPlayMode();
+        }
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IEditModeController x, BaseEventData y) =>
+        {
+            x.EnterPlayMode();
+        });
+    }
 }

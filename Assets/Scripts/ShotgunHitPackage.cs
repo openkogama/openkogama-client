@@ -1,4 +1,5 @@
 using System;
+using MV.Common;
 using MV.WorldObject;
 using UnityEngine;
 
@@ -6,6 +7,13 @@ public class ShotgunHitPackage : InteractionPackage
 {
     public ShotgunHitPackage() { }
 
-    public static InteractionData Create(Vector3 impulse) { return default; }
-    public override void ParseAndHandlePackage(MVWorldObjectClient worldObjectClient, MVPlayer shooter, InteractionData interactionStruct) { }
+    public static InteractionData Create(Vector3 impulse)
+    {
+        return new InteractionData(InteractionPackageType.ShotgunHit, impulse, PlayerKilledByType.Shotgun);
+    }
+
+    public override void ParseAndHandlePackage(MVWorldObjectClient worldObjectClient, MVPlayer shooter, InteractionData interactionStruct)
+    {
+        HandlePackage(worldObjectClient, shooter, interactionStruct.Damage, PlayerKilledByType.Shotgun, interactionStruct.Impulse);
+    }
 }

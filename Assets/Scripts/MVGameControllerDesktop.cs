@@ -1,5 +1,6 @@
 using System;
 using Assets.Scripts.AdIntegration;
+using MV.Common;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -7,30 +8,113 @@ public class MVGameControllerDesktop : MVGameControllerBase
 {
     [SerializeField]
     private GameObject eventSystem;
-    private bool applicationHasFocus;
+    private bool applicationHasFocus = true;
     private ILockCursorManager lockCursorManager;
     private IAdManager adManager;
 
-    private static MVGameControllerDesktop Instance { get => default; }
+    private static MVGameControllerDesktop Instance => (MVGameControllerDesktop)MVGameControllerBase.instance;
     public static UnityAction OnApplicationLostFocus { get; set; }
     public static UnityAction OnApplicationRegainedFocus { get; set; }
-    public static ILockCursorManager LockCursorManager { get => default; }
+    public static ILockCursorManager LockCursorManager => Instance.lockCursorManager;
     public static bool IsCursorLock { get => default; }
-    protected override IAdManager GetAdManager { get => default; }
-    protected override bool IsPlayingInternal { get => default; }
+    protected override IAdManager GetAdManager => adManager;
+
+    protected override bool IsPlayingInternal
+    {
+        get
+        {
+            if (MVGameControllerBase.JoinState != MVJoinState.Playing)
+            {
+                return false;
+            }
+            return MVGameControllerBase.GameSessionData.gameMode == MVGameMode.Play || (MVGameControllerBase.GameSessionData.gameMode == MVGameMode.Edit && MVGameControllerBase.EditModeUI.IsInPlayInEditMode);
+        }
+    }
 
     public MVGameControllerDesktop() { }
 
     public static void CursorLock(bool val, bool withoutCallback = false) { }
     protected override void Start() { }
-    protected override void OnDestroy() { }
-    public static void RegisterPlayModeController(DesktopPlayModeController playModeController) { }
+
+    protected override void OnDestroy()
+    {
+        base.OnDestroy();
+        OnApplicationLostFocus = null;
+        OnApplicationRegainedFocus = null;
+    }
+
+    public static void RegisterPlayModeController(DesktopPlayModeController playModeController)
+    {
+        Instance.lockCursorManager = playModeController.LockCursorManager;
+        MVGameControllerBase.PlayModeUI = playModeController;
+        if (MVGameControllerBase.GameMode == MVGameMode.Play)
+        {
+            Instance.modeController = playModeController;
+        }
+        else
+        {
+            ((DesktopEditModeController)Instance.modeController).RegisterPlayModeController(playModeController);
+        }
+    }
+
     public static void UnregisterDesktopPlayModeController() { }
-    public static void RegisterAvaterEditModeController(DesktopAvatarEditModeController avatarEditModeController) { }
-    public static void RegisterEditModeController(DesktopEditModeController editModeController) { }
-    public static void UnregisterEditModeController() { }
-    protected override void UpdateInternal() { }
-    protected void OnApplicationFocus(bool focus) { }
-    protected override void HandleApplicationQuit(QuitBaseCallback quitBaseCallback) { }
-    protected override void CleanUp() { }
+
+    public static void RegisterAvaterEditModeController(DesktopAvatarEditModeController avatarEditModeController)
+    {
+        Instance.modeController = avatarEditModeController;
+    }
+
+    public static void RegisterEditModeController(DesktopEditModeController editModeController)
+    {
+        Instance.modeController = editModeController;
+        MVGameControllerBase.EditModeUI = editModeController;
+    }
+
+    public static void UnregisterEditModeController()
+    {
+        if (MVGameControllerBase.IsAlive)
+        {
+            Instance.modeController = null;
+            MVGameControllerBase.EditModeUI = null;
+        }
+    }
+
+    protected override void UpdateInternal()
+    {
+        if (!MVGameControllerBase.IsInitialized)
+        {
+            Initialize();
+            modeController.Initialize();
+            LevelingManager.Initialize(MVGameControllerBase.Game.LocalPlayer.ProfileID);
+        }
+        BackButtonManager.Update();
+    }
+
+    protected void OnApplicationFocus(bool focus)
+    {
+        if (applicationHasFocus != focus)
+        {
+            applicationHasFocus = focus;
+            if (focus && OnApplicationRegainedFocus != null)
+            {
+                OnApplicationRegainedFocus();
+            }
+            else if (OnApplicationLostFocus != null)
+            {
+                OnApplicationLostFocus();
+            }
+        }
+    }
+
+    protected override void HandleApplicationQuit(QuitBaseCallback quitBaseCallback)
+    {
+        quitBaseCallback?.OnQuit();
+        Application.Quit();
+    }
+
+    protected override void CleanUp()
+    {
+        MVGameControllerBase.DeleteScreenPlayerPrefs();
+        base.CleanUp();
+    }
 }

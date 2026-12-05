@@ -13,11 +13,24 @@ public class GoldRewardUnlockedPopup : MonoBehaviour
     [SerializeField]
     private AnimationCurve bounceEffect;
     private float bounceEffectStartTime;
-    private string titleString;
+    private string titleString = "{0} GOLD CLAIMED!";
 
     public GoldRewardUnlockedPopup() { }
 
-    private void Start() { }
-    private void StartEffect() { }
-    private void Update() { }
+    private void Start()
+    {
+        StartEffect();
+        titleText.text = string.Format(TM._(titleString), 2);
+    }
+
+    private void StartEffect()
+    {
+        bounceEffectStartTime = Time.time;
+    }
+
+    private void Update()
+    {
+        float num = bounceEffect.Evaluate((Time.time - bounceEffectStartTime) / bounceEffectDuration);
+        imageContentTransform.localScale = new Vector3(num, num, 1f);
+    }
 }

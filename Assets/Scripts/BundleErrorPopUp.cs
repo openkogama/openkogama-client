@@ -13,7 +13,20 @@ public class BundleErrorPopUp : MonoBehaviour
 
     public BundleErrorPopUp() { }
 
-    public void Initialize(UnityAction<bool> resultCallback, string header, string buttonText) { }
-    public void OnButtonPressed() { }
-    public void OnExit() { }
+    public void Initialize(UnityAction<bool> resultCallback, string header, string buttonText)
+    {
+        this.buttonText.text = buttonText;
+        this.header.text = header;
+        this.resultCallback = resultCallback;
+    }
+
+    public void OnButtonPressed()
+    {
+        resultCallback(arg0: true);
+    }
+
+    public void OnExit()
+    {
+        resultCallback(arg0: false);
+    }
 }

@@ -11,8 +11,43 @@ public class ScaleAnimations : ScaleAnimationBase
 
     public ScaleAnimations() { }
 
-    private void Awake() { }
-    private void OnScaleAnimationDone(float extraTime) { }
-    public override void Play(float offsetTime = 0f) { }
-    private void Update() { }
+    private void Awake()
+    {
+        foreach (ScaleAnimationBase scaleAnimation in scaleAnimations)
+        {
+            scaleAnimation.SetTarget(target);
+            scaleAnimation.OnScaleAnimationStopped = (OnScaleAnimationStoppedDelegate)Delegate.Combine(scaleAnimation.OnScaleAnimationStopped, new OnScaleAnimationStoppedDelegate(OnScaleAnimationDone));
+        }
+    }
+
+    private void OnScaleAnimationDone(float extraTime)
+    {
+        index++;
+        if (scaleAnimations.Count > index)
+        {
+            Play();
+            if (OnIntermediateScaleAnimationStopped != null)
+            {
+                OnIntermediateScaleAnimationStopped(extraTime);
+            }
+        }
+        else
+        {
+            if (OnScaleAnimationStopped != null)
+            {
+                OnScaleAnimationStopped(extraTime);
+            }
+            index = 0;
+        }
+    }
+
+    public override void Play(float offsetTime = 0f)
+    {
+        scaleAnimations[index].Play();
+    }
+
+    private void Update()
+    {
+        Test();
+    }
 }

@@ -4,10 +4,21 @@ public class FirstTimeActivatableSetEventOnShow : FirstTimeActivatableElementBas
 {
     private bool setFirstTimeEvent;
 
-    public override bool CanShow { get => default; }
+    public override bool CanShow => !IsBlocked && gameObject.activeInHierarchy;
 
     public FirstTimeActivatableSetEventOnShow() { }
 
-    private void Update() { }
-    public override void OnShow() { }
+    private void Update()
+    {
+        if (setFirstTimeEvent)
+        {
+            FirstTimeEventManager.SetFirstTimeEvent(FirstTimeEvent);
+            setFirstTimeEvent = false;
+        }
+    }
+
+    public override void OnShow()
+    {
+        setFirstTimeEvent = true;
+    }
 }

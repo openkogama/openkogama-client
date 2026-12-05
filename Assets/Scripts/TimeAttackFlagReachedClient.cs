@@ -2,8 +2,18 @@ using System;
 
 public class TimeAttackFlagReachedClient : TimeAttackFlagReached, IWinningConditionBriefing
 {
-    public TimeAttackFlagReachedClient(WinningCondition parent, int id, GameStatCounterManager gameCounterManager) : base(default(WinningCondition), default(int), default(GameStatCounterManager)) { }
+    public TimeAttackFlagReachedClient(WinningCondition parent, int id, GameStatCounterManager gameCounterManager)
+        : base(parent, id, gameCounterManager)
+    {
+    }
 
-    public void GetBriefing(IBriefing winningConditionBriefingView) { }
-    public void GetDebriefing(IDebriefing winningConditionDebriefingView) { }
+    public void GetBriefing(IBriefing winningConditionBriefingView)
+    {
+        winningConditionBriefingView.AddBriefing(WinningConditionType.TimeAttackFlag);
+    }
+
+    public void GetDebriefing(IDebriefing winningConditionDebriefingView)
+    {
+        winningConditionDebriefingView.SetupDebriefing(WinningConditionType.TimeAttackFlag, HighScores, IsTeamMode);
+    }
 }

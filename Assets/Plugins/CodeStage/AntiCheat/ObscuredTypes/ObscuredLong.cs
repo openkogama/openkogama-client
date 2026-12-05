@@ -1,4 +1,6 @@
 using System;
+using Assets.CodeStage.AntiCheatToolkit.Scripts.ObscuredTypes;
+using CodeStage.AntiCheat.Detectors;
 using UnityEngine;
 
 namespace CodeStage.AntiCheat.ObscuredTypes
@@ -6,7 +8,7 @@ namespace CodeStage.AntiCheat.ObscuredTypes
     [Serializable]
     public struct ObscuredLong : IEquatable<CodeStage.AntiCheat.ObscuredTypes.ObscuredLong>, IFormattable
     {
-        private static long cryptoKey;
+        private static long cryptoKey = CryptoKeyGenerator.GenerateKey(int.MinValue, int.MaxValue);
         [SerializeField]
         private long currentCryptoKey;
         [SerializeField]
@@ -16,30 +18,185 @@ namespace CodeStage.AntiCheat.ObscuredTypes
         [SerializeField]
         private bool inited;
 
-        private ObscuredLong(long value) : this() { }
+        private ObscuredLong(long value)
+    {
+        currentCryptoKey = cryptoKey;
+        hiddenValue = value;
+        fakeValue = 0L;
+        inited = true;
+    }
+
         static ObscuredLong() { }
 
-        public static void SetNewCryptoKey(long newKey) { }
-        public static long Encrypt(long value) { return default; }
-        public static long Decrypt(long value) { return default; }
-        public static long Encrypt(long value, long key) { return default; }
-        public static long Decrypt(long value, long key) { return default; }
-        public void ApplyNewCryptoKey() { }
-        public void RandomizeCryptoKey() { }
-        public long GetEncrypted() { return default; }
-        public void SetEncrypted(long encrypted) { }
-        public long GetDecrypted() { return default; }
-        private long InternalDecrypt() { return default; }
-        public static implicit operator ObscuredLong(long value) { return default; }
-        public static implicit operator long(ObscuredLong value) { return default; }
-        public static ObscuredLong operator ++(ObscuredLong input) { return default; }
-        public static ObscuredLong operator --(ObscuredLong input) { return default; }
-        public override bool Equals(object obj) { return default; }
-        public bool Equals(ObscuredLong obj) { return default; }
-        public override int GetHashCode() { return default; }
-        public override string ToString() { return default; }
-        public string ToString(string format) { return default; }
-        public string ToString(IFormatProvider provider) { return default; }
-        public string ToString(string format, IFormatProvider provider) { return default; }
+        public static void SetNewCryptoKey(long newKey)
+    {
+        cryptoKey = newKey;
+    }
+
+        public static long Encrypt(long value)
+    {
+        return Encrypt(value, 0L);
+    }
+
+        public static long Decrypt(long value)
+    {
+        return Decrypt(value, 0L);
+    }
+
+        public static long Encrypt(long value, long key)
+    {
+        if (key == 0)
+        {
+            return value ^ cryptoKey;
+        }
+        return value ^ key;
+    }
+
+        public static long Decrypt(long value, long key)
+    {
+        if (key == 0)
+        {
+            return value ^ cryptoKey;
+        }
+        return value ^ key;
+    }
+
+        public void ApplyNewCryptoKey()
+    {
+        if (currentCryptoKey != cryptoKey)
+        {
+            hiddenValue = Encrypt(InternalDecrypt(), cryptoKey);
+            currentCryptoKey = cryptoKey;
+        }
+    }
+
+        public void RandomizeCryptoKey()
+    {
+        long value = InternalDecrypt();
+        do
+        {
+            currentCryptoKey = UnityEngine.Random.Range(int.MinValue, int.MaxValue);
+        }
+        while (currentCryptoKey == 0);
+        hiddenValue = Encrypt(value, currentCryptoKey);
+    }
+
+        public long GetEncrypted()
+    {
+        ApplyNewCryptoKey();
+        return hiddenValue;
+    }
+
+        public void SetEncrypted(long encrypted)
+    {
+        inited = true;
+        hiddenValue = encrypted;
+        if (ObscuredCheatingDetector.IsRunning)
+        {
+            fakeValue = InternalDecrypt();
+        }
+    }
+
+        public long GetDecrypted()
+    {
+        return InternalDecrypt();
+    }
+
+        private long InternalDecrypt()
+    {
+        if (!inited)
+        {
+            currentCryptoKey = cryptoKey;
+            hiddenValue = Encrypt(0L);
+            fakeValue = 0L;
+            inited = true;
+        }
+        long num = Decrypt(hiddenValue, currentCryptoKey);
+        if (ObscuredCheatingDetector.IsRunning && fakeValue != 0 && num != fakeValue)
+        {
+            ObscuredCheatingDetector.Instance.OnCheatingDetected();
+        }
+        return num;
+    }
+
+        public static implicit operator ObscuredLong(long value)
+    {
+        ObscuredLong result = new ObscuredLong(Encrypt(value));
+        if (ObscuredCheatingDetector.IsRunning)
+        {
+            result.fakeValue = value;
+        }
+        return result;
+    }
+
+        public static implicit operator long(ObscuredLong value)
+    {
+        return value.InternalDecrypt();
+    }
+
+        public static ObscuredLong operator ++(ObscuredLong input)
+    {
+        long value = input.InternalDecrypt() + 1;
+        input.hiddenValue = Encrypt(value, input.currentCryptoKey);
+        if (ObscuredCheatingDetector.IsRunning)
+        {
+            input.fakeValue = value;
+        }
+        return input;
+    }
+
+        public static ObscuredLong operator --(ObscuredLong input)
+    {
+        long value = input.InternalDecrypt() - 1;
+        input.hiddenValue = Encrypt(value, input.currentCryptoKey);
+        if (ObscuredCheatingDetector.IsRunning)
+        {
+            input.fakeValue = value;
+        }
+        return input;
+    }
+
+        public override bool Equals(object obj)
+    {
+        if (!(obj is ObscuredLong))
+        {
+            return false;
+        }
+        return Equals((ObscuredLong)obj);
+    }
+
+        public bool Equals(ObscuredLong obj)
+    {
+        if (currentCryptoKey == obj.currentCryptoKey)
+        {
+            return hiddenValue == obj.hiddenValue;
+        }
+        return Decrypt(hiddenValue, currentCryptoKey) == Decrypt(obj.hiddenValue, obj.currentCryptoKey);
+    }
+
+        public override int GetHashCode()
+    {
+        return InternalDecrypt().GetHashCode();
+    }
+
+        public override string ToString()
+    {
+        return InternalDecrypt().ToString();
+    }
+
+        public string ToString(string format)
+    {
+        return InternalDecrypt().ToString(format);
+    }
+
+        public string ToString(IFormatProvider provider)
+    {
+        return InternalDecrypt().ToString(provider);
+    }
+
+        public string ToString(string format, IFormatProvider provider)
+    {
+        return InternalDecrypt().ToString(format, provider);
+    }
     }
 }

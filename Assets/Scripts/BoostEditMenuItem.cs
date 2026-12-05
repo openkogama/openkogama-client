@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using MV.WorldObject.GamePassSystem.GamePassEarnings;
+using MV.WorldObject.KogamaSettings.KogamaSettingsCore.KogamaSettingTypes;
 using MV.WorldObject.KogamaSettings.SpecializedSettingsTypes.GameBoosterSettings.GameBoosterSettingTypes;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -39,12 +40,140 @@ public class BoostEditMenuItem : MonoBehaviour
 
     public BoostEditMenuItem() { }
 
-    public void Initialize(Boost boost) { }
-    public void UpdateEarningsText(ProjectEarningsReport projectEarningsReport) { }
-    public void ShowEditPopup() { }
-    public void OnActiveToggle() { }
-    private int GetBoostEarning(ProjectEarningsReport projectEarningsReport) { return default; }
-    private void OnBoostSettingChange(object newValue) { }
-    private void OnPriceSettingChanged(int newPrice) { }
-    private void OnSubmitData() { }
+    public void Initialize(Boost boost)
+    {
+        this.boost = boost;
+        boostDescription.text = boost.Description;
+        activeToggleButton.Initialize();
+        MVGameOptionDataObject singletonWorldObject = MVGameControllerBase.WOCM.GetSingletonWorldObject<MVGameOptionDataObject>();
+        List<GameBoosterSettingWithGoldSetting> activeSettingsList = singletonWorldObject.GameBoosterSettingsManager.ActiveSettingsList;
+        List<GameBoosterSettingWithGoldSetting> inactiveGameBoosterSettingsList = singletonWorldObject.GameBoosterSettingsManager.InactiveGameBoosterSettingsList;
+        for (int i = 0; i < activeSettingsList.Count; i++)
+        {
+            if (activeSettingsList[i].Key == boost.BoostKey)
+            {
+                isActive = true;
+                activeToggleButton.SetToggleOnWithoutInterpolation();
+                boosterSetting = activeSettingsList[i];
+            }
+        }
+        for (int j = 0; j < inactiveGameBoosterSettingsList.Count; j++)
+        {
+            if (inactiveGameBoosterSettingsList[j].Key == boost.BoostKey)
+            {
+                isActive = false;
+                activeToggleButton.SetToggleOffWithoutInterpolation();
+                boosterSetting = inactiveGameBoosterSettingsList[j];
+            }
+        }
+        for (int k = 0; k < boosterList.Count; k++)
+        {
+            if (boosterList[k].type == boost.Type)
+            {
+                GameObject gameObject = UnityEngine.Object.Instantiate(boosterList[k].iconPrefab);
+                gameObject.transform.SetParent(boostTypeImageParent, worldPositionStays: false);
+                break;
+            }
+        }
+        int numericValue = boosterSetting.GoldPrice.NumericValue;
+        goldPriceText.text = numericValue.ToString("N0").Replace(",", ".");
+    }
+
+    public void UpdateEarningsText(ProjectEarningsReport projectEarningsReport)
+    {
+        int profileID = MVGameControllerBase.Game.LocalPlayer.ProfileID;
+        int boostEarning = GetBoostEarning(projectEarningsReport);
+        earningsAmountText.text = boostEarning.ToString("N0").Replace(",", ".");
+    }
+
+    public void ShowEditPopup()
+    {
+        if (boosterSetting.Setting is KogamaSettingNumericBase<int>)
+        {
+            BoostEditIntPopup boostEditIntPopup = UnityEngine.Object.Instantiate(boostEditIntPopupPrefab);
+            boostEditIntPopup.Initialize(boost, boosterSetting, OnBoostSettingChange, OnPriceSettingChanged, OnSubmitData);
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+            {
+                x.Push(boostEditIntPopup.gameObject, UIPushOption.InvisibleBlocker, null, UIGroupFlags.InventoryUI);
+            });
+        }
+        else if (boosterSetting.Setting is KogamaSettingNumericBase<float>)
+        {
+            BoostEditFloatPopup boostEditFloatPopup = UnityEngine.Object.Instantiate(boostEditFloatPopupPrefab);
+            boostEditFloatPopup.Initialize(boost, boosterSetting, OnBoostSettingChange, OnPriceSettingChanged, OnSubmitData);
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+            {
+                x.Push(boostEditFloatPopup.gameObject, UIPushOption.InvisibleBlocker, null, UIGroupFlags.InventoryUI);
+            });
+        }
+        else
+        {
+            BoostEditPopup boostEditPopup = UnityEngine.Object.Instantiate(boostEditPopupPrefab);
+            boostEditPopup.Initialize(boost, boosterSetting, OnBoostSettingChange, OnPriceSettingChanged, OnSubmitData);
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+            {
+                x.Push(boostEditPopup.gameObject, UIPushOption.InvisibleBlocker, null, UIGroupFlags.InventoryUI);
+            });
+        }
+    }
+
+    public void OnActiveToggle()
+    {
+        MVGameOptionDataObject singletonWorldObject = MVGameControllerBase.WOCM.GetSingletonWorldObject<MVGameOptionDataObject>();
+        if (isActive)
+        {
+            singletonWorldObject.RemoveSetting(boosterSetting);
+            singletonWorldObject.Submit();
+        }
+        else
+        {
+            singletonWorldObject.UpdateSetting(boosterSetting);
+            singletonWorldObject.Submit();
+        }
+        isActive = !isActive;
+    }
+
+    private int GetBoostEarning(ProjectEarningsReport projectEarningsReport)
+    {
+        int profileID = MVGameControllerBase.Game.LocalPlayer.ProfileID;
+        if (!projectEarningsReport.projectMemberEarningsReports.ContainsKey(profileID))
+        {
+            return 0;
+        }
+        if (!projectEarningsReport.projectMemberEarningsReports[profileID].earningsReport.gameBoosterEarningsGold.ContainsKey(boost.BoostKey))
+        {
+            return 0;
+        }
+        return projectEarningsReport.projectMemberEarningsReports[profileID].earningsReport.gameBoosterEarningsGold[boost.BoostKey];
+    }
+
+    private void OnBoostSettingChange(object newValue)
+    {
+        MVGameOptionDataObject singletonWorldObject = MVGameControllerBase.WOCM.GetSingletonWorldObject<MVGameOptionDataObject>();
+        if (boosterSetting.Setting is KogamaSettingNumericBase<int>)
+        {
+            ((KogamaSettingNumericBase<int>)boosterSetting.Setting).NumericValue = (int)newValue;
+            singletonWorldObject.UpdateSetting(boosterSetting);
+        }
+        else if (boosterSetting.Setting is KogamaSettingNumericBase<float>)
+        {
+            ((KogamaSettingNumericBase<float>)boosterSetting.Setting).NumericValue = (float)newValue;
+            singletonWorldObject.UpdateSetting(boosterSetting);
+        }
+        boostDescription.text = boost.Description;
+    }
+
+    private void OnPriceSettingChanged(int newPrice)
+    {
+        MVGameOptionDataObject singletonWorldObject = MVGameControllerBase.WOCM.GetSingletonWorldObject<MVGameOptionDataObject>();
+        boosterSetting.GoldPrice.NumericValue = newPrice;
+        singletonWorldObject.UpdateSetting(boosterSetting);
+        goldPriceText.text = newPrice.ToString("N0").Replace(",", ".");
+    }
+
+    private void OnSubmitData()
+    {
+        MVGameOptionDataObject singletonWorldObject = MVGameControllerBase.WOCM.GetSingletonWorldObject<MVGameOptionDataObject>();
+        singletonWorldObject.Submit();
+    }
 }

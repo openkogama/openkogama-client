@@ -9,7 +9,17 @@ public class RewardButtonBase : MonoBehaviour
 
     public RewardButtonBase() { }
 
-    protected virtual void EnableEffects() { }
-    protected virtual void DisableEffects() { }
-    protected virtual void UpdateOutline(float progress) { }
+    protected virtual void EnableEffects()
+    {
+        RadialFill.fillAmount = 1f;
+    }
+
+    protected virtual void DisableEffects()
+    {
+    }
+
+    protected virtual void UpdateOutline(float progress)
+    {
+        RadialFill.fillAmount = progress;
+    }
 }

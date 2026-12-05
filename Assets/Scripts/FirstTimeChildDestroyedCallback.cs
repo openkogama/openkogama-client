@@ -7,6 +7,16 @@ public class FirstTimeChildDestroyedCallback : MonoBehaviour
 
     public FirstTimeChildDestroyedCallback() { }
 
-    public void SubscribeToOnDestroyed(Action onDestroyed) { }
-    private void OnDestroy() { }
+    public void SubscribeToOnDestroyed(Action onDestroyed)
+    {
+        Destroyed = onDestroyed;
+    }
+
+    private void OnDestroy()
+    {
+        if (Destroyed != null)
+        {
+            Destroyed();
+        }
+    }
 }

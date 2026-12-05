@@ -14,6 +14,19 @@ public class AvatarAccessorySuccesPopup : MonoBehaviour
 
     public AvatarAccessorySuccesPopup() { }
 
-    public void Initialize(UnityAction resultCallback, Texture previewImage, AccessoryDataClient accessoryData) { }
-    public void OnButtonPressed() { }
+    public void Initialize(UnityAction resultCallback, Texture previewImage, AccessoryDataClient accessoryData)
+    {
+        preview.texture = previewImage;
+        this.resultCallback = resultCallback;
+        itemBackground.Initialize(accessoryData);
+    }
+
+    public void OnButtonPressed()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Pop();
+        });
+        resultCallback();
+    }
 }

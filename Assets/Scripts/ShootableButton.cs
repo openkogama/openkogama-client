@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CodeStage.AntiCheat.ObscuredTypes;
 using UnityEngine;
 
 public class ShootableButton : MVLogicObject, IIsLogicObjectFiringEventHandler, ILogicWorldObject
@@ -12,30 +13,168 @@ public class ShootableButton : MVLogicObject, IIsLogicObjectFiringEventHandler, 
     private const int currentTimeDefaultValue = -1;
     private OutputSignalTransmitter outputSignalTransmitter;
 
-    public override MVWorldObjectDocumentationType DocumentationType { get => default; }
-    public override Vector3 WorldPivot { get => default; }
-    public override bool HasInputConnector { get => default; }
-    public override bool HasOutputConnector { get => default; }
-    protected override bool HasVisualsInPlaymode { get => default; }
-    public override Vector3 OutputConnectorOffset { get => default; }
-    private int Duration { get => default; }
+    public override MVWorldObjectDocumentationType DocumentationType => MVWorldObjectDocumentationType.ShootableButton;
+    public override Vector3 WorldPivot => transform.position;
+    public override bool HasInputConnector => false;
+    public override bool HasOutputConnector => true;
+    protected override bool HasVisualsInPlaymode => true;
+    public override Vector3 OutputConnectorOffset => new Vector3(1.6f, 0f, 0f);
+    private int Duration => (int)((float)Data["duration"] * 1000f);
     public IInputSignalReceiver InputSignalReceiver { get; private set; }
-    private int CurrentTime { get => default; set { } }
-    private bool IsActive { get => default; set { } }
 
-    public ShootableButton(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
+    private int CurrentTime
+    {
+        get
+        {
+            return (ObscuredInt)RunTimeData.GetObscuredType("cT");
+        }
+        set
+        {
+            RunTimeData.SetObscuredType("cT", (ObscuredInt)value);
+        }
+    }
 
-    public override void Initialize() { }
-    public override void InitializeInventory() { }
-    public override Vector3 GetClosestGridPoint(float gridSize, Vector3 position) { return default; }
-    private void SignalCallback(bool b, bool wasHot, LogicObjectManager logicObjectManager) { }
-    public void OnIsFiringChanged(bool isFiring) { }
-    public override void OnDataUpdate() { }
-    public override void Reset() { }
-    public override Bounds GetLocalBounds(BoundsContext boundsContext) { return default; }
-    public void Activate(object sender, TakeDamageEventArgs e) { }
-    public void SetToDownState() { }
-    public void SetToUpState() { }
-    public override void Destroy() { }
-    public void OnEditModeChange(EditModeChangeArgs arg) { }
+    private bool IsActive
+    {
+        get
+        {
+            return CurrentTime != -1;
+        }
+        set
+        {
+            if (value)
+            {
+                CurrentTime = 0;
+            }
+            else
+            {
+                CurrentTime = -1;
+            }
+        }
+    }
+
+    public ShootableButton(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects)
+        : base(data, PrefabPool.Instance.ShootableButtonPrefab, worldObjects)
+    {
+        interactionFlags |= InteractionFlags.CanResetLogic;
+        interactionFlags |= InteractionFlags.HasSettings;
+        PlayInteractionType = PlayInteractionType.HandlesHits;
+        buttonObject = (ShootableButtonObject)component;
+    }
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        interactable = gameObject.AddComponent<LogicInteractable>();
+        gameObject.AddComponent<ClientSideLogicInteractionHandler>();
+        interactable.OnDamageEvent += Activate;
+        if (MVGameControllerBase.EditModeUI != null)
+        {
+            IEditModeUI editModeUI = MVGameControllerBase.EditModeUI;
+            editModeUI.EditModeChange = (Action<EditModeChangeArgs>)Delegate.Combine(editModeUI.EditModeChange, new Action<EditModeChangeArgs>(OnEditModeChange));
+        }
+        buttonObject.TargetCollider2D.enabled = false;
+        targetCollider = buttonObject.TargetCollider3D;
+        collider = targetCollider;
+        SetupCulling(buttonObject.VisualRoot);
+        InputSignalReceiver = LogicClientsideFactory.CreateInputSignalReceiver(this, defaultInput: false, SignalCallback);
+        outputSignalTransmitter = new OutputSignalTransmitter(Id);
+        if (IsActive)
+        {
+            SetToDownState();
+        }
+    }
+
+    public override void InitializeInventory()
+    {
+        base.InitializeInventory();
+        buttonObject.EditCollider.gameObject.SetActive(value: false);
+    }
+
+    public override Vector3 GetClosestGridPoint(float gridSize, Vector3 position)
+    {
+        Vector3 one = Vector3.one;
+        one *= 1.5f;
+        return SharedCubeFunctions.GetClosestGridPoint(position, gameObject.transform.rotation, gridSize, one);
+    }
+
+    private void SignalCallback(bool b, bool wasHot, LogicObjectManager logicObjectManager)
+    {
+        if (!IsActive)
+        {
+            outputSignalTransmitter.Send(isHot: false);
+        }
+        else if (CurrentTime > Duration)
+        {
+            outputSignalTransmitter.Send(isHot: false);
+            CurrentTime = -1;
+            SetToUpState();
+        }
+        else
+        {
+            outputSignalTransmitter.Send(isHot: true);
+            CurrentTime += 100;
+        }
+    }
+
+    public void OnIsFiringChanged(bool isFiring)
+    {
+        IsActive = isFiring;
+        SetToDownState();
+    }
+
+    public override void OnDataUpdate()
+    {
+        LogicObjectManager.ResetChunk(Id, MVGameControllerBase.WOCM);
+    }
+
+    public override void Reset()
+    {
+        CurrentTime = -1;
+        SetToUpState();
+    }
+
+    public override Bounds GetLocalBounds(BoundsContext boundsContext)
+    {
+        return new Bounds(Vector3.zero, new Vector3(2.001f, 2.001f, 0.701f));
+    }
+
+    public void Activate(object sender, TakeDamageEventArgs e)
+    {
+        SetToDownState();
+        MVGameControllerBase.OperationRequests.LogicActivateRequest(Id, activate: true);
+    }
+
+    public void SetToDownState()
+    {
+        targetCollider.enabled = false;
+        buttonObject.GreyOutObject.GreyOut();
+    }
+
+    public void SetToUpState()
+    {
+        targetCollider.enabled = true;
+        buttonObject.GreyOutObject.GreyIn();
+    }
+
+    public override void Destroy()
+    {
+        if (MVGameControllerBase.EditModeUI != null)
+        {
+            IEditModeUI editModeUI = MVGameControllerBase.EditModeUI;
+            editModeUI.EditModeChange = (Action<EditModeChangeArgs>)Delegate.Remove(editModeUI.EditModeChange, new Action<EditModeChangeArgs>(OnEditModeChange));
+        }
+        base.Destroy();
+    }
+
+    public void OnEditModeChange(EditModeChangeArgs arg)
+    {
+        buttonObject.EditCollider.enabled = true;
+        targetCollider.enabled = false;
+        if (arg.playInEditor)
+        {
+            buttonObject.EditCollider.enabled = false;
+            targetCollider.enabled = true;
+        }
+    }
 }

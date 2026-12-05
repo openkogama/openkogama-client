@@ -1,4 +1,5 @@
 using System;
+using MV.Common;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,5 +12,18 @@ public class PlayerElementStateHold : MonoBehaviour
 
     public PlayerElementStateHold() { }
 
-    public void Initialize(MVPlayer player, Friend friend) { }
+    public void Initialize(MVPlayer player, Friend friend)
+    {
+        if (!player.IsTourist && !MVGameControllerBase.Game.LocalPlayer.IsTourist)
+        {
+            if (friend != null && friend.status == FriendStatus.Pending && MVGameControllerBase.Game.Friends.Friends.ContainsValue(friend))
+            {
+                pendingFriendship.gameObject.SetActive(value: true);
+            }
+            if (player.ProfileID == MVGameControllerBase.Game.LocalPlayer.ProfileID)
+            {
+                localPlayerImage.gameObject.SetActive(value: true);
+            }
+        }
+    }
 }

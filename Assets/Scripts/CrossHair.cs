@@ -15,21 +15,81 @@ public class CrossHair : MonoBehaviour, IGUICrossHair
     [SerializeField]
     private Image chargeFill;
     [SerializeField]
-    private float toggleInterval;
+    private float toggleInterval = 0.1f;
     [SerializeField]
     private Image hitIndicatorImage;
     [SerializeField]
     private AnimationCurve fadeCurve;
     private float timeSinceLastToggle;
-    private bool isFillOn;
+    private bool isFillOn = true;
 
-    public bool Visible { get => default; set { } }
+    public bool Visible
+    {
+        get
+        {
+            return gameObject.activeSelf;
+        }
+        set
+        {
+            gameObject.SetActive(value);
+        }
+    }
 
     public CrossHair() { }
 
     public void ShowHasHitEffect() { }
     private IEnumerator HitIndicatorAnimation() { return default; }
-    public void UpdateCrossHair(PickupItem pickupItem) { }
+
+    public void UpdateCrossHair(PickupItem pickupItem)
+    {
+        int quantity = pickupItem.Quantity;
+        Color crossHairColor = pickupItem.CrossHairColor;
+        float chargeState = pickupItem.ChargeState;
+        if ((quantity == 0 && ammoCount.isActiveAndEnabled && !pickupItem.IsAmmoEmpty) || pickupItem.HasUnlimitedAmmo)
+        {
+            ammoCount.text = "∞";
+        }
+        else
+        {
+            ammoCount.text = quantity.ToString();
+        }
+        if (quantity > 0 && !ammoCount.isActiveAndEnabled)
+        {
+            ammoCount.gameObject.SetActive(value: true);
+        }
+        if (chargeState <= 0f)
+        {
+            isFillOn = true;
+            if (chargeFill.isActiveAndEnabled)
+            {
+                chargeFill.gameObject.SetActive(value: false);
+            }
+        }
+        if (chargeState > 0f && !chargeFill.isActiveAndEnabled)
+        {
+            chargeFill.gameObject.SetActive(value: true);
+        }
+        if (crossHair != null)
+        {
+            crossHair.color = crossHairColor;
+        }
+        if (!(chargeState > 0f))
+        {
+            return;
+        }
+        chargeFill.fillAmount = chargeState;
+        chargeFill.enabled = isFillOn;
+        if (chargeState >= 0.99f)
+        {
+            timeSinceLastToggle += Time.deltaTime;
+            if (timeSinceLastToggle > toggleInterval)
+            {
+                isFillOn = !isFillOn;
+                timeSinceLastToggle = 0f;
+            }
+        }
+    }
+
     private void UpdateAmmoCount(PickupItem pickupItem) { }
     private void UpdateChargeState(PickupItem pickupItem) { }
     private void UpdateCrosshairColor(PickupItem pickupItem) { }

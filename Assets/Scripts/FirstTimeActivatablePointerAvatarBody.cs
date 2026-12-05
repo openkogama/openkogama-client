@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using Object = UnityEngine.Object;
 
 public class FirstTimeActivatablePointerAvatarBody : FirstTimeActivatableElementBase
 {
@@ -12,25 +13,77 @@ public class FirstTimeActivatablePointerAvatarBody : FirstTimeActivatableElement
     [SerializeField]
     private List<RectTransform> bubbleContent;
     [SerializeField]
-    private float bubbleLifetimeWhileShown;
+    private float bubbleLifetimeWhileShown = float.MaxValue;
     [SerializeField]
-    private Vector3 bubbleWorldSpaceOffset;
+    private Vector3 bubbleWorldSpaceOffset = new Vector3(0f, 1.3f, 0f);
     [SerializeField]
     private UnityEngine.UI.Button skipElement;
     [SerializeField]
-    protected bool skipAllowed;
+    protected bool skipAllowed = true;
     [SerializeField]
     private Vector2 offset;
-    private int bubbleId;
+    private int bubbleId = -1;
 
-    public override bool CanShow { get => default; }
+    public override bool CanShow
+    {
+        get
+        {
+            bool isBlocked = IsBlocked;
+            bool activeInHierarchy = gameObject.activeInHierarchy;
+            return !isBlocked && activeInHierarchy;
+        }
+    }
 
     public FirstTimeActivatablePointerAvatarBody() { }
 
     private void Update() { }
-    public override void OnShow() { }
-    protected override void OnDisable() { }
-    protected override void OnDestroy() { }
-    private void Clear() { }
-    private void OnShown() { }
+
+    public override void OnShow()
+    {
+        showing = true;
+        bodyController = GetComponentInParent<AvatarEditModeBodyController>();
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (TextBubbleController x, BaseEventData y) =>
+        {
+            bubbleId = x.ShowBubble3D(bodyController.CurrentBody.WorldPosition + bubbleWorldSpaceOffset, bubbleLifetimeWhileShown, bubbleContent, transform, offset);
+            if (skipAllowed && !hasButtonBeenAdded)
+            {
+                hasButtonBeenAdded = true;
+                Button button = Object.Instantiate(skipElement);
+                button.onClick.AddListener(SkipEvent);
+            }
+        });
+    }
+
+    protected override void OnDisable()
+    {
+        base.OnDisable();
+        showing = false;
+    }
+
+    protected override void OnDestroy()
+    {
+        if (bubbleId != -1)
+        {
+            Clear();
+        }
+        bodyController = null;
+        base.OnDestroy();
+    }
+
+    private void Clear()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (TextBubbleController x, BaseEventData y) =>
+        {
+            x.ClearBubblesWithId(bubbleId);
+        });
+    }
+
+    private void OnShown()
+    {
+        Debug.Log("OnShown done");
+        showing = false;
+        Clear();
+        Object.Destroy(this);
+        FirstTimeEventManager.SetFirstTimeEvent(FirstTimeEvent);
+    }
 }

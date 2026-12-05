@@ -14,9 +14,14 @@ public class NextLevelRewardNotification : Notification
     [SerializeField]
     private TertiaryNotificationUI tertiaryNotificationUI;
 
-    protected override NotificationLifetime Lifetime { get => default; }
+    protected override NotificationLifetime Lifetime => NotificationLifetime.SuperHigh;
 
     public NextLevelRewardNotification() { }
 
-    public override void Initialize(Dictionary<object, object> data) { }
+    public override void Initialize(Dictionary<object, object> data)
+    {
+        base.Initialize(data);
+        levelText.text = string.Format(TM._("Level {0} Unlocks"), MVGameControllerBase.Game.LevelRewardsManager.NextReward.Key);
+        goldAmount.text = MVGameControllerBase.Game.LevelRewardsManager.NextReward.Value + "!";
+    }
 }

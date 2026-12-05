@@ -9,10 +9,26 @@ public class ThemeImageUVScaler : MonoBehaviour
     private RawImage image;
     private Rect prevRect;
 
-    private RectTransform RectTransform { get => default; }
+    private RectTransform RectTransform => (RectTransform)transform;
 
     public ThemeImageUVScaler() { }
 
-    protected void Reset() { }
-    private void Update() { }
+    protected void Reset()
+    {
+        image = GetComponent<RawImage>();
+    }
+
+    private void Update()
+    {
+        Rect rect = RectTransform.rect;
+        if (image != null && prevRect != rect)
+        {
+            prevRect = rect;
+            rect.x = 0f;
+            rect.y = 0f;
+            rect.height /= rect.width;
+            rect.width = 1f;
+            image.uvRect = rect;
+        }
+    }
 }

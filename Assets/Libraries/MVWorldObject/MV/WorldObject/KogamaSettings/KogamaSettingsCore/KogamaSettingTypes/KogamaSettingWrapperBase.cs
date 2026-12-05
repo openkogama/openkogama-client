@@ -10,8 +10,12 @@ namespace MV.WorldObject.KogamaSettings.KogamaSettingsCore.KogamaSettingTypes
         private readonly string key;
 
         public KogamaSettingsCollectionBase Parent { get; private set; }
-        public string Key { get => default; }
+        public string Key => key;
 
-        protected KogamaSettingWrapperBase(string key, KogamaSettingsCollectionBase parent) { }
+        protected KogamaSettingWrapperBase(string key, KogamaSettingsCollectionBase parent)
+    {
+        Parent = parent;
+        this.key = key;
+    }
     }
 }

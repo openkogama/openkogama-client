@@ -12,5 +12,15 @@ public class GUIDevLoginType : MonoBehaviour
 
     public GUIDevLoginType() { }
 
-    private void Start() { }
+    private void Start()
+    {
+        if (usePromotionalUI)
+        {
+            promotionUI.gameObject.SetActive(value: true);
+        }
+        else
+        {
+            devUI.gameObject.SetActive(value: true);
+        }
+    }
 }

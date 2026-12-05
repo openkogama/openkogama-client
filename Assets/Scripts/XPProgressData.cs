@@ -9,18 +9,75 @@ public class XPProgressData
     private int memberCount;
     private int xpDelta;
 
-    public XPLevelLimits XPLevelLimits { set { } }
-    public int NextXP { get => default; }
-    public int PrevXP { get => default; }
-    public XPRewardType XpID { get => default; set { } }
-    public int XP { get => default; set { } }
-    public int MemberCount { get => default; set { } }
-    public string XPString { get => default; }
-    public int XPDelta { get => default; set { } }
-    public int XpRel { get => default; }
-    public int XpNextRel { get => default; }
-    public bool XPLimitExceeded { get => default; }
-    public int Level { get => default; }
+    public XPLevelLimits XPLevelLimits
+    {
+        set
+        {
+            xpLevelLimits = value;
+        }
+    }
 
-    public XPProgressData(int playerCurrentXP, XPLevelLimits xpLevelLimits) { }
+    public int NextXP => xpLevelLimits.NextXP;
+    public int PrevXP => xpLevelLimits.PrevXP;
+
+    public XPRewardType XpID
+    {
+        get
+        {
+            return xpId;
+        }
+        set
+        {
+            xpId = value;
+        }
+    }
+
+    public int XP
+    {
+        get
+        {
+            return playerCurrentXP;
+        }
+        set
+        {
+            playerCurrentXP = value;
+        }
+    }
+
+    public int MemberCount
+    {
+        get
+        {
+            return memberCount;
+        }
+        set
+        {
+            memberCount = value;
+        }
+    }
+
+    public string XPString => LocalizedEnums._(xpId);
+
+    public int XPDelta
+    {
+        get
+        {
+            return xpDelta;
+        }
+        set
+        {
+            xpDelta = value;
+        }
+    }
+
+    public int XpRel => xpLevelLimits.XpRel(playerCurrentXP);
+    public int XpNextRel => xpLevelLimits.XPNextRel;
+    public bool XPLimitExceeded => !xpLevelLimits.Validate(playerCurrentXP);
+    public int Level => xpLevelLimits.Level;
+
+    public XPProgressData(int playerCurrentXP, XPLevelLimits xpLevelLimits)
+    {
+        this.playerCurrentXP = playerCurrentXP;
+        this.xpLevelLimits = xpLevelLimits;
+    }
 }

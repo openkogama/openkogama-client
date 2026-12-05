@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 public class FaceCursor : ICursor
 {
@@ -8,11 +10,94 @@ public class FaceCursor : ICursor
     private Material materialNone;
     private GameObject gameObject;
 
-    public GameObject GameObject { get => default; }
+    public GameObject GameObject => gameObject;
 
-    public FaceCursor(Material materialEdgePath, Material materialCornerPath, Material materialNonePath) { }
+    public FaceCursor(Material materialEdgePath, Material materialCornerPath, Material materialNonePath)
+    {
+        gameObject = new GameObject("Cursor");
+        gameObject.layer = LayerMask.NameToLayer("UIItems");
+        MeshRenderer meshRenderer = gameObject.AddComponent<MeshRenderer>();
+        gameObject.AddComponent<MeshFilter>();
+        materialEdge = materialEdgePath;
+        materialCorner = materialCornerPath;
+        materialNone = materialNonePath;
+        meshRenderer.material = materialEdge;
+    }
 
-    public void Remove() { }
-    public void UpdateCursor(CubePickingInfo info, GameObject cubeGameObject) { }
-    private Vector2[] SetUVs(Edge edge, bool mirror) { return default; }
+    public void Remove()
+    {
+        Object.Destroy(gameObject);
+    }
+
+    public void UpdateCursor(CubePickingInfo info, GameObject cubeGameObject)
+    {
+        Vector3[] faceVerticesWorld = Cube.GetFaceVerticesWorld(cubeGameObject, info.cube, info.pickedFace, info.iLocalPos);
+        List<int> list = new List<int>();
+        Mesh mesh = gameObject.GetComponent<MeshFilter>().mesh;
+        mesh.Clear();
+        list.Add(0);
+        list.Add(3);
+        list.Add(2);
+        list.Add(2);
+        list.Add(1);
+        list.Add(0);
+        mesh.vertices = faceVerticesWorld;
+        mesh.uv = SetUVs(info.pickedEdge, info.pickedEdgeIndex1);
+        mesh.triangles = list.ToArray();
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+        if (info.pickedEdge == Edge.None)
+        {
+            gameObject.GetComponent<MeshRenderer>().material = materialNone;
+        }
+        else if (info.pickedEdgeIndex0 || info.pickedEdgeIndex1)
+        {
+            gameObject.GetComponent<MeshRenderer>().material = materialCorner;
+        }
+        else
+        {
+            gameObject.GetComponent<MeshRenderer>().material = materialEdge;
+        }
+        Vector3 vector = gameObject.transform.TransformPoint(mesh.vertices[0]);
+        gameObject.transform.position += faceVerticesWorld[0] - vector + info.normal * 0.001f;
+    }
+
+    private Vector2[] SetUVs(Edge edge, bool mirror)
+    {
+        List<Vector2> list = new List<Vector2>();
+        switch (edge)
+        {
+        case Edge.Front:
+            list.Add(new Vector2(mirror ? 1 : 0, 0f));
+            list.Add(new Vector2((!mirror) ? 1 : 0, 0f));
+            list.Add(new Vector2((!mirror) ? 1 : 0, 1f));
+            list.Add(new Vector2(mirror ? 1 : 0, 1f));
+            break;
+        case Edge.Back:
+            list.Add(new Vector2((!mirror) ? 1 : 0, 1f));
+            list.Add(new Vector2(mirror ? 1 : 0, 1f));
+            list.Add(new Vector2(mirror ? 1 : 0, 0f));
+            list.Add(new Vector2((!mirror) ? 1 : 0, 0f));
+            break;
+        case Edge.Left:
+            list.Add(new Vector2((!mirror) ? 1 : 0, 0f));
+            list.Add(new Vector2((!mirror) ? 1 : 0, 1f));
+            list.Add(new Vector2(mirror ? 1 : 0, 1f));
+            list.Add(new Vector2(mirror ? 1 : 0, 0f));
+            break;
+        case Edge.Right:
+            list.Add(new Vector2(mirror ? 1 : 0, 1f));
+            list.Add(new Vector2(mirror ? 1 : 0, 0f));
+            list.Add(new Vector2((!mirror) ? 1 : 0, 0f));
+            list.Add(new Vector2((!mirror) ? 1 : 0, 1f));
+            break;
+        case Edge.None:
+            list.Add(new Vector2(0f, 0f));
+            list.Add(new Vector2(1f, 0f));
+            list.Add(new Vector2(1f, 1f));
+            list.Add(new Vector2(0f, 1f));
+            break;
+        }
+        return list.ToArray();
+    }
 }

@@ -1,5 +1,8 @@
 using System;
+using System.Runtime.InteropServices;
+using Assets.CodeStage.AntiCheatToolkit.Scripts.ObscuredTypes;
 using CodeStage.AntiCheat.Common;
+using CodeStage.AntiCheat.Detectors;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -8,7 +11,7 @@ namespace CodeStage.AntiCheat.ObscuredTypes
     [Serializable]
     public struct ObscuredFloat : IEquatable<CodeStage.AntiCheat.ObscuredTypes.ObscuredFloat>, IFormattable
     {
-        private static int cryptoKey;
+        private static int cryptoKey = CryptoKeyGenerator.GenerateKey(int.MinValue, int.MaxValue);
         [SerializeField]
         private int currentCryptoKey;
         [SerializeField]
@@ -28,32 +31,218 @@ namespace CodeStage.AntiCheat.ObscuredTypes
             public ACTkByte4 b4;
         }
 
-        private ObscuredFloat(ACTkByte4 value) : this() { }
+        private ObscuredFloat(ACTkByte4 value)
+    {
+        currentCryptoKey = cryptoKey;
+        hiddenValue = value;
+        hiddenValueOld = null;
+        fakeValue = 0f;
+        inited = true;
+    }
+
         static ObscuredFloat() { }
 
-        public static void SetNewCryptoKey(int newKey) { }
-        public static int Encrypt(float value) { return default; }
-        public static int Encrypt(float value, int key) { return default; }
-        private static ACTkByte4 InternalEncrypt(float value) { return default; }
-        private static ACTkByte4 InternalEncrypt(float value, int key) { return default; }
-        public static float Decrypt(int value) { return default; }
-        public static float Decrypt(int value, int key) { return default; }
-        public void ApplyNewCryptoKey() { }
-        public void RandomizeCryptoKey() { }
-        public int GetEncrypted() { return default; }
-        public void SetEncrypted(int encrypted) { }
-        public float GetDecrypted() { return default; }
-        private float InternalDecrypt() { return default; }
-        public static implicit operator ObscuredFloat(float value) { return default; }
-        public static implicit operator float(ObscuredFloat value) { return default; }
-        public static ObscuredFloat operator ++(ObscuredFloat input) { return default; }
-        public static ObscuredFloat operator --(ObscuredFloat input) { return default; }
-        public override bool Equals(object obj) { return default; }
-        public bool Equals(ObscuredFloat obj) { return default; }
-        public override int GetHashCode() { return default; }
-        public override string ToString() { return default; }
-        public string ToString(string format) { return default; }
-        public string ToString(IFormatProvider provider) { return default; }
-        public string ToString(string format, IFormatProvider provider) { return default; }
+        public static void SetNewCryptoKey(int newKey)
+    {
+        cryptoKey = newKey;
+    }
+
+        public static int Encrypt(float value)
+    {
+        return Encrypt(value, cryptoKey);
+    }
+
+        public static int Encrypt(float value, int key)
+    {
+        FloatIntBytesUnion floatIntBytesUnion = new FloatIntBytesUnion
+        {
+            f = value
+        };
+        floatIntBytesUnion.i ^= key;
+        return floatIntBytesUnion.i;
+    }
+
+        private static ACTkByte4 InternalEncrypt(float value)
+    {
+        return InternalEncrypt(value, 0);
+    }
+
+        private static ACTkByte4 InternalEncrypt(float value, int key)
+    {
+        int num = key;
+        if (num == 0)
+        {
+            num = cryptoKey;
+        }
+        FloatIntBytesUnion floatIntBytesUnion = new FloatIntBytesUnion
+        {
+            f = value
+        };
+        floatIntBytesUnion.i ^= num;
+        return floatIntBytesUnion.b4;
+    }
+
+        public static float Decrypt(int value)
+    {
+        return Decrypt(value, cryptoKey);
+    }
+
+        public static float Decrypt(int value, int key)
+    {
+        FloatIntBytesUnion floatIntBytesUnion = new FloatIntBytesUnion
+        {
+            i = (value ^ key)
+        };
+        return floatIntBytesUnion.f;
+    }
+
+        public void ApplyNewCryptoKey()
+    {
+        if (currentCryptoKey != cryptoKey)
+        {
+            hiddenValue = InternalEncrypt(InternalDecrypt(), cryptoKey);
+            currentCryptoKey = cryptoKey;
+        }
+    }
+
+        public void RandomizeCryptoKey()
+    {
+        float value = InternalDecrypt();
+        do
+        {
+            currentCryptoKey = UnityEngine.Random.Range(int.MinValue, int.MaxValue);
+        }
+        while (currentCryptoKey == 0);
+        hiddenValue = InternalEncrypt(value, currentCryptoKey);
+    }
+
+        public int GetEncrypted()
+    {
+        ApplyNewCryptoKey();
+        FloatIntBytesUnion floatIntBytesUnion = new FloatIntBytesUnion
+        {
+            b4 = hiddenValue
+        };
+        return floatIntBytesUnion.i;
+    }
+
+        public void SetEncrypted(int encrypted)
+    {
+        inited = true;
+        FloatIntBytesUnion floatIntBytesUnion = new FloatIntBytesUnion
+        {
+            i = encrypted
+        };
+        hiddenValue = floatIntBytesUnion.b4;
+        if (ObscuredCheatingDetector.IsRunning)
+        {
+            fakeValue = InternalDecrypt();
+        }
+    }
+
+        public float GetDecrypted()
+    {
+        return InternalDecrypt();
+    }
+
+        private float InternalDecrypt()
+    {
+        if (!inited)
+        {
+            currentCryptoKey = cryptoKey;
+            hiddenValue = InternalEncrypt(0f);
+            fakeValue = 0f;
+            inited = true;
+        }
+        FloatIntBytesUnion floatIntBytesUnion = new FloatIntBytesUnion
+        {
+            b4 = hiddenValue
+        };
+        floatIntBytesUnion.i ^= currentCryptoKey;
+        float f = floatIntBytesUnion.f;
+        if (ObscuredCheatingDetector.IsRunning && fakeValue != 0f && Math.Abs(f - fakeValue) > ObscuredCheatingDetector.Instance.floatEpsilon)
+        {
+            ObscuredCheatingDetector.Instance.OnCheatingDetected();
+        }
+        return f;
+    }
+
+        public static implicit operator ObscuredFloat(float value)
+    {
+        ObscuredFloat result = new ObscuredFloat(InternalEncrypt(value));
+        if (ObscuredCheatingDetector.IsRunning)
+        {
+            result.fakeValue = value;
+        }
+        return result;
+    }
+
+        public static implicit operator float(ObscuredFloat value)
+    {
+        return value.InternalDecrypt();
+    }
+
+        public static ObscuredFloat operator ++(ObscuredFloat input)
+    {
+        float value = input.InternalDecrypt() + 1f;
+        input.hiddenValue = InternalEncrypt(value, input.currentCryptoKey);
+        if (ObscuredCheatingDetector.IsRunning)
+        {
+            input.fakeValue = value;
+        }
+        return input;
+    }
+
+        public static ObscuredFloat operator --(ObscuredFloat input)
+    {
+        float value = input.InternalDecrypt() - 1f;
+        input.hiddenValue = InternalEncrypt(value, input.currentCryptoKey);
+        if (ObscuredCheatingDetector.IsRunning)
+        {
+            input.fakeValue = value;
+        }
+        return input;
+    }
+
+        public override bool Equals(object obj)
+    {
+        if (!(obj is ObscuredFloat))
+        {
+            return false;
+        }
+        return Equals((ObscuredFloat)obj);
+    }
+
+        public bool Equals(ObscuredFloat obj)
+    {
+        double num = obj.InternalDecrypt();
+        double obj2 = InternalDecrypt();
+        return num.Equals(obj2);
+    }
+
+        public override int GetHashCode()
+    {
+        return InternalDecrypt().GetHashCode();
+    }
+
+        public override string ToString()
+    {
+        return InternalDecrypt().ToString();
+    }
+
+        public string ToString(string format)
+    {
+        return InternalDecrypt().ToString(format);
+    }
+
+        public string ToString(IFormatProvider provider)
+    {
+        return InternalDecrypt().ToString(provider);
+    }
+
+        public string ToString(string format, IFormatProvider provider)
+    {
+        return InternalDecrypt().ToString(format, provider);
+    }
     }
 }

@@ -1,5 +1,8 @@
 using System;
+using System.Runtime.InteropServices;
+using Assets.CodeStage.AntiCheatToolkit.Scripts.ObscuredTypes;
 using CodeStage.AntiCheat.Common;
+using CodeStage.AntiCheat.Detectors;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -8,7 +11,7 @@ namespace CodeStage.AntiCheat.ObscuredTypes
     [Serializable]
     public struct ObscuredDouble : IEquatable<CodeStage.AntiCheat.ObscuredTypes.ObscuredDouble>, IFormattable
     {
-        private static long cryptoKey;
+        private static long cryptoKey = CryptoKeyGenerator.GenerateKey(int.MinValue, int.MaxValue);
         [SerializeField]
         private long currentCryptoKey;
         [SerializeField]
@@ -28,32 +31,216 @@ namespace CodeStage.AntiCheat.ObscuredTypes
             public ACTkByte8 b8;
         }
 
-        private ObscuredDouble(ACTkByte8 value) : this() { }
+        private ObscuredDouble(ACTkByte8 value)
+    {
+        currentCryptoKey = cryptoKey;
+        hiddenValue = value;
+        hiddenValueOld = null;
+        fakeValue = 0.0;
+        inited = true;
+    }
+
         static ObscuredDouble() { }
 
-        public static void SetNewCryptoKey(long newKey) { }
-        public static long Encrypt(double value) { return default; }
-        public static long Encrypt(double value, long key) { return default; }
-        private static ACTkByte8 InternalEncrypt(double value) { return default; }
-        private static ACTkByte8 InternalEncrypt(double value, long key) { return default; }
-        public static double Decrypt(long value) { return default; }
-        public static double Decrypt(long value, long key) { return default; }
-        public void ApplyNewCryptoKey() { }
-        public void RandomizeCryptoKey() { }
-        public long GetEncrypted() { return default; }
-        public void SetEncrypted(long encrypted) { }
-        public double GetDecrypted() { return default; }
-        private double InternalDecrypt() { return default; }
-        public static implicit operator ObscuredDouble(double value) { return default; }
-        public static implicit operator double(ObscuredDouble value) { return default; }
-        public static ObscuredDouble operator ++(ObscuredDouble input) { return default; }
-        public static ObscuredDouble operator --(ObscuredDouble input) { return default; }
-        public override string ToString() { return default; }
-        public string ToString(string format) { return default; }
-        public string ToString(IFormatProvider provider) { return default; }
-        public string ToString(string format, IFormatProvider provider) { return default; }
-        public override bool Equals(object obj) { return default; }
-        public bool Equals(ObscuredDouble obj) { return default; }
-        public override int GetHashCode() { return default; }
+        public static void SetNewCryptoKey(long newKey)
+    {
+        cryptoKey = newKey;
+    }
+
+        public static long Encrypt(double value)
+    {
+        return Encrypt(value, cryptoKey);
+    }
+
+        public static long Encrypt(double value, long key)
+    {
+        DoubleLongBytesUnion doubleLongBytesUnion = new DoubleLongBytesUnion
+        {
+            d = value
+        };
+        doubleLongBytesUnion.l ^= key;
+        return doubleLongBytesUnion.l;
+    }
+
+        private static ACTkByte8 InternalEncrypt(double value)
+    {
+        return InternalEncrypt(value, 0L);
+    }
+
+        private static ACTkByte8 InternalEncrypt(double value, long key)
+    {
+        long num = key;
+        if (num == 0)
+        {
+            num = cryptoKey;
+        }
+        DoubleLongBytesUnion doubleLongBytesUnion = new DoubleLongBytesUnion
+        {
+            d = value
+        };
+        doubleLongBytesUnion.l ^= num;
+        return doubleLongBytesUnion.b8;
+    }
+
+        public static double Decrypt(long value)
+    {
+        return Decrypt(value, cryptoKey);
+    }
+
+        public static double Decrypt(long value, long key)
+    {
+        DoubleLongBytesUnion doubleLongBytesUnion = new DoubleLongBytesUnion
+        {
+            l = (value ^ key)
+        };
+        return doubleLongBytesUnion.d;
+    }
+
+        public void ApplyNewCryptoKey()
+    {
+        if (currentCryptoKey != cryptoKey)
+        {
+            hiddenValue = InternalEncrypt(InternalDecrypt(), cryptoKey);
+            currentCryptoKey = cryptoKey;
+        }
+    }
+
+        public void RandomizeCryptoKey()
+    {
+        double value = InternalDecrypt();
+        do
+        {
+            currentCryptoKey = UnityEngine.Random.Range(int.MinValue, int.MaxValue);
+        }
+        while (currentCryptoKey == 0);
+        hiddenValue = InternalEncrypt(value, currentCryptoKey);
+    }
+
+        public long GetEncrypted()
+    {
+        ApplyNewCryptoKey();
+        DoubleLongBytesUnion doubleLongBytesUnion = new DoubleLongBytesUnion
+        {
+            b8 = hiddenValue
+        };
+        return doubleLongBytesUnion.l;
+    }
+
+        public void SetEncrypted(long encrypted)
+    {
+        inited = true;
+        DoubleLongBytesUnion doubleLongBytesUnion = new DoubleLongBytesUnion
+        {
+            l = encrypted
+        };
+        hiddenValue = doubleLongBytesUnion.b8;
+        if (ObscuredCheatingDetector.IsRunning)
+        {
+            fakeValue = InternalDecrypt();
+        }
+    }
+
+        public double GetDecrypted()
+    {
+        return InternalDecrypt();
+    }
+
+        private double InternalDecrypt()
+    {
+        if (!inited)
+        {
+            currentCryptoKey = cryptoKey;
+            hiddenValue = InternalEncrypt(0.0);
+            fakeValue = 0.0;
+            inited = true;
+        }
+        DoubleLongBytesUnion doubleLongBytesUnion = new DoubleLongBytesUnion
+        {
+            b8 = hiddenValue
+        };
+        doubleLongBytesUnion.l ^= currentCryptoKey;
+        double d = doubleLongBytesUnion.d;
+        if (ObscuredCheatingDetector.IsRunning && fakeValue != 0.0 && Math.Abs(d - fakeValue) > 1E-06)
+        {
+            ObscuredCheatingDetector.Instance.OnCheatingDetected();
+        }
+        return d;
+    }
+
+        public static implicit operator ObscuredDouble(double value)
+    {
+        ObscuredDouble result = new ObscuredDouble(InternalEncrypt(value));
+        if (ObscuredCheatingDetector.IsRunning)
+        {
+            result.fakeValue = value;
+        }
+        return result;
+    }
+
+        public static implicit operator double(ObscuredDouble value)
+    {
+        return value.InternalDecrypt();
+    }
+
+        public static ObscuredDouble operator ++(ObscuredDouble input)
+    {
+        double value = input.InternalDecrypt() + 1.0;
+        input.hiddenValue = InternalEncrypt(value, input.currentCryptoKey);
+        if (ObscuredCheatingDetector.IsRunning)
+        {
+            input.fakeValue = value;
+        }
+        return input;
+    }
+
+        public static ObscuredDouble operator --(ObscuredDouble input)
+    {
+        double value = input.InternalDecrypt() - 1.0;
+        input.hiddenValue = InternalEncrypt(value, input.currentCryptoKey);
+        if (ObscuredCheatingDetector.IsRunning)
+        {
+            input.fakeValue = value;
+        }
+        return input;
+    }
+
+        public override string ToString()
+    {
+        return InternalDecrypt().ToString();
+    }
+
+        public string ToString(string format)
+    {
+        return InternalDecrypt().ToString(format);
+    }
+
+        public string ToString(IFormatProvider provider)
+    {
+        return InternalDecrypt().ToString(provider);
+    }
+
+        public string ToString(string format, IFormatProvider provider)
+    {
+        return InternalDecrypt().ToString(format, provider);
+    }
+
+        public override bool Equals(object obj)
+    {
+        if (!(obj is ObscuredDouble))
+        {
+            return false;
+        }
+        return Equals((ObscuredDouble)obj);
+    }
+
+        public bool Equals(ObscuredDouble obj)
+    {
+        return obj.InternalDecrypt().Equals(InternalDecrypt());
+    }
+
+        public override int GetHashCode()
+    {
+        return InternalDecrypt().GetHashCode();
+    }
     }
 }

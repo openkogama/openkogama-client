@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
+using Object = UnityEngine.Object;
 
 public class ThemeSelectionButton : TextButton
 {
@@ -22,8 +23,46 @@ public class ThemeSelectionButton : TextButton
 
     public ThemeSelectionButton() { }
 
-    public void Initialize(ThemeSelection selectionMenu, Theme themePrefab, UnityAction buttonClickedCB, int price, int levelReq, bool alreadyInUse) { }
-    public void EventTriggerCB_MouseEnter() { }
-    public void EventTriggerCB_MouseExit() { }
-    private void LocalizeAndSetThemeName() { }
+    public void Initialize(ThemeSelection selectionMenu, Theme themePrefab, UnityAction buttonClickedCB, int price, int levelReq, bool alreadyInUse)
+    {
+        this.selectionMenu = selectionMenu;
+        this.themePrefab = themePrefab;
+        Object.Instantiate(themePrefab.ThemeButtonImagePrefab).SetParent(previewImageArea, worldPositionStays: false);
+        themeName = themePrefab.DisplayName;
+        LocalizeAndSetThemeName();
+        TM.LanguageChanged(LocalizeAndSetThemeName);
+        normalColor = background.color;
+        if (alreadyInUse)
+        {
+            background.color = selectedColor;
+        }
+        Button.onClick.AddListener(buttonClickedCB);
+        themeInUse = alreadyInUse;
+        nameLabel.SetActive(themeInUse);
+    }
+
+    public void EventTriggerCB_MouseEnter()
+    {
+        selectionMenu.ThemeDescription = themePrefab.Description;
+        if (!themeInUse)
+        {
+            nameLabel.SetActive(value: true);
+            background.color = selectedColor;
+        }
+    }
+
+    public void EventTriggerCB_MouseExit()
+    {
+        selectionMenu.ThemeDescription = "_(\"Hover over a theme to know more about it. Click it to see it in game.\")";
+        if (!themeInUse)
+        {
+            nameLabel.SetActive(value: false);
+            background.color = normalColor;
+        }
+    }
+
+    private void LocalizeAndSetThemeName()
+    {
+        Text.text = TM._(themeName);
+    }
 }

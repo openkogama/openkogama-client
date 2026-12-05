@@ -12,5 +12,9 @@ public class NotificationRequirementPanel : MonoBehaviour, INotificationRequirem
 
     public NotificationRequirementPanel() { }
 
-    public virtual void OnToggleEnabled(object text, Sprite checkmarkSprite, bool enabled) { }
+    public virtual void OnToggleEnabled(object text, Sprite checkmarkSprite, bool enabled)
+    {
+        checkmark.sprite = checkmarkSprite;
+        textField.text = text.ToString();
+    }
 }

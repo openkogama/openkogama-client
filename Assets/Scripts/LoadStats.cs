@@ -10,5 +10,8 @@ public class LoadStats
     [Preserve]
     public LoadStats() { }
 
-    public override string ToString() { return default; }
+    public override string ToString()
+    {
+        return $"DomReady {DOMReady}. PluginInit {PluginInit}. GameStartTime {GameStartTime}.";
+    }
 }

@@ -6,8 +6,8 @@ namespace Borodar.FarlandSkies.CloudyCrownPro.DotParams
     [Serializable]
     public class SkyParam : DotParam
     {
-        public Color TopColor;
-        public Color BottomColor;
+        public Color TopColor = Color.gray;
+        public Color BottomColor = Color.gray;
 
         public SkyParam() { }
     }

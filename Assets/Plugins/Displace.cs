@@ -9,7 +9,23 @@ public class Displace : MonoBehaviour
 
     public Displace() { }
 
-    public void Start() { }
-    public void OnEnable() { }
-    public void OnDisable() { }
+    public void Start()
+    {
+        if (!waterBase)
+        {
+            waterBase = (WaterBase)gameObject.GetComponent(typeof(WaterBase));
+        }
+    }
+
+    public void OnEnable()
+    {
+        Shader.EnableKeyword("WATER_VERTEX_DISPLACEMENT_ON");
+        Shader.DisableKeyword("WATER_VERTEX_DISPLACEMENT_OFF");
+    }
+
+    public void OnDisable()
+    {
+        Shader.EnableKeyword("WATER_VERTEX_DISPLACEMENT_OFF");
+        Shader.DisableKeyword("WATER_VERTEX_DISPLACEMENT_ON");
+    }
 }

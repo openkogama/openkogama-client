@@ -9,7 +9,7 @@ public class AccessoryAnimationHandler : ActivateOnAnimationBase
     private Animation animations;
     [SerializeField]
     private List<AnimationData> animationData;
-    private string currentCrossFadedAnimation;
+    private string currentCrossFadedAnimation = string.Empty;
     private bool shouldTransitionToNewAnimation;
     private const float crossfadeDuration = 0.2f;
 
@@ -23,18 +23,165 @@ public class AccessoryAnimationHandler : ActivateOnAnimationBase
 
     public AccessoryAnimationHandler() { }
 
-    protected override void Start() { }
-    public override void OnAvatarAnimationChange(string newAnimation) { }
-    private new Avatar GetAvatar() { return default; }
-    private bool HaveAnimationData(string animationName) { return default; }
-    public void PlayAnimation(string animationName) { }
-    private void ApplyAnimationSpeed(string animationName) { }
-    public float GetAnimationSpeed(string animationName) { return default; }
-    public void Initialize() { }
-    public void SetAllAnimationToLooping() { }
-    private IEnumerator TransitionToNewAnimation(float resetDelay, string transitionToAnimationName) { return default; }
-    private void StartTransitioning(string transitionToAnimationName) { }
-    private void StartCrossfading(string animationName) { }
-    private void HandleNoIdleAnimation() { }
-    private IEnumerator StopAnimationNextFrame() { return default; }
+    protected override void Start()
+    {
+        base.Start();
+        Initialize();
+    }
+
+    public override void OnAvatarAnimationChange(string newAnimation)
+    {
+        if (!(currentCrossFadedAnimation == newAnimation))
+        {
+            PlayAnimation(newAnimation);
+        }
+    }
+
+    private Avatar GetAvatar()
+    {
+        Avatar avatar = null;
+        Transform parent = transform.parent;
+        while (parent != null)
+        {
+            avatar = parent.GetComponent<Avatar>();
+            parent = parent.parent;
+            if (avatar != null)
+            {
+                break;
+            }
+        }
+        return avatar;
+    }
+
+    private bool HaveAnimationData(string animationName)
+    {
+        for (int i = 0; i < animationData.Count; i++)
+        {
+            if (animationData[i].animationName == animationName)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void PlayAnimation(string animationName)
+    {
+        if (!gameObject.activeInHierarchy)
+        {
+            return;
+        }
+        bool flag = HaveAnimationData(animationName);
+        if (!flag && animationName != "Idle")
+        {
+            PlayAnimation("Idle");
+            return;
+        }
+        if (!flag && animationName == "Idle")
+        {
+            HandleNoIdleAnimation();
+            return;
+        }
+        shouldTransitionToNewAnimation = false;
+        ApplyAnimationSpeed(animationName);
+        StartCrossfading(animationName);
+        AnimationState animationState = animations[animationName];
+        if (animationState.wrapMode != WrapMode.Once)
+        {
+            return;
+        }
+        for (int i = 0; i < animationData.Count; i++)
+        {
+            if (animationData[i].animationName == animationName && animationData[i].TransitionToAnimationName != string.Empty)
+            {
+                StartCoroutine(TransitionToNewAnimation(animationState.length / GetAnimationSpeed(animationName), animationData[i].TransitionToAnimationName));
+            }
+        }
+    }
+
+    private void ApplyAnimationSpeed(string animationName)
+    {
+        if (animations.GetClip(animationName) != null)
+        {
+            animations[animationName].speed = GetAnimationSpeed(animationName);
+        }
+    }
+
+    public float GetAnimationSpeed(string animationName)
+    {
+        float result = 1f;
+        for (int i = 0; i < animationData.Count; i++)
+        {
+            if (animationData[i].animationName == animationName)
+            {
+                result = animationData[i].animationSpeed;
+            }
+        }
+        return result;
+    }
+
+    public void Initialize()
+    {
+        if (animations.GetClip("Idle") != null)
+        {
+            ApplyAnimationSpeed("Idle");
+            animations.Play("Idle");
+        }
+    }
+
+    public void SetAllAnimationToLooping()
+    {
+        foreach (AnimationState animation in animations)
+        {
+            animation.wrapMode = WrapMode.Loop;
+        }
+    }
+
+    private IEnumerator TransitionToNewAnimation(float resetDelay, string transitionToAnimationName)
+    {
+        shouldTransitionToNewAnimation = true;
+        float startTime = Time.time;
+        while (Time.time < startTime + resetDelay && shouldTransitionToNewAnimation)
+        {
+            yield return null;
+        }
+        if (shouldTransitionToNewAnimation)
+        {
+            StartTransitioning(transitionToAnimationName);
+        }
+    }
+
+    private void StartTransitioning(string transitionToAnimationName)
+    {
+        ApplyAnimationSpeed(transitionToAnimationName);
+        animations.Play(transitionToAnimationName);
+        animations[transitionToAnimationName].time = animations[transitionToAnimationName].length / GetAnimationSpeed(transitionToAnimationName);
+    }
+
+    private void StartCrossfading(string animationName)
+    {
+        currentCrossFadedAnimation = animationName;
+        animations.CrossFadeQueued(animationName, 0.2f, QueueMode.PlayNow);
+    }
+
+    private void HandleNoIdleAnimation()
+    {
+        if (!(currentCrossFadedAnimation == string.Empty))
+        {
+            animations.Play(currentCrossFadedAnimation);
+            StartCoroutine(StopAnimationNextFrame());
+        }
+    }
+
+    private IEnumerator StopAnimationNextFrame()
+    {
+        bool hasFramePassed = false;
+        while (!hasFramePassed)
+        {
+            hasFramePassed = true;
+            yield return null;
+        }
+        animations.Stop();
+        currentCrossFadedAnimation = string.Empty;
+    }
 }

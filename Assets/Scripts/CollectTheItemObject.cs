@@ -22,20 +22,54 @@ public class CollectTheItemObject : ObjectPrefab
     private const float timeBeforeBlink = 3f;
     private float fadeTimer;
 
-    public Collider EditCollider { get => default; }
-    public GameObject VisualObject { get => default; }
-    public GameObject CullingObject { get => default; }
-    public TriggerBoxEvents TriggerBoxEvents { get => default; }
-    public RotateLocal RotateLocal { get => default; }
-    public GreyOutObjectScript GreyOutObject { get => default; }
-    public GreyOutObjectScript GreyOutScriptEditMode { get => default; }
-    public CollectTheItemBlinker Blinker { get => default; }
-    public bool EnableFading { get => default; set { } }
+    public Collider EditCollider => editCollider;
+    public GameObject VisualObject => visualObject;
+    public GameObject CullingObject => cullingObject;
+    public TriggerBoxEvents TriggerBoxEvents => triggerBoxEvents;
+    public RotateLocal RotateLocal => rotator;
+    public GreyOutObjectScript GreyOutObject => greyOutObject;
+    public GreyOutObjectScript GreyOutScriptEditMode => greyOutScriptEditMode;
+    public CollectTheItemBlinker Blinker => blinker;
+
+    public bool EnableFading
+    {
+        get
+        {
+            return enabled;
+        }
+        set
+        {
+            enabled = value;
+        }
+    }
 
     public CollectTheItemObject() { }
 
-    private void Update() { }
-    private bool ShouldDoBlinking() { return default; }
-    public void InitializeGreyOutScript() { }
-    protected override void OnValidate() { }
+    private void Update()
+    {
+        if (ShouldDoBlinking())
+        {
+            Blinker.StartBlinking(BlinkType.AboutToExpire);
+            EnableFading = false;
+        }
+    }
+
+    private bool ShouldDoBlinking()
+    {
+        if (fadeTimer >= 3f)
+        {
+            return true;
+        }
+        fadeTimer += Time.deltaTime;
+        return false;
+    }
+
+    public void InitializeGreyOutScript()
+    {
+        greyOutObject.InitializeOriginalMaterials();
+    }
+
+    protected override void OnValidate()
+    {
+    }
 }

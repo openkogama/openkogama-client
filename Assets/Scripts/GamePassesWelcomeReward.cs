@@ -8,6 +8,17 @@ public class GamePassesWelcomeReward : MonoBehaviour
 
     public GamePassesWelcomeReward() { }
 
-    public void Initialize() { }
-    private void ClaimReward() { }
+    public void Initialize()
+    {
+        NotificationController.PushNotification(TM._("DAILY CRYSTALS RECEIVED: ") + GamePassesManager.playerTierStateCalculator.welcomeReward, crystalIcon);
+        ClaimReward();
+    }
+
+    private void ClaimReward()
+    {
+        if (!GamePassesManager.PlayerPlanetData.playerPlanetMetaData.DailyWelcomeRewardClaimedToday())
+        {
+            MVGameControllerBase.OperationRequests.ClaimGamePointWelcomeReward();
+        }
+    }
 }

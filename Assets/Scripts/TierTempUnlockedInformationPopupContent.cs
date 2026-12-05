@@ -8,9 +8,14 @@ public class TierTempUnlockedInformationPopupContent : TierUnlockedPopupContentB
 {
     [SerializeField]
     private UnityEngine.UI.Text tempUnlockInformationText;
-    private string tempUnlockInformation;
+    private string tempUnlockInformation = "Game Tier {0} is now available until the next time you die. Enjoy!";
 
     public TierTempUnlockedInformationPopupContent() { }
 
-    public override void Initialize(GamePassTier unlockedGamePassTier, UnityAction onDisplayDoneCallback) { }
+    public override void Initialize(GamePassTier unlockedGamePassTier, UnityAction onDisplayDoneCallback)
+    {
+        base.Initialize(unlockedGamePassTier, onDisplayDoneCallback);
+        string format = TM._(tempUnlockInformation);
+        tempUnlockInformationText.text = string.Format(format, (int)unlockedGamePassTier);
+    }
 }

@@ -1,9 +1,10 @@
 using System;
 using System.Collections.Generic;
+using MV.WorldObject.KogamaSettings.KogamaSettingsCore.KogamaSettingTypes;
 using MV.WorldObject.KogamaSettings.SpecializedSettingsTypes.GameBoosterSettings.GameBoosterSettingTypes;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.EventSystems;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 public class BoostEditPopup : MonoBehaviour
@@ -34,13 +35,83 @@ public class BoostEditPopup : MonoBehaviour
 
     public BoostEditPopup() { }
 
-    public virtual void Initialize(Boost boost, GameBoosterSettingWithGoldSetting boostSetting, UnityAction<object> settingChangedCallback, UnityAction<int> priceChangedCallback, UnityAction submitDataCallback) { }
-    public virtual void OnConfirmButtonPressed() { }
-    public virtual void OnCancelBoostEdit() { }
-    private void CreateBoostImage(Boost boost) { }
-    private void UpdatePriceTextInputFieldWithPriceSliderValue() { }
-    private void UpdatePriceSliderValueWithPriceInputFieldText() { }
-    private void UpdatePriceData() { }
-    public void PriceSliderValueChanged() { }
-    public void PriceInputFieldChange() { }
+    public virtual void Initialize(Boost boost, GameBoosterSettingWithGoldSetting boostSetting, UnityAction<object> settingChangedCallback, UnityAction<int> priceChangedCallback, UnityAction submitDataCallback)
+    {
+        this.boostSetting = boostSetting;
+        this.settingChangedCallback = settingChangedCallback;
+        this.priceChangedCallback = priceChangedCallback;
+        this.submitDataCallback = submitDataCallback;
+        CreateBoostImage(boost);
+        headerText.text = boost.EditTitle;
+        KogamaSettingNumericBase<int> goldPrice = boostSetting.GoldPrice;
+        priceSlider.maxValue = goldPrice.KogamaSettingNumeric.RangeValidator.max;
+        priceSlider.minValue = goldPrice.KogamaSettingNumeric.RangeValidator.min;
+        priceSlider.value = goldPrice.NumericValue;
+        originalPrice = goldPrice.NumericValue;
+        isInitialized = true;
+    }
+
+    public virtual void OnConfirmButtonPressed()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Pop();
+        });
+        submitDataCallback();
+    }
+
+    public virtual void OnCancelBoostEdit()
+    {
+        priceSlider.value = originalPrice;
+        UpdatePriceData();
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Pop();
+        });
+    }
+
+    private void CreateBoostImage(Boost boost)
+    {
+        for (int i = 0; i < boosterList.Count; i++)
+        {
+            if (boosterList[i].type == boost.Type)
+            {
+                GameObject gameObject = UnityEngine.Object.Instantiate(boosterList[i].iconPrefab);
+                gameObject.transform.SetParent(boostImageParent, worldPositionStays: false);
+                break;
+            }
+        }
+    }
+
+    private void UpdatePriceTextInputFieldWithPriceSliderValue()
+    {
+        priceInputField.text = Mathf.FloorToInt(priceSlider.value).ToString();
+    }
+
+    private void UpdatePriceSliderValueWithPriceInputFieldText()
+    {
+        float.TryParse(priceInputField.text, out var result);
+        priceSlider.value = result;
+    }
+
+    private void UpdatePriceData()
+    {
+        if (isInitialized)
+        {
+            priceChangedCallback((int)priceSlider.value);
+        }
+    }
+
+    public void PriceSliderValueChanged()
+    {
+        UpdatePriceTextInputFieldWithPriceSliderValue();
+        UpdatePriceData();
+    }
+
+    public void PriceInputFieldChange()
+    {
+        UpdatePriceSliderValueWithPriceInputFieldText();
+        UpdatePriceTextInputFieldWithPriceSliderValue();
+        UpdatePriceData();
+    }
 }

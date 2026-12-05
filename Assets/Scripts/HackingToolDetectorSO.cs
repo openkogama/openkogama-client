@@ -5,9 +5,9 @@ public class HackingToolDetectorSO : ScriptableObject
 {
     [SerializeField]
     [Tooltip("Scans per second.")]
-    private float scanFrequency;
+    private float scanFrequency = 1f / 60f;
 
-    public float ScanFrequency { get => default; }
+    public float ScanFrequency => scanFrequency;
 
     public HackingToolDetectorSO() { }
 }

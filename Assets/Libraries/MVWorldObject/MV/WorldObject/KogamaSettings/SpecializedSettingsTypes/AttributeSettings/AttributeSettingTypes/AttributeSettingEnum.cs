@@ -12,11 +12,28 @@ namespace MV.WorldObject.KogamaSettings.SpecializedSettingsTypes.AttributeSettin
         public readonly Dictionary<int, int> valueAttributeValueMap;
 
         public AttributeSettingsExclusivityFlag ExclusivityFlag { get; private set; }
-        public int AttributeValue { get => default; }
+        public int AttributeValue => valueAttributeValueMap[EnumValue];
 
-        private AttributeSettingEnum(string key, int value, Dictionary<int, int> valueAttributeValueMap, int min, int max, KogamaSettingsCollectionBase parent) : base(default(string), default(int), default(int), default(int), default(KogamaSettingsCollectionBase)) { }
-        public AttributeSettingEnum(string key, int value, Dictionary<int, int> valueAttributeValueMap, int min, int max, AttributeSettingsExclusivityFlag attributeSettingsExclusivityFlag, KogamaSettingsCollectionBase parent) : base(default(string), default(int), default(int), default(int), default(KogamaSettingsCollectionBase)) { }
+        private AttributeSettingEnum(string key, int value, Dictionary<int, int> valueAttributeValueMap, int min, int max, KogamaSettingsCollectionBase parent)
+        : base(key, value, min, max, parent)
+    {
+        this.valueAttributeValueMap = valueAttributeValueMap;
+    }
 
-        public override string ToString() { return default; }
+        public AttributeSettingEnum(string key, int value, Dictionary<int, int> valueAttributeValueMap, int min, int max, AttributeSettingsExclusivityFlag attributeSettingsExclusivityFlag, KogamaSettingsCollectionBase parent)
+        : this(key, value, valueAttributeValueMap, min, max, parent)
+    {
+        ExclusivityFlag = attributeSettingsExclusivityFlag;
+    }
+
+        public override string ToString()
+    {
+        string text = "";
+        foreach (KeyValuePair<int, int> item in valueAttributeValueMap)
+        {
+            text += $"[{item.Key}. {item.Value}]";
+        }
+        return $"AttributeValue {AttributeValue}. AttributePointExchangeRate {text}. ExclusivityFlag {ExclusivityFlag}. {KogamaSettingEnum}";
+    }
     }
 }

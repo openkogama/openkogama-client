@@ -18,7 +18,7 @@ namespace GameMeterVisuals
         private float waitBeforeMoveBack;
         [SerializeField]
         private bool ignoreY;
-        private bool readyForSlide;
+        private bool readyForSlide = true;
         private bool holding;
 
         public Vector3 StartPos { get; private set; }
@@ -26,13 +26,39 @@ namespace GameMeterVisuals
         public SlideOnClick() { }
 
         private void Start() { }
-        public void SetNewStartPosition(Vector3 newPos) { }
-        public override void ExecuteEffect() { }
+
+        public void SetNewStartPosition(Vector3 newPos)
+    {
+        targetPos = newPos;
+    }
+
+        public override void ExecuteEffect()
+    {
+        if (gameObject.activeInHierarchy && readyForSlide)
+        {
+            readyForSlide = false;
+            StartCoroutine(SlideTowardsPosition());
+        }
+    }
+
         private IEnumerator SlideTowardsPosition() { return default; }
         private void LerpToPos(Vector2 from, Vector2 to, float i) { }
         private void OnDisable() { }
         private void SetToPosition(Vector2 pos) { }
-        public void OnPointerEnter(PointerEventData eventData) { }
-        public void OnPointerExit(PointerEventData eventData) { }
+
+        public void OnPointerEnter(PointerEventData eventData)
+    {
+        holding = true;
+        if (readyForSlide)
+        {
+            readyForSlide = false;
+            StartCoroutine(SlideTowardsPosition());
+        }
+    }
+
+        public void OnPointerExit(PointerEventData eventData)
+    {
+        holding = false;
+    }
     }
 }

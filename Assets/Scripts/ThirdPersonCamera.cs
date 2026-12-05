@@ -1,22 +1,67 @@
 using System;
 using System.Collections.Generic;
+using MV.Common;
+using UnityEngine;
 
 public class ThirdPersonCamera : PlaymodeCamera, ICameraSettings
 {
-    private float baseDistanceSettings;
+    private float baseDistanceSettings = 5f;
     private const string mouseX = "Mouse X";
     private const string mouseY = "Mouse Y";
 
-    public override CameraType CameraType { get => default; }
+    public override CameraType CameraType => CameraType.ThirdPerson;
 
     public ThirdPersonCamera() { }
 
     public override void Activate() { }
     public override void Deactivate() { }
-    public override void UpdateCamera(MVCameraController camController, ProtectedTransform targetTransform) { }
-    public void UpdateFromCameraSettings(Dictionary<object, object> data) { }
-    public void SetDefaultSettings() { }
-    public void ScaleCameraValues(float scale) { }
-    private void ResetScaleValues() { }
+
+    public override void UpdateCamera(MVCameraController camController, ProtectedTransform targetTransform)
+    {
+        UpdateTargetRotation();
+        base.UpdateCamera(camController, targetTransform);
+    }
+
+    public void UpdateFromCameraSettings(Dictionary<object, object> data)
+    {
+        distanceToAvatar = (float)data["distanceToAvatar"];
+        baseDistanceSettings = (float)data["distanceToAvatar"];
+    }
+
+    public void SetDefaultSettings()
+    {
+        baseDistanceSettings = 5f;
+        distanceToAvatar = baseDistanceSettings;
+    }
+
+    public void ScaleCameraValues(float scale)
+    {
+        ResetScaleValues();
+        height *= scale;
+        distanceToAvatar *= scale;
+        cameraRadius *= scale;
+        currentLookAtOffset *= scale;
+        lookAtTransform.position *= scale;
+        if (scale < 1f)
+        {
+            lookAtScaleCorrection *= scale;
+        }
+        shoulderOffset *= scale;
+        targetDistanceStrength *= scale;
+        avatarCameraDistTransparency.SetScaleFadeDistance(scale);
+    }
+
+    private void ResetScaleValues()
+    {
+        distanceToAvatar = baseDistanceSettings;
+        height = 1.5f;
+        cameraRadius = 0.3f;
+        lookAtTransform = avatarLocal.GameObject.transform;
+        currentLookAtOffset = lookAtOffset;
+        lookAtScaleCorrection = 1f;
+        shoulderOffset = new Vector3(1.5f, 0f, -0.2f);
+        targetDistanceStrength = 2f;
+    }
+
     private void UpdateTargetRotation() { }
 }

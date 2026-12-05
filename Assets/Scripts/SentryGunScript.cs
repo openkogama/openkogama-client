@@ -1,5 +1,7 @@
 using System;
+using MV.Common;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 public class SentryGunScript : MonoBehaviour
 {
@@ -29,17 +31,90 @@ public class SentryGunScript : MonoBehaviour
 
     public SentryGunScript() { }
 
-    protected void Awake() { }
-    public void EnableSmoke() { }
-    public void DisableSmoke() { }
-    public void Explode() { }
-    public void BlinkDamage() { }
-    public void SetHealth(float value) { }
-    public void SetGlowFactor(float glow) { }
-    public void UpdateAnimation() { }
-    public void SetLaserRange(float range) { }
-    public void SetSentryGunBeamType(SentryGunBeamType beamType) { }
-    private void SetActiveMaterial(SentryGunBeamType beamType) { }
+    protected void Awake()
+    {
+        rangeVisualization = Object.Instantiate(PrefabPool.Instance.RangeVisualizationObject);
+        rangeVisualization.transform.parent = transform;
+        rangeVisualization.transform.localPosition = Vector3.zero;
+        mainCamera = Camera.main;
+    }
+
+    public void EnableSmoke()
+    {
+        smokeEffectEmitter.Play();
+    }
+
+    public void DisableSmoke()
+    {
+        smokeEffectEmitter.Stop();
+    }
+
+    public void Explode()
+    {
+        Object.Instantiate(PrefabPool.Instance.ParticleExplosion, transform.position, transform.rotation);
+    }
+
+    public void BlinkDamage()
+    {
+        damageBlinkTimeoutTime = Time.time + 0.5f;
+    }
+
+    public void SetHealth(float value)
+    {
+        Vector3 localScale = healthPivot.localScale;
+        localScale.x = value / 300f;
+        healthPivot.localScale = localScale;
+    }
+
+    public void SetGlowFactor(float glow)
+    {
+        sentryRenderer.material.SetFloat("_GlowFactor", glow);
+        color.a = glow;
+        glowPlaneRenderer.material.SetColor("_TintColor", color);
+    }
+
+    public void UpdateAnimation()
+    {
+        sentryRenderer.material.SetTextureOffset("_MainTex", new Vector2(Mathf.Repeat(Time.time, 1f), 0f));
+    }
+
+    public void SetLaserRange(float range)
+    {
+        if (MVGameControllerBase.GameMode == MVGameMode.Edit)
+        {
+            rangeVisualization.SetRadius(range);
+        }
+    }
+
+    public void SetSentryGunBeamType(SentryGunBeamType beamType)
+    {
+        SetActiveMaterial(beamType);
+        SetSound(beamType);
+    }
+
+    private void SetActiveMaterial(SentryGunBeamType beamType)
+    {
+        switch (beamType)
+        {
+        case SentryGunBeamType.FireBeam:
+            sentryRenderer.sharedMaterial = materialFireBeam;
+            break;
+        case SentryGunBeamType.IceBeam:
+            sentryRenderer.sharedMaterial = materialIceBeam;
+            break;
+        }
+        color = sentryRenderer.sharedMaterial.GetColor("_Color");
+        glowPlaneRenderer.material.SetColor("_TintColor", color);
+    }
+
     private void SetSound(SentryGunBeamType beamType) { }
-    private void LateUpdate() { }
+
+    private void LateUpdate()
+    {
+        glowPlane.transform.up = -mainCamera.transform.forward;
+        if (Time.time < damageBlinkTimeoutTime && Mathf.Repeat(Time.time * 4f, 1f) < 0.5f)
+        {
+            Graphics.DrawMesh(sentryMesh, sentryRenderer.transform.localToWorldMatrix, blinkDamageMaterial, LayerMask.NameToLayer("Default"));
+        }
+    }
 }

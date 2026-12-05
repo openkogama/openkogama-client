@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 public abstract class FirstTimeActivatableMessage : FirstTimeActivatableElementBase
 {
@@ -9,13 +10,40 @@ public abstract class FirstTimeActivatableMessage : FirstTimeActivatableElementB
     private Transform firstTimeMessageParentTransform;
     protected FirstTimeEventMessage firstTimeEventMessage;
 
-    public override bool CanShow { get => default; }
+    public override bool CanShow => !IsBlocked && gameObject.activeInHierarchy;
 
     protected FirstTimeActivatableMessage() { }
 
-    public override void OnShow() { }
-    public void FadeOut() { }
-    public void DoDisabled() { }
-    private void OnFinished(GameObject firstTimeEventMessage) { }
-    protected void DestroyMessage() { }
+    public override void OnShow()
+    {
+        firstTimeEventMessage = Object.Instantiate(firstTimeEventMessagePrefab);
+        if (firstTimeMessageParentTransform == null)
+        {
+            Debug.LogWarning("firstTimeMessageParentTransform == null, setting this to current script transform");
+            firstTimeMessageParentTransform = transform;
+        }
+        firstTimeEventMessage.transform.SetParent(firstTimeMessageParentTransform, worldPositionStays: false);
+        firstTimeEventMessage.FadeIn();
+    }
+
+    public void FadeOut()
+    {
+        firstTimeEventMessage.FadeOut(OnFinished);
+    }
+
+    public void DoDisabled()
+    {
+        OnFinished(firstTimeEventMessage.gameObject);
+    }
+
+    private void OnFinished(GameObject firstTimeEventMessage)
+    {
+        FirstTimeEventManager.SetFirstTimeEvent(firstTimeEvent);
+        DestroyMessage();
+    }
+
+    protected void DestroyMessage()
+    {
+        Object.Destroy(firstTimeEventMessage.gameObject);
+    }
 }

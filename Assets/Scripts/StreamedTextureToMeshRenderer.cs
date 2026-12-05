@@ -6,15 +6,19 @@ public class StreamedTextureToMeshRenderer : StreamingAsset<Texture, Texture>
     [Header("Configuration")]
     [SerializeField]
     [Tooltip("For standard unity shaders \"_MainTex\" is the main textures name.")]
-    protected string shaderTextureVariableName;
+    protected string shaderTextureVariableName = "_MainTex";
     [Header("Dependencies")]
     [SerializeField]
     private MeshRenderer meshRenderer;
 
-    public Texture TextureAsset { get => default; }
+    public Texture TextureAsset => Asset;
 
     public StreamedTextureToMeshRenderer() { }
 
     public void ReDownload() { }
-    protected override void OnAssetSet() { }
+
+    protected override void OnAssetSet()
+    {
+        meshRenderer.materials[0].SetTexture(shaderTextureVariableName, Asset);
+    }
 }

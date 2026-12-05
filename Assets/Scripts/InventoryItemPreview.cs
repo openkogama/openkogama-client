@@ -14,5 +14,11 @@ public class InventoryItemPreview : MonoBehaviour
 
     public InventoryItemPreview() { }
 
-    public virtual void Initialize(InventoryItem inventoryItem, RawImage preview) { }
+    public virtual void Initialize(InventoryItem inventoryItem, RawImage preview)
+    {
+        item = inventoryItem;
+        title.text = item.name;
+        description.text = item.description;
+        previewImage.texture = preview.mainTexture;
+    }
 }

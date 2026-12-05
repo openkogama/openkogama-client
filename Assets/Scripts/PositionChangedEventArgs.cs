@@ -5,5 +5,8 @@ public class PositionChangedEventArgs : EventArgs
 {
     public readonly Vector3 NewPos;
 
-    public PositionChangedEventArgs(Vector3 newPos) { }
+    public PositionChangedEventArgs(Vector3 newPos)
+    {
+        NewPos = newPos;
+    }
 }

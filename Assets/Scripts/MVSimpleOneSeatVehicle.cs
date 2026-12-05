@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MV.WorldObject;
 using UnityEngine;
 using WorldObjectTypes.VehicleEnergy;
 using WorldObjectTypes.VehiclesBase.Shared;
@@ -15,7 +16,17 @@ public abstract class MVSimpleOneSeatVehicle : MVVehicleBase, ICurrentItemOwner
     protected float maxHealth;
     protected float previousHealth;
 
-    public MVRuntimeDataVariableClampedFloat Shield { get => default; set { } }
+    public MVRuntimeDataVariableClampedFloat Shield
+    {
+        get
+        {
+            return shield;
+        }
+        set
+        {
+            shield = value;
+        }
+    }
 
     protected class LocalObjectsSimpleVehicle : MVVehicleBase.LocalObjectsBase
     {
@@ -25,28 +36,128 @@ public abstract class MVSimpleOneSeatVehicle : MVVehicleBase, ICurrentItemOwner
         protected SimpleVehicleMotorBase vehicleMotor;
         private MVSimpleOneSeatVehicle owner;
 
-        public override int Id { get => default; }
-        protected override MVVehicleBase Owner { get => default; }
+        public override int Id => owner.Id;
+        protected override MVVehicleBase Owner => owner;
 
         public LocalObjectsSimpleVehicle(MVSimpleOneSeatVehicle vehicleBase, SmoothCharacterController smoothController, SimpleVehicleMotorBase motor) { }
 
-        public override void Destroy() { }
-        public override void Leave() { }
-        public override void Enter() { }
-        public override IInputToPlayerMovement FixedUpdate(IInputToPlayerMovement movementMap) { return default; }
+        public override void Destroy()
+        {
+            base.Destroy();
+            MVRuntimeDataVariableClampedFloat health = owner.Health;
+            health.OnChange = (MVRuntimeDataVariable.OnChangeDelegate)Delegate.Remove(health.OnChange, new MVRuntimeDataVariable.OnChangeDelegate(OnHealthChange));
+        }
+
+        public override void Leave()
+        {
+            base.Leave();
+            owner.IsFiring.Value = false;
+            triggerHandler.Reset();
+            if (pickupOwner.CurrentItem != null)
+            {
+                pickupOwner.CurrentItem.OnLeaveVehicleWithWeapon();
+            }
+        }
+
+        public override void Enter()
+        {
+            base.Enter();
+            triggerHandler.enabled = true;
+            triggerHandler.Reset();
+        }
+
+        public override IInputToPlayerMovement FixedUpdate(IInputToPlayerMovement movementMap)
+        {
+            if (movementMap != null)
+            {
+                vehicleMotor.DirectInputMoveMap = movementMap.Direction;
+                vehicleMotor.Jump = movementMap.Jump;
+                vehicleMotor.HandleInput = true;
+            }
+            else
+            {
+                vehicleMotor.HandleInput = false;
+            }
+            vehicleMotor.VehicleUpdateFunction();
+            return movementMap;
+        }
+
         public override void RefillEnergy(VehicleEnergyRefill vehicleEnergyRefill) { }
         public override bool UsesEnergy() { return default; }
         public override void RollbackVehicleRefillEnergyPrediction(int spawnerId) { }
-        public override InputToInGameAction Update(InputToInGameAction interactionInput) { return default; }
+
+        public override InputToInGameAction Update(InputToInGameAction interactionInput)
+        {
+            vehicleMotor.UpdateFunction();
+            if (interactionInput == null)
+            {
+                return null;
+            }
+            pickupOwner.SetLineOfFireLocal();
+            pickupOwner.HandleFire(interactionInput.Fire, owner.IsFiring);
+            if (pickupOwner.CurrentItem != null && !pickupOwner.CurrentItem.IsHolstered)
+            {
+                interactionInput.Fire = false;
+            }
+            if (interactionInput.Drop)
+            {
+                owner.GameObject.GetComponent<MVEquipable>().Unequip();
+            }
+            if (vehicleMotor.IsStuck())
+            {
+                Debug.Log("Vehicle is stuck");
+            }
+            interactionInput.IgnorePickupOwner = true;
+            return interactionInput;
+        }
     }
 
-    protected MVSimpleOneSeatVehicle(Dictionary<object, object> data, VehicleBaseObject _vehiclePrefab, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
+    protected MVSimpleOneSeatVehicle(Dictionary<object, object> data, VehicleBaseObject _vehiclePrefab, Dictionary<int, MVWorldObjectClient> worldObjects)
+        : base(data, _vehiclePrefab, worldObjects)
+    {
+    }
 
-    public override void Initialize() { }
-    public override void Select(Color color) { }
-    public override void DeSelect() { }
-    public override bool OnEnterObject(EditorStateMachine e) { return default; }
-    public override bool OnExitObject(EditorStateMachine e) { return default; }
-    public Dictionary<object, object> GetCurrentItemState() { return default; }
-    public void SetCurrentItemState(Dictionary<object, object> aNewState) { }
+    public override void Initialize()
+    {
+        base.Initialize();
+        float maxValue = (float)RuntimeVariablesRepository.GetRuntimeVariables(WorldObjectType)["health"];
+        Health = RuntimeDataVariables.NewClampedFloat("health", 0.2f, writeThrough: false, 0f, maxValue);
+        Shield = RuntimeDataVariables.NewClampedFloat("shield", 0.2f, writeThrough: false, 0f, maxValue);
+        CurrentItem = RuntimeDataVariables.New("currentItem", 0f, writeThrough: true);
+        IsFiring = RuntimeDataVariables.New("isFiring", 0f, writeThrough: false);
+        Modifiers = RuntimeDataVariables.New("modifiers", 1f, writeThrough: false);
+        VehiclePickupOwner vehiclePickupOwner = gameObject.AddComponent<VehiclePickupOwner>();
+        MVPickupMountPoint componentInChildren = gameObject.GetComponentInChildren<MVPickupMountPoint>();
+        vehiclePickupOwner.Init(CurrentItem, IsFiring, componentInChildren.transform);
+    }
+
+    public override void Select(Color color)
+    {
+        AddSelectionBox();
+    }
+
+    public override void DeSelect()
+    {
+        RemoveSelectionBox();
+    }
+
+    public override bool OnEnterObject(EditorStateMachine e)
+    {
+        return editableCubeModelWrapper.OnEnterObject(e);
+    }
+
+    public override bool OnExitObject(EditorStateMachine e)
+    {
+        return editableCubeModelWrapper.OnExitObject(e);
+    }
+
+    public Dictionary<object, object> GetCurrentItemState()
+    {
+        return (Dictionary<object, object>)CurrentItem.Value;
+    }
+
+    public void SetCurrentItemState(Dictionary<object, object> aNewState)
+    {
+        CurrentItem.Value = aNewState;
+    }
 }

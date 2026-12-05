@@ -17,9 +17,25 @@ public class ModalNotification : Notification
     private TertiaryNotificationUI tertiaryNotificationUI;
     private NotificationLifetime lifeTime;
 
-    protected override NotificationLifetime Lifetime { get => default; }
+    protected override NotificationLifetime Lifetime => lifeTime;
 
     public ModalNotification() { }
 
-    public override void Initialize(Dictionary<object, object> data) { }
+    public override void Initialize(Dictionary<object, object> data)
+    {
+        base.Initialize(data);
+        text.text = (string)data[(byte)1];
+        lifeTime = (NotificationLifetime)data[(byte)2];
+        if (data.ContainsKey((byte)3))
+        {
+            image.sprite = (Sprite)data[(byte)3];
+        }
+        else
+        {
+            image.sprite = defaultSprite;
+        }
+        Vector3 localScale = image.transform.localScale;
+        localScale.x = -1f;
+        image.transform.localScale = localScale;
+    }
 }

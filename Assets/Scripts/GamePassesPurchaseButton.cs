@@ -32,14 +32,74 @@ public class GamePassesPurchaseButton : MonoBehaviour
     public GamePassesPurchaseButton() { }
 
     public bool Initialize(GamePassTier tierToDisplay) { return default; }
-    public void OnTestButtonPressed() { }
-    public void OnDisabledButtonPressed() { }
-    public void SetFreeTryActivated(bool isActive) { }
-    private void OnDestroy() { }
-    private void HideButton() { }
-    private void SetUpTestButton() { }
-    private void SetUpPurchaseButton(GamePassTier tierToDisplay, Dictionary<GamePassTier, PlayerTierState> gameTierShopStatus) { }
-    private void SetUpDisableButton(GamePassTier tierToDisplay, Dictionary<GamePassTier, PlayerTierState> gameTierShopStatus) { }
-    private void SetupFreeTryButton() { }
-    private void UpdatePriceText() { }
+
+    public void OnTestButtonPressed()
+    {
+        GamePassTier gamePassTier = GamePassesManager.PlayerPlanetData.gamePassTier;
+        bool flag = gamePassTier == tierDisplayed;
+        if (flag == toggleButton.IsToggleOn)
+        {
+            toggleButton.Toggle();
+        }
+    }
+
+    public void OnDisabledButtonPressed()
+    {
+        informationTextBubble.Activate("You need to unlock game tier " + (int)(tierDisplayed - 1) + " first!");
+    }
+
+    public void SetFreeTryActivated(bool isActive)
+    {
+        freeTryButton.SetActive(!isActive);
+        freeTryActivated.SetActive(isActive);
+    }
+
+    private void OnDestroy()
+    {
+        GamePassesManager.OnPlayerPlanetDataUpdated = (Action)Delegate.Remove(GamePassesManager.OnPlayerPlanetDataUpdated, new Action(UpdatePriceText));
+        GamePassProgressionController.OnGamePassesProgressionUpdate = (Action)Delegate.Remove(GamePassProgressionController.OnGamePassesProgressionUpdate, new Action(UpdatePriceText));
+    }
+
+    private void HideButton()
+    {
+        purchaseButton.gameObject.SetActive(value: false);
+    }
+
+    private void SetUpTestButton()
+    {
+        purchaseButton.gameObject.SetActive(value: false);
+        testToggle.gameObject.SetActive(value: true);
+        toggleButton.Initialize();
+        GamePassTier gamePassTier = GamePassesManager.PlayerPlanetData.gamePassTier;
+        if (gamePassTier == tierDisplayed)
+        {
+            toggleButton.SetToggleOnWithoutInterpolation();
+        }
+    }
+
+    private void SetUpPurchaseButton(GamePassTier tierToDisplay, Dictionary<GamePassTier, PlayerTierState> gameTierShopStatus)
+    {
+        priceText.text = gameTierShopStatus[tierToDisplay].remainingGoldPriceRequired.ToString();
+    }
+
+    private void SetUpDisableButton(GamePassTier tierToDisplay, Dictionary<GamePassTier, PlayerTierState> gameTierShopStatus)
+    {
+        purchaseButton.gameObject.SetActive(value: false);
+        disabledPurchaseButton.gameObject.SetActive(value: true);
+        disabledPriceText.text = gameTierShopStatus[tierToDisplay].remainingGoldPriceRequired.ToString();
+    }
+
+    private void SetupFreeTryButton()
+    {
+        freeTryButton.SetActive(value: true);
+    }
+
+    private void UpdatePriceText()
+    {
+        int progressionGamePoints = GamePassesManager.PlayerPlanetData.progressionGamePoints;
+        GamePassTier gamePassTier = GamePassesManager.PlayerPlanetData.gamePassTier;
+        Dictionary<GamePassTier, PlayerTierState> tierPricingState = GamePassesManager.playerTierStateCalculator.GetTierPricingState(progressionGamePoints, gamePassTier);
+        priceText.text = tierPricingState[tierDisplayed].remainingGoldPriceRequired.ToString();
+        disabledPriceText.text = tierPricingState[tierDisplayed].remainingGoldPriceRequired.ToString();
+    }
 }

@@ -7,5 +7,10 @@ public class TakeDamageEventArgs : EventArgs
     public MVPlayer damageSource;
     public PlayerKilledByType damageType;
 
-    public TakeDamageEventArgs(float amount, MVPlayer damageDealer, PlayerKilledByType damageType) { }
+    public TakeDamageEventArgs(float amount, MVPlayer damageDealer, PlayerKilledByType damageType)
+    {
+        damage = amount;
+        damageSource = damageDealer;
+        this.damageType = damageType;
+    }
 }

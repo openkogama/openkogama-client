@@ -14,21 +14,104 @@ public class TimeAttackFlag : MVGamePointRewardLogicObject
     private const UseGUIResult purchaseOptions = UseGUIResult.CanAfford | UseGUIResult.CannotAfford;
     private TimeAttackFlagObject timeAttackFlagObject;
 
-    public override MVWorldObjectDocumentationType DocumentationType { get => default; }
-    protected override bool HasVisualsInPlaymode { get => default; }
-    public override Vector3 WorldPivot { get => default; }
+    public override MVWorldObjectDocumentationType DocumentationType => MVWorldObjectDocumentationType.TimeAttackFlag;
+    protected override bool HasVisualsInPlaymode => true;
+    public override Vector3 WorldPivot => transform.position;
 
-    public TimeAttackFlag(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
+    public TimeAttackFlag(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects)
+        : base(data, PrefabPool.Instance.TimeAttackFlagPrefab, worldObjects)
+    {
+        timeAttackFlagObject = (TimeAttackFlagObject)component;
+        triggerBoxEvents = timeAttackFlagObject.TriggerBoxEvents;
+        triggerBoxEvents.TriggerEnter += triggerBoxEvents_TriggerEnter;
+        interactionFlags |= InteractionFlags.CanUseTeam;
+        interactionFlags |= InteractionFlags.CanEarnGamePoints;
+    }
 
-    public override Vector3 GetClosestGridPoint(float gridSize, Vector3 position) { return default; }
-    public override void Initialize() { }
-    private void LateInitialize() { }
-    private void InitializeCallbacks() { }
+    public override Vector3 GetClosestGridPoint(float gridSize, Vector3 position)
+    {
+        Vector3 vector = Vector3.one * 2f;
+        vector.z = 1f;
+        vector.x = 1f;
+        return SharedCubeFunctions.GetClosestGridPoint(position, gameObject.transform.rotation, gridSize, vector);
+    }
+
+    public override void Initialize()
+    {
+        SetupUseInteractor();
+        base.Initialize();
+        if (MVGameControllerBase.Game.WinningConditionManager.GetSingletonWinnerConditionByType<TimeAttackFlagReachedClient>() == null)
+        {
+            MVGameControllerBase.Game.WinningConditionManager.CreateWinnerCondition<TimeAttackFlagReachedClient>(new object[0]);
+        }
+        initializedInWorld = true;
+        useInteractor.UpdateData(Data);
+        worldObjectEnableController = gameObject.GetComponentInChildren<WorldObjectEnableController>();
+        SetupCulling(timeAttackFlagObject.VisualObject);
+        if (!MVGameControllerBase.LocalPlayer.IsReady)
+        {
+            MVPlayerContainer mVPlayerContainer = MVGameControllerBase.Game.MVPlayerContainer;
+            mVPlayerContainer.OnLocalPlayerReady = (Action)Delegate.Combine(mVPlayerContainer.OnLocalPlayerReady, new Action(LateInitialize));
+        }
+        else
+        {
+            InitializeCallbacks();
+        }
+    }
+
+    private void LateInitialize()
+    {
+        InitializeCallbacks();
+        MVPlayerContainer mVPlayerContainer = MVGameControllerBase.Game.MVPlayerContainer;
+        mVPlayerContainer.OnLocalPlayerReady = (Action)Delegate.Remove(mVPlayerContainer.OnLocalPlayerReady, new Action(Initialize));
+    }
+
+    private void InitializeCallbacks()
+    {
+        FlagDebriefingControl flagDebriefingControl = MVGameControllerBase.FlagDebriefingControl;
+        flagDebriefingControl.OnFlagDebriefing = (Action<int>)Delegate.Combine(flagDebriefingControl.OnFlagDebriefing, new Action<int>(OnStartFlagDebriefing));
+        FlagDebriefingControl flagDebriefingControl2 = MVGameControllerBase.FlagDebriefingControl;
+        flagDebriefingControl2.OnFlagDebriefingEnd = (Action)Delegate.Combine(flagDebriefingControl2.OnFlagDebriefingEnd, new Action(OnEndFlagDebriefing));
+    }
+
     private void SetupUseInteractor() { }
-    public override void OnDataUpdate() { }
-    private void triggerBoxEvents_TriggerEnter(object sender, TriggerEventArgs e) { }
-    private bool DoReachTimeAttackFlag(int instigator) { return default; }
-    public void OnStartFlagDebriefing(int captureTime) { }
-    public void OnEndFlagDebriefing() { }
+
+    public override void OnDataUpdate()
+    {
+        base.OnDataUpdate();
+        useInteractor.UpdateData(Data);
+    }
+
+    private void triggerBoxEvents_TriggerEnter(object sender, TriggerEventArgs e)
+    {
+        if (worldObjectEnableController.EnableState == EnableState.Enable && (useInteractor.EvaluateRequirementsUsability() & (UseGUIResult.CanAfford | UseGUIResult.CannotAfford)) == 0)
+        {
+            DoReachTimeAttackFlag(e.instigatorWOID);
+        }
+    }
+
+    private bool DoReachTimeAttackFlag(int instigator)
+    {
+        if (isTimeAttackDebriefingOn || Time.time < lastCaptureTime + 5f)
+        {
+            return false;
+        }
+        lastCaptureTime = Time.time;
+        int captureTime = Mathf.FloorToInt((Time.time - MVGameControllerBase.FlagDebriefingControl.RunStartTime) * 1000f);
+        MVGameControllerBase.OperationRequests.ReportReachedTimeAttackFlag(captureTime, Id);
+        MVGameControllerBase.FlagDebriefingControl.StartFlagDebriefing(captureTime);
+        return true;
+    }
+
+    public void OnStartFlagDebriefing(int captureTime)
+    {
+        isTimeAttackDebriefingOn = true;
+    }
+
+    public void OnEndFlagDebriefing()
+    {
+        isTimeAttackDebriefingOn = false;
+    }
+
     public override void Destroy() { }
 }

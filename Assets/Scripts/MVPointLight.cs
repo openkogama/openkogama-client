@@ -8,21 +8,102 @@ public class MVPointLight : MVLogicObject, ILogicWorldObject
     private readonly Light lightComponent;
     private bool inputVisible;
 
-    protected override bool HasVisualsInPlaymode { get => default; }
-    public override MVWorldObjectDocumentationType DocumentationType { get => default; }
-    public override bool HasInputConnector { get => default; }
-    public override bool HasOutputConnector { get => default; }
+    protected override bool HasVisualsInPlaymode => true;
+    public override MVWorldObjectDocumentationType DocumentationType => MVWorldObjectDocumentationType.PointLight;
+    public override bool HasInputConnector => true;
+    public override bool HasOutputConnector => false;
     public IInputSignalReceiver InputSignalReceiver { get; private set; }
 
-    public MVPointLight(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
+    public MVPointLight(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects)
+        : base(data, PrefabPool.Instance.MVPointLightPrefab, worldObjects)
+    {
+        interactionFlags |= InteractionFlags.CanResetLogic;
+        interactionFlags |= InteractionFlags.HasSettings;
+        lightObject = (MVPointLightObject)component;
+        lightComponent = lightObject.PointLight;
+        lightComponent.enabled = false;
+        gameObject.transform.localScale = Vector3.one;
+    }
 
-    public override void Initialize() { }
-    protected void SetupLightCulling(float radius) { }
-    private void OnInputStateUpdate(LogicInputState logicInputState, LogicObjectManager logicObjectManager) { }
-    public override void OnDataUpdate() { }
-    private bool IsVisible() { return default; }
-    private void UpdateVisible() { }
-    private void UpdateTexture() { }
-    private void UpdateColorForLightSphere() { }
+    public override void Initialize()
+    {
+        base.Initialize();
+        if (Data.ContainsKey("hide"))
+        {
+            inputVisible = !(bool)Data["hide"];
+        }
+        SetupCulling(lightObject.VisualObject);
+        SetLightToData();
+        UpdateTexture();
+        UpdateVisible();
+        UpdateColorForLightSphere();
+        SetupLightCulling(lightComponent.range);
+        InputSignalReceiver = LogicClientsideFactory.CreateStateChangeInputSignalReceiver(this, defaultInput: true, null, OnInputStateUpdate);
+        lightComponent.enabled = InputSignalReceiver.CurrentlyIsHot;
+    }
+
+    protected void SetupLightCulling(float radius)
+    {
+        cullingSubscriberBase.Destroy();
+        cullingSubscriberBase = new CullingSubscriberBase(radius, WorldPosition, OnStateChanged);
+    }
+
+    private void OnInputStateUpdate(LogicInputState logicInputState, LogicObjectManager logicObjectManager)
+    {
+        if (logicInputState == LogicInputState.FromColdToHot)
+        {
+            lightComponent.enabled = true;
+            inputVisible = true;
+            UpdateVisible();
+        }
+        if (logicInputState == LogicInputState.FromHotToCold)
+        {
+            lightComponent.enabled = false;
+            inputVisible = false;
+            UpdateVisible();
+        }
+    }
+
+    public override void OnDataUpdate()
+    {
+        SetLightToData();
+        UpdateVisible();
+        UpdateTexture();
+        UpdateColorForLightSphere();
+        LogicObjectManager.ResetChunk(Id, MVGameControllerBase.WOCM);
+    }
+
+    private bool IsVisible()
+    {
+        if (!Data.ContainsKey("hide") || !inputVisible)
+        {
+            return false;
+        }
+        return !(bool)Data["hide"];
+    }
+
+    private void UpdateVisible()
+    {
+        lightObject.PointLightPlaneMesh.enabled = IsVisible();
+    }
+
+    private void UpdateTexture()
+    {
+        if (Data.ContainsKey("halo"))
+        {
+            string url = lightObject.StreamedTexture.Url;
+            url = url.Remove(url.Length - 9);
+            url = url + (int)Data["halo"] + ".unity3d";
+            lightObject.StreamedTexture.Url = url;
+            lightObject.StreamedTexture.ReDownload();
+        }
+    }
+
+    private void UpdateColorForLightSphere()
+    {
+        float[] array = (float[])Data["color"];
+        lightObject.PointLightPlaneMesh.materials[0].SetColor("_TintColor", new Color(array[0], array[1], array[2], 1f));
+    }
+
     private void SetLightToData() { }
 }

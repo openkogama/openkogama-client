@@ -14,11 +14,11 @@ public class MVPointLightObject : ObjectPrefab
     [SerializeField]
     private Transform pointLightPlaneTransform;
 
-    public GameObject VisualObject { get => default; }
-    public Light PointLight { get => default; }
-    public StreamedTextureToMeshRenderer StreamedTexture { get => default; }
-    public MeshRenderer PointLightPlaneMesh { get => default; }
-    public Transform PointLightPlaneTransform { get => default; }
+    public GameObject VisualObject => visualObject;
+    public Light PointLight => pointLight;
+    public StreamedTextureToMeshRenderer StreamedTexture => streamedTexture;
+    public MeshRenderer PointLightPlaneMesh => pointLightPlaneMesh;
+    public Transform PointLightPlaneTransform => pointLightPlaneTransform;
 
     public MVPointLightObject() { }
 }

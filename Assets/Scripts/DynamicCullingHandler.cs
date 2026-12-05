@@ -4,11 +4,29 @@ using UnityEngine;
 public class DynamicCullingHandler
 {
     private CullingSubscriberDynamic cullingSubscriberDynamic;
-    private float cullingRadius;
+    private float cullingRadius = 2f;
 
-    public DynamicCullingHandler(float cullingRadius) { }
+    public DynamicCullingHandler(float cullingRadius)
+    {
+        this.cullingRadius = cullingRadius;
+    }
 
     public void ActivateCulling(GameObject cullingObject, GameObject[] cullingGroup = null, bool keepRootAlive = false) { }
-    public void DeActivateCulling() { }
-    public void UpdateCullingRadius(MVWorldObjectClient objArg, ScaleChangedEventArgs scaleArg) { }
+
+    public void DeActivateCulling()
+    {
+        if (cullingSubscriberDynamic != null)
+        {
+            cullingSubscriberDynamic.Destroy();
+            cullingSubscriberDynamic = null;
+        }
+    }
+
+    public void UpdateCullingRadius(MVWorldObjectClient objArg, ScaleChangedEventArgs scaleArg)
+    {
+        CullingSubscriberDynamic cullingSubscriberDynamic = this.cullingSubscriberDynamic;
+        float num = cullingRadius;
+        Vector3 newScale = scaleArg.NewScale;
+        cullingSubscriberDynamic.SetCullingRadius(num * newScale.y);
+    }
 }

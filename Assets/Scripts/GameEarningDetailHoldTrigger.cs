@@ -11,6 +11,13 @@ public class GameEarningDetailHoldTrigger : MonoBehaviour, IPointerEnterHandler,
 
     public GameEarningDetailHoldTrigger() { }
 
-    public void OnPointerEnter(PointerEventData eventData) { }
-    public void OnPointerExit(PointerEventData eventData) { }
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        earningsMenu.OnHighlightEarning(earningToShowDetailsFor);
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        earningsMenu.OnStopHighlightEarning(earningToShowDetailsFor);
+    }
 }

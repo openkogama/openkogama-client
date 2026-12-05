@@ -1,9 +1,24 @@
 using System;
 using System.Collections.Generic;
+using CodeStage.AntiCheat.ObscuredTypes;
+using UnityEngine;
 
 public class MVRuntimeDataVariable<T> : MVRuntimeDataVariable
 {
-    public virtual new T Value { get => default; set { } }
+    public new virtual T Value
+    {
+        get
+        {
+            return (T)base.Value;
+        }
+        set
+        {
+            base.Value = value;
+        }
+    }
 
-    public MVRuntimeDataVariable(string variableId, float sendInterval, Dictionary<object, object> initialRuntimeData, bool writeThrough) : base(default(string), default(float), default(Dictionary<object, object>), default(bool)) { }
+    public MVRuntimeDataVariable(string variableId, float sendInterval, Dictionary<object, object> initialRuntimeData, bool writeThrough)
+        : base(variableId, sendInterval, initialRuntimeData, writeThrough)
+    {
+    }
 }

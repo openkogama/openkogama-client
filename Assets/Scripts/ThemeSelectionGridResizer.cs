@@ -9,9 +9,18 @@ public class ThemeSelectionGridResizer : MonoBehaviour
     private GridLayoutGroup grid;
     private float prevSize;
 
-    private RectTransform RectTransform { get => default; }
+    private RectTransform RectTransform => (RectTransform)transform;
 
     public ThemeSelectionGridResizer() { }
 
-    protected void Update() { }
+    protected void Update()
+    {
+        float width = RectTransform.rect.width;
+        if (width != prevSize)
+        {
+            float num = (width - grid.spacing.x - (float)grid.padding.left - (float)grid.padding.right) / 2f;
+            grid.cellSize = new Vector2(num, num);
+            prevSize = width;
+        }
+    }
 }

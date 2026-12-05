@@ -10,7 +10,25 @@ public class ThemeColorPickerRGBA : ThemeColorPickerRGB, IHandleSettingChanged
 
     public ThemeColorPickerRGBA() { }
 
-    protected override void Reset() { }
-    public override void Initialize(ColorAttribute attrib, Action<Color> onChange) { }
-    public override void OnSettingChanged(string key, object value) { }
+    protected override void Reset()
+    {
+        base.Reset();
+        SettingsSlider[] componentsInChildren = GetComponentsInChildren<SettingsSlider>();
+        sliderA = componentsInChildren[3];
+    }
+
+    public override void Initialize(ColorAttribute attrib, Action<Color> onChange)
+    {
+        base.Initialize(attrib, onChange);
+        base.onChange = (Color c) =>
+        {
+        };
+        sliderA.Initialize("Alpha", attrib.Value.a, 0f, 1f);
+        base.onChange = onChange;
+    }
+
+    public override void OnSettingChanged(string key, object value)
+    {
+        ChangeColor(new Color(sliderR.Value, sliderG.Value, sliderB.Value, sliderA.Value));
+    }
 }

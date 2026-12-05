@@ -9,5 +9,8 @@ public class StreamedAssetToCallback<AssetType, PreviewType> : StreamingAsset<As
 
     public StreamedAssetToCallback() { }
 
-    protected override void OnAssetSet() { }
+    protected override void OnAssetSet()
+    {
+        onAssetSet(Asset);
+    }
 }

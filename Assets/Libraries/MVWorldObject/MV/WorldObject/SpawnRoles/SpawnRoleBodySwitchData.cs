@@ -7,11 +7,11 @@ namespace MV.WorldObject.SpawnRoles
 {
     public class SpawnRoleBodySwitchData
     {
-        public int deletedBodyWoId;
-        public int addedBodyWoId;
-        public int deletedProtoBodyWoId;
-        public int addedProtoBodyWoId;
-        public int spawnRoleCreatorWoId;
+        public int deletedBodyWoId = -1;
+        public int addedBodyWoId = -1;
+        public int deletedProtoBodyWoId = -1;
+        public int addedProtoBodyWoId = -1;
+        public int spawnRoleCreatorWoId = -1;
 
         public SpawnRoleBodySwitchData() { }
     }

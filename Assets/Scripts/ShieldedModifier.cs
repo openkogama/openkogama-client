@@ -14,17 +14,76 @@ public class ShieldedModifier : AvatarModifier
     [SerializeField]
     private RotatingShieldLine lineRenderer;
     private Material shieldMat;
-    private bool readyToPlayEffect;
+    private bool readyToPlayEffect = true;
     private float prevHealth;
 
-    public override AvatarModifierPackageType ModifierType { get => default; }
+    public override AvatarModifierPackageType ModifierType => AvatarModifierPackageType.Shielded;
 
     public ShieldedModifier() { }
 
-    public override bool EvaluateShouldBeAdded(Dictionary<AvatarModifierPackageType, AvatarModifier> modifiers) { return default; }
+    public override bool EvaluateShouldBeAdded(Dictionary<AvatarModifierPackageType, AvatarModifier> modifiers)
+    {
+        return true;
+    }
+
     protected override void OnActivated(Avatar target) { }
-    protected override void OnDeactivated(Avatar target) { }
-    private void AvatarStateChangedHandler(object state) { }
-    private void OnHealthChange(object floatHealth) { }
-    private IEnumerator MakeVisible(float fadeInTime, float fadeOutTime) { return default; }
+
+    protected override void OnDeactivated(Avatar target)
+    {
+        MVRuntimeDataVariable<float> health = owner.mvAvatar.Health;
+        health.OnChange = (MVRuntimeDataVariable.OnChangeDelegate)Delegate.Remove(health.OnChange, new MVRuntimeDataVariable.OnChangeDelegate(OnHealthChange));
+        MVRuntimeDataVariable spawnRoleModeTypes = owner.mvAvatar.SpawnRoleModeTypes;
+        spawnRoleModeTypes.OnChange = (MVRuntimeDataVariable.OnChangeDelegate)Delegate.Remove(spawnRoleModeTypes.OnChange, new MVRuntimeDataVariable.OnChangeDelegate(AvatarStateChangedHandler));
+        UnityEngine.Object.Destroy(gameObject);
+    }
+
+    private void AvatarStateChangedHandler(object state)
+    {
+        int num = (int)state;
+        if ((num & 4) > 0)
+        {
+            gameObject.SetActive(value: false);
+            lineRenderer.OnSetHidden();
+        }
+        else if ((num & 1) > 0)
+        {
+            gameObject.SetActive(value: true);
+            lineRenderer.OnSetVisible();
+        }
+    }
+
+    private void OnHealthChange(object floatHealth)
+    {
+        float num = (float)floatHealth;
+        if (num < prevHealth && readyToPlayEffect)
+        {
+            readyToPlayEffect = false;
+            StartCoroutine(MakeVisible(0.1f, 0.6f));
+        }
+        prevHealth = num;
+    }
+
+    private IEnumerator MakeVisible(float fadeInTime, float fadeOutTime)
+    {
+        float currRim = shieldMat.GetFloat("_Rim");
+        Color currColor = shieldMat.GetColor("m_Color");
+        for (float i = 0f; i < fadeInTime; i += Time.deltaTime / fadeInTime)
+        {
+            shieldMat.SetFloat("_Rim", Mathf.Lerp(currRim, targetRimVisibility, i));
+            currColor.a = Mathf.Lerp(0f, targetAlpha, i);
+            shieldMat.SetColor("m_Color", currColor);
+            yield return null;
+        }
+        for (float i2 = 0f; i2 < fadeOutTime; i2 += Time.deltaTime / fadeOutTime)
+        {
+            shieldMat.SetFloat("_Rim", Mathf.Lerp(targetRimVisibility, currRim, i2));
+            currColor.a = Mathf.Lerp(targetAlpha, 0f, i2);
+            shieldMat.SetColor("m_Color", currColor);
+            yield return null;
+        }
+        currColor.a = 0f;
+        shieldMat.SetColor("m_Color", currColor);
+        shieldMat.SetFloat("_Rim", 5f);
+        readyToPlayEffect = true;
+    }
 }

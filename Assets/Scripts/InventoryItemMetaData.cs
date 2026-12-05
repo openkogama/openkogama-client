@@ -5,9 +5,12 @@ public class InventoryItemMetaData : MonoBehaviour
 {
     private int slotIndex;
 
-    public int SlotIndex { get => default; }
+    public int SlotIndex => slotIndex;
 
     public InventoryItemMetaData() { }
 
-    public void Initialize(int slotIndex) { }
+    public void Initialize(int slotIndex)
+    {
+        this.slotIndex = slotIndex;
+    }
 }

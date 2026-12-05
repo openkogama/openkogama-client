@@ -1,8 +1,9 @@
 using System;
+using System.Collections.Generic;
 using MV.WorldObject;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.EventSystems;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 public class TeamSelectButton : MonoBehaviour, IPointerDownHandler
@@ -22,7 +23,54 @@ public class TeamSelectButton : MonoBehaviour, IPointerDownHandler
 
     public TeamSelectButton() { }
 
-    public void Initialize(TeamData teamData, UnityAction<MVTeam> OnTeamSelected) { }
-    public void OnPointerDown(PointerEventData eventData) { }
-    private void StartPlaying() { }
+    public void Initialize(TeamData teamData, UnityAction<MVTeam> OnTeamSelected)
+    {
+        this.teamData = teamData;
+        this.OnTeamSelected = OnTeamSelected;
+        buttonImage.color = Styles.GetTeamColor(teamData.team);
+        teamName.text = teamData.representedName;
+        playerCountText.text = MVGameControllerBase.Game.TeamManager.GetNoOfPlayersInTeam(teamData.team).ToString();
+        Dictionary<int, MVPlayer> onlineFriends = MVGameControllerBase.Game.Friends.GetOnlineFriends();
+        int num = 0;
+        foreach (KeyValuePair<int, MVPlayer> item in onlineFriends)
+        {
+            if (item.Value.Team == teamData.team)
+            {
+                num++;
+            }
+        }
+        friendCountText.text = num.ToString();
+        if (num == 0)
+        {
+            friendIcon.SetActive(value: false);
+        }
+    }
+
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        if (eventData.button == PointerEventData.InputButton.Left)
+        {
+            if (MVGameControllerBase.Game.LocalPlayer.Team != teamData.team && !MVGameControllerBase.Game.TeamManager.TeamHasSpawnRoles(teamData.team))
+            {
+                MVGameControllerBase.OperationRequests.SetTeam(teamData.team);
+                MVGameControllerBase.Game.GameStatCounterManager.RemoveTeamScoreOnActorLeave(MVGameControllerBase.Game.LocalPlayer.ActorNr, MVGameControllerBase.Game.LocalPlayer.Team);
+                MVGameControllerBase.Game.LocalPlayer.ResetCheckpoint();
+                MVGameControllerBase.Game.LocalPlayer.Team = teamData.team;
+            }
+            OnTeamSelected(teamData.team);
+        }
+    }
+
+    private void StartPlaying()
+    {
+        if (!FirstTimePressPlayController.HaveBeenPressed)
+        {
+            FirstTimePressPlayController.OnFirstTimePlayIsPressed();
+        }
+        MVGameControllerDesktop.LockCursorManager.CursorLock = true;
+        if (MVGameControllerBase.LocalPlayer.SpawnRoleDataMediator.WoId != MVGameControllerBase.LocalPlayer.DefaultSpawnRoleId)
+        {
+            MVGameControllerBase.LocalPlayer.SetActiveSpawnRole(MVGameControllerBase.LocalPlayer.DefaultSpawnRoleId);
+        }
+    }
 }

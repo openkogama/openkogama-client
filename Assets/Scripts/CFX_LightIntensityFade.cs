@@ -1,10 +1,11 @@
 using System;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 [RequireComponent(typeof(Light))]
 public class CFX_LightIntensityFade : MonoBehaviour
 {
-    public float duration;
+    public float duration = 1f;
     public float delay;
     public float finalIntensity;
     private float baseIntensity;
@@ -14,7 +15,39 @@ public class CFX_LightIntensityFade : MonoBehaviour
 
     public CFX_LightIntensityFade() { }
 
-    private void Start() { }
-    private void OnEnable() { }
-    private void Update() { }
+    private void Start()
+    {
+        baseIntensity = GetComponent<Light>().intensity;
+    }
+
+    private void OnEnable()
+    {
+        p_lifetime = 0f;
+        p_delay = delay;
+        if (delay > 0f)
+        {
+            GetComponent<Light>().enabled = false;
+        }
+    }
+
+    private void Update()
+    {
+        if (p_delay > 0f)
+        {
+            p_delay -= Time.deltaTime;
+            if (p_delay <= 0f)
+            {
+                GetComponent<Light>().enabled = true;
+            }
+        }
+        else if (p_lifetime / duration < 1f)
+        {
+            GetComponent<Light>().intensity = Mathf.Lerp(baseIntensity, finalIntensity, p_lifetime / duration);
+            p_lifetime += Time.deltaTime;
+        }
+        else if (autodestruct)
+        {
+            Object.Destroy(gameObject);
+        }
+    }
 }

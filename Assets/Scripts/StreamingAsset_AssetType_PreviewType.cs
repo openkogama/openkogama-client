@@ -1,5 +1,9 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
+using MV.Common;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.Networking;
 
 public abstract class StreamingAsset<AssetType, PreviewType> : StreamingAsset
@@ -8,7 +12,7 @@ public abstract class StreamingAsset<AssetType, PreviewType> : StreamingAsset
 {
     [SerializeField]
     [Tooltip("If true, bundle will be cached in memory, and never unloaded. It will also require a unique bundle name. If false, bundle will be destroyed and resources freed on destruction.")]
-    protected bool useCache;
+    protected bool useCache = true;
     [SerializeField]
     [Tooltip("If true, will not download this asset for WebGL")]
     private bool excludeWebGL;
@@ -17,13 +21,60 @@ public abstract class StreamingAsset<AssetType, PreviewType> : StreamingAsset
     private WWWRequestPriority requestPriority;
     private AssetType asset;
 
-    public AssetType Asset { get => default; set { } }
+    public AssetType Asset
+    {
+        get
+        {
+            return asset;
+        }
+        set
+        {
+            asset = value;
+            if (onAssetSetAction != null)
+            {
+                onAssetSetAction();
+            }
+        }
+    }
 
     protected StreamingAsset() { }
 
-    protected virtual void Start() { }
+    protected virtual void Start()
+    {
+        if (string.IsNullOrEmpty(url))
+        {
+            Debug.LogError("StreamedAsset is missing a reference.");
+        }
+        else
+        {
+            DownloadWhenPossible();
+        }
+    }
+
     protected void DownloadWhenPossible() { }
-    protected override void OnDownloadFinished(UnityWebRequest www) { }
-    public static implicit operator AssetType(StreamingAsset<AssetType, PreviewType> a) { return default; }
-    protected override void OnDestroy() { }
+
+    protected override void OnDownloadFinished(UnityWebRequest www)
+    {
+        if (www != null && string.IsNullOrEmpty(www.error))
+        {
+            if (!useCache)
+            {
+                Asset = StreamingAsset.UnpackBundle_NonCached<AssetType>(www, this);
+            }
+            else
+            {
+                Asset = StreamingAsset.UnpackBundle_Cached<AssetType>(www);
+            }
+        }
+    }
+
+    public static implicit operator AssetType(StreamingAsset<AssetType, PreviewType> a)
+    {
+        return a.asset;
+    }
+
+    protected override void OnDestroy()
+    {
+        base.OnDestroy();
+    }
 }

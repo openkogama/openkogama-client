@@ -4,10 +4,17 @@ using MV.Common;
 
 public static class JoinUIUpdater
 {
-    public static Queue<MVEventCodes> JoinEventCodes;
-    private static MVEventCodes latestJoinEvent;
+    public static Queue<MVEventCodes> JoinEventCodes = new Queue<MVEventCodes>();
+    private static MVEventCodes latestJoinEvent = MVEventCodes.RequestMaterials;
 
     static JoinUIUpdater() { }
 
-    public static void UpdateJoinStateForUI(MVEventCodes eventCode) { }
+    public static void UpdateJoinStateForUI(MVEventCodes eventCode)
+    {
+        if (eventCode != MVEventCodes.SyncronizePing && (latestJoinEvent != MVEventCodes.GameSnapshotData || eventCode == MVEventCodes.SetActorReady))
+        {
+            JoinEventCodes.Enqueue(eventCode);
+            latestJoinEvent = eventCode;
+        }
+    }
 }

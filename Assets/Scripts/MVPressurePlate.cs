@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CodeStage.AntiCheat.ObscuredTypes;
 using UnityEngine;
 
 public class MVPressurePlate : MVLogicObject, IIsLogicObjectFiringEventHandler, ILogicWorldObject
@@ -7,37 +8,161 @@ public class MVPressurePlate : MVLogicObject, IIsLogicObjectFiringEventHandler, 
     private MVPressurePlateObject plateObject;
     private bool isDown;
     private bool localIsDown;
-    private float minY;
-    private float speed;
+    private float minY = -0.249f;
+    private float speed = 1.8f;
     private const UseGUIResult purchaseOptions = UseGUIResult.CanAfford | UseGUIResult.CannotAfford;
     private UseInteractor useInteractor;
     private OutputSignalTransmitter outputSignalTransmitter;
 
-    public override MVWorldObjectDocumentationType DocumentationType { get => default; }
-    public override bool HasInputConnector { get => default; }
-    public override bool HasOutputConnector { get => default; }
-    protected override bool HasVisualsInPlaymode { get => default; }
-    public override Vector3 OutputConnectorOffset { get => default; }
+    public override MVWorldObjectDocumentationType DocumentationType => MVWorldObjectDocumentationType.PressurePlate;
+    public override bool HasInputConnector => false;
+    public override bool HasOutputConnector => true;
+    protected override bool HasVisualsInPlaymode => true;
+    public override Vector3 OutputConnectorOffset => new Vector3(2f, 0.25f, 0f);
     public IInputSignalReceiver InputSignalReceiver { get; private set; }
-    public override Vector3 WorldPivot { get => default; }
+    public override Vector3 WorldPivot => SharedCubeFunctions.GetWorldCenter(transform) + transform.rotation * (0.5f * Vector3.left);
 
     public MVPressurePlate(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
-    public override void Initialize() { }
-    public override Vector3 GetClosestGridPoint(float gridSize, Vector3 position) { return default; }
-    public void OnIsFiringChanged(bool isFiring) { }
-    private void Callback(bool b, bool wasHot, LogicObjectManager logicObjectManager) { }
-    public override void OnDataUpdate() { }
-    protected override void OnUpdate() { }
-    public override void InitializeInventory() { }
-    public override void SetupTierInventory() { }
-    public override void UnSetupTierInventory() { }
-    private void triggerBoxEvents_TriggerEnter(object sender, TriggerEventArgs e) { }
-    private void triggerBoxEvents_TriggerExit(object sender, TriggerEventArgs e) { }
-    private bool DoEnter(int instigatorWOID) { return default; }
-    private void DoExit(int instigatorWOID) { }
+    public override void Initialize()
+    {
+        base.Initialize();
+        InputSignalReceiver = LogicClientsideFactory.CreateInputSignalReceiver(this, defaultInput: true, Callback);
+        outputSignalTransmitter = new OutputSignalTransmitter(Id);
+        useInteractor.UpdateData(Data);
+        SetVisibility();
+        if ((MVGameControllerBase.EditModeUI == null && HasVisualsInPlaymode && IsVisible()) || MVGameControllerBase.EditModeUI != null)
+        {
+            SetupCulling(plateObject.TriggerBoxLogic);
+        }
+        isDown = (ObscuredBool)RunTimeData.GetObscuredType("triggerBoxState");
+    }
+
+    public override Vector3 GetClosestGridPoint(float gridSize, Vector3 position)
+    {
+        Vector3 one = Vector3.one;
+        one *= 2f;
+        return SharedCubeFunctions.GetClosestGridPoint(position, gameObject.transform.rotation, gridSize, one);
+    }
+
+    public void OnIsFiringChanged(bool isFiring)
+    {
+        isDown = isFiring;
+        if (!isFiring && localIsDown)
+        {
+            localIsDown = false;
+        }
+    }
+
+    private void Callback(bool b, bool wasHot, LogicObjectManager logicObjectManager)
+    {
+        outputSignalTransmitter.Send(isDown);
+    }
+
+    public override void OnDataUpdate()
+    {
+        useInteractor.UpdateData(Data);
+        SetVisibility();
+    }
+
+    protected override void OnUpdate()
+    {
+        if (isDown || localIsDown)
+        {
+            if (plateObject.PlateModelTranform.localPosition.y > minY)
+            {
+                float num = Mathf.Min(speed * Time.smoothDeltaTime, plateObject.PlateModelTranform.localPosition.y - minY);
+                plateObject.PlateModelTranform.localPosition = new Vector3(plateObject.PlateModelTranform.localPosition.x, plateObject.PlateModelTranform.localPosition.y - num, plateObject.PlateModelTranform.localPosition.z);
+            }
+        }
+        else if ((!isDown || !localIsDown) && plateObject.PlateModelTranform.localPosition.y < 0f)
+        {
+            float num2 = Mathf.Min(speed * Time.smoothDeltaTime, 0f - plateObject.PlateModelTranform.localPosition.y);
+            plateObject.PlateModelTranform.localPosition = new Vector3(plateObject.PlateModelTranform.localPosition.x, plateObject.PlateModelTranform.localPosition.y + num2, plateObject.PlateModelTranform.localPosition.z);
+        }
+    }
+
+    public override void InitializeInventory()
+    {
+        base.InitializeInventory();
+        plateObject.TriggerBoxLogic.SetActive(value: false);
+    }
+
+    public override void SetupTierInventory()
+    {
+        plateObject.TriggerBoxLogic.SetActive(value: false);
+        base.SetupTierInventory();
+    }
+
+    public override void UnSetupTierInventory()
+    {
+        plateObject.TriggerBoxLogic.SetActive(value: true);
+        base.UnSetupTierInventory();
+    }
+
+    private void triggerBoxEvents_TriggerEnter(object sender, TriggerEventArgs e)
+    {
+        if ((useInteractor.EvaluateRequirementsUsability() & (UseGUIResult.CanAfford | UseGUIResult.CannotAfford)) == 0)
+        {
+            int woIDWithLocalOwnerHighestInHierarchy = MVGameControllerBase.WOCM.GetWoIDWithLocalOwnerHighestInHierarchy(e.instigatorWOID);
+            if (woIDWithLocalOwnerHighestInHierarchy == -1)
+            {
+                Debug.LogError("Pressure plate entered by object which is not owned locally");
+            }
+            else
+            {
+                DoEnter(woIDWithLocalOwnerHighestInHierarchy);
+            }
+        }
+    }
+
+    private void triggerBoxEvents_TriggerExit(object sender, TriggerEventArgs e)
+    {
+        int woIDWithLocalOwnerHighestInHierarchy = MVGameControllerBase.WOCM.GetWoIDWithLocalOwnerHighestInHierarchy(e.instigatorWOID);
+        if (woIDWithLocalOwnerHighestInHierarchy == -1)
+        {
+            Debug.LogError("Pressure plated exited by object which is not owned locally. This might be ok?");
+        }
+        else
+        {
+            DoExit(woIDWithLocalOwnerHighestInHierarchy);
+        }
+    }
+
+    private bool DoEnter(int instigatorWOID)
+    {
+        MVGameControllerBase.OperationRequests.TriggerBoxEnter(Id, instigatorWOID);
+        localIsDown = true;
+        return true;
+    }
+
+    private void DoExit(int instigatorWOID)
+    {
+        MVGameControllerBase.OperationRequests.TriggerBoxExit(Id, instigatorWOID);
+    }
+
     public override void Destroy() { }
-    public override Bounds GetLocalBounds(BoundsContext boundsContext) { return default; }
-    private bool IsVisible() { return default; }
-    private void SetVisibility() { }
+
+    public override Bounds GetLocalBounds(BoundsContext boundsContext)
+    {
+        return new Bounds(Vector3.zero, new Vector3(2.5f, 0.4f, 2.5f));
+    }
+
+    private bool IsVisible()
+    {
+        if (!Data.ContainsKey("hide"))
+        {
+            return true;
+        }
+        return !(bool)Data["hide"];
+    }
+
+    private void SetVisibility()
+    {
+        Renderer[] meshRenderers = plateObject.MeshRenderers;
+        for (int i = 0; i < meshRenderers.Length; i++)
+        {
+            meshRenderers[i].gameObject.SetActive(IsVisible());
+        }
+    }
 }

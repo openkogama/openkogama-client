@@ -1,9 +1,11 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using MV.Common;
 using MV.WorldObject.MetaData;
 using UnityEngine;
 using UnityEngine.Networking;
+using UnityEngine.Rendering;
 
 public class MaterialLoader : MonoBehaviour
 {
@@ -53,15 +55,25 @@ public class MaterialLoader : MonoBehaviour
 
     public Material CubeModelMaterial { get; private set; }
     public Material CubeModelMaterialTransp { get; private set; }
-    public Shader WireframeShader { get => default; }
-    public Shader DefaultDiffuseShader { get => default; }
+    public Shader WireframeShader => wireframeShader;
+    public Shader DefaultDiffuseShader => defaultDiffuseShader;
     public Shader StandardItemUnavailableShader { get => default; }
 
     public MaterialLoader() { }
 
     protected void Awake() { }
     protected void OnDestroy() { }
-    public bool CheckAtlasIntegrity() { return default; }
+
+    public bool CheckAtlasIntegrity()
+    {
+        bool flag = Hash((Texture2D)CubeModelMaterial.mainTexture) == atlasHash;
+        if (!flag)
+        {
+            StatHatWrapper.Count("TextureAtlasHackDetected", 1);
+        }
+        return flag;
+    }
+
     public Shader GetCubeModelUnavailableShader() { return default; }
     private void SetMainTexture(Texture texture, bool isGameModeInitialized = true) { }
     private bool CalculateIfUsingSM3Shader() { return default; }

@@ -10,5 +10,13 @@ public class ScaleChildParticles : MonoBehaviour
 
     public ScaleChildParticles() { }
 
-    private void Start() { }
+    private void Start()
+    {
+        ParticleSystem[] toScale = ToScale;
+        foreach (ParticleSystem particleSystem in toScale)
+        {
+            ParticleSystem.MainModule main = particleSystem.main;
+            main.startSizeMultiplier *= Source.main.startSizeMultiplier;
+        }
+    }
 }

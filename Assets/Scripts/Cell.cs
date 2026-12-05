@@ -7,5 +7,8 @@ public struct Cell
 
     public Cell(Cube cube) : this() { }
 
-    public Cell Clone() { return default; }
+    public Cell Clone()
+    {
+        return new Cell(Cube.Clone(cube));
+    }
 }

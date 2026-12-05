@@ -3,9 +3,12 @@ using System;
 public class WorldObjectClientRef<T>
     where T : MVWorldObjectClient
 {
-    private readonly int woId;
+    private readonly int woId = -1;
 
-    public T WorldObjectClient { get => default; }
+    public T WorldObjectClient => MVGameControllerBase.WOCM.GetWorldObjectClient<T>(woId);
 
-    protected WorldObjectClientRef(int woId) { }
+    protected WorldObjectClientRef(int woId)
+    {
+        this.woId = woId;
+    }
 }

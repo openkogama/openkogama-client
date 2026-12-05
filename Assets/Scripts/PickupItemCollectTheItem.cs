@@ -1,23 +1,26 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using MV.Common;
+using MV.WorldObject;
 using UnityEngine;
+using UnityEngine.Events;
 
 public class PickupItemCollectTheItem : PickupItem
 {
     [SerializeField]
     private Transform cubeModelAttachPoint;
     [SerializeField]
-    private float pickupScale;
+    private float pickupScale = 0.15f;
     private ObjectiveArrow arrow;
     private MVWorldObjectClient woDropOff;
     private int cubeModelKeyId;
     private int spawnerId;
     private int dropOffId;
     private GameObject pickup;
-    private bool shouldSpawnInstanceOnUnequip;
+    private bool shouldSpawnInstanceOnUnequip = true;
 
-    public override AvatarItemType Type { get => default; }
+    public override AvatarItemType Type => AvatarItemType.CollectTheItemCollectable;
     public override bool FirstPerson { get => default; }
     public override bool GunMode { get => default; }
     public override int MaxAmmo { get => default; }
@@ -25,18 +28,164 @@ public class PickupItemCollectTheItem : PickupItem
     public PickupItemCollectTheItem() { }
 
     private void Awake() { }
-    public override void UpdateWithDirection(Vector3 dir) { }
-    public override void OnLeaveVehicleWithWeapon() { }
-    public override void OnEnterVehicleWithWeapon() { }
-    public override void OnUnequip() { }
-    public void SetShouldSpawnInstanceOnUnequip(bool shouldSpawnInstance) { }
-    public override void OnEquip() { }
-    public int GetCubeModelKeyId() { return default; }
-    private void OnDropoffActivated(bool shouldStayEquipped) { }
-    public override void OnStateChanged(Dictionary<object, object> newState) { }
-    private void SetupDropOffArrow(int dropoffId) { }
+
+    public override void UpdateWithDirection(Vector3 dir)
+    {
+    }
+
+    public override void OnLeaveVehicleWithWeapon()
+    {
+        base.OnLeaveVehicleWithWeapon();
+        if (arrow != null)
+        {
+            arrow.gameObject.SetActive(value: false);
+        }
+    }
+
+    public override void OnEnterVehicleWithWeapon()
+    {
+        base.OnEnterVehicleWithWeapon();
+        if (arrow != null)
+        {
+            arrow.gameObject.SetActive(value: true);
+        }
+    }
+
+    public override void OnUnequip()
+    {
+        base.OnUnequip();
+        if (owner.IsLocal && MVGameControllerBase.WOCM.GetWorldObjectClient(spawnerId) is CollectTheItemCollectable collectTheItemCollectable)
+        {
+            collectTheItemCollectable.OnCollectTheItemDestroyed = (Action)Delegate.Remove(collectTheItemCollectable.OnCollectTheItemDestroyed, new Action(OnWorldObjectSpawnerDestroyed));
+            if (shouldSpawnInstanceOnUnequip)
+            {
+                collectTheItemCollectable.CreateCollectableInstance(pickup.transform.position, default);
+            }
+        }
+    }
+
+    public void SetShouldSpawnInstanceOnUnequip(bool shouldSpawnInstance)
+    {
+        shouldSpawnInstanceOnUnequip = shouldSpawnInstance;
+    }
+
+    public override void OnEquip()
+    {
+        base.OnEquip();
+    }
+
+    public int GetCubeModelKeyId()
+    {
+        return cubeModelKeyId;
+    }
+
+    private void OnDropoffActivated(bool shouldStayEquipped)
+    {
+        if (!shouldStayEquipped)
+        {
+            ParticleSystem particleSystem = UnityEngine.Object.Instantiate(PrefabPool.Instance.CollectTheItemParticles);
+            particleSystem.transform.position = pickup.transform.position;
+            if (arrow != null)
+            {
+                arrow.gameObject.SetActive(value: false);
+            }
+            NotificationController.PushNotification(TM._("A player has delivered the carried item!"), null, 7);
+            ForceUnequipPickup();
+        }
+    }
+
+    public override void OnStateChanged(Dictionary<object, object> newState)
+    {
+        if (pickup != null)
+        {
+            return;
+        }
+        Dictionary<object, object> dictionary = (Dictionary<object, object>)newState["itemData"];
+        int id = (int)dictionary["CollectTheItemCollectableId"];
+        if (!(MVGameControllerBase.WOCM.GetWorldObjectClient(id) is CollectTheItemCollectable collectTheItemCollectable))
+        {
+            ForceUnequipPickup();
+            return;
+        }
+        cubeModelKeyId = collectTheItemCollectable.CollectableModelId;
+        spawnerId = id;
+        dropOffId = collectTheItemCollectable.DropOffId;
+        if (cubeModelKeyId == -1 || dropOffId == -1)
+        {
+            ForceUnequipPickup();
+            return;
+        }
+        MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(cubeModelKeyId);
+        if (worldObjectClient == null)
+        {
+            return;
+        }
+        SetupPickupWo(worldObjectClient);
+        if (!(owner == null) && owner.IsLocal && MVGameControllerBase.WOCM.GetWorldObjectClient(dropOffId) is CollectTheItemDropOff collectTheItemDropOff)
+        {
+            collectTheItemDropOff.OnPickupCollected = (Action<bool>)Delegate.Combine(collectTheItemDropOff.OnPickupCollected, new Action<bool>(OnDropoffActivated));
+            if (collectTheItemCollectable.HasArrowIndicator)
+            {
+                SetupDropOffArrow(dropOffId);
+            }
+        }
+    }
+
+    private void SetupDropOffArrow(int dropoffId)
+    {
+        woDropOff = MVGameControllerBase.WOCM.GetWorldObjectClient(dropoffId);
+        arrow = UnityEngine.Object.Instantiate(PrefabPool.Instance.CollectTheItemDropOffArrowPrefab);
+        MVWorldObjectClient mVWorldObjectClient = woDropOff;
+        mVWorldObjectClient.PositionChanged = (UnityAction<MVWorldObjectClient, PositionChangedEventArgs>)Delegate.Combine(mVWorldObjectClient.PositionChanged, new UnityAction<MVWorldObjectClient, PositionChangedEventArgs>(arrow.OnPositionChanged));
+        arrow.Initialize(transform.position + transform.forward * 2f, woDropOff.Transform, transform);
+        arrow.gameObject.SetActive(value: true);
+    }
+
     private void SetupPickupWo(MVWorldObjectClient wo) { }
-    private void OnWorldObjectSpawnerDestroyed() { }
-    private void ForceUnequipPickup() { }
-    private void OnDestroy() { }
+
+    private void OnWorldObjectSpawnerDestroyed()
+    {
+        if (!(arrow == null))
+        {
+            arrow.gameObject.SetActive(value: false);
+            ForceUnequipPickup();
+        }
+    }
+
+    private void ForceUnequipPickup()
+    {
+        shouldSpawnInstanceOnUnequip = false;
+        MVEquipable component = owner.WorldObjectOwner.GameObject.GetComponent<MVEquipable>();
+        if (component != null)
+        {
+            component.Unequip();
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (!MVGameControllerBase.IsAlive || MVGameControllerBase.Game == null)
+        {
+            return;
+        }
+        if (MVGameControllerBase.WOCM.GetWorldObjectClient(spawnerId) is CollectTheItemCollectable collectTheItemCollectable)
+        {
+            collectTheItemCollectable.OnCollectTheItemDestroyed = (Action)Delegate.Remove(collectTheItemCollectable.OnCollectTheItemDestroyed, new Action(OnWorldObjectSpawnerDestroyed));
+        }
+        if (!(MVGameControllerBase.WOCM.GetWorldObjectClient(dropOffId) is CollectTheItemDropOff collectTheItemDropOff))
+        {
+            return;
+        }
+        collectTheItemDropOff.OnPickupCollected = (Action<bool>)Delegate.Remove(collectTheItemDropOff.OnPickupCollected, new Action<bool>(OnDropoffActivated));
+        if (arrow != null)
+        {
+            if (woDropOff != null)
+            {
+                MVWorldObjectClient mVWorldObjectClient = woDropOff;
+                mVWorldObjectClient.PositionChanged = (UnityAction<MVWorldObjectClient, PositionChangedEventArgs>)Delegate.Remove(mVWorldObjectClient.PositionChanged, new UnityAction<MVWorldObjectClient, PositionChangedEventArgs>(arrow.OnPositionChanged));
+            }
+            UnityEngine.Object.Destroy(arrow.gameObject);
+            arrow = null;
+        }
+    }
 }

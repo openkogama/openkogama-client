@@ -9,12 +9,39 @@ public class DragHandler : MonoBehaviour, IBeginDragHandler, IEndDragHandler, ID
     [SerializeField]
     private CanvasGroup canvasGroup;
 
-    public static bool Dragging { get => default; }
+    public static bool Dragging => dragging;
 
     public DragHandler() { }
 
-    public void OnBeginDrag(PointerEventData eventData) { }
-    public void OnEndDrag(PointerEventData eventData) { }
-    private void Update() { }
-    public void OnDrag(PointerEventData eventData) { }
+    public void OnBeginDrag(PointerEventData eventData)
+    {
+        transform.SetParent(transform.root);
+        startPos = transform.position;
+        canvasGroup.blocksRaycasts = false;
+        EventSystem.current.SetSelectedGameObject(gameObject);
+        dragging = true;
+    }
+
+    public void OnEndDrag(PointerEventData eventData)
+    {
+        canvasGroup.blocksRaycasts = true;
+        if (transform.parent == transform.root)
+        {
+            transform.position = startPos;
+        }
+        dragging = false;
+    }
+
+    private void Update()
+    {
+        if (dragging)
+        {
+            MVInputWrapper.SuppressAllInput();
+        }
+    }
+
+    public void OnDrag(PointerEventData eventData)
+    {
+        transform.position = eventData.position;
+    }
 }

@@ -8,11 +8,28 @@ namespace MV.WorldObject.KogamaSettings.KogamaSettingsCore.KogamaSettingTypes
 {
     public class KogamaSettingBool : KogamaSettingBase
     {
-        public bool ValueBool { get => default; set { } }
-        public override KogamaSettingValueType KogamaSettingValueType { get => default; }
+        public bool ValueBool
+    {
+        get
+        {
+            return (bool)Value;
+        }
+        set
+        {
+            Value = value;
+        }
+    }
 
-        public KogamaSettingBool(bool value) { }
+        public override KogamaSettingValueType KogamaSettingValueType => KogamaSettingValueType.Bool;
 
-        public override string ToString() { return default; }
+        public KogamaSettingBool(bool value)
+    {
+        ValueBool = value;
+    }
+
+        public override string ToString()
+    {
+        return $"Value {Value}";
+    }
     }
 }

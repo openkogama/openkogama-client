@@ -1,5 +1,9 @@
 using System;
+using System.Collections.Generic;
+using MV.Common;
 using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
 
 public class AndroidChatController : ChatControllerBase
 {
@@ -15,7 +19,19 @@ public class AndroidChatController : ChatControllerBase
     public AndroidChatController() { }
 
     public void Initialize() { }
-    public void OnChatModeTapped() { }
+
+    public void OnChatModeTapped()
+    {
+        if (chatConsoleModes.ChatConsoleMode == ChatConsoleMode.ChatPlayMode)
+        {
+            SetMode(ChatConsoleMode.PlayMode);
+        }
+        else if (chatConsoleModes.ChatConsoleMode == ChatConsoleMode.PlayMode)
+        {
+            SetMode(ChatConsoleMode.ChatPlayMode);
+        }
+    }
+
     public void OnIsPausedStateChange(bool inLobbyState) { }
     private void SetMode(ChatConsoleMode chatConsoleMode) { }
 }

@@ -6,31 +6,44 @@ using UnityEngine;
 public class GameEventManager
 {
     private GameEventSubscribableVariable<int> gameEventSubscribableVariable;
-    public readonly AvatarCommandsPlayModeManager AvatarCommandsPlayMode;
-    public readonly AvatarCommandsBuildModeManager AvatarCommandsBuildMode;
-    public readonly GameStateManager GameState;
+    public readonly AvatarCommandsPlayModeManager AvatarCommandsPlayMode = new AvatarCommandsPlayModeManager();
+    public readonly AvatarCommandsBuildModeManager AvatarCommandsBuildMode = new AvatarCommandsBuildModeManager();
+    public readonly GameStateManager GameState = new GameStateManager();
 
     public event Action<FirstTimeEvent> OnFirstTimeEvent;
     public event Action<int> OnXPRewarded;
 
     private class GameEventSubscribableVariable<T> : SubscribableVariableBase<T>
     {
-        public T ValueSet { set { } }
+        public T ValueSet
+        {
+            set
+            {
+                base.value = value;
+                Notify();
+            }
+        }
 
-        public GameEventSubscribableVariable(T value) : base(default(T)) { }
+        public GameEventSubscribableVariable(T value)
+            : base(value)
+        {
+        }
     }
 
     public class GameStateManager
     {
         public Action OnEnableLobbyState;
         public Action OnDisableLobbyState;
-        private GameEventSubscribableVariable<MVGameStateType> gameStateType;
+        private GameEventSubscribableVariable<MVGameStateType> gameStateType = new GameEventSubscribableVariable<MVGameStateType>(MVGameStateType.None);
 
-        public SubscribableVariableBase<MVGameStateType> GameStateType { get => default; }
+        public SubscribableVariableBase<MVGameStateType> GameStateType => gameStateType;
 
         public GameStateManager() { }
 
-        public void NotifyGameStateType(MVGameStateType gameState) { }
+        public void NotifyGameStateType(MVGameStateType gameState)
+        {
+            gameStateType.ValueSet = gameState;
+        }
     }
 
     public class AvatarCommandsPlayModeManager
@@ -51,24 +64,114 @@ public class GameEventManager
 
         public AvatarCommandsPlayModeManager() { }
 
-        public void KillSelf() { }
-        public void ReviveTimeElapsed() { }
-        public void EnterPlayingState() { }
-        public void SetToDeadMode() { }
-        public void Respawn() { }
-        public void SetToSpawnPoint() { }
-        public void SpawnAsGhost() { }
-        public void SetRespawnWhenPossible() { }
-        public void MoveBodyToSafeSpot(int index) { }
-        public void SpawnAtSafeSpot(int safeSpotIndex) { }
-        public void SetIntermediateDebriefing(WinningConditionType winningConditionType) { }
-        public void RemoveFromGame() { }
-        public void ReadyScreenShot() { }
+        public void KillSelf()
+        {
+            if (OnKillSelf != null)
+            {
+                OnKillSelf();
+            }
+        }
+
+        public void ReviveTimeElapsed()
+        {
+            if (OnReviveTimeElapsed != null)
+            {
+                OnReviveTimeElapsed();
+            }
+        }
+
+        public void EnterPlayingState()
+        {
+            if (OnEnterPlaymode != null)
+            {
+                OnEnterPlaymode();
+            }
+        }
+
+        public void SetToDeadMode()
+        {
+            if (OnSetToDeadMode != null)
+            {
+                OnSetToDeadMode();
+            }
+        }
+
+        public void Respawn()
+        {
+            if (OnRespawn != null)
+            {
+                OnRespawn();
+            }
+        }
+
+        public void SetToSpawnPoint()
+        {
+            if (OnSetToSpawnPoint != null)
+            {
+                OnSetToSpawnPoint();
+            }
+        }
+
+        public void SpawnAsGhost()
+        {
+            if (OnSpawnAsGhost != null)
+            {
+                OnSpawnAsGhost();
+            }
+        }
+
+        public void SetRespawnWhenPossible()
+        {
+            if (OnSetRespawnWhenPossible != null)
+            {
+                OnSetRespawnWhenPossible();
+            }
+        }
+
+        public void MoveBodyToSafeSpot(int index)
+        {
+            if (OnMoveBodyToSafeSpot != null)
+            {
+                OnMoveBodyToSafeSpot(index);
+            }
+        }
+
+        public void SpawnAtSafeSpot(int safeSpotIndex)
+        {
+            if (OnSpawnAtSafeSpot != null)
+            {
+                OnSpawnAtSafeSpot(safeSpotIndex);
+            }
+        }
+
+        public void SetIntermediateDebriefing(WinningConditionType winningConditionType)
+        {
+            if (OnWinningConditionIntermediateDebriefing != null)
+            {
+                OnWinningConditionIntermediateDebriefing(winningConditionType);
+            }
+        }
+
+        public void RemoveFromGame()
+        {
+            if (OnRemoveFromGame != null)
+            {
+                OnRemoveFromGame();
+            }
+        }
+
+        public void ReadyScreenShot()
+        {
+            if (OnReadyScreenShot != null)
+            {
+                OnReadyScreenShot();
+            }
+        }
     }
 
     public class AvatarCommandsBuildModeManager
     {
-        public readonly LaserCommandsManager LaserCommands;
+        public readonly LaserCommandsManager LaserCommands = new LaserCommandsManager();
 
         public event Action<EditorEvent, object> OnEnterBuildStateEvent;
         public event Action<EditorEvent, object> OnExitBuildStateEvent;
@@ -85,23 +188,97 @@ public class GameEventManager
 
             public LaserCommandsManager() { }
 
-            public void SetLaserActiveState(bool isActive) { }
-            public void SetCurrentCubeMaterial(byte cubeMaterial) { }
-            public void ChangeState(LaserPointerState newState) { }
-            public void UpdatePosition(Vector3 to) { }
-            public void ActivateLaserForDuration(float duration) { }
+            public void SetLaserActiveState(bool isActive)
+            {
+                if (OnLaserActiveChanged != null)
+                {
+                    OnLaserActiveChanged(isActive);
+                }
+            }
+
+            public void SetCurrentCubeMaterial(byte cubeMaterial)
+            {
+                if (OnCubeMaterialChanged != null)
+                {
+                    OnCubeMaterialChanged(cubeMaterial);
+                }
+            }
+
+            public void ChangeState(LaserPointerState newState)
+            {
+                if (OnChangeState != null)
+                {
+                    OnChangeState(newState);
+                }
+            }
+
+            public void UpdatePosition(Vector3 to)
+            {
+                if (OnUpdatePosition != null)
+                {
+                    OnUpdatePosition(to);
+                }
+            }
+
+            public void ActivateLaserForDuration(float duration)
+            {
+                if (OnActivateLaserForDuration != null)
+                {
+                    OnActivateLaserForDuration(duration);
+                }
+            }
         }
 
         public AvatarCommandsBuildModeManager() { }
 
-        public void SetSpawn(Vector3 position, Quaternion rotation) { }
-        public void SetToEditMode() { }
-        public void EnterBuildStateEvent(EditorEvent editorEvent, object eventData) { }
-        public void ExitBuildStateEvent(EditorEvent editorEvent, object eventData) { }
+        public void SetSpawn(Vector3 position, Quaternion rotation)
+        {
+            if (OnSetSpawn != null)
+            {
+                OnSetSpawn(position, rotation);
+            }
+        }
+
+        public void SetToEditMode()
+        {
+            if (OnSetToEditMode != null)
+            {
+                OnSetToEditMode();
+            }
+        }
+
+        public void EnterBuildStateEvent(EditorEvent editorEvent, object eventData)
+        {
+            if (OnEnterBuildStateEvent != null)
+            {
+                OnEnterBuildStateEvent(editorEvent, eventData);
+            }
+        }
+
+        public void ExitBuildStateEvent(EditorEvent editorEvent, object eventData)
+        {
+            if (OnExitBuildStateEvent != null)
+            {
+                OnExitBuildStateEvent(editorEvent, eventData);
+            }
+        }
     }
 
     public GameEventManager() { }
 
-    public void NotifyFirstTimeEvent(FirstTimeEvent firstTimeEvent) { }
-    public void NotifyXPDeltaAmount(int xp) { }
+    public void NotifyFirstTimeEvent(FirstTimeEvent firstTimeEvent)
+    {
+        if (OnFirstTimeEvent != null)
+        {
+            OnFirstTimeEvent(firstTimeEvent);
+        }
+    }
+
+    public void NotifyXPDeltaAmount(int xp)
+    {
+        if (OnXPRewarded != null)
+        {
+            OnXPRewarded(xp);
+        }
+    }
 }

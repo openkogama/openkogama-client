@@ -8,16 +8,16 @@ namespace ThemeAttributes
     public class IntAttribute : NamedThemeAttribute<int>
     {
         [SerializeField]
-        private int min;
+    private int min = int.MinValue;
         [SerializeField]
-        private int max;
+    private int max = int.MaxValue;
         [Header("Dependencies")]
         [SerializeField]
         private Setter prefab;
 
-        public override object Data { get => default; }
-        public int Min { get => default; }
-        public int Max { get => default; }
+        public override object Data => value;
+        public int Min => min;
+        public int Max => max;
 
         public abstract class Setter : MonoBehaviour
         {
@@ -28,9 +28,29 @@ namespace ThemeAttributes
 
         public IntAttribute() { }
 
-        public override void Initialize(SettingsWrapper settings, string key, int groups, Action<int> onChange) { }
-        private int Constrain(int value) { return default; }
-        protected override void OnSettingsChanged(int value) { }
-        public override RectTransform GetSettingsUIObject() { return default; }
+        public override void Initialize(SettingsWrapper settings, string key, int groups, Action<int> onChange)
+    {
+        base.Initialize(settings, key, groups, onChange);
+        value = Constrain(settings.GetValueForAttribute<int>(this));
+    }
+
+        private int Constrain(int value)
+    {
+        return Mathf.Clamp(value, min, max);
+    }
+
+        protected override void OnSettingsChanged(int value)
+    {
+        base.value = Constrain(value);
+        UpdateSettings(Key, Data);
+        themeCallback(base.value);
+    }
+
+        public override RectTransform GetSettingsUIObject()
+    {
+        Setter setter = UnityEngine.Object.Instantiate(prefab);
+        setter.Initialize(this, OnSettingsChanged);
+        return (RectTransform)setter.transform;
+    }
     }
 }

@@ -10,11 +10,33 @@ public class InputToInGameAction
     private bool isInUI;
     private bool wentToGameFromUI;
 
-    public bool IgnorePickupOwner { get => default; set { } }
-    public bool Fire { get => default; set { } }
-    public bool Drop { get => default; }
-    public bool Use { get => default; }
-    public bool Holster { get => default; }
+    public bool IgnorePickupOwner
+    {
+        get
+        {
+            return ignorePickupOwner;
+        }
+        set
+        {
+            ignorePickupOwner = true;
+        }
+    }
+
+    public bool Fire
+    {
+        get
+        {
+            return fire;
+        }
+        set
+        {
+            fire = value;
+        }
+    }
+
+    public bool Drop => drop;
+    public bool Use => use;
+    public bool Holster => holster;
 
     public InputToInGameAction() { }
 

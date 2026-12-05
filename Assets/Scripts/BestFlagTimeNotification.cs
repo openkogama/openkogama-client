@@ -10,10 +10,21 @@ public class BestFlagTimeNotification : Notification
     [SerializeField]
     private NotificationFade fader;
 
-    protected override NotificationLifetime Lifetime { get => default; }
+    protected override NotificationLifetime Lifetime => NotificationLifetime.High;
 
     public BestFlagTimeNotification() { }
 
-    public override void Initialize(Dictionary<object, object> data) { }
-    private void DestroyNotification() { }
+    public override void Initialize(Dictionary<object, object> data)
+    {
+        base.Initialize(data);
+        timeText.text = (string)data[(byte)1];
+        fader.Activate();
+        NotificationFade notificationFade = fader;
+        notificationFade.OnFinished = (Action)Delegate.Combine(notificationFade.OnFinished, new Action(DestroyNotification));
+    }
+
+    private void DestroyNotification()
+    {
+        timeSinceStart = (float)Lifetime;
+    }
 }

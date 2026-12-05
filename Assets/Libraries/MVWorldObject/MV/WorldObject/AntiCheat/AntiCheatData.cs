@@ -9,6 +9,9 @@ namespace MV.WorldObject.AntiCheat
     {
         public ApplicationDescFactoryBase applicationDescFactoryBase;
 
-        public AntiCheatData(ApplicationDescFactoryBase applicationDescFactoryBase) { }
+        public AntiCheatData(ApplicationDescFactoryBase applicationDescFactoryBase)
+    {
+        this.applicationDescFactoryBase = applicationDescFactoryBase;
+    }
     }
 }

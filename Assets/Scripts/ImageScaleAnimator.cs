@@ -14,6 +14,16 @@ public class ImageScaleAnimator : MonoBehaviour
 
     public ImageScaleAnimator() { }
 
-    private void Start() { }
-    private void Update() { }
+    private void Start()
+    {
+        float width = scaleTarget.rect.width;
+        float height = scaleTarget.rect.height;
+        startSize = new Vector2(width, height);
+    }
+
+    private void Update()
+    {
+        float num = scaleCurve.Evaluate(Time.timeSinceLevelLoad * scaleSpeed);
+        scaleTarget.sizeDelta = startSize + new Vector2(startSize.x * num, startSize.y * num);
+    }
 }

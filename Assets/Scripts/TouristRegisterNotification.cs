@@ -12,7 +12,7 @@ public class TouristRegisterNotification : Notification
     [SerializeField]
     private TertiaryNotificationUI tertiaryNotificationUI;
 
-    protected override NotificationLifetime Lifetime { get => default; }
+    protected override NotificationLifetime Lifetime => NotificationLifetime.High;
 
     public TouristRegisterNotification() { }
 

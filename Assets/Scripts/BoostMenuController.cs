@@ -2,8 +2,10 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using Assets.Scripts.AdIntegration;
+using MV.WorldObject.KogamaSettings.SpecializedSettingsTypes.GameBoosterSettings.GameBoosterSettingTypes;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 public class BoostMenuController : MonoBehaviour, IBoostAdController
 {
@@ -19,9 +21,58 @@ public class BoostMenuController : MonoBehaviour, IBoostAdController
     public BoostMenuController() { }
 
     public void Initialize() { }
-    public void TryShowAd(BoostType type, Action<bool> OnUnlockedCallback) { }
-    private void RewardedAdCallback(RewardedAdResult obj) { }
-    private void OnAdFinished(bool adWasSuccessful) { }
-    private IEnumerator FixContentPivot() { return default; }
+
+    public void TryShowAd(BoostType type, Action<bool> OnUnlockedCallback)
+    {
+        boostUnlockedCallback = OnUnlockedCallback;
+        adRewardType = type;
+        if (MVGameControllerBase.EditModeUI != null)
+        {
+            OnAdFinished(adWasSuccessful: true);
+        }
+        else if (MVGameControllerBase.AdManager.ReadyForRewardedAdRequest)
+        {
+            MVGameControllerBase.AdManager.RequestRewardedAd(RewardedAdCallback, AdContext.Booster);
+        }
+        else
+        {
+            OnAdFinished(adWasSuccessful: false);
+        }
+    }
+
+    private void RewardedAdCallback(RewardedAdResult obj)
+    {
+        OnAdFinished(obj == RewardedAdResult.RewardUnlocked);
+    }
+
+    private void OnAdFinished(bool adWasSuccessful)
+    {
+        if (adWasSuccessful)
+        {
+            MVGameControllerBase.Game.LocalPlayer.BoostController.ActivateBoost(adRewardType);
+            StatHatWrapper.Count("Ad.RewardRequest.Booster." + adRewardType, 1);
+        }
+        else
+        {
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IModalPopupCreator x, BaseEventData y) =>
+            {
+                x.Create(MVGameControllerBase.AdManager.RewardedAdNotAvailableText, TM._("No Ad Available"));
+            });
+        }
+        if (boostUnlockedCallback != null)
+        {
+            boostUnlockedCallback(adWasSuccessful);
+        }
+    }
+
+    private IEnumerator FixContentPivot()
+    {
+        yield return null;
+        if (boostItemsScrollRect.rect.width < boostItemsContent.rect.width)
+        {
+            boostItemsContent.pivot = new Vector2(0f, 0.5f);
+        }
+    }
+
     private List<Boost> GetSortedBoosts(Dictionary<BoostType, Boost> boosts, BoostController boostController) { return default; }
 }

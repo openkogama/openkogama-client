@@ -7,9 +7,9 @@ public abstract class World
     protected RuntimeEventManagerNetwork runtimeEventManagerNetwork;
     public EventHandler<InitializedGameQueryDataEventArgs> InitializedGameQueryData;
 
-    public MVWorldInventory WorldInventory { get => default; }
-    public MVWorldObjectClientManager WorldObjectClientManager { get => default; }
-    public RuntimeEventManager RuntimeEventManager { get => default; }
+    public MVWorldInventory WorldInventory => worldInventory;
+    public MVWorldObjectClientManager WorldObjectClientManager => worldObjectClientManager;
+    public RuntimeEventManager RuntimeEventManager => runtimeEventManagerNetwork;
 
     protected World() { }
 }

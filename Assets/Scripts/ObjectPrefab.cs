@@ -8,10 +8,14 @@ public class ObjectPrefab : MonoBehaviour
     [SerializeField]
     protected Collider mainCollider;
 
-    public Renderer[] MeshRenderers { get => default; }
-    public Collider Collider { get => default; }
+    public Renderer[] MeshRenderers => meshRenderers;
+    public Collider Collider => mainCollider;
 
     public ObjectPrefab() { }
 
-    protected virtual void OnValidate() { }
+    protected virtual void OnValidate()
+    {
+        meshRenderers = GetComponentsInChildren<MeshRenderer>();
+        mainCollider = GetComponent<Collider>();
+    }
 }

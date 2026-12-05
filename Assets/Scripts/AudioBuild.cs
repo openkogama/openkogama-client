@@ -19,12 +19,23 @@ public class AudioBuild : MonoBehaviour
     private StreamedAudioClipManual translateNotGridClipStream;
     [SerializeField]
     private StreamedAudioClipManual translateGridClipStream;
-    private AudioSource buildSource;
+    private AudioSource buildSource = new AudioSource();
     private float currentTranslateMoveValue;
 
     public AudioBuild() { }
 
-    private void Awake() { }
+    private void Awake()
+    {
+        GameObject gameObject = new GameObject();
+        gameObject.transform.parent = transform;
+        buildSource = gameObject.AddComponent<AudioSource>();
+        buildSource.playOnAwake = false;
+        buildSource.spatialBlend = 0.86f;
+        buildSource.minDistance = 20f;
+        buildSource.maxDistance = 40f;
+        buildSource.rolloffMode = AudioRolloffMode.Linear;
+    }
+
     public void CubeAdded(Vector3 worldPos) { }
     public void CubeRemoved(Vector3 worldPos) { }
     public void FaceMoved(Vector3 worldPos) { }

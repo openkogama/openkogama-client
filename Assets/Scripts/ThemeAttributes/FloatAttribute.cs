@@ -15,9 +15,9 @@ namespace ThemeAttributes
         [SerializeField]
         private Setter sliderPrefab;
 
-        public override object Data { get => default; }
-        public float Min { get => default; }
-        public float Max { get => default; }
+        public override object Data => value;
+        public float Min => min;
+        public float Max => max;
 
         public abstract class Setter : MonoBehaviour
         {
@@ -28,9 +28,29 @@ namespace ThemeAttributes
 
         public FloatAttribute() { }
 
-        public override void Initialize(SettingsWrapper settings, string key, int groups, Action<float> onChange) { }
-        public float Constrain(float value) { return default; }
-        protected override void OnSettingsChanged(float value) { }
-        public override RectTransform GetSettingsUIObject() { return default; }
+        public override void Initialize(SettingsWrapper settings, string key, int groups, Action<float> onChange)
+    {
+        base.Initialize(settings, key, groups, onChange);
+        value = Constrain(settings.GetValueForAttribute<float>(this));
+    }
+
+        public float Constrain(float value)
+    {
+        return Mathf.Clamp(value, min, max);
+    }
+
+        protected override void OnSettingsChanged(float value)
+    {
+        base.value = Constrain(value);
+        UpdateSettings(Key, value);
+        themeCallback(base.value);
+    }
+
+        public override RectTransform GetSettingsUIObject()
+    {
+        Setter setter = UnityEngine.Object.Instantiate(sliderPrefab);
+        setter.Initialize(this, OnSettingsChanged);
+        return (RectTransform)setter.transform;
+    }
     }
 }

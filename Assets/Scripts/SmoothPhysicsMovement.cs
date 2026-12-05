@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class SmoothPhysicsMovement : MonoBehaviour
 {
-    private Queue<Package> packages;
+    private Queue<Package> packages = new Queue<Package>();
     private CullingSubscriberBase cullingSubscriberBase;
     private MVWorldObjectClient worldObjectOwner;
     private Package next;
@@ -17,13 +17,68 @@ public class SmoothPhysicsMovement : MonoBehaviour
         public readonly Quaternion rotation;
         public readonly float time;
 
-        public Package(Vector3 position, Quaternion rotation) { }
+        public Package(Vector3 position, Quaternion rotation)
+        {
+            time = Time.fixedTime;
+            this.position = position;
+            this.rotation = rotation;
+        }
     }
 
     public SmoothPhysicsMovement() { }
 
-    public void Init(Transform targetTransform, CullingSubscriberBase cullingSubscriberBase, MVWorldObjectClient worldObjectOwner) { }
-    public void SmoothMove() { }
-    public void Reset() { }
-    private void FixedUpdate() { }
+    public void Init(Transform targetTransform, CullingSubscriberBase cullingSubscriberBase, MVWorldObjectClient worldObjectOwner)
+    {
+        this.targetTransform = targetTransform;
+        this.cullingSubscriberBase = cullingSubscriberBase;
+        this.worldObjectOwner = worldObjectOwner;
+    }
+
+    public void SmoothMove()
+    {
+        float num = Time.time - Time.fixedDeltaTime;
+        if (current == null && packages.Count > 0)
+        {
+            current = packages.Dequeue();
+        }
+        if (current != null && next == null && packages.Count > 0)
+        {
+            next = packages.Dequeue();
+        }
+        if (current != null && next != null)
+        {
+            while (next.time <= num && packages.Count > 0)
+            {
+                current = next;
+                next = packages.Dequeue();
+            }
+            float num2 = 0f;
+            num2 = (num - current.time) / Time.fixedDeltaTime;
+            transform.localPosition = Vector3.Lerp(current.position, next.position, num2);
+            transform.localRotation = Quaternion.Slerp(current.rotation, next.rotation, num2);
+            if (worldObjectOwner != null)
+            {
+                worldObjectOwner.WorldPosition = Vector3.Lerp(current.position, next.position, num2);
+                worldObjectOwner.WorldRotation = Quaternion.Slerp(current.rotation, next.rotation, num2);
+            }
+            if (cullingSubscriberBase != null)
+            {
+                cullingSubscriberBase.Position = transform.position;
+            }
+        }
+    }
+
+    public void Reset()
+    {
+        packages.Clear();
+        current = null;
+        next = null;
+        targetTransform.position = transform.position;
+        targetTransform.rotation = transform.rotation;
+    }
+
+    private void FixedUpdate()
+    {
+        packages.Enqueue(new Package(targetTransform.localPosition, targetTransform.localRotation));
+    }
 }

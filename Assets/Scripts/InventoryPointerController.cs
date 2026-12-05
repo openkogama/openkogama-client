@@ -16,7 +16,7 @@ public class InventoryPointerController : MonoBehaviour
     [SerializeField]
     protected List<RectTransform> bubbleContent;
     [SerializeField]
-    protected float bubbleLifetimeWhileShown;
+    protected float bubbleLifetimeWhileShown = float.MaxValue;
     [SerializeField]
     private UnityEngine.UI.Button openButton;
     private int slotToHighlight;
@@ -27,7 +27,31 @@ public class InventoryPointerController : MonoBehaviour
 
     private void Start() { }
     public void CreateBubble(int category, int slot, bool showBubble) { }
-    private void RemoveBubbles() { }
-    private void OpenAtSlot() { }
-    private void ClearImmediate() { }
+
+    private void RemoveBubbles()
+    {
+        ClearImmediate();
+    }
+
+    private void OpenAtSlot()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IPlayerInventory x, BaseEventData y) =>
+        {
+            x.ActivateAtCategoryWithSlot(UIPushOption.Blocking, categoryToOpen, slotToHighlight);
+        });
+        ClearImmediate();
+    }
+
+    private void ClearImmediate()
+    {
+        button.onClick.RemoveListener(RemoveBubbles);
+        if (open != null)
+        {
+            open.onClick.RemoveListener(OpenAtSlot);
+        }
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (TextBubbleController x, BaseEventData y) =>
+        {
+            x.ClearBubblesOfTypeImmediately(bubbleId);
+        });
+    }
 }

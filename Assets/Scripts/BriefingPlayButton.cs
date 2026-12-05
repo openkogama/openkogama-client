@@ -6,5 +6,9 @@ public class BriefingPlayButton : PlayButton
     public BriefingPlayButton() { }
 
     protected override void StartPlaying() { }
-    protected override bool HandlePlayAvailable() { return default; }
+
+    protected override bool HandlePlayAvailable()
+    {
+        return base.HandlePlayAvailable();
+    }
 }

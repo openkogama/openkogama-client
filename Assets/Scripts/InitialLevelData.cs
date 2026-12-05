@@ -12,5 +12,8 @@ public class InitialLevelData
     [Preserve]
     public InitialLevelData() { }
 
-    public override string ToString() { return default; }
+    public override string ToString()
+    {
+        return $"BadgeUrlData.Length {BadgeUrlData.Count}. Level {Level}. XP {XP}. XPLevelLimits {XPLevelLimits}.";
+    }
 }

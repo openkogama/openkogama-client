@@ -1,10 +1,18 @@
 using System;
+using MV.Common;
 using MV.WorldObject;
 
 public class RailgunHitPackage : InteractionPackage
 {
     public RailgunHitPackage() { }
 
-    public static InteractionData Create() { return default; }
-    public override void ParseAndHandlePackage(MVWorldObjectClient worldObjectClient, MVPlayer shooter, InteractionData interactionStruct) { }
+    public static InteractionData Create()
+    {
+        return new InteractionData(InteractionPackageType.RailGunHit);
+    }
+
+    public override void ParseAndHandlePackage(MVWorldObjectClient worldObjectClient, MVPlayer shooter, InteractionData interactionStruct)
+    {
+        HandlePackage(worldObjectClient, shooter, interactionStruct.Damage, PlayerKilledByType.RailGun);
+    }
 }

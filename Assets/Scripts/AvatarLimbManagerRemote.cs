@@ -1,4 +1,5 @@
 using System;
+using MV.WorldObject;
 using UnityEngine;
 
 public class AvatarLimbManagerRemote : AvatarLimbManager
@@ -15,8 +16,22 @@ public class AvatarLimbManagerRemote : AvatarLimbManager
         public AvatarHeadRotationHandlerRemote() { }
 
         public override void Initialize(AvatarLimbManager limbManager, AvatarLimbManager.LimbRotator limbRotator, AvatarLimbManager.AvatarLookDirectionHandler lookDirectionHandler) { }
-        public override void UpdateRotation() { }
-        public void SetRotationRemotely(float yaw, float pitch) { }
+
+        public override void UpdateRotation()
+        {
+            RotateTorso(remoteYawRotation, remotePitchRotation);
+            RotateHead(remoteYawRotation, remotePitchRotation);
+            base.UpdateRotation();
+        }
+
+        public void SetRotationRemotely(float yaw, float pitch)
+        {
+            ResetIdleTimer();
+            remoteYawRotation.eulerAngles = new Vector3(0f, yaw, 0f);
+            remoteYawRotation = ClampQuaternion(remoteYawRotation);
+            remotePitchRotation.eulerAngles = new Vector3(pitch, 0f, 0f);
+            remotePitchRotation = ClampQuaternion(remotePitchRotation);
+        }
     }
 
     private class AvatarLimbDataManagerRemote
@@ -30,15 +45,58 @@ public class AvatarLimbManagerRemote : AvatarLimbManager
 
         public AvatarLimbDataManagerRemote() { }
 
-        public void Initialize(LimbRotationRuntimeData limbRotationRuntimeData, AvatarLimbManagerRemote limbManager) { }
-        private void OnHeadYawChange(object headYaw) { }
-        private void OnHeadPitchChange(object headPitch) { }
-        private void UpdateHeadRotation() { }
-        private void OnPointYawChange(object pointYaw) { }
-        private void OnPointPitchChange(object pointPitch) { }
+        public void Initialize(LimbRotationRuntimeData limbRotationRuntimeData, AvatarLimbManagerRemote limbManager)
+        {
+            this.limbManager = limbManager;
+            MVRuntimeDataVariable headRotationYaw = limbRotationRuntimeData.HeadRotationYaw;
+            headRotationYaw.OnChange = (MVRuntimeDataVariable.OnChangeDelegate)Delegate.Combine(headRotationYaw.OnChange, new MVRuntimeDataVariable.OnChangeDelegate(OnHeadYawChange));
+            MVRuntimeDataVariable headRotationPitch = limbRotationRuntimeData.HeadRotationPitch;
+            headRotationPitch.OnChange = (MVRuntimeDataVariable.OnChangeDelegate)Delegate.Combine(headRotationPitch.OnChange, new MVRuntimeDataVariable.OnChangeDelegate(OnHeadPitchChange));
+            MVRuntimeDataVariable pointRotationYaw = limbRotationRuntimeData.PointRotationYaw;
+            pointRotationYaw.OnChange = (MVRuntimeDataVariable.OnChangeDelegate)Delegate.Combine(pointRotationYaw.OnChange, new MVRuntimeDataVariable.OnChangeDelegate(OnPointYawChange));
+            MVRuntimeDataVariable pointRotationPitch = limbRotationRuntimeData.PointRotationPitch;
+            pointRotationPitch.OnChange = (MVRuntimeDataVariable.OnChangeDelegate)Delegate.Combine(pointRotationPitch.OnChange, new MVRuntimeDataVariable.OnChangeDelegate(OnPointPitchChange));
+            MVRuntimeDataVariable emote = limbRotationRuntimeData.Emote;
+            emote.OnChange = (MVRuntimeDataVariable.OnChangeDelegate)Delegate.Combine(emote.OnChange, new MVRuntimeDataVariable.OnChangeDelegate(OnEmoteDataChange));
+        }
+
+        private void OnHeadYawChange(object headYaw)
+        {
+            newHeadYawValue = (float)headYaw;
+            UpdateHeadRotation();
+        }
+
+        private void OnHeadPitchChange(object headPitch)
+        {
+            newHeadPitchValue = (float)headPitch;
+            UpdateHeadRotation();
+        }
+
+        private void UpdateHeadRotation()
+        {
+            limbManager.UpdateHeadRotationRemotely(newHeadYawValue, newHeadPitchValue);
+        }
+
+        private void OnPointYawChange(object pointYaw)
+        {
+            newPointYawValue = (float)pointYaw;
+            UpdatePointRotation();
+        }
+
+        private void OnPointPitchChange(object pointPitch)
+        {
+            newPointPitchValue = (float)pointPitch;
+            UpdatePointRotation();
+        }
+
         private void OnPointingWeaponChange(object isPointingWeapon) { }
         private void UpdatePointRotation() { }
-        private void OnEmoteDataChange(object newEmoteData) { }
+
+        private void OnEmoteDataChange(object newEmoteData)
+        {
+            EmoteTypes emoteType = (EmoteTypes)(int)newEmoteData;
+            limbManager.StartEmote(emoteType);
+        }
     }
 
     private class AvatarPointingHandlerRemote : AvatarLimbManager.AvatarPointingHandler
@@ -55,9 +113,41 @@ public class AvatarLimbManagerRemote : AvatarLimbManager
 
     public AvatarLimbManagerRemote() { }
 
-    public override void Initialize(MVWorldObjectClient avatarWO, MVBody body, AvatarEnabledChangeHandler enabledChangeHandler, LimbRotationRuntimeData limbRotationRuntimeData) { }
-    public override void UpdateLimbRotations(Vector3 lookDirection) { }
-    public void UpdateHeadRotationRemotely(float yaw, float pitch) { }
+    public override void Initialize(MVWorldObjectClient avatarWO, MVBody body, AvatarEnabledChangeHandler enabledChangeHandler, LimbRotationRuntimeData limbRotationRuntimeData)
+    {
+        base.Initialize(avatarWO, body, enabledChangeHandler, limbRotationRuntimeData);
+        headRotationHandler = new AvatarHeadRotationHandlerRemote();
+        headRotationHandler.Initialize(this, limbRotator, lookDirectionHandler);
+        pointingHandler = new AvatarPointingHandlerRemote();
+        pointingHandler.Initialize(this, limbRotator, enabledChangeHandler);
+        emoteHandler = new AvatarEmoteHandler();
+        emoteHandler.Initialize(this, lookDirectionHandler, pointingHandler, headRotationHandler, limbRotator, enabledChangeHandler);
+        AvatarEmoteHandler avatarEmoteHandler = emoteHandler;
+        avatarEmoteHandler.OnEmoteStart = (Action<string>)Delegate.Combine(avatarEmoteHandler.OnEmoteStart, new Action<string>(OnStartEmote));
+        dataManager = new AvatarLimbDataManagerRemote();
+        dataManager.Initialize(limbRotationRuntimeData, this);
+    }
+
+    public override void UpdateLimbRotations(Vector3 lookDirection)
+    {
+        base.UpdateLimbRotations(lookDirection);
+        Vector3 localLookDirection = lookDirectionHandler.LocalLookDirection;
+        emoteHandler.UpdateEmotes();
+        headRotationHandler.UpdateRotation();
+        pointingHandler.UpdatePointing(localLookDirection);
+        CheckAvatarRotation();
+        limbRotator.UpdateLimbs();
+    }
+
+    public void UpdateHeadRotationRemotely(float yaw, float pitch)
+    {
+        headRotationHandler.SetRotationRemotely(yaw, pitch);
+    }
+
     public void UpdatePointingRemotely(float yaw, float pitch, bool isPointingWeapon) { }
-    public override void StartEmote(EmoteTypes emoteType) { }
+
+    public override void StartEmote(EmoteTypes emoteType)
+    {
+        emoteHandler.TryStartEmote(emoteType);
+    }
 }

@@ -11,7 +11,20 @@ public class KogamaLogHandlerTest : MonoBehaviour
 
     public KogamaLogHandlerTest() { }
 
-    private void Start() { }
-    private void KogamaLogHandlerOnOnLogReceived(object sender, ProxyLogHandler.LogFormatData e) { }
-    private void Update() { }
+    private void Start()
+    {
+        kogamaLogHandler = new ProxyLogHandler();
+        kogamaLogHandler.OnLogReceived += KogamaLogHandlerOnOnLogReceived;
+        Debug.LogError("test");
+    }
+
+    private void KogamaLogHandlerOnOnLogReceived(object sender, ProxyLogHandler.LogFormatData e)
+    {
+        s = e.Message;
+        logType = e.LogType;
+    }
+
+    private void Update()
+    {
+    }
 }

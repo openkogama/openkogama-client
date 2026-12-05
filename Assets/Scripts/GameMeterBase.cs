@@ -6,12 +6,24 @@ using UnityEngine;
 public abstract class GameMeterBase : MonoBehaviour
 {
     [SerializeField]
-    protected List<GameMeterVisualEffect> gameMeterVisualEffects;
+    protected List<GameMeterVisualEffect> gameMeterVisualEffects = new List<GameMeterVisualEffect>();
     protected float inActiveAlpha;
-    protected bool meterActive;
+    protected bool meterActive = true;
 
     public abstract GameMeterType GameMeterType { get; }
-    public bool MeterActive { get => default; set { } }
+
+    public bool MeterActive
+    {
+        get
+        {
+            return meterActive;
+        }
+        set
+        {
+            meterActive = value;
+            SetShowGameMeter(value);
+        }
+    }
 
     protected GameMeterBase() { }
 

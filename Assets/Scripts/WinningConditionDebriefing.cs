@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using MV.Common;
+using MV.WorldObject;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -22,21 +24,235 @@ public class WinningConditionDebriefing : MonoBehaviour, IDebriefing
 
     public WinningConditionDebriefing() { }
 
-    private void Start() { }
-    private void OnWinningConditionReceived(IWinningCondition winningCondition) { }
-    private void GenerateDebriefing(IWinningCondition winningCondition) { }
-    public void SetupDebriefing(WinningConditionType winType, HighScores highScores, bool teamMode) { }
+    private void Start()
+    {
+        MVNetworkGame game = MVGameControllerBase.Game;
+        game.OnWinningConditionFulfilled = (Action<IWinningCondition>)Delegate.Combine(game.OnWinningConditionFulfilled, new Action<IWinningCondition>(OnWinningConditionReceived));
+    }
+
+    private void OnWinningConditionReceived(IWinningCondition winningCondition)
+    {
+        if (!isActiveAndEnabled)
+        {
+            return;
+        }
+        Debug.Log("OnWinningConditionReceived");
+        if (MVGameControllerBase.GameMode == MVGameMode.Play || (MVGameControllerBase.GameMode == MVGameMode.Edit && MVGameControllerBase.EditModeUI.IsInPlayInEditMode))
+        {
+            if (MVClientSettings.ReviveEnabled)
+            {
+                MVGameControllerBase.SpawnRoleDataMediatorLocal.ReviveState.Value.ResetSafePostions();
+            }
+            GenerateDebriefing(winningCondition);
+        }
+    }
+
+    private void GenerateDebriefing(IWinningCondition winningCondition)
+    {
+        if (winningCondition is IWinningConditionBriefing)
+        {
+            ((IWinningConditionBriefing)winningCondition).GetDebriefing(this);
+        }
+    }
+
+    public void SetupDebriefing(WinningConditionType winType, HighScores highScores, bool teamMode)
+    {
+        if (gameObject.activeInHierarchy)
+        {
+            if (teamMode)
+            {
+                SetupDebriefingTeam(winType, highScores.GenerateTeamScores(), highScores.gameStatCounterType);
+            }
+            else
+            {
+                SetupDebriefingPlayer(winType, highScores.GenerateActorScores(), highScores.gameStatCounterType);
+            }
+            group.blocksRaycasts = true;
+        }
+        ResetScoreWhenDone();
+    }
+
     private void SetupDebriefingPlayer(WinningConditionType winType, List<ScoreActorEntry> scoreActorEntries, GameStatCounterType counterType) { }
     private void SetupDebriefingTeam(WinningConditionType winType, List<ScoreTeamEntry> scoreTeamEntries, GameStatCounterType counterType) { }
-    private void OnDisable() { }
-    private void SetupDebriefingNoWinner() { }
+
+    private void OnDisable()
+    {
+        Clear();
+    }
+
+    private void SetupDebriefingNoWinner()
+    {
+        Clear();
+        if (captureCamera != null)
+        {
+            UnityEngine.Object.Destroy(captureCamera.gameObject);
+        }
+        captureCamera = UnityEngine.Object.Instantiate(captureCameraPrefab);
+        captureCamera.CaptureAllPlayersInGame();
+        debriefing = UnityEngine.Object.Instantiate(noWinnerPrefab);
+        debriefing.transform.SetParent(group.gameObject.transform, worldPositionStays: false);
+        debriefing.SetWinnerText(TM._("Time's Up!"));
+        debriefing.SetWinnerImage(Styles.GetColor(ColorStyle.DarkNavyBlue), captureCamera.RenderCam.targetTexture);
+        debriefing.ActivateScoreImage(WinningConditionType.None);
+        StartCoroutine(ShowDebriefingCoroutine());
+    }
+
     private IEnumerator ShowDebriefingCoroutine() { return default; }
-    private void Clear() { }
-    private void Update() { }
-    private IEnumerator WaitForFadeOut() { return default; }
-    private static string FormatCount(GameStatCounterType statType, int count) { return default; }
-    private void RenderPlayerToRenderTexture(List<int> actorNrs) { }
-    private List<ScoreTeamEntry> GetWinningTeamsFromScoreTeamEntries(List<ScoreTeamEntry> scoreTeamEntries, GameStatCounterType counterType) { return default; }
-    private List<ScoreActorEntry> GetWinningActorsFromScoreActorEntries(List<ScoreActorEntry> scoreActorEntries, GameStatCounterType counterType) { return default; }
-    private void ResetScoreWhenDone() { }
+
+    private void Clear()
+    {
+        if (captureCamera != null)
+        {
+            UnityEngine.Object.Destroy(captureCamera.gameObject);
+        }
+        group.alpha = 0f;
+        group.blocksRaycasts = false;
+        StopAllCoroutines();
+        if (debriefing != null)
+        {
+            UnityEngine.Object.Destroy(debriefing.gameObject);
+            debriefing = null;
+        }
+    }
+
+    private void Update()
+    {
+        if (debriefing != null)
+        {
+            MVInputWrapper.SuppressShortcutKeys();
+            MVInputWrapper.SuppressInGameInput();
+        }
+    }
+
+    private IEnumerator WaitForFadeOut()
+    {
+        while (MVGameControllerBase.Game.NetworkGameStateListener.CurrentGameState == MVGameStateType.RoundEnded && MVGameControllerBase.Game.NetworkGameStateListener.TimeLeftMS > 3000)
+        {
+            debriefing.SetTimerText(MVGameControllerBase.Game.NetworkGameStateListener.CountdownInSeconds.ToString());
+            yield return 0;
+        }
+    }
+
+    private static string FormatCount(GameStatCounterType statType, int count)
+    {
+        switch (statType)
+        {
+        case GameStatCounterType.Kill:
+        case GameStatCounterType.Collectible:
+        case GameStatCounterType.OculusKill:
+            return count.ToString();
+        default:
+        {
+            TimeSpan timeSpan = new TimeSpan(0, 0, 0, 0, count);
+            return $"{timeSpan.Minutes:00}:{timeSpan.Seconds:00}";
+        }
+        }
+    }
+
+    private void RenderPlayerToRenderTexture(List<int> actorNrs)
+    {
+        List<MVPlayer> list = new List<MVPlayer>();
+        for (int i = 0; i < actorNrs.Count; i++)
+        {
+            if (MVGameControllerBase.Game.MVPlayerContainer.ContainsKey(actorNrs[i]))
+            {
+                MVPlayer item = MVGameControllerBase.Game.MVPlayerContainer[actorNrs[i]];
+                list.Add(item);
+            }
+        }
+        for (int j = 0; j < list.Count; j++)
+        {
+            if (list[j] == null)
+            {
+                list.RemoveAt(j);
+                j--;
+            }
+        }
+        if (list.Count >= 1)
+        {
+            string empty = string.Empty;
+            if (list.Count == 1)
+            {
+                empty = list[0].UserProfileData.UserName;
+            }
+            else
+            {
+                empty += "It's a tie";
+                if (list.Count <= 2)
+                {
+                    empty += " between ";
+                    for (int k = 0; k < list.Count; k++)
+                    {
+                        empty += list[k].UserProfileData.UserName;
+                        if (k < list.Count - 1)
+                        {
+                            empty += " and ";
+                        }
+                    }
+                }
+                empty += "!";
+            }
+            debriefing.SetWinnerText(empty);
+            if (captureCamera != null)
+            {
+                UnityEngine.Object.Destroy(captureCamera.gameObject);
+            }
+            captureCamera = UnityEngine.Object.Instantiate(captureCameraPrefab);
+            captureCamera.CapturePlayer(list);
+            debriefing.SetWinnerImage(Styles.GetTeamColor(MVTeam.Blue), captureCamera.RenderCam.targetTexture);
+        }
+        else
+        {
+            Debug.LogWarning("Winning player can't be found. Probably left game session");
+        }
+    }
+
+    private List<ScoreTeamEntry> GetWinningTeamsFromScoreTeamEntries(List<ScoreTeamEntry> scoreTeamEntries, GameStatCounterType counterType)
+    {
+        List<ScoreTeamEntry> list = new List<ScoreTeamEntry>();
+        for (int i = 0; i < scoreTeamEntries.Count; i++)
+        {
+            if (list.Count < 1)
+            {
+                list.Add(scoreTeamEntries[i]);
+            }
+            else if (WinningConditionControl.IsNewScoreBetter(scoreTeamEntries[i].counter, list[0].counter, counterType))
+            {
+                list.Clear();
+                list.Add(scoreTeamEntries[i]);
+            }
+            else if (list[0].counter == scoreTeamEntries[i].counter)
+            {
+                list.Add(scoreTeamEntries[i]);
+            }
+        }
+        return list;
+    }
+
+    private List<ScoreActorEntry> GetWinningActorsFromScoreActorEntries(List<ScoreActorEntry> scoreActorEntries, GameStatCounterType counterType)
+    {
+        List<ScoreActorEntry> list = new List<ScoreActorEntry>();
+        for (int i = 0; i < scoreActorEntries.Count; i++)
+        {
+            if (list.Count < 1)
+            {
+                list.Add(scoreActorEntries[i]);
+            }
+            else if (WinningConditionControl.IsNewScoreBetter(scoreActorEntries[i].counter, list[0].counter, counterType))
+            {
+                list.Clear();
+                list.Add(scoreActorEntries[i]);
+            }
+            else if (list[0].counter == scoreActorEntries[i].counter)
+            {
+                list.Add(scoreActorEntries[i]);
+            }
+        }
+        return list;
+    }
+
+    private void ResetScoreWhenDone()
+    {
+        MVGameControllerBase.Game.WinningConditionManager.Reset();
+    }
 }

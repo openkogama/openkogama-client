@@ -11,8 +11,36 @@ public class NotificationLevelRequirementPanel : NotificationRequirementPanel
 
     public NotificationLevelRequirementPanel() { }
 
-    public override void OnToggleEnabled(object text, Sprite checkmarkSprite, bool enabled) { }
-    private void OnDestroy() { }
-    private void BadgeCallback(UnityWebRequest www) { }
-    private Sprite GetBadgeSprite(Texture2D source) { return default; }
+    public override void OnToggleEnabled(object text, Sprite checkmarkSprite, bool enabled)
+    {
+        base.OnToggleEnabled(text, checkmarkSprite, enabled);
+        if (LevelingManager.IsInitialized)
+        {
+            BadgeManager.GetBadgeTexture((int)text, BadgeCallback);
+        }
+    }
+
+    private void OnDestroy()
+    {
+        BadgeManager.UnsubscribeGetBadgeRequest(BadgeCallback);
+        badgeTextureAsset = null;
+    }
+
+    private void BadgeCallback(UnityWebRequest www)
+    {
+        badgeTextureAsset = DownloadHandlerTexture.GetContent(www);
+        if (badgeTextureAsset != null)
+        {
+            LevelImage.sprite = GetBadgeSprite(badgeTextureAsset);
+        }
+        else
+        {
+            Debug.Log("Failed to get: " + www.url);
+        }
+    }
+
+    private Sprite GetBadgeSprite(Texture2D source)
+    {
+        return Sprite.Create(source, new Rect(Vector2.zero, new Vector2(source.width, source.height)), Vector2.one / 2f);
+    }
 }

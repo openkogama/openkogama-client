@@ -2,6 +2,7 @@ using System;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using UnityEngine;
 
 namespace MV.WorldObject.KogamaSettings.SpecializedSettingsTypes.AttributeSettings.AttributePointCalculators
 {
@@ -11,9 +12,23 @@ namespace MV.WorldObject.KogamaSettings.SpecializedSettingsTypes.AttributeSettin
         private readonly float exchangeRateNegative;
         private readonly float zeroValue;
 
-        public APFloatCalcZeroValueLinear(float zeroValue, float exchangeRatePositive, float exchangeRateNegative) : this() { }
+        public APFloatCalcZeroValueLinear(float zeroValue, float exchangeRatePositive, float exchangeRateNegative)
+    {
+        this.exchangeRatePositive = exchangeRatePositive;
+        this.exchangeRateNegative = exchangeRateNegative;
+        this.zeroValue = zeroValue;
+    }
 
-        public int Calc(float i) { return default; }
-        public override string ToString() { return default; }
+        public int Calc(float i)
+    {
+        float num = i - zeroValue;
+        float num2 = ((num >= 0f) ? exchangeRatePositive : exchangeRateNegative);
+        return Mathf.RoundToInt(num * num2);
+    }
+
+        public override string ToString()
+    {
+        return $"APFloatCalcZeroValueLinear. exchangeRatePositive {exchangeRatePositive}. exchangeRateNegative {exchangeRateNegative}. zeroValue {zeroValue}.";
+    }
     }
 }

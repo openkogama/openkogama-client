@@ -10,5 +10,8 @@ public class ActorTestRewardClient : IActorRewardClient
 
     public ActorTestRewardClient() { }
 
-    public override string ToString() { return default; }
+    public override string ToString()
+    {
+        return $"RewardType {RewardType}. RewardRarity {RewardRarity}. xpAmount {xpAmount}.";
+    }
 }

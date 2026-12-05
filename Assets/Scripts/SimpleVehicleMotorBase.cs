@@ -18,20 +18,41 @@ public abstract class SimpleVehicleMotorBase : MVRigidBody
     public bool Jump;
     public bool HandleInput;
 
-    protected MvCharacterController Controller { get => default; }
+    protected MvCharacterController Controller => smoothController.Controller;
     public IVehicleCamera VehicleCamera { protected get; set; }
     public override bool Grounded { get => default; }
 
     protected SimpleVehicleMotorBase() { }
 
     public virtual void Init(SmoothCharacterController smoothController, VehicleInteractable interactableLocalParam, VehicleEnergyContainerConfig vehicleEnergyContainerConfig) { }
-    public virtual void OnLocalVehicleLeave() { }
+
+    public virtual void OnLocalVehicleLeave()
+    {
+        DirectInputMoveMap = Vector3.zero;
+    }
+
     public virtual void OnLocalVehicleEnter() { }
-    public bool IsStuck() { return default; }
+
+    public bool IsStuck()
+    {
+        return stuckEvaluator.Update();
+    }
+
     public abstract void VehicleUpdateFunction();
-    public override void Reset() { }
+
+    public override void Reset()
+    {
+        base.Reset();
+        smoothController.Reset();
+    }
+
     protected override void SuspendImpactDamage() { }
-    public void UpdateFunction() { }
+
+    public void UpdateFunction()
+    {
+        smoothController.SmoothMove();
+    }
+
     protected float WaterProximity() { return default; }
     protected static Vector3 ApplyWaterGravity(Vector3 velocity, float waterProximity, float deltaTime) { return default; }
     protected void DealImpactDamage(Vector3 curVelocity, Vector3 prevVelocity) { }

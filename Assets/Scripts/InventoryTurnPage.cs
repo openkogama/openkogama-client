@@ -12,7 +12,35 @@ public class InventoryTurnPage : MonoBehaviour, IPointerEnterHandler
 
     public InventoryTurnPage() { }
 
-    private void Start() { }
-    public void OnPointerEnter(PointerEventData eventData) { }
-    private void TurnPage(IPagedTurned pagedTurned) { }
+    private void Start()
+    {
+        button.onClick.AddListener(() =>
+        {
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IPagedTurned x, BaseEventData y) =>
+            {
+                TurnPage(x);
+            });
+        });
+    }
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (DragHandler.Dragging || InventoryItemDragHandler.Dragging)
+        {
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IPagedTurned x, BaseEventData y) =>
+            {
+                TurnPage(x);
+            });
+        }
+    }
+
+    private void TurnPage(IPagedTurned pagedTurned)
+    {
+        int dir = -1;
+        if (pageForward)
+        {
+            dir = 1;
+        }
+        pagedTurned.PageTurned(dir);
+    }
 }

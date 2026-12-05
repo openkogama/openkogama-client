@@ -10,6 +10,15 @@ public class Horizon : MonoBehaviour
 
     public Horizon() { }
 
-    protected void Awake() { }
-    protected void Update() { }
+    protected void Awake()
+    {
+        offset = transform.localPosition;
+        parent = transform.parent;
+        transform.SetParent(null, worldPositionStays: false);
+    }
+
+    protected void Update()
+    {
+        transform.localPosition = parent.position + offset;
+    }
 }

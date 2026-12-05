@@ -20,8 +20,38 @@ public class ConfirmationPopup : MonoBehaviour
 
     public ConfirmationPopup() { }
 
-    public void Initialize(string text, UnityAction<bool, ConfirmationPopup> resultCallback, string header) { }
-    public void Pop() { }
-    private void Ok() { }
-    private void Cancel() { }
+    public void Initialize(string text, UnityAction<bool, ConfirmationPopup> resultCallback, string header)
+    {
+        this.text.text = text;
+        this.header.text = header;
+        this.resultCallback = resultCallback;
+        okButton.onClick.AddListener(Ok);
+        cancelButton.onClick.AddListener(Cancel);
+    }
+
+    public void Pop()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Pop();
+        });
+    }
+
+    private void Ok()
+    {
+        if (resultCallback != null)
+        {
+            resultCallback(arg0: true, this);
+        }
+        resultCallback = null;
+    }
+
+    private void Cancel()
+    {
+        if (resultCallback != null)
+        {
+            resultCallback(arg0: false, this);
+        }
+        resultCallback = null;
+    }
 }

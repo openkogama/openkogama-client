@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 public class FirstTimeActivatableButtonPointerEnterEditMode : FirstTimeActivatableElementBase
 {
-    private int bubbleId;
+    private int bubbleId = -1;
     [SerializeField]
     private EnterPlayModeButton button;
     [SerializeField]
@@ -16,22 +16,82 @@ public class FirstTimeActivatableButtonPointerEnterEditMode : FirstTimeActivatab
     [SerializeField]
     private List<RectTransform> bubbleContent;
     [SerializeField]
-    private float bubbleLifetimeWhileShown;
+    private float bubbleLifetimeWhileShown = float.MaxValue;
     [SerializeField]
     private UnityEngine.UI.Button skipElement;
     [SerializeField]
-    protected bool skipAllowed;
+    protected bool skipAllowed = true;
     private bool shouldBeDelayedDestroyed;
 
-    public override bool CanShow { get => default; }
+    public override bool CanShow
+    {
+        get
+        {
+            bool isBlocked = IsBlocked;
+            bool activeInHierarchy = gameObject.activeInHierarchy;
+            return !isBlocked && activeInHierarchy;
+        }
+    }
 
     public FirstTimeActivatableButtonPointerEnterEditMode() { }
 
-    public override void OnActivate() { }
-    public override void OnShow() { }
-    private void CreateBubble() { }
-    protected override void OnDestroy() { }
-    private void Clear() { }
-    protected void OnShown() { }
-    protected override void OnEnable() { }
+    public override void OnActivate()
+    {
+        EnterPlayModeButton enterPlayModeButton = button;
+        enterPlayModeButton.enteringPlayMode = (Action)Delegate.Combine(enterPlayModeButton.enteringPlayMode, new Action(OnShown));
+    }
+
+    public override void OnShow()
+    {
+        CreateBubble();
+    }
+
+    private void CreateBubble()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (TextBubbleController x, BaseEventData y) =>
+        {
+            bubbleId = x.ShowBubble2D(pointToTransform.position, ((Vector2)pointToTransform.position + pointerBodyDirectionOffset) * 2f, bubbleLifetimeWhileShown, bubbleContent, transform);
+            if (skipAllowed)
+            {
+                Button button = UnityEngine.Object.Instantiate(skipElement);
+                button.onClick.AddListener(SkipEvent);
+                x.AddFirstElement(bubbleId, (RectTransform)button.transform);
+            }
+        });
+    }
+
+    protected override void OnDestroy()
+    {
+        Clear();
+        base.OnDestroy();
+    }
+
+    private void Clear()
+    {
+        EnterPlayModeButton enterPlayModeButton = button;
+        enterPlayModeButton.enteringPlayMode = (Action)Delegate.Remove(enterPlayModeButton.enteringPlayMode, new Action(OnShown));
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (TextBubbleController x, BaseEventData y) =>
+        {
+            if (bubbleId != -1)
+            {
+                x.ClearBubblesOfTypeImmediately(bubbleId);
+            }
+        });
+    }
+
+    protected void OnShown()
+    {
+        EnterPlayModeButton enterPlayModeButton = button;
+        enterPlayModeButton.enteringPlayMode = (Action)Delegate.Remove(enterPlayModeButton.enteringPlayMode, new Action(OnShown));
+        shouldBeDelayedDestroyed = true;
+    }
+
+    protected override void OnEnable()
+    {
+        base.OnEnable();
+        if (shouldBeDelayedDestroyed)
+        {
+            FirstTimeEventManager.SetFirstTimeEvent(FirstTimeEvent);
+        }
+    }
 }

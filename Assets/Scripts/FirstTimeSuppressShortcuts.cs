@@ -5,5 +5,8 @@ public class FirstTimeSuppressShortcuts : MonoBehaviour
 {
     public FirstTimeSuppressShortcuts() { }
 
-    private void Update() { }
+    private void Update()
+    {
+        MVInputWrapper.SuppressShortcutKeys();
+    }
 }

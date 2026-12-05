@@ -19,5 +19,16 @@ public class CubeModelPopup : MonoBehaviour
     public CubeModelPopup() { }
 
     public void Initialize(byte currentMaterialId, int worldId = -1) { }
-    public void OnModelScalePressed(float scale) { }
+
+    public void OnModelScalePressed(float scale)
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IMaterialClicked x, BaseEventData y) =>
+        {
+            x.OnMaterialClicked(materialID);
+        });
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (ICreateNewPrototype x, BaseEventData y) =>
+        {
+            x.OnAddNewPrototype(string.Empty, scale);
+        });
+    }
 }

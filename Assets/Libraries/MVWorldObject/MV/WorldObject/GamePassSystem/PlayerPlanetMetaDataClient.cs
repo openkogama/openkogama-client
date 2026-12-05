@@ -12,10 +12,25 @@ namespace MV.WorldObject.GamePassSystem
         public bool welcomeRewardClaimed;
         public System.DateTime lastDailyWelcomeRewardClaim;
 
-        public PlayerPlanetMetaDataClient() { }
+        public PlayerPlanetMetaDataClient()
+    {
+    }
+
         public PlayerPlanetMetaDataClient(GamePassTier gamePassTierSeen, bool welcomeRewardClaimed, System.DateTime lastDailyWelcomeRewardClaim) { }
 
-        public override string ToString() { return default; }
-        public bool DailyWelcomeRewardClaimedToday() { return default; }
+        public override string ToString()
+    {
+        return $"gamePassTierSeen: {gamePassTierSeen}\nwelcomeRewardClaimed: {welcomeRewardClaimed}\nlastDailyWelcomeRewardClaim: {lastDailyWelcomeRewardClaim}";
+    }
+
+        public bool DailyWelcomeRewardClaimedToday()
+    {
+        DateTime utcNow = DateTime.UtcNow;
+        if (lastDailyWelcomeRewardClaim.DayOfYear == utcNow.DayOfYear)
+        {
+            return lastDailyWelcomeRewardClaim.Year == utcNow.Year;
+        }
+        return false;
+    }
     }
 }

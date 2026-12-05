@@ -8,7 +8,15 @@ public class Coroutines : MonoBehaviour
 
     public Coroutines() { }
 
-    private void Awake() { }
-    public static void Start(IEnumerator coroutine) { }
+    private void Awake()
+    {
+        instance = this;
+    }
+
+    public static void Start(IEnumerator coroutine)
+    {
+        instance.StartCoroutine(coroutine);
+    }
+
     public static void Stop(IEnumerator coroutine) { }
 }

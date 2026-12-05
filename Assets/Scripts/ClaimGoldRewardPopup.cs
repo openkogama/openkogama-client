@@ -3,6 +3,7 @@ using Assets.Scripts.AdIntegration;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using Object = UnityEngine.Object;
 
 public class ClaimGoldRewardPopup : MonoBehaviour
 {
@@ -13,13 +14,71 @@ public class ClaimGoldRewardPopup : MonoBehaviour
 
     public ClaimGoldRewardPopup() { }
 
-    private void Start() { }
-    private void OnDestroy() { }
-    private void Update() { }
+    private void Start()
+    {
+        goldRewardText.text = 2.ToString();
+    }
+
+    private void OnDestroy()
+    {
+        MVGameControllerBase.GoldRewardManager.OnClaimGoldReward();
+    }
+
+    private void Update()
+    {
+        bool isBlocked = false;
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            isBlocked = x.IsUIElementBlocked(gameObject);
+        });
+        if (MVGameControllerBase.GoldRewardManager.IsGoldRewardDone && !isBlocked)
+        {
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+            {
+                x.Pop();
+            });
+        }
+    }
+
     public void OnClickClaimGoldAd() { }
     public void OnClickClaimGoldSubscriber() { }
-    private void RewardedAdCallback(RewardedAdResult obj) { }
-    private void OnAdFinished(bool adWasSuccessful) { }
-    private void CreateErrorMessage() { }
-    private void ClaimGold() { }
+
+    private void RewardedAdCallback(RewardedAdResult obj)
+    {
+        OnAdFinished(obj == RewardedAdResult.RewardUnlocked);
+    }
+
+    private void OnAdFinished(bool adWasSuccessful)
+    {
+        if (adWasSuccessful)
+        {
+            ClaimGold();
+        }
+        else
+        {
+            CreateErrorMessage();
+        }
+    }
+
+    private void CreateErrorMessage()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IModalPopupCreator x, BaseEventData y) =>
+        {
+            x.Create(MVGameControllerBase.AdManager.RewardedAdNotAvailableText, TM._("No Ad Available"));
+        });
+    }
+
+    private void ClaimGold()
+    {
+        MVGameControllerBase.OperationRequests.ClaimPlayingNewGameRewardedGold();
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Pop();
+        });
+        GameObject goldRewardUnlockedPopup = Object.Instantiate(goldRewardUnlockedPopupPrefab);
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Push(goldRewardUnlockedPopup.gameObject, UIPushOption.InvisibleBlocker, null, UIGroupFlags.InventoryUI);
+        });
+    }
 }

@@ -8,10 +8,54 @@ public class DragSuppress : MonoBehaviour, IBeginDragHandler, IEndDragHandler, I
 
     public DragSuppress() { }
 
-    private void Update() { }
-    public void OnBeginDrag(PointerEventData eventData) { }
-    public void OnEndDrag(PointerEventData eventData) { }
-    public void OnDrag(PointerEventData eventData) { }
-    public void OnPointerDown(PointerEventData eventData) { }
-    public void OnPointerUp(PointerEventData eventData) { }
+    private void Update()
+    {
+        if (isDragging)
+        {
+            MVInputWrapper.SuppressAllInput();
+        }
+    }
+
+    public void OnBeginDrag(PointerEventData eventData)
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject.transform.parent.gameObject, eventData, (IBeginDragHandler handler, BaseEventData data) =>
+        {
+            handler.OnBeginDrag(eventData);
+        });
+    }
+
+    public void OnEndDrag(PointerEventData eventData)
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject.transform.parent.gameObject, eventData, (IEndDragHandler handler, BaseEventData data) =>
+        {
+            handler.OnEndDrag(eventData);
+        });
+    }
+
+    public void OnDrag(PointerEventData eventData)
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject.transform.parent.gameObject, eventData, (IDragHandler handler, BaseEventData data) =>
+        {
+            handler.OnDrag(eventData);
+        });
+    }
+
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject.transform.parent.gameObject, eventData, (IPointerDownHandler handler, BaseEventData data) =>
+        {
+            handler.OnPointerDown(eventData);
+        });
+        isDragging = true;
+    }
+
+    public void OnPointerUp(PointerEventData eventData)
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject.transform.parent.gameObject, eventData, (IPointerUpHandler handler, BaseEventData data) =>
+        {
+            handler.OnPointerUp(eventData);
+        });
+        isDragging = false;
+        EventSystem.current.SetSelectedGameObject(null);
+    }
 }

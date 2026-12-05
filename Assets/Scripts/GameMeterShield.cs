@@ -13,14 +13,43 @@ public class GameMeterShield : GameMeterBase
     private float previousShieldProgress;
     private float elapsedInterpolationTime;
 
-    public override GameMeterType GameMeterType { get => default; }
+    public override GameMeterType GameMeterType => GameMeterType.Shield;
 
     public GameMeterShield() { }
 
-    public override void Initialize() { }
+    public override void Initialize()
+    {
+        MVGameControllerBase.SpawnRoleDataMediatorLocal.Shield.OnChange += OnProgressUpdate;
+        enabled = true;
+        OnProgressUpdate(MVGameControllerBase.SpawnRoleDataMediatorLocal.Shield.Value);
+    }
+
     public override bool SetGameMeterVisibility() { return default; }
-    public override void UpdateValue() { }
-    private void Update() { }
-    private void OnProgressUpdate(float newValue) { }
-    public override void SetShowGameMeter(bool show) { }
+
+    public override void UpdateValue()
+    {
+    }
+
+    private void Update()
+    {
+        elapsedInterpolationTime += Time.deltaTime;
+        float progress = (previousShieldProgress = Mathf.Lerp(previousShieldProgress, interpolateTowardsShieldProgress, elapsedInterpolationTime));
+        progressBar.Progress = progress;
+        for (int i = 0; i < gameMeterVisualEffects.Count; i++)
+        {
+            gameMeterVisualEffects[i].ExecuteEffect();
+        }
+    }
+
+    private void OnProgressUpdate(float newValue)
+    {
+        interpolateTowardsShieldProgress = newValue / 100f;
+        elapsedInterpolationTime = 0f;
+    }
+
+    public override void SetShowGameMeter(bool show)
+    {
+        ShieldMeter.enabled = show;
+        progressBar.enabled = show;
+    }
 }

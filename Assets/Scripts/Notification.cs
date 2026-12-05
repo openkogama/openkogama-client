@@ -10,13 +10,32 @@ public abstract class Notification : MonoBehaviour
     public NotificationType Type;
     protected float timeSinceStart;
 
-    public float Progress { get => default; }
+    public float Progress => timeSinceStart / (float)Lifetime;
     protected abstract NotificationLifetime Lifetime { get; }
 
     protected Notification() { }
 
-    public virtual void Initialize(Dictionary<object, object> data) { }
-    protected virtual void Update() { }
-    public virtual void OnReturn() { }
-    protected void Close() { }
+    public virtual void Initialize(Dictionary<object, object> data)
+    {
+        timeSinceStart = 0f;
+    }
+
+    protected virtual void Update()
+    {
+        timeSinceStart += Time.deltaTime;
+        if (timeSinceStart >= (float)Lifetime)
+        {
+            pool.Return(this);
+            OnReturn();
+        }
+    }
+
+    public virtual void OnReturn()
+    {
+    }
+
+    protected void Close()
+    {
+        timeSinceStart = (float)(Lifetime + 1);
+    }
 }

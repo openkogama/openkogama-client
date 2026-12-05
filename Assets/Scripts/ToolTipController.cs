@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using Object = UnityEngine.Object;
 
 public class ToolTipController : MonoBehaviour, IHandleToolTip
 {
@@ -10,7 +11,31 @@ public class ToolTipController : MonoBehaviour, IHandleToolTip
 
     public ToolTipController() { }
 
-    private void Awake() { }
-    public void SendToolTip(Vector2 position, string toolTip) { }
-    private void LateUpdate() { }
+    private void Awake()
+    {
+        toolTipUi = Object.Instantiate(toolTipUi);
+        toolTipUi.transform.SetParent(transform, worldPositionStays: false);
+    }
+
+    public void SendToolTip(Vector2 position, string toolTip)
+    {
+        if (!string.IsNullOrEmpty(toolTip))
+        {
+            if (!toolTipUi.gameObject.activeSelf)
+            {
+                toolTipUi.gameObject.SetActive(value: true);
+            }
+            toolTipUi.Set(position, toolTip);
+            updatedThisFrame = true;
+        }
+    }
+
+    private void LateUpdate()
+    {
+        if (!updatedThisFrame)
+        {
+            toolTipUi.gameObject.SetActive(value: false);
+        }
+        updatedThisFrame = false;
+    }
 }

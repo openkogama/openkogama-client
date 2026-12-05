@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MV.Common;
 using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.Serialization;
@@ -17,13 +18,30 @@ public class PlayerNotification : Notification
     private MVPlayer player;
     private Texture2D badgeTextureAsset;
     private const int PrestigiousLevelRequirement = 25;
-    protected NotificationLifetime lifeTime;
+    protected NotificationLifetime lifeTime = NotificationLifetime.Low;
 
-    protected override NotificationLifetime Lifetime { get => default; }
+    protected override NotificationLifetime Lifetime => lifeTime;
 
     public PlayerNotification() { }
 
     public override void Initialize(Dictionary<object, object> data) { }
-    private void OnDestroy() { }
-    private void BadgeCallback(UnityWebRequest www) { }
+
+    private void OnDestroy()
+    {
+        BadgeManager.UnsubscribeGetBadgeRequest(BadgeCallback);
+        badgeTextureAsset = null;
+    }
+
+    private void BadgeCallback(UnityWebRequest www)
+    {
+        badgeTextureAsset = DownloadHandlerTexture.GetContent(www);
+        if (badgeTextureAsset != null)
+        {
+            BadgeImage.sprite = Sprite.Create(badgeTextureAsset, new Rect(Vector2.zero, new Vector2(badgeTextureAsset.width, badgeTextureAsset.height)), Vector2.one / 2f);
+        }
+        else
+        {
+            Debug.Log("Failed to get: " + www.url);
+        }
+    }
 }

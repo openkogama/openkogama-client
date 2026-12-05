@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using IngameController.CubeModeling;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 public class DesktopCubeModelingController : MonoBehaviour
@@ -22,12 +23,53 @@ public class DesktopCubeModelingController : MonoBehaviour
 
     public DesktopCubeModelingController() { }
 
-    public void Initialize(CubeModelingStateMachine cubeModelingStateMachine) { }
-    public void SetMaterial(byte materialId) { }
+    public void Initialize(CubeModelingStateMachine cubeModelingStateMachine)
+    {
+        desktopCubeModelingController.Initialize(cubeModelingStateMachine);
+    }
+
+    public void SetMaterial(byte materialId)
+    {
+        materialsButtonImage.texture = MVGameControllerBase.Game.MaterialRepository.GetMaterial(materialId).ButtonTexture;
+        MVGameControllerBase.GameEventManager.AvatarCommandsBuildMode.LaserCommands.SetCurrentCubeMaterial(materialId);
+    }
+
     private IEnumerator SetButtonTextureRoutine(byte materialId) { return default; }
     public void SwitchToDefaultTool() { }
-    public void PublishGame() { }
+
+    public void PublishGame()
+    {
+        if (MVGameControllerBase.Game.LocalPlayer.PlanetOwnershipTypeID == 2)
+        {
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IModalPopupCreator x, BaseEventData y) =>
+            {
+                x.Create(TM._("Are you sure you wish to publish your game?"), PublishCallback, TM._("Publish Game?"));
+            });
+        }
+        else
+        {
+            NotificationController.PushNotification(TM._("You must be the owner in order to publish game!"), errorSprite, 3);
+        }
+    }
+
     public void PublishCallback(bool confirmed, ConfirmationPopup popup) { }
-    private void OnPublishPlanetFinished(string completionMessage) { }
-    public void TakeScreenshot() { }
+
+    private void OnPublishPlanetFinished(string completionMessage)
+    {
+        MVNetworkGame game = MVGameControllerBase.Game;
+        game.OnPublishedPlanet = (UnityAction<string>)Delegate.Remove(game.OnPublishedPlanet, new UnityAction<string>(OnPublishPlanetFinished));
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Pop();
+        });
+        NotificationController.PushNotification(completionMessage);
+    }
+
+    public void TakeScreenshot()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IModalPopupCreator x, BaseEventData y) =>
+        {
+            x.CreateErrorNotificationPopup(TM._("Image upload is disabled in standalone. Reload game using the browser version.\n"));
+        });
+    }
 }

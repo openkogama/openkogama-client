@@ -16,12 +16,12 @@ public class WindTurbineObject : ObjectPrefab
     [SerializeField]
     private TriggerBoxEvents triggerBoxEvents;
 
-    public GameObject VisualObject { get => default; }
-    public Transform AreaColliderTransform { get => default; }
-    public Collider AreaCollider { get => default; }
-    public Collider EditorCollider { get => default; }
-    public ParticleSystem WindParticleSystem { get => default; }
-    public TriggerBoxEvents TriggerBoxEvents { get => default; }
+    public GameObject VisualObject => visualObject;
+    public Transform AreaColliderTransform => areaColliderTransform;
+    public Collider AreaCollider => areaCollider;
+    public Collider EditorCollider => editorCollider;
+    public ParticleSystem WindParticleSystem => windParticleSystem;
+    public TriggerBoxEvents TriggerBoxEvents => triggerBoxEvents;
 
     public WindTurbineObject() { }
 }

@@ -15,12 +15,16 @@ public class GameMeterHealth : GameMeterBase
     private int maxHealthValue;
     private float storedHealthValue;
 
-    public override GameMeterType GameMeterType { get => default; }
+    public override GameMeterType GameMeterType => GameMeterType.Health;
 
     public GameMeterHealth() { }
 
     public override bool SetGameMeterVisibility() { return default; }
-    public override void UpdateValue() { }
+
+    public override void UpdateValue()
+    {
+    }
+
     public override void SetShowGameMeter(bool show) { }
     public override void Initialize() { }
     private void OnMaxHealthChange(int maxHealthValue) { }

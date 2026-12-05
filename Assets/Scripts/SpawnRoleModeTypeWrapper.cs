@@ -8,8 +8,22 @@ public class SpawnRoleModeTypeWrapper
 
     public event Action<SpawnRoleModeType> OnChange;
 
-    public SpawnRoleModeTypeWrapper(SpawnRoleVariable<SpawnRoleModeType> spawnRoleType) { }
+    public SpawnRoleModeTypeWrapper(SpawnRoleVariable<SpawnRoleModeType> spawnRoleType)
+    {
+        this.spawnRoleType = spawnRoleType;
+        spawnRoleType.OnChange += OnChangeInternal;
+    }
 
-    public bool IsInMode(SpawnRoleModeType t) { return default; }
-    private void OnChangeInternal(SpawnRoleModeType obj) { }
+    public bool IsInMode(SpawnRoleModeType t)
+    {
+        return (spawnRoleType.Value & t) > SpawnRoleModeType.None;
+    }
+
+    private void OnChangeInternal(SpawnRoleModeType obj)
+    {
+        if (OnChange != null)
+        {
+            OnChange(obj);
+        }
+    }
 }

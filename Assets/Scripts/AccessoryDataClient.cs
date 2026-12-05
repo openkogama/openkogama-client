@@ -3,8 +3,8 @@ using MV.WorldObject.Accessories;
 
 public class AccessoryDataClient : AccessoryData
 {
-    public bool ShowItem { get => default; }
-    private bool IsWithinTimeLimit { get => default; }
+    public bool ShowItem => iAvlb || IsWithinTimeLimit || owns;
+    private bool IsWithinTimeLimit => true;
 
     public AccessoryDataClient() { }
 }

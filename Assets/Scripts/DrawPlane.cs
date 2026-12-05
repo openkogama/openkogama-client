@@ -1,24 +1,87 @@
 using System;
 using MV.WorldObject;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 public static class DrawPlane
 {
     private static DrawPlaneControllerUUI drawPlaneController;
 
-    public static bool IsDrawPlaneActive { get => default; }
-    public static int Altitude { get => default; }
-    public static DrawPlaneAxis Orientation { get => default; set { } }
-    public static Vector3 Pos { get => default; }
-    public static bool InputEnabled { get => default; set { } }
+    public static bool IsDrawPlaneActive => drawPlaneController.IsDrawPlaneActive;
+    public static int Altitude => drawPlaneController.Altitude;
 
-    public static void Initialize(DrawPlaneControllerUUI drawPlaneController) { }
-    public static void Reset() { }
-    public static bool Pick(ref Vector3 hit) { return default; }
-    public static void DrawPlaneToModel(GameObject gameObject) { }
-    public static void ToggleDrawPlane() { }
-    public static void HideDrawPlane() { }
-    public static void ReturnDrawPlaneToLandscape() { }
-    public static bool GetCubePosOnDrawplane(GameObject gameObject, out IntVector intVectorHitPosition) { intVectorHitPosition = default; return default; }
-    public static void MoveDrawPlane(int dir) { }
+    public static DrawPlaneAxis Orientation
+    {
+        get
+        {
+            return drawPlaneController.Orientation;
+        }
+        set
+        {
+            drawPlaneController.Orientation = value;
+        }
+    }
+
+    public static Vector3 Pos => drawPlaneController.Pos;
+
+    public static bool InputEnabled
+    {
+        get
+        {
+            return drawPlaneController.InputEnabled;
+        }
+        set
+        {
+            drawPlaneController.InputEnabled = value;
+        }
+    }
+
+    public static void Initialize(DrawPlaneControllerUUI drawPlaneController)
+    {
+        DrawPlane.drawPlaneController = drawPlaneController;
+    }
+
+    public static void Reset()
+    {
+        drawPlaneController = null;
+    }
+
+    public static bool Pick(ref Vector3 hit)
+    {
+        if (EventSystem.current.IsPointerOverGameObject())
+        {
+            return false;
+        }
+        return drawPlaneController.Pick(ref hit);
+    }
+
+    public static void DrawPlaneToModel(GameObject gameObject)
+    {
+        drawPlaneController.DrawPlaneToModel(gameObject);
+    }
+
+    public static void ToggleDrawPlane()
+    {
+        drawPlaneController.ToggleDrawPlane();
+    }
+
+    public static void HideDrawPlane()
+    {
+        drawPlaneController.HideDrawPlane();
+    }
+
+    public static void ReturnDrawPlaneToLandscape()
+    {
+        drawPlaneController.ReturnDrawPlaneToLandscape();
+    }
+
+    public static bool GetCubePosOnDrawplane(GameObject gameObject, out IntVector intVectorHitPosition)
+    {
+        return drawPlaneController.GetCubePosOnDrawplane(gameObject, out intVectorHitPosition);
+    }
+
+    public static void MoveDrawPlane(int dir)
+    {
+        drawPlaneController.MoveDrawPlane(dir);
+    }
 }

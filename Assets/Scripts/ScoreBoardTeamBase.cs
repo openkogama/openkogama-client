@@ -1,4 +1,5 @@
 using System;
+using MV.WorldObject;
 using UnityEngine;
 
 public class ScoreBoardTeamBase : ScoreBoardBase
@@ -6,11 +7,75 @@ public class ScoreBoardTeamBase : ScoreBoardBase
     public ScoreBoardTeamBase() { }
 
     public override void Initialize(GameStatCounterType statType) { }
-    public override void OnStatsChange(int actorNumber, int scoreCount) { }
-    public override void ReSortScoreBoard() { }
-    protected override void UnSubscribeToCallbacks() { }
-    private void AddTeamsToScoreBoard() { }
-    protected override Color GetBackgroundColor(int teamId) { return default; }
-    protected override void HandleParticipantListChanged() { }
-    protected override bool IsNewScoreBetter(int newScore, int oldScore, int newId, int oldId) { return default; }
+
+    public override void OnStatsChange(int actorNumber, int scoreCount)
+    {
+        if (MVGameControllerBase.Game.MVPlayerContainer.TryGetValue(actorNumber, out var player) && IsNewScoreBetter(scoreCount, scoreBoardPlayerData[scoreBoardPlayerData.Count - 1].Score))
+        {
+            SortNewScore(string.Empty, (int)player.Team, scoreCount);
+        }
+    }
+
+    public override void ReSortScoreBoard()
+    {
+        base.ReSortScoreBoard();
+        AddTeamsToScoreBoard();
+    }
+
+    protected override void UnSubscribeToCallbacks()
+    {
+        base.UnSubscribeToCallbacks();
+    }
+
+    private void AddTeamsToScoreBoard()
+    {
+        for (int i = 0; i < MVGameControllerBase.Game.TeamManager.GetTeamList().Count; i++)
+        {
+            MVTeam mVTeam = MVGameControllerBase.Game.TeamManager.GetTeamList()[i];
+            SortNewScore(string.Empty, (int)mVTeam, MVGameControllerBase.Game.GameStatCounterManager.GetTeamCount(statType, mVTeam));
+        }
+    }
+
+    protected override Color GetBackgroundColor(int teamId)
+    {
+        if (teamId == -1)
+        {
+            return Styles.GetColor(ColorStyle.OffWhiteTransparent);
+        }
+        Color teamColor = Styles.GetTeamColor((MVTeam)teamId);
+        teamColor.a = backgroundAlpha;
+        return teamColor;
+    }
+
+    protected override void HandleParticipantListChanged()
+    {
+        for (int i = 0; i < scoreBoardPlayerData.Count && i < MVGameControllerBase.Game.TeamManager.GetTeamList().Count; i++)
+        {
+            scoreBoardPlayerData[i].Background.gameObject.SetActive(value: true);
+        }
+        for (int j = MVGameControllerBase.Game.TeamManager.GetTeamList().Count; j < scoreBoardPlayerData.Count; j++)
+        {
+            scoreBoardPlayerData[j].Background.color = Styles.GetColor(ColorStyle.OffWhiteTransparent);
+            scoreBoardPlayerData[j].PlacementText.text = string.Empty;
+            scoreBoardPlayerData[j].NameText.text = string.Empty;
+            scoreBoardPlayerData[j].ScoreText.text = string.Empty;
+            scoreBoardPlayerData[j].Score = -1;
+        }
+    }
+
+    protected override bool IsNewScoreBetter(int newScore, int oldScore, int newId, int oldId)
+    {
+        if (newScore == oldScore)
+        {
+            if (MVGameControllerBase.Game.TeamManager.GetPlayersInTeam((MVTeam)newId).Count == 0)
+            {
+                return false;
+            }
+            if (MVGameControllerBase.Game.TeamManager.GetPlayersInTeam((MVTeam)oldId).Count == 0)
+            {
+                return true;
+            }
+        }
+        return IsNewScoreBetter(newScore, oldScore);
+    }
 }

@@ -6,5 +6,11 @@ public class EnterCubeModelTutorial : MonoBehaviour
 {
     public EnterCubeModelTutorial() { }
 
-    public void OnClick() { }
+    public void OnClick()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IEditStateCommands x, BaseEventData y) =>
+        {
+            x.SetState(EditorEvent.ESEnterCubeTutorial);
+        });
+    }
 }

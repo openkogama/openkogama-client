@@ -1,27 +1,101 @@
 using System;
 using MV.WorldObject;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 public class DrawPlaneControllerUUI : MonoBehaviour
 {
-    private bool inputEnabled;
+    private bool inputEnabled = true;
     [SerializeField]
     protected WorldEditorDrawPlane worldEditorDrawPlane;
 
-    public bool IsDrawPlaneActive { get => default; }
-    public bool InputEnabled { get => default; set { } }
-    public int Altitude { get => default; }
-    public DrawPlaneAxis Orientation { get => default; set { } }
-    public Vector3 Pos { get => default; }
+    public bool IsDrawPlaneActive => worldEditorDrawPlane.Active;
+
+    public bool InputEnabled
+    {
+        get
+        {
+            return inputEnabled;
+        }
+        set
+        {
+            inputEnabled = value;
+        }
+    }
+
+    public int Altitude => worldEditorDrawPlane.Altitude;
+
+    public DrawPlaneAxis Orientation
+    {
+        get
+        {
+            return worldEditorDrawPlane.Orientation;
+        }
+        set
+        {
+            worldEditorDrawPlane.Orientation = value;
+        }
+    }
+
+    public Vector3 Pos => worldEditorDrawPlane.Pos;
 
     public DrawPlaneControllerUUI() { }
 
-    public void Initialize() { }
-    public bool Pick(ref Vector3 hit) { return default; }
-    public void DrawPlaneToModel(GameObject gameObject) { }
-    public void ToggleDrawPlane() { }
-    public void HideDrawPlane() { }
-    public void ReturnDrawPlaneToLandscape() { }
-    public bool GetCubePosOnDrawplane(GameObject gameObject, out IntVector intVectorHitPosition) { intVectorHitPosition = default; return default; }
-    public void MoveDrawPlane(int dir) { }
+    public void Initialize()
+    {
+        worldEditorDrawPlane = Object.Instantiate(worldEditorDrawPlane);
+        worldEditorDrawPlane.TargetGameObject = MVGameControllerBase.WOCM.GetSingletonWorldObject<MVCubeModelPrototypeTerrain>().GameObject;
+        worldEditorDrawPlane.Active = false;
+    }
+
+    public bool Pick(ref Vector3 hit)
+    {
+        return worldEditorDrawPlane.Pick(ref hit);
+    }
+
+    public void DrawPlaneToModel(GameObject gameObject)
+    {
+        worldEditorDrawPlane.CachePos();
+        worldEditorDrawPlane.TargetGameObject = gameObject;
+        worldEditorDrawPlane.SetToTargetGameObjectZero();
+    }
+
+    public void ToggleDrawPlane()
+    {
+        if (!(worldEditorDrawPlane == null))
+        {
+            if (worldEditorDrawPlane.IsOnLandscape)
+            {
+                worldEditorDrawPlane.SetToCameraPos();
+            }
+            else
+            {
+                worldEditorDrawPlane.SetToTargetGameObjectZero();
+            }
+            worldEditorDrawPlane.Active = !worldEditorDrawPlane.Active;
+        }
+    }
+
+    public void HideDrawPlane()
+    {
+        if (worldEditorDrawPlane.Active)
+        {
+            ToggleDrawPlane();
+        }
+    }
+
+    public void ReturnDrawPlaneToLandscape()
+    {
+        worldEditorDrawPlane.ReturnDrawPlaneToLandscape();
+    }
+
+    public bool GetCubePosOnDrawplane(GameObject gameObject, out IntVector intVectorHitPosition)
+    {
+        return worldEditorDrawPlane.GetCubePosOnDrawplane(gameObject, out intVectorHitPosition);
+    }
+
+    public void MoveDrawPlane(int dir)
+    {
+        worldEditorDrawPlane.MoveDrawPlane(dir);
+    }
 }

@@ -8,9 +8,23 @@ public class MVEquipableProxy : MVEquipable
 
     public MVEquipableProxy() { }
 
-    public void Init(MVEquipable equipable) { }
+    public void Init(MVEquipable equipable)
+    {
+        this.equipable = equipable;
+    }
+
     public override bool Equip(AvatarItemType type, AvatarEquipableType equipType, Dictionary<object, object> itemData, int variantID = 0) { return default; }
-    public override void Unequip() { }
-    public override void Holster() { }
-    public override void Unholster() { }
+
+    public override void Unequip()
+    {
+        equipable.Unequip();
+    }
+
+    public override void Holster()
+    {
+    }
+
+    public override void Unholster()
+    {
+    }
 }

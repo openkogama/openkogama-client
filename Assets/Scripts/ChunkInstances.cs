@@ -6,10 +6,10 @@ using UnityEngine;
 
 public class ChunkInstances : IEnumerator, IEnumerable
 {
-    private readonly Dictionary<IntVector, ChunkInstanceVariables> chunkInstances;
+    private Dictionary<IntVector, ChunkInstanceVariables> chunkInstances = new Dictionary<IntVector, ChunkInstanceVariables>();
 
-    public int Count { get => default; }
-    public object Current { get => default; }
+    public int Count => chunkInstances.Count;
+    public object Current => chunkInstances.GetEnumerator().Current;
 
     public event EventHandler<ChunkInstancesChanged> Changed;
 
@@ -27,13 +27,55 @@ public class ChunkInstances : IEnumerator, IEnumerable
 
     public void Add(object sender, IntVector intVector, ChunkInstanceVariables chunkInstanceVariables) { }
     public void SetTransparent(bool t) { }
-    public void Remove(IntVector intVector) { }
-    public bool Contains(IntVector intVector) { return default; }
-    public bool TryGetValue(IntVector intVector, out ChunkInstanceVariables gameObject) { gameObject = default; return default; }
-    public ChunkInstanceVariables GetChunk(IntVector intVector) { return default; }
-    public void Clear() { }
-    IEnumerator IEnumerable.GetEnumerator() { return default; }
-    public bool MoveNext() { return default; }
-    public void Reset() { }
+
+    public void Remove(IntVector intVector)
+    {
+        chunkInstances.Remove(intVector);
+        if (Changed != null)
+        {
+            Changed(this, new ChunkInstancesChanged(ChunkInstancesChanged.ChangeType.Removed, intVector));
+        }
+    }
+
+    public bool Contains(IntVector intVector)
+    {
+        return chunkInstances.ContainsKey(intVector);
+    }
+
+    public bool TryGetValue(IntVector intVector, out ChunkInstanceVariables gameObject)
+    {
+        return chunkInstances.TryGetValue(intVector, out gameObject);
+    }
+
+    public ChunkInstanceVariables GetChunk(IntVector intVector)
+    {
+        return chunkInstances[intVector];
+    }
+
+    public void Clear()
+    {
+        chunkInstances.Clear();
+        if (Changed != null)
+        {
+            Changed(this, new ChunkInstancesChanged(ChunkInstancesChanged.ChangeType.Clear, IntVector.One));
+        }
+    }
+
+    IEnumerator IEnumerable.GetEnumerator()
+    {
+        return chunkInstances.GetEnumerator();
+    }
+
+    public bool MoveNext()
+    {
+        return chunkInstances.GetEnumerator().MoveNext();
+    }
+
+    public void Reset()
+    {
+        ((IEnumerator)chunkInstances.GetEnumerator()).Reset();
+        chunkInstances.GetEnumerator().MoveNext();
+    }
+
     public string Guids() { return default; }
 }

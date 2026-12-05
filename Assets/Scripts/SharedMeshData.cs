@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 public struct SharedMeshData
 {
@@ -8,6 +9,14 @@ public struct SharedMeshData
 
     public SharedMeshData(Mesh mesh) : this() { }
 
-    public void SetToMesh(ref Mesh mesh, ref Material material) { }
-    public void Destroy() { }
+    public void SetToMesh(ref Mesh mesh, ref Material material)
+    {
+        mesh = this.mesh;
+        material = this.material;
+    }
+
+    public void Destroy()
+    {
+        Object.Destroy(mesh);
+    }
 }

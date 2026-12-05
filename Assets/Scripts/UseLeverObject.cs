@@ -17,14 +17,28 @@ public class UseLeverObject : ObjectPrefab
     private GameObject visualRoot;
     public GameObject useInteractionRotator;
 
-    public Collider LeverCollider { get => default; }
-    public Collider EditCollider { get => default; }
-    public UseInteractor UseInteractor { get => default; set { } }
-    public TriggerBoxEvents TriggerBoxEvents { get => default; }
-    public Transform PlateButtonTransform { get => default; }
-    public GameObject VisualRoot { get => default; }
+    public Collider LeverCollider => leverCollider;
+    public Collider EditCollider => editCollider;
+
+    public UseInteractor UseInteractor
+    {
+        get
+        {
+            return useInteractor;
+        }
+        set
+        {
+            useInteractor = value;
+        }
+    }
+
+    public TriggerBoxEvents TriggerBoxEvents => triggerBoxEvents;
+    public Transform PlateButtonTransform => plateButtonTransform;
+    public GameObject VisualRoot => visualRoot;
 
     public UseLeverObject() { }
 
-    protected override void OnValidate() { }
+    protected override void OnValidate()
+    {
+    }
 }

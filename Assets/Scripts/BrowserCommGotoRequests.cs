@@ -19,14 +19,53 @@ public static class BrowserCommGotoRequests
         public Options(bool newTab = false, bool modalPopup = false) : this() { }
     }
 
-    public static void GotoPurchaseGold(bool newTab = false, bool modalPopup = false) { }
-    public static void GotoEliteUpgrade(bool newTab = false, bool modalPopup = false) { }
-    public static void GotoPlayerProfile(int profileId, bool newTab = false, bool modalPopup = false) { }
-    public static void GotoLogin(bool newTab = false, bool modalPopup = false) { }
-    public static void GotoMainpage(bool newTab = false, bool modalPopup = false) { }
-    public static void GotoURL(string URL, bool newTab = false, bool modalPopup = false) { }
-    public static void GotoSignup(bool newTab = false, bool modalPopup = false) { }
-    public static void GotoSignout() { }
-    public static void GotoIdle() { }
-    public static void GotoDisconnected() { }
+    public static void GotoPurchaseGold(bool newTab = false, bool modalPopup = false)
+    {
+        BrowserComm.ExecuteBrowserRequest(MVGameControllerBase.GameSessionData.purchaseGoldURL);
+    }
+
+    public static void GotoEliteUpgrade(bool newTab = false, bool modalPopup = false)
+    {
+        BrowserComm.ExecuteBrowserRequest(MVGameControllerBase.GameSessionData.eliteUpgradeURL);
+    }
+
+    public static void GotoPlayerProfile(int profileId, bool newTab = false, bool modalPopup = false)
+    {
+        BrowserComm.ExecuteBrowserRequest(MVGameControllerBase.GameSessionData.playerProfileURL + profileId + "/");
+    }
+
+    public static void GotoLogin(bool newTab = false, bool modalPopup = false)
+    {
+        BrowserComm.ExecuteBrowserRequest(MVGameControllerBase.GameSessionData.loginURL);
+    }
+
+    public static void GotoMainpage(bool newTab = false, bool modalPopup = false)
+    {
+        BrowserComm.ExecuteBrowserRequest(MVGameControllerBase.Game.KogamaMainpageURL);
+    }
+
+    public static void GotoURL(string URL, bool newTab = false, bool modalPopup = false)
+    {
+        BrowserComm.ExecuteBrowserRequest(URL);
+    }
+
+    public static void GotoSignup(bool newTab = false, bool modalPopup = false)
+    {
+        BrowserComm.ExecuteBrowserRequest(MVGameControllerBase.GameSessionData.signupURL);
+    }
+
+    public static void GotoSignout()
+    {
+        MVGameControllerBase.ApplicationQuit(null);
+    }
+
+    public static void GotoIdle()
+    {
+        BrowserComm.ExecuteBrowserRequest(MVGameControllerBase.GameSessionData.idleURL);
+    }
+
+    public static void GotoDisconnected()
+    {
+        BrowserComm.ExecuteBrowserRequest(MVGameControllerBase.GameSessionData.disconnectedURL);
+    }
 }

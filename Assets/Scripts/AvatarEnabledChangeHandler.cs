@@ -8,6 +8,19 @@ public class AvatarEnabledChangeHandler : MonoBehaviour
 
     public AvatarEnabledChangeHandler() { }
 
-    private void OnEnable() { }
-    private void OnDisable() { }
+    private void OnEnable()
+    {
+        if (OnEnabled != null)
+        {
+            OnEnabled();
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (OnDisabled != null)
+        {
+            OnDisabled();
+        }
+    }
 }

@@ -12,8 +12,26 @@ public class SpawnRoleSkillInfoButton : MonoBehaviour
 
     public SpawnRoleSkillInfoButton() { }
 
-    public void Initialize(string skillType, object skillValue, int skillCost, SpawnRolesSkillDataManager skillDataManager) { }
-    public void UpdateSkillValue(object skillValue) { }
-    public void UpdateSkillCost(int skillCost) { }
-    public void ShowInfo() { }
+    public void Initialize(string skillType, object skillValue, int skillCost, SpawnRolesSkillDataManager skillDataManager)
+    {
+        this.skillType = skillType;
+        this.skillValue = skillValue;
+        this.skillDataManager = skillDataManager;
+        this.skillCost = skillCost;
+    }
+
+    public void UpdateSkillValue(object skillValue)
+    {
+        this.skillValue = skillValue;
+    }
+
+    public void UpdateSkillCost(int skillCost)
+    {
+        this.skillCost = skillCost;
+    }
+
+    public void ShowInfo()
+    {
+        infoTextBubble.Activate(skillDataManager.GetSkillDescription(skillType, skillValue, skillCost));
+    }
 }

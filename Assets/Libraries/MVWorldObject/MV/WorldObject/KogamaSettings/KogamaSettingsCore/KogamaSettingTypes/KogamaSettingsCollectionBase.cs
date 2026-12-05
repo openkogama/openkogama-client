@@ -8,14 +8,28 @@ namespace MV.WorldObject.KogamaSettings.KogamaSettingsCore.KogamaSettingTypes
 {
     public class KogamaSettingsCollectionBase : KogamaSettingWrapperBase
     {
-        protected readonly Dictionary<string, KogamaSettingWrapperBase> children;
+        protected readonly Dictionary<string, KogamaSettingWrapperBase> children = new Dictionary<string, KogamaSettingWrapperBase>();
 
-        public Dictionary<string, KogamaSettingWrapperBase> Children { get => default; }
+        public Dictionary<string, KogamaSettingWrapperBase> Children => children;
 
-        public KogamaSettingsCollectionBase(string key, KogamaSettingsCollectionBase kogamaSettingsCollection) : base(default(string), default(KogamaSettingsCollectionBase)) { }
+        public KogamaSettingsCollectionBase(string key, KogamaSettingsCollectionBase kogamaSettingsCollection)
+        : base(key, kogamaSettingsCollection)
+    {
+    }
 
-        public virtual void AddChild(KogamaSettingWrapperBase kogamaSetting) { }
-        public virtual KogamaSettingsCollectionBase CopyWithOutChildren(KogamaSettingsCollectionBase parent) { return default; }
-        public override string ToString() { return default; }
+        public virtual void AddChild(KogamaSettingWrapperBase kogamaSetting)
+    {
+        children.Add(kogamaSetting.Key, kogamaSetting);
+    }
+
+        public virtual KogamaSettingsCollectionBase CopyWithOutChildren(KogamaSettingsCollectionBase parent)
+    {
+        return new KogamaSettingsCollectionBase(Key, parent);
+    }
+
+        public override string ToString()
+    {
+        return string.Format(Key);
+    }
     }
 }

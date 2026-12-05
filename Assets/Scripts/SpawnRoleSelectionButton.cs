@@ -10,8 +10,29 @@ public class SpawnRoleSelectionButton : MonoBehaviour, IPointerEnterHandler, IPo
 
     public SpawnRoleSelectionButton() { }
 
-    public void OnPointerUp(PointerEventData eventData) { }
-    public void OnPointerDown(PointerEventData eventData) { }
-    public void OnPointerEnter(PointerEventData eventData) { }
-    public void OnPointerExit(PointerEventData eventData) { }
+    public void OnPointerUp(PointerEventData eventData)
+    {
+        if (isMouseOver && eventData.button == PointerEventData.InputButton.Left)
+        {
+            spawnRoleMenu.OnSelectButtonPressed();
+        }
+    }
+
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        if (isMouseOver && eventData.button == PointerEventData.InputButton.Left)
+        {
+            spawnRoleMenu.OnSelectButtonPressed();
+        }
+    }
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        isMouseOver = true;
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        isMouseOver = false;
+    }
 }

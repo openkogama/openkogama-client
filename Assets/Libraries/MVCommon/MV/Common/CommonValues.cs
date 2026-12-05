@@ -7,9 +7,9 @@ namespace MV.Common
 {
     public static class CommonValues
     {
-        public static int GameCoinBoostTime;
+        public static int GameCoinBoostTime = 720000;
 
-        public static float CompareThreshold { get => default; }
+        public static float CompareThreshold => 0.7f;
 
         static CommonValues() { }
     }

@@ -12,11 +12,13 @@ public class MVTeleporterObject : ObjectPrefab
     public GameObject visualRoot;
     public GameObject useInteractionRotator;
 
-    public TriggerBoxEvents TriggerBoxEvents { get => default; }
-    public ParticleSystem ParticleSystem { get => default; }
-    public TeleporterTintObject TintObject { get => default; }
+    public TriggerBoxEvents TriggerBoxEvents => triggerBoxEvents;
+    public ParticleSystem ParticleSystem => objParticleSystem;
+    public TeleporterTintObject TintObject => tintObject;
 
     public MVTeleporterObject() { }
 
-    protected override void OnValidate() { }
+    protected override void OnValidate()
+    {
+    }
 }

@@ -1,5 +1,7 @@
 using System;
 using System.Reflection;
+using Assets.CodeStage.AntiCheatToolkit.Scripts.ObscuredTypes;
+using CodeStage.AntiCheat.Detectors;
 using UnityEngine;
 
 namespace CodeStage.AntiCheat.ObscuredTypes
@@ -7,8 +9,8 @@ namespace CodeStage.AntiCheat.ObscuredTypes
     [Serializable]
     public struct ObscuredVector2
     {
-        private static int cryptoKey;
-        private static readonly Vector2 initialFakeValue;
+        private static int cryptoKey = CryptoKeyGenerator.GenerateKey(int.MinValue, int.MaxValue);
+        private static readonly Vector2 initialFakeValue = Vector2.zero;
         [SerializeField]
         private int currentCryptoKey;
         [SerializeField]
@@ -18,9 +20,74 @@ namespace CodeStage.AntiCheat.ObscuredTypes
         [SerializeField]
         private bool inited;
 
-        public float x { get => default; set { } }
-        public float y { get => default; set { } }
-        public float this[int index] { get => default; set {} }
+        public float x
+    {
+        get
+        {
+            float num = InternalDecryptField(hiddenValue.x);
+            if (ObscuredCheatingDetector.IsRunning && !fakeValue.Equals(initialFakeValue) && Math.Abs(num - fakeValue.x) > ObscuredCheatingDetector.Instance.vector2Epsilon)
+            {
+                ObscuredCheatingDetector.Instance.OnCheatingDetected();
+            }
+            return num;
+        }
+        set
+        {
+            hiddenValue.x = InternalEncryptField(value);
+            if (ObscuredCheatingDetector.IsRunning)
+            {
+                fakeValue.x = value;
+            }
+        }
+    }
+
+        public float y
+    {
+        get
+        {
+            float num = InternalDecryptField(hiddenValue.y);
+            if (ObscuredCheatingDetector.IsRunning && !fakeValue.Equals(initialFakeValue) && Math.Abs(num - fakeValue.y) > ObscuredCheatingDetector.Instance.vector2Epsilon)
+            {
+                ObscuredCheatingDetector.Instance.OnCheatingDetected();
+            }
+            return num;
+        }
+        set
+        {
+            hiddenValue.y = InternalEncryptField(value);
+            if (ObscuredCheatingDetector.IsRunning)
+            {
+                fakeValue.y = value;
+            }
+        }
+    }
+
+        public float this[int index]
+    {
+        get
+        {
+            return index switch
+            {
+                0 => x, 
+                1 => y, 
+                _ => throw new IndexOutOfRangeException("Invalid ObscuredVector2 index!"), 
+            };
+        }
+        set
+        {
+            switch (index)
+            {
+            case 0:
+                x = value;
+                break;
+            case 1:
+                y = value;
+                break;
+            default:
+                throw new IndexOutOfRangeException("Invalid ObscuredVector2 index!");
+            }
+        }
+    }
 
         [Serializable]
         public struct RawEncryptedVector2
@@ -29,30 +96,184 @@ namespace CodeStage.AntiCheat.ObscuredTypes
             public int y;
         }
 
-        private ObscuredVector2(RawEncryptedVector2 value) : this() { }
-        public ObscuredVector2(float x, float y) : this() { }
+        private ObscuredVector2(RawEncryptedVector2 value)
+    {
+        currentCryptoKey = cryptoKey;
+        hiddenValue = value;
+        fakeValue = initialFakeValue;
+        inited = true;
+    }
+
+        public ObscuredVector2(float x, float y)
+    {
+        currentCryptoKey = cryptoKey;
+        hiddenValue = Encrypt(x, y, currentCryptoKey);
+        fakeValue.x = x;
+        fakeValue.y = y;
+        inited = true;
+    }
+
         static ObscuredVector2() { }
 
-        public static void SetNewCryptoKey(int newKey) { }
-        public static RawEncryptedVector2 Encrypt(Vector2 value) { return default; }
-        public static RawEncryptedVector2 Encrypt(Vector2 value, int key) { return default; }
-        public static RawEncryptedVector2 Encrypt(float x, float y, int key) { return default; }
-        public static Vector2 Decrypt(RawEncryptedVector2 value) { return default; }
-        public static Vector2 Decrypt(RawEncryptedVector2 value, int key) { return default; }
-        public void ApplyNewCryptoKey() { }
-        public void RandomizeCryptoKey() { }
-        public RawEncryptedVector2 GetEncrypted() { return default; }
-        public void SetEncrypted(RawEncryptedVector2 encrypted) { }
-        public Vector2 GetDecrypted() { return default; }
-        private Vector2 InternalDecrypt() { return default; }
-        private bool CompareVectorsWithTolerance(Vector2 vector1, Vector2 vector2) { return default; }
-        private float InternalDecryptField(int encrypted) { return default; }
-        private int InternalEncryptField(float encrypted) { return default; }
-        public static implicit operator ObscuredVector2(Vector2 value) { return default; }
-        public static implicit operator Vector2(ObscuredVector2 value) { return default; }
-        public static implicit operator Vector3(ObscuredVector2 value) { return default; }
-        public override int GetHashCode() { return default; }
-        public override string ToString() { return default; }
-        public string ToString(string format) { return default; }
+        public static void SetNewCryptoKey(int newKey)
+    {
+        cryptoKey = newKey;
+    }
+
+        public static RawEncryptedVector2 Encrypt(Vector2 value)
+    {
+        return Encrypt(value, 0);
+    }
+
+        public static RawEncryptedVector2 Encrypt(Vector2 value, int key)
+    {
+        return Encrypt(value.x, value.y, key);
+    }
+
+        public static RawEncryptedVector2 Encrypt(float x, float y, int key)
+    {
+        if (key == 0)
+        {
+            key = cryptoKey;
+        }
+        RawEncryptedVector2 result = default;
+        result.x = ObscuredFloat.Encrypt(x, key);
+        result.y = ObscuredFloat.Encrypt(y, key);
+        return result;
+    }
+
+        public static Vector2 Decrypt(RawEncryptedVector2 value)
+    {
+        return Decrypt(value, 0);
+    }
+
+        public static Vector2 Decrypt(RawEncryptedVector2 value, int key)
+    {
+        if (key == 0)
+        {
+            key = cryptoKey;
+        }
+        Vector2 result = default;
+        result.x = ObscuredFloat.Decrypt(value.x, key);
+        result.y = ObscuredFloat.Decrypt(value.y, key);
+        return result;
+    }
+
+        public void ApplyNewCryptoKey()
+    {
+        if (currentCryptoKey != cryptoKey)
+        {
+            hiddenValue = Encrypt(InternalDecrypt(), cryptoKey);
+            currentCryptoKey = cryptoKey;
+        }
+    }
+
+        public void RandomizeCryptoKey()
+    {
+        Vector2 value = InternalDecrypt();
+        do
+        {
+            currentCryptoKey = UnityEngine.Random.Range(int.MinValue, int.MaxValue);
+        }
+        while (currentCryptoKey == 0);
+        hiddenValue = Encrypt(value, currentCryptoKey);
+    }
+
+        public RawEncryptedVector2 GetEncrypted()
+    {
+        ApplyNewCryptoKey();
+        return hiddenValue;
+    }
+
+        public void SetEncrypted(RawEncryptedVector2 encrypted)
+    {
+        inited = true;
+        hiddenValue = encrypted;
+        if (ObscuredCheatingDetector.IsRunning)
+        {
+            fakeValue = InternalDecrypt();
+        }
+    }
+
+        public Vector2 GetDecrypted()
+    {
+        return InternalDecrypt();
+    }
+
+        private Vector2 InternalDecrypt()
+    {
+        if (!inited)
+        {
+            currentCryptoKey = cryptoKey;
+            hiddenValue = Encrypt(initialFakeValue);
+            fakeValue = initialFakeValue;
+            inited = true;
+        }
+        Vector2 vector = default;
+        vector.x = ObscuredFloat.Decrypt(hiddenValue.x, currentCryptoKey);
+        vector.y = ObscuredFloat.Decrypt(hiddenValue.y, currentCryptoKey);
+        if (ObscuredCheatingDetector.IsRunning && !fakeValue.Equals(initialFakeValue) && !CompareVectorsWithTolerance(vector, fakeValue))
+        {
+            ObscuredCheatingDetector.Instance.OnCheatingDetected();
+        }
+        return vector;
+    }
+
+        private bool CompareVectorsWithTolerance(Vector2 vector1, Vector2 vector2)
+    {
+        float vector2Epsilon = ObscuredCheatingDetector.Instance.vector2Epsilon;
+        return Math.Abs(vector1.x - vector2.x) < vector2Epsilon && Math.Abs(vector1.y - vector2.y) < vector2Epsilon;
+    }
+
+        private float InternalDecryptField(int encrypted)
+    {
+        int key = cryptoKey;
+        if (currentCryptoKey != cryptoKey)
+        {
+            key = currentCryptoKey;
+        }
+        return ObscuredFloat.Decrypt(encrypted, key);
+    }
+
+        private int InternalEncryptField(float encrypted)
+    {
+        return ObscuredFloat.Encrypt(encrypted, cryptoKey);
+    }
+
+        public static implicit operator ObscuredVector2(Vector2 value)
+    {
+        ObscuredVector2 result = new ObscuredVector2(Encrypt(value));
+        if (ObscuredCheatingDetector.IsRunning)
+        {
+            result.fakeValue = value;
+        }
+        return result;
+    }
+
+        public static implicit operator Vector2(ObscuredVector2 value)
+    {
+        return value.InternalDecrypt();
+    }
+
+        public static implicit operator Vector3(ObscuredVector2 value)
+    {
+        Vector2 vector = value.InternalDecrypt();
+        return new Vector3(vector.x, vector.y, 0f);
+    }
+
+        public override int GetHashCode()
+    {
+        return InternalDecrypt().GetHashCode();
+    }
+
+        public override string ToString()
+    {
+        return InternalDecrypt().ToString();
+    }
+
+        public string ToString(string format)
+    {
+        return InternalDecrypt().ToString(format);
+    }
     }
 }

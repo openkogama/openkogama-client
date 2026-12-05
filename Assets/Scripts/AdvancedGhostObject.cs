@@ -6,10 +6,16 @@ public class AdvancedGhostObject : ObjectPrefab
     [SerializeField]
     private AdvancedGhostTintObject tintObject;
 
-    public TintObject TintObject { get => default; }
+    public TintObject TintObject => tintObject;
 
     public AdvancedGhostObject() { }
 
-    protected void Reset() { }
-    protected override void OnValidate() { }
+    protected void Reset()
+    {
+        tintObject = GetComponent<AdvancedGhostTintObject>();
+    }
+
+    protected override void OnValidate()
+    {
+    }
 }

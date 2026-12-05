@@ -17,7 +17,7 @@ public class TouristAdController : MonoBehaviour, ITouristAdController, IPromoti
     [SerializeField]
     private TouristPromotionExternalEvaluator touristPromotionExternalEvaluator;
     [SerializeField]
-    private float timeBeforeAdShown;
+    private float timeBeforeAdShown = 180f;
     private float timer;
     private bool showTouristPromotion;
     private UnityAction<bool, bool> onPromotionWasPopped;
@@ -28,12 +28,32 @@ public class TouristAdController : MonoBehaviour, ITouristAdController, IPromoti
 
     public TouristAdController() { }
 
-    public void Initialize() { }
-    private void Update() { }
+    public void Initialize()
+    {
+        enabled = true;
+        MVGameControllerBase.SpawnRoleDataMediatorLocal.SpawnRoleMode.OnChange += OnChangeMode;
+    }
+
+    private void Update()
+    {
+        if (MVGameControllerBase.JoinState == MVJoinState.Playing)
+        {
+            timer += Time.deltaTime;
+        }
+    }
+
     private bool IsPromotionAvailable() { return default; }
     private bool IsAdWithoutPromotionAvailable() { return default; }
     private void OnChangeMode(SpawnRoleModeType type) { }
-    private void OnPromotionPopped() { }
+
+    private void OnPromotionPopped()
+    {
+        if (onPromotionWasPopped != null)
+        {
+            onPromotionWasPopped(arg0: true, withAd);
+        }
+    }
+
     public void ShowPromotionOrAd(UnityAction<bool, bool> onPop) { }
     private void ShowPromotion(bool withAd) { }
     private void ShowAdWithoutPromotion(bool withAd) { }

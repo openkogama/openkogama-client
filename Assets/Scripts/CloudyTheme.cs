@@ -5,17 +5,28 @@ public class CloudyTheme : CloudyThemeBase
 {
     [Header("Meta")]
     [SerializeField]
-    private string identifier;
+    private string identifier = "UID";
     [SerializeField]
-    private string displayName;
+    private string displayName = "No name";
     [SerializeField]
-    private string description;
+    private string description = "Description missing.";
 
-    public override string Identifier { get => default; }
-    public override string DisplayName { get => default; }
-    public override string Description { get => default; }
+    public override string Identifier => identifier;
+    public override string DisplayName => displayName;
+    public override string Description => description;
 
     public CloudyTheme() { }
 
-    private string Validate(string str) { return default; }
+    private string Validate(string str)
+    {
+        if (str.Length < "_(\"".Length || str.Substring(0, "_(\"".Length) != "_(\"")
+        {
+            str = "_(\"" + str;
+        }
+        if (str.Length < "\")".Length || str.Substring(str.Length - "\")".Length, "\")".Length) != "\")")
+        {
+            str += "\")";
+        }
+        return str;
+    }
 }

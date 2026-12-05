@@ -18,11 +18,66 @@ public class SkillSettingFloat : SkillSettingBase
 
     public SkillSettingFloat() { }
 
-    public override void Initialize(string skill, SpawnRolesSkillDataManager skillDataManager, int skillCost, int spawnRoleCost, GamePassTier spawnRoleTier, KogamaSettingValueWrapperBase skillSetting, UnityAction<KogamaSettingValueWrapperBase> removeSkillCallback, UnityAction<KogamaSettingValueWrapperBase> updateSkillCallback, UnityAction cantUpdateSkillCallback, UnityAction cantRemoveSkillCallback) { }
-    protected override void InitializeInfoButton(string skill, int skillCost, SpawnRolesSkillDataManager skillDataManager) { }
-    protected override void UpdateSkillData(object newValue) { }
-    private void UpdateTextInputFieldWithSliderValue() { }
-    private void UpdateSliderValueWithInputFieldText() { }
-    public void SliderValueChanged() { }
-    public void InputFieldChange() { }
+    public override void Initialize(string skill, SpawnRolesSkillDataManager skillDataManager, int skillCost, int spawnRoleCost, GamePassTier spawnRoleTier, KogamaSettingValueWrapperBase skillSetting, UnityAction<KogamaSettingValueWrapperBase> removeSkillCallback, UnityAction<KogamaSettingValueWrapperBase> updateSkillCallback, UnityAction cantUpdateSkillCallback, UnityAction cantRemoveSkillCallback)
+    {
+        skillPercentageSetting = (AttributeSettingFloat)skillSetting;
+        settingValue = skillPercentageSetting.NumericValue;
+        base.Initialize(skill, skillDataManager, skillCost, spawnRoleCost, spawnRoleTier, skillSetting, removeSkillCallback, updateSkillCallback, cantUpdateSkillCallback, cantRemoveSkillCallback);
+        slider.minValue = skillPercentageSetting.KogamaSettingNumeric.RangeValidator.min;
+        slider.maxValue = skillPercentageSetting.KogamaSettingNumeric.RangeValidator.max;
+        slider.value = settingValue;
+        UpdateTextInputFieldWithSliderValue();
+        isInitialized = true;
+    }
+
+    protected override void InitializeInfoButton(string skill, int skillCost, SpawnRolesSkillDataManager skillDataManager)
+    {
+        infoButton.Initialize(skill, settingValue, skillCost, skillDataManager);
+    }
+
+    protected override void UpdateSkillData(object newValue)
+    {
+        if (isInitialized)
+        {
+            base.UpdateSkillData(newValue);
+            float numericValue = skillPercentageSetting.NumericValue;
+            skillPercentageSetting.NumericValue = (float)newValue;
+            int attributeValue = ((IAttributeSetting)skillSetting).AttributeValue;
+            if (CanUpdateSkill(attributeValue))
+            {
+                updateSkillCallback(skillPercentageSetting);
+                UpdateSkillCost();
+                return;
+            }
+            skillPercentageSetting.NumericValue = numericValue;
+            slider.value = numericValue;
+            UpdateTextInputFieldWithSliderValue();
+            cantUpdateSkillCallback();
+        }
+    }
+
+    private void UpdateTextInputFieldWithSliderValue()
+    {
+        inputField.text = Mathf.FloorToInt(slider.value).ToString();
+    }
+
+    private void UpdateSliderValueWithInputFieldText()
+    {
+        float.TryParse(inputField.text, out var result);
+        slider.value = result;
+    }
+
+    public void SliderValueChanged()
+    {
+        slider.value = Mathf.Floor(slider.value);
+        UpdateTextInputFieldWithSliderValue();
+        UpdateSkillData(slider.value);
+    }
+
+    public void InputFieldChange()
+    {
+        UpdateSliderValueWithInputFieldText();
+        UpdateTextInputFieldWithSliderValue();
+        UpdateSkillData(slider.value);
+    }
 }

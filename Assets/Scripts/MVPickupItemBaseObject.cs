@@ -11,11 +11,16 @@ public class MVPickupItemBaseObject : ObjectPrefab
     private GreyOutObjectScript pickupItem;
     public GameObject useInteractionRotator;
 
-    public TriggerBoxEvents TriggerBoxEvents { get => default; }
-    public AudioSource AudioSource { get => default; }
-    public GreyOutObjectScript PickupItem { get => default; }
+    public TriggerBoxEvents TriggerBoxEvents => triggerBoxEvents;
+    public AudioSource AudioSource => audioSource;
+    public GreyOutObjectScript PickupItem => pickupItem;
 
     public MVPickupItemBaseObject() { }
 
-    protected override void OnValidate() { }
+    protected override void OnValidate()
+    {
+        pickupItem = GetComponent<GreyOutObjectScript>();
+        triggerBoxEvents = GetComponentInChildren<TriggerBoxEvents>();
+        audioSource = GetComponent<AudioSource>();
+    }
 }

@@ -8,5 +8,8 @@ public class ContinueButtonLockCursor : MonoBehaviour
 
     public ContinueButtonLockCursor() { }
 
-    public void Initialize(Action cursorLockCallback) { }
+    public void Initialize(Action cursorLockCallback)
+    {
+        button.OnClick = cursorLockCallback;
+    }
 }

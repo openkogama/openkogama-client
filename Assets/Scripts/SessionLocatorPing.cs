@@ -1,22 +1,84 @@
 using System;
+using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.Networking;
 
 public class SessionLocatorPing : IUpdatecontrollerSubscriberUpdate
 {
-    private WaitForTicksLocal waitForTicks;
-    private int pingIntervalInMilliSeconds;
+    private WaitForTicksLocal waitForTicks = new WaitForTicksLocal(0);
+    private int pingIntervalInMilliSeconds = 60000;
     private bool pingInFlight;
     private bool connectionLost;
 
-    public SessionLocatorPing() { }
+    public SessionLocatorPing()
+    {
+        UpdateController.AddUpdateObject(this, UpdatePriority.UPDATEBUCKET_STANDARD);
+    }
 
-    public void UpdateControllerUpdate() { }
-    public void BackgroundUpdate() { }
-    public void UpdateControllerFixedUpdate() { }
-    public static void LeaveSession() { }
-    private void InternalUpdate() { }
-    private void WWWCallBack(UnityWebRequest result) { }
-    private void OnPingError(UnityWebRequest result) { }
+    public void UpdateControllerUpdate()
+    {
+        InternalUpdate();
+        if (connectionLost)
+        {
+            CloseApplication();
+        }
+    }
+
+    public void BackgroundUpdate()
+    {
+        InternalUpdate();
+    }
+
+    public void UpdateControllerFixedUpdate()
+    {
+    }
+
+    public static void LeaveSession()
+    {
+        AsyncWWWManager.WWWRequest(new GetRequest(MVGameControllerBase.GameSessionData.disconnectURL, null, WWWRequestPriority.ExecuteIgnoreAllConstraints));
+    }
+
+    private void InternalUpdate()
+    {
+        if (waitForTicks.TimeIsUp && !pingInFlight)
+        {
+            pingInFlight = true;
+            AsyncWWWManager.WWWRequest(new GetRequest(MVGameControllerBase.GameSessionData.pingURL, WWWCallBack, WWWRequestPriority.ExecuteIgnoreAllConstraints));
+        }
+    }
+
+    private void WWWCallBack(UnityWebRequest result)
+    {
+        if (string.IsNullOrEmpty(result.error))
+        {
+            waitForTicks = new WaitForTicksLocal(pingIntervalInMilliSeconds);
+            pingInFlight = false;
+        }
+        else
+        {
+            OnPingError(result);
+        }
+    }
+
+    private void OnPingError(UnityWebRequest result)
+    {
+        try
+        {
+            Debug.Log("Ping failed url: " + result.url);
+            Debug.Log("Response headers");
+            foreach (KeyValuePair<string, string> responseHeader in result.GetResponseHeaders())
+            {
+                Debug.LogFormat("{0} {1}", responseHeader.Key, responseHeader.Value);
+            }
+            Debug.LogError("Ping failed");
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError("Error in session locator error callback: " + ex.Message);
+        }
+        connectionLost = true;
+    }
+
     private void CloseApplication() { }
 }

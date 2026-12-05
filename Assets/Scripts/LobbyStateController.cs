@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using Object = UnityEngine.Object;
 
 public class LobbyStateController : LobbyFlowMenu
 {
@@ -24,7 +25,7 @@ public class LobbyStateController : LobbyFlowMenu
     private EmbeddedPlayerConfig embeddedPlayerConfig;
     private GamePassesUI gamePassesUI;
 
-    protected override LobbyFlowMenuType MenuType { get => default; }
+    protected override LobbyFlowMenuType MenuType => LobbyFlowMenuType.LobbyState;
 
     public LobbyStateController() { }
 
@@ -32,8 +33,38 @@ public class LobbyStateController : LobbyFlowMenu
     private void InitializeLobbyMenuButtons(bool isTourist) { }
     private void InitializeGamePassesUI() { }
     private void InitializeGoldReward(bool isTourist) { }
-    public void SetShouldPopOnExit(bool shouldPop) { }
-    public void ShowBoostMenu() { }
-    public void CreateStartGoldRewardPopup() { }
-    private void OnEnable() { }
+
+    public void SetShouldPopOnExit(bool shouldPop)
+    {
+        lobbyStatePlayButton.ShouldPop = shouldPop;
+    }
+
+    public void ShowBoostMenu()
+    {
+        BoostMenuController boostMenu = Object.Instantiate(boosterMenu);
+        boostMenu.Initialize();
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Push(boostMenu.gameObject, UIPushOption.InvisibleBlocker, null, UIGroupFlags.InventoryUI);
+        });
+        playButton.CancelEnterPlay();
+    }
+
+    public void CreateStartGoldRewardPopup()
+    {
+        GameObject startGoldRewardPopup = Object.Instantiate(startGoldRewardPopupPrefab);
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Push(startGoldRewardPopup.gameObject, UIPushOption.InvisibleBlocker, null, UIGroupFlags.InventoryUI);
+        });
+    }
+
+    private void OnEnable()
+    {
+        if (gamePassesUI != null)
+        {
+            gamePassesUI.gameObject.SetActive(GamePassProgressionController.IsProgressionEnabled && GamePassesManager.GamePassesActive);
+        }
+        MVGameControllerBase.MainCameraManager.CamMaskMode = MaskMode.AvatarLobbyFocus;
+    }
 }

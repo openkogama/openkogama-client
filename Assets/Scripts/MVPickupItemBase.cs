@@ -15,36 +15,178 @@ public class MVPickupItemBase : MVLogicObject, IPickupStateHandler, IUpdatecontr
     protected int pickupVariantId;
     protected AvatarItemType pickupItemType;
     private readonly MVWorldObjectDocumentationType documentationType;
-    private bool canPickUp;
-    private readonly List<int> instigatorsInTrigger;
+    private bool canPickUp = true;
+    private List<int> instigatorsInTrigger = new List<int>();
     private static readonly Dictionary<AvatarItemType, MVWorldObjectDocumentationType> avatarItemToToinventoryItemDescrip;
 
-    protected override bool HasVisualsInPlaymode { get => default; }
-    public AvatarItemType Type { get => default; }
-    public int VariantID { get => default; }
-    public Dictionary<object, object> ItemData { get => default; }
+    protected override bool HasVisualsInPlaymode => true;
+    public AvatarItemType Type => pickupItemType;
+    public int VariantID => pickupVariantId;
+
+    public Dictionary<object, object> ItemData
+    {
+        get
+        {
+            if (Data.ContainsKey("itemData"))
+            {
+                return (Dictionary<object, object>)Data["itemData"];
+            }
+            return null;
+        }
+    }
+
     public MVPickupItemBaseObject BaseObject { get; protected set; }
-    public override MVWorldObjectDocumentationType DocumentationType { get => default; }
+    public override MVWorldObjectDocumentationType DocumentationType => documentationType;
 
     public MVPickupItemBase(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
     static MVPickupItemBase() { }
 
-    private static ObjectPrefab GetPickupPrefabName(Dictionary<object, object> data) { return default; }
+    private static ObjectPrefab GetPickupPrefabName(Dictionary<object, object> data)
+    {
+        Dictionary<object, object> dictionary = (Dictionary<object, object>)data[WorldObjectDataParameters.Data];
+        return PrefabPool.PickupPrefabLUT[(AvatarItemType)dictionary["itemType"]].prefabObject;
+    }
+
     private void SetupUseInteractor() { }
     protected virtual void AddExtraUseRequirements(GameObject root, UseInteractor ui) { }
     public override void Initialize() { }
     public override void Destroy() { }
-    public override Vector3 GetClosestGridPoint(float gridSize, Vector3 position) { return default; }
-    public override void InitializeInventory() { }
-    public override void OnDataUpdate() { }
-    private void triggerBoxEvents_TriggerEnter(object sender, TriggerEventArgs e) { }
-    private void triggerBoxEvents_TriggerExit(object sender, TriggerEventArgs e) { }
-    protected bool CheckCanUse(int woId, MVInteractableBase avatarInteractable) { return default; }
+
+    public override Vector3 GetClosestGridPoint(float gridSize, Vector3 position)
+    {
+        Vector3 one = Vector3.one;
+        one *= 2f;
+        return SharedCubeFunctions.GetClosestGridPoint(position, gameObject.transform.rotation, gridSize, one);
+    }
+
+    public override void InitializeInventory()
+    {
+        base.InitializeInventory();
+        gameObject.transform.Find("Cube").gameObject.SetActive(value: false);
+    }
+
+    public override void OnDataUpdate()
+    {
+        if (Data.ContainsKey("variantId"))
+        {
+            pickupVariantId = (int)Data["variantId"];
+            Debug.Log("*** Update variant id " + pickupVariantId);
+        }
+        if (Data.ContainsKey("itemType"))
+        {
+            pickupItemType = (AvatarItemType)Data["itemType"];
+        }
+        useInteractor.UpdateData(Data);
+    }
+
+    private void triggerBoxEvents_TriggerEnter(object sender, TriggerEventArgs e)
+    {
+        if (e.instigatorWOID != -1)
+        {
+            instigatorsInTrigger.Add(e.instigatorWOID);
+        }
+    }
+
+    private void triggerBoxEvents_TriggerExit(object sender, TriggerEventArgs e)
+    {
+        MVGameControllerBase.OperationRequests.TriggerBoxExit(Id, e.instigatorWOID);
+        instigatorsInTrigger.Remove(e.instigatorWOID);
+    }
+
+    private bool CheckCanUse(int woId, MVInteractableBase avatarInteractable)
+    {
+        if (avatarInteractable.HasModifierEffect(AvatarModifierEffect.DisablePickups) || avatarInteractable.HasModifierEffect(AvatarModifierEffect.DisableWeapons))
+        {
+            return false;
+        }
+        if (!canPickUp)
+        {
+            return false;
+        }
+        woId = MVGameControllerBase.WOCM.GetWoIDWithLocalOwnerHighestInHierarchy(woId);
+        if (ShouldDoAutoPickup(woId))
+        {
+            return false;
+        }
+        return true;
+    }
+
     protected virtual bool CheckCanUse() { return default; }
-    protected bool DoPickup(int instigatorWOID) { return default; }
+
+    private bool DoPickup(int instigatorWOID)
+    {
+        if (MVGameControllerBase.Game.PlayerController.IsEnteringVehicle)
+        {
+            return false;
+        }
+        MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(instigatorWOID);
+        if (worldObjectClient.GameObject.GetComponent<MVInteractableBase>().HasModifierEffect(AvatarModifierEffect.DisablePickups))
+        {
+            return false;
+        }
+        MVEquipable mVEquipable = worldObjectClient.GameObject.GetComponent<MVEquipable>();
+        if (mVEquipable != null && mVEquipable.Equip(Type, PrefabPool.PickupPrefabLUT[Type].equipableType, ItemData, VariantID))
+        {
+            MVGameControllerBase.OperationRequests.TriggerBoxEnter(Id, instigatorWOID);
+            canPickUp = false;
+            return true;
+        }
+        return false;
+    }
+
     public void HandleStateChange(PickupItemState state) { }
-    private bool ShouldDoAutoPickup(int instigator) { return default; }
+
+    private bool ShouldDoAutoPickup(int instigator)
+    {
+        bool flag = true;
+        bool flag2 = false;
+        if (PrefabPool.PickupPrefabLUT[Type].equipableType == AvatarEquipableType.Weapon)
+        {
+            int woIDWithLocalOwnerHighestInHierarchy = MVGameControllerBase.WOCM.GetWoIDWithLocalOwnerHighestInHierarchy(instigator);
+            MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(woIDWithLocalOwnerHighestInHierarchy);
+            if (worldObjectClient != null)
+            {
+                MVPickupOwner mVPickupOwner = worldObjectClient.GameObject.GetComponent<MVPickupOwner>();
+                if (mVPickupOwner != null && !(mVPickupOwner is VehiclePickupOwner) && mVPickupOwner.CurrentItem != null)
+                {
+                    flag2 = mVPickupOwner.CurrentItem.Type == Type;
+                    if (!flag2)
+                    {
+                        flag = mVPickupOwner.CurrentItem.Type == AvatarItemType.Hand;
+                    }
+                }
+            }
+        }
+        if ((useInteractor.EvaluateRequirementsUsability() & (UseGUIResult.CanAfford | UseGUIResult.CannotAfford)) == 0 && flag)
+        {
+            return true;
+        }
+        if ((useInteractor.GetGUIShowOptions() & ShowUseOption.UsingGameCoins) == 0 && (useInteractor.EvaluateRequirementsUsability() & UseGUIResult.CannotAfford) == 0 && flag2 && flag)
+        {
+            return true;
+        }
+        return false;
+    }
+
     private bool TryGetPickupOwner(int instigator, out MVPickupOwner pickupOwner) { pickupOwner = default; return default; }
     protected virtual bool IsSameWeapon(PickupItem pickupItem) { return default; }
-    void IUpdatecontrollerSubscriberUpdate.UpdateControllerUpdate() { }
+
+    void IUpdatecontrollerSubscriberUpdate.UpdateControllerUpdate()
+    {
+        if (!canPickUp)
+        {
+            return;
+        }
+        for (int num = instigatorsInTrigger.Count - 1; num >= 0; num--)
+        {
+            if (MVGameControllerBase.WOCM.GetWorldObjectClient(instigatorsInTrigger[num]) == null)
+            {
+                instigatorsInTrigger.RemoveAt(num);
+            }
+            else if (ShouldDoAutoPickup(instigatorsInTrigger[num]))
+            {
+                DoPickup(instigatorsInTrigger[num]);
+            }
+        }
+    }
 }

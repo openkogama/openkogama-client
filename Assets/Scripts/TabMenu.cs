@@ -2,10 +2,11 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using Object = UnityEngine.Object;
 
 public class TabMenu : TabMenuBase
 {
-    private readonly Dictionary<int, TabMenuButtonBase> buttons;
+    private Dictionary<int, TabMenuButtonBase> buttons = new Dictionary<int, TabMenuButtonBase>();
     [SerializeField]
     private UnityEngine.UI.Text pages;
     [SerializeField]
@@ -13,6 +14,25 @@ public class TabMenu : TabMenuBase
 
     public TabMenu() { }
 
-    public override void AddTabMenuButton(int categoryIndex, string categoryName) { }
-    public override void SelectTab(int tab, int currentPage, int maxPages) { }
+    public override void AddTabMenuButton(int categoryIndex, string categoryName)
+    {
+        TabMenuButtonBase tabMenuButtonBase = Object.Instantiate(tabMenuButtonPrefab);
+        tabMenuButtonBase.Initialize(categoryIndex, categoryName);
+        tabMenuButtonBase.transform.SetParent(transform, worldPositionStays: false);
+        buttons.Add(categoryIndex, tabMenuButtonBase);
+    }
+
+    public override void SelectTab(int tab, int currentPage, int maxPages)
+    {
+        pages.text = string.Empty;
+        if (maxPages > 1)
+        {
+            pages.text = $"{currentPage}/{maxPages}";
+        }
+        foreach (KeyValuePair<int, TabMenuButtonBase> button in buttons)
+        {
+            button.Value.SetAsDeselected();
+        }
+        buttons[tab].SetAsSelected();
+    }
 }

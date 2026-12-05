@@ -14,8 +14,18 @@ public class AvatarBlobShadowController : MonoBehaviour
 
     private void Start() { }
     private void OnEnable() { }
-    private void OnDisable() { }
+
+    private void OnDisable()
+    {
+        blobProjector.enabled = false;
+    }
+
     private void OnDestroy() { }
-    public void ScaleShadow(float scale) { }
+
+    public void ScaleShadow(float scale)
+    {
+        blobProjector.orthographicSize = baseScale * scale;
+    }
+
     private void OnQualityLevelChanged(object value) { }
 }

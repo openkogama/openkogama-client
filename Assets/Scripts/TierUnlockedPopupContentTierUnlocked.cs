@@ -11,5 +11,11 @@ public class TierUnlockedPopupContentTierUnlocked : TierUnlockedPopupContentBase
 
     public TierUnlockedPopupContentTierUnlocked() { }
 
-    public override void Initialize(GamePassTier unlockedGamePassTier, UnityAction onDisplayDoneCallback) { }
+    public override void Initialize(GamePassTier unlockedGamePassTier, UnityAction onDisplayDoneCallback)
+    {
+        base.Initialize(unlockedGamePassTier, onDisplayDoneCallback);
+        int num = (int)unlockedGamePassTier;
+        tierRankText.text = num.ToString();
+        titleText.text = "TIER " + num + " UNLOCKED!";
+    }
 }

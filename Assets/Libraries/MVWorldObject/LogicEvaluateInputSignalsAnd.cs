@@ -5,10 +5,19 @@ using System.Runtime.Versioning;
 
 public class LogicEvaluateInputSignalsAnd : LogicEvaluateSignalComponentBase
 {
-    private bool andIsTrue;
+    private bool andIsTrue = true;
 
     public LogicEvaluateInputSignalsAnd() { }
 
-    public override void UpdateSignal(bool isHot) { }
-    public override bool GetResult() { return default; }
+    public override void UpdateSignal(bool isHot)
+    {
+        andIsTrue = andIsTrue && isHot;
+    }
+
+    public override bool GetResult()
+    {
+        bool result = andIsTrue;
+        andIsTrue = true;
+        return result;
+    }
 }

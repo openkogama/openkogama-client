@@ -8,14 +8,52 @@ namespace MV.WorldObject
 {
     public class MvAvatarMetaDataWoMap
     {
-        private Dictionary<int, MvAvatarMetaData> avatarWOIDAvatarMetaData;
+        private Dictionary<int, MvAvatarMetaData> avatarWOIDAvatarMetaData = new Dictionary<int, MvAvatarMetaData>();
 
-        public MvAvatarMetaDataWoMap() { }
-        public MvAvatarMetaDataWoMap(BytePacker bp) { }
+        public MvAvatarMetaDataWoMap()
+    {
+    }
 
-        public bool TryGetValue(int woID, out MvAvatarMetaData avatarMetaData) { avatarMetaData = default; return default; }
-        public void Add(int woID, MvAvatarMetaData avatarMetaData) { }
-        public void ResetAvatar(int prevAvatarWoID, int newAvatarWoID) { }
-        public override string ToString() { return default; }
+        public MvAvatarMetaDataWoMap(BytePacker bp)
+    {
+        int num = bp.ReadInt32();
+        for (int i = 0; i < num; i++)
+        {
+            int key = bp.ReadInt32();
+            MvAvatarMetaData value = new MvAvatarMetaData(bp);
+            avatarWOIDAvatarMetaData.Add(key, value);
+        }
+    }
+
+        public bool TryGetValue(int woID, out MvAvatarMetaData avatarMetaData)
+    {
+        return avatarWOIDAvatarMetaData.TryGetValue(woID, out avatarMetaData);
+    }
+
+        public void Add(int woID, MvAvatarMetaData avatarMetaData)
+    {
+        avatarWOIDAvatarMetaData[woID] = avatarMetaData;
+    }
+
+        public void ResetAvatar(int prevAvatarWoID, int newAvatarWoID)
+    {
+        if (avatarWOIDAvatarMetaData.TryGetValue(prevAvatarWoID, out var value))
+        {
+            avatarWOIDAvatarMetaData.Remove(prevAvatarWoID);
+            avatarWOIDAvatarMetaData.Add(newAvatarWoID, value);
+            return;
+        }
+        throw new ArgumentException("AvatarWo not present in avatarWOIDAvatarMetaData");
+    }
+
+        public override string ToString()
+    {
+        string text = $"Count: {avatarWOIDAvatarMetaData.Count}.\n";
+        foreach (KeyValuePair<int, MvAvatarMetaData> avatarWOIDAvatarMetaDatum in avatarWOIDAvatarMetaData)
+        {
+            text += $"WoID {avatarWOIDAvatarMetaDatum.Key}. MetaData {avatarWOIDAvatarMetaDatum.Value}.\n";
+        }
+        return text;
+    }
     }
 }

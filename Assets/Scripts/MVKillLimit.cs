@@ -5,15 +5,53 @@ public class MVKillLimit : MVGamePointRewardLogicObject
 {
     private bool initializedInWorld;
 
-    public override MVWorldObjectDocumentationType DocumentationType { get => default; }
-    protected override bool HasVisualsInPlaymode { get => default; }
-    private int KillLimit { get => default; }
-    protected override int GamePointRewardAmount { get => default; }
+    public override MVWorldObjectDocumentationType DocumentationType => MVWorldObjectDocumentationType.PlayerKillWinCondition;
+    protected override bool HasVisualsInPlaymode => false;
+    private int KillLimit => (int)Data["killLimit"];
+    protected override int GamePointRewardAmount => GetGamePointsRewardAmount(Data) * KillLimit;
 
-    public MVKillLimit(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
+    public MVKillLimit(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects)
+        : base(data, PrefabPool.Instance.MVKillLimitPrefab, worldObjects)
+    {
+        interactionFlags |= InteractionFlags.HasSettings;
+        interactionFlags |= InteractionFlags.CanEarnGamePointsMinor;
+        interactionFlags &= ~InteractionFlags.CanClone;
+    }
 
-    public override void Initialize() { }
-    public override void OnDataUpdate() { }
-    public override bool IsSingletonObject() { return default; }
-    public override void Destroy() { }
+    public override void Initialize()
+    {
+        base.Initialize();
+        MVGameControllerBase.Game.WinningConditionManager.CreateWinnerCondition<KillLimitClient>(new object[1] { KillLimit });
+        initializedInWorld = true;
+    }
+
+    public override void OnDataUpdate()
+    {
+        base.OnDataUpdate();
+        KillLimitClient singletonWinnerConditionByType = MVGameControllerBase.Game.WinningConditionManager.GetSingletonWinnerConditionByType<KillLimitClient>();
+        if (singletonWinnerConditionByType == null)
+        {
+            throw new Exception("Couldn't find killLimitClient winning condition.");
+        }
+        singletonWinnerConditionByType.SetLimit(KillLimit);
+    }
+
+    public override bool IsSingletonObject()
+    {
+        return true;
+    }
+
+    public override void Destroy()
+    {
+        base.Destroy();
+        if (initializedInWorld)
+        {
+            KillLimitClient singletonWinnerConditionByType = MVGameControllerBase.Game.WinningConditionManager.GetSingletonWinnerConditionByType<KillLimitClient>();
+            if (singletonWinnerConditionByType == null)
+            {
+                throw new Exception("Couldn't find killLimitClient winning condition.");
+            }
+            MVGameControllerBase.Game.WinningConditionManager.RemoveWinnerCondition(singletonWinnerConditionByType.ID);
+        }
+    }
 }

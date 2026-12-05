@@ -9,10 +9,33 @@ namespace Assets.Scripts.Network.Player.SpawnRoles.SpawnRoleData.SpawnRoleVariab
         private readonly SubscribableVariable<T> subscribableVariableExternal;
         protected readonly SubscribableVariable<T> subscribableVariable;
 
-        public T Value { get => default; set { } }
+        public T Value
+    {
+        get
+        {
+            return subscribableVariable.Value;
+        }
+        set
+        {
+            if (!spawnRoleDataReceiver.IsActive)
+            {
+                throw new Exception("SpawnRole receiver not active. Probably lingering callback.");
+            }
+            subscribableVariable.ValueSet = value;
+        }
+    }
 
-        public SpawnRoleReceiverVariable(SubscribableVariable<T> subscribableVariableExternal, SpawnRoleDataReceiver spawnRoleDataReceiver) { }
+        public SpawnRoleReceiverVariable(SubscribableVariable<T> subscribableVariableExternal, SpawnRoleDataReceiver spawnRoleDataReceiver)
+    {
+        this.subscribableVariableExternal = subscribableVariableExternal;
+        subscribableVariable = new SubscribableVariable<T>(subscribableVariableExternal.Value);
+        subscribableVariable.OnChange += OnChange;
+        this.spawnRoleDataReceiver = spawnRoleDataReceiver;
+    }
 
-        private void OnChange(T newValue) { }
+        private void OnChange(T newValue)
+    {
+        subscribableVariableExternal.ValueSet = newValue;
+    }
     }
 }

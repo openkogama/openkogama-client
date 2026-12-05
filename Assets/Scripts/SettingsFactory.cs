@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using MV.Common;
 using MV.WorldObject;
 using UGUI.Desktop.Scripts.EditMode.SettingsBoxes;
 using UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Camera;
@@ -9,6 +11,7 @@ using UGUI.Desktop.Scripts.EditMode.SettingsBoxes.MeleeWeapons;
 using UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Vehicles;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using Object = UnityEngine.Object;
 
 public class SettingsFactory : MonoBehaviour
 {
@@ -127,18 +130,312 @@ public class SettingsFactory : MonoBehaviour
 
     public SettingsFactory() { }
 
-    public void CreateSettingsDialog(int woID) { }
-    public void CreateSettingsDialog(int woID, UseRequirementType requirementType) { }
-    public void CreateSettingsDialog(int woID, WorldObjectType worldObjectType) { }
-    public void CreateSoundsInventory(int woID) { }
-    public void CreateGlobalSoundsInventory(int woID) { }
-    public void CreateGamePointsSettings(int woID) { }
-    public void CreateGamePointsMinorRewardSettings(int woID) { }
-    public void CreateRespawnSetting(int woID) { }
+    public void CreateSettingsDialog(int woID)
+    {
+        MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(woID);
+        CreateSettingsDialog(woID, worldObjectClient.WorldObjectType);
+    }
+
+    public void CreateSettingsDialog(int woID, UseRequirementType requirementType)
+    {
+        switch (requirementType)
+        {
+        case UseRequirementType.Level:
+        {
+            LevelRequirementSettings levelRequirementSettings = Object.Instantiate(levelRequirementSettingsPrefab);
+            levelRequirementSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case UseRequirementType.GameCoin:
+        {
+            GameCoinRequirementSettings gameCoinRequirementSettings = Object.Instantiate(gameCoinRequirementSettingsPrefab);
+            gameCoinRequirementSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case UseRequirementType.Star:
+        {
+            StarsRequirementSettings starsRequirementSettings = Object.Instantiate(starsRequirementSettingsPrefab);
+            starsRequirementSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case UseRequirementType.Team:
+        {
+            TeamRequirementSettings teamRequirementSettings = Object.Instantiate(teamRequirementSettingsPrefab);
+            teamRequirementSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case UseRequirementType.GameRank:
+        {
+            GameRankRequirementSettings gameRankRequirementSettings = Object.Instantiate(gameRankRequirementSettingsPrefab);
+            gameRankRequirementSettings.Initialize(woID, gameObject);
+            break;
+        }
+        }
+    }
+
+    public void CreateSettingsDialog(int woID, WorldObjectType worldObjectType)
+    {
+        switch (worldObjectType)
+        {
+        case WorldObjectType.PointLight:
+        {
+            PointLightSettings pointLightSettings = Object.Instantiate(pointLightSettingsPrefab);
+            pointLightSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case WorldObjectType.Smoke:
+        {
+            SmokeSettings smokeSettings = Object.Instantiate(smokeSettingsPrefab);
+            smokeSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case WorldObjectType.KillLimit:
+        {
+            KillLimitSettings killLimitSettings2 = Object.Instantiate(killLimitSettingsPrefab);
+            killLimitSettings2.Initialize(woID, gameObject, TM._("Kill Limit"));
+            break;
+        }
+        case WorldObjectType.OculusKillLimit:
+        {
+            KillLimitSettings killLimitSettings = Object.Instantiate(killLimitSettingsPrefab);
+            killLimitSettings.Initialize(woID, gameObject, TM._("Oculus Kill Limit"));
+            break;
+        }
+        case WorldObjectType.PickupCubeGun:
+        {
+            CubeGunSettings cubeGunSettings = Object.Instantiate(cubeGunSettingsPrefab);
+            cubeGunSettings.Initialize(woID, materialsController);
+            break;
+        }
+        case WorldObjectType.TextMsg:
+        {
+            MessageBoxSettings messageBoxSettings = Object.Instantiate(messageBoxSettingsPrefab);
+            messageBoxSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case WorldObjectType.Skybox:
+        {
+            SkyboxSettings skyboxSettings = Object.Instantiate(skyboxSettingsPrefab);
+            skyboxSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case WorldObjectType.RoundCube:
+        {
+            RoundCubeSettings roundCubeSettings = Object.Instantiate(roundCubeSettingsPrefab);
+            roundCubeSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case WorldObjectType.TimeTrigger:
+        {
+            TimeTriggerSettings timeTriggerSettings = Object.Instantiate(timeTriggerSettingsPrefab);
+            timeTriggerSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case WorldObjectType.ToggleBox:
+        {
+            ToggleBoxSettings toggleBoxSettings = Object.Instantiate(toggleBoxSettingsPrefab);
+            toggleBoxSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case WorldObjectType.ModelToggle:
+        {
+            ObjectEnablerSettings objectEnablerSettings = Object.Instantiate(objectEnablerPrefab);
+            objectEnablerSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case WorldObjectType.PulseBox:
+        {
+            PulseBoxSettings pulseBoxSettings = Object.Instantiate(pulseBoxPrefab);
+            pulseBoxSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case WorldObjectType.CountingCube:
+        {
+            CountingCubeSettings countingCubeSettings = Object.Instantiate(countingCubeSettingsPrefab);
+            countingCubeSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case WorldObjectType.Blueprint:
+            CreateBlueprintSettings(woID);
+            break;
+        case WorldObjectType.WindTurbine:
+        {
+            WindTurbineSettings windTurbineSettings = Object.Instantiate(windTurbineSettingsPrefab);
+            windTurbineSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case WorldObjectType.AdvancedGhost:
+        {
+            OculusSettings oculusSettings = Object.Instantiate(oculusSettingsPrefab);
+            oculusSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case WorldObjectType.PressurePlate:
+        {
+            PressurePlateSettings pressurePlateSettings = Object.Instantiate(pressurePlateSettingsPrefab);
+            pressurePlateSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case WorldObjectType.GameCoinChest:
+        {
+            GameCoinChestSettings gameCoinChestSettings = Object.Instantiate(gameCoinChestSettingsPrefab);
+            gameCoinChestSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case WorldObjectType.WaterPlane:
+        {
+            WaterBoxSettings waterBoxSettings = Object.Instantiate(waterBoxSettingsPrefab);
+            waterBoxSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case WorldObjectType.CameraSettings:
+        {
+            CameraBoxSettings cameraBoxSettings = Object.Instantiate(cameraBoxSettingsPrefab);
+            cameraBoxSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case WorldObjectType.SoundEmitter:
+        {
+            SoundEmitterSettings soundEmitterSettings = Object.Instantiate(soundEmitterSettingsPrefab);
+            soundEmitterSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case WorldObjectType.GlobalSoundEmitter:
+        {
+            GlobalSoundEmitterSettings globalSoundEmitterSettings = Object.Instantiate(globalSoundEmitterSettingsPrefab);
+            globalSoundEmitterSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case WorldObjectType.UseLever:
+        {
+            LeverSettings leverSettings = Object.Instantiate(leverSettingsPrefab);
+            leverSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case WorldObjectType.ShootableButton:
+        {
+            ShootablePlateSettings shootablePlateSettings = Object.Instantiate(shootablePlateSettingsPrefab);
+            shootablePlateSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case WorldObjectType.CollectTheItemCollectable:
+        {
+            CollectTheItemSettings collectTheItemSettings = Object.Instantiate(collectTheItemSettingsPrefab);
+            collectTheItemSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case WorldObjectType.CollectTheItemDropOff:
+        {
+            CollectTheItemDropoffSettings collectTheItemDropoffSettings = Object.Instantiate(collectTheItemDropoffSettingsPrefab);
+            collectTheItemDropoffSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case WorldObjectType.Fire:
+        {
+            FireSettings fireSettings = Object.Instantiate(fireSettingsPrefab);
+            fireSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case WorldObjectType.TriggerCube:
+        {
+            TriggerCubeSettings triggerCubeSettings = Object.Instantiate(triggerCubeSettingsPrefab);
+            triggerCubeSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case WorldObjectType.GamePointChest:
+        {
+            GamePointChestSettings gamePointChestSettings = Object.Instantiate(gamePointChestSettingsPrefab);
+            gamePointChestSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case WorldObjectType.TeamEditor:
+        {
+            TeamEditorSettings teamEditorSettings = Object.Instantiate(teamEditorSettingsPrefab);
+            teamEditorSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case WorldObjectType.AvatarSpawnRoleCreator:
+        {
+            SpawnRoleEditorMenu spawnRoleEditor = Object.Instantiate(spawnRoleEditorPrefab);
+            spawnRoleEditor.Initialize(woID);
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+            {
+                x.Push(spawnRoleEditor.gameObject, UIPushOption.HideAll | UIPushOption.InvisibleBlocker, null, UIGroupFlags.InventoryUI);
+            });
+            break;
+        }
+        default:
+            Debug.LogError("WorldObjectType has no settings dialogue.");
+            break;
+        }
+    }
+
+    public void CreateSoundsInventory(int woID)
+    {
+        SoundInventoryController soundInventoryController = Object.Instantiate(soundInventoryControllerPrefab);
+        soundInventoryController.Initialize(woID, gameObject);
+    }
+
+    public void CreateGlobalSoundsInventory(int woID)
+    {
+        SoundInventoryController soundInventoryController = Object.Instantiate(globalSoundInventoryControllerPrefab);
+        soundInventoryController.Initialize(woID, gameObject);
+    }
+
+    public void CreateGamePointsSettings(int woID)
+    {
+        GamePointSettings gamePointSettings = Object.Instantiate(gamePointSettingsPrefab);
+        gamePointSettings.Initialize(woID, gameObject);
+    }
+
+    public void CreateGamePointsMinorRewardSettings(int woID)
+    {
+        GamePointMinorRewardSettings gamePointMinorRewardSettings = Object.Instantiate(gamePointMinorRewardSettingsPrefab);
+        gamePointMinorRewardSettings.Initialize(woID, gameObject);
+    }
+
+    public void CreateRespawnSetting(int woID)
+    {
+        RespawnSettings respawnSettings = Object.Instantiate(respawnSettingsPrefab);
+        respawnSettings.Initialize(woID, gameObject);
+    }
+
     public void CreateChangeScaleSettings(int woID) { }
-    private void CreateBlueprintSettings(int woID) { }
-    private void CreateRotatorSettings(int woID) { }
-    private void CreateMovablesSettings(int woID) { }
+
+    private void CreateBlueprintSettings(int woID)
+    {
+        MVWorldObject worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(woID);
+        Dictionary<object, object> dictionary = (Dictionary<object, object>)worldObjectClient.Data["BlueprintData"];
+        switch ((BlueprintType)dictionary[BlueprintData.ClientSideType.ToString()])
+        {
+        case BlueprintType.MovingPlatformGroup:
+            CreateMovablesSettings(woID);
+            break;
+        case BlueprintType.Rotator:
+            CreateRotatorSettings(woID);
+            break;
+        }
+    }
+
+    private void CreateRotatorSettings(int woID)
+    {
+        RotatorSettings rotatorSettings = Object.Instantiate(rotatorSettingsPrefab);
+        rotatorSettings.Initialize(woID, gameObject);
+    }
+
+    private void CreateMovablesSettings(int woID)
+    {
+        MovablesSettings movablesSettings = Object.Instantiate(movablesSettingsPrefab);
+        movablesSettings.Initialize(woID, gameObject);
+    }
+
     private void CreateEditablePickupItemsSettings(int woID) { }
-    private void OnValidate() { }
+
+    private void OnValidate()
+    {
+        if (!Application.isPlaying && previewSettingsPopup)
+        {
+            CreateSettingsDialog(-1, worldObjectType);
+        }
+    }
 }

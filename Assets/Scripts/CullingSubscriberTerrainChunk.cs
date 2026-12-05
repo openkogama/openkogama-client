@@ -10,10 +10,37 @@ public class CullingSubscriberTerrainChunk : ICullingSubscriber
 
     public int CullingIndex { get; set; }
 
-    public CullingSubscriberTerrainChunk(MVCubeModelBase cubeModelBase, IntVector chunkPosition, Bounds bounds) { }
+    public CullingSubscriberTerrainChunk(MVCubeModelBase cubeModelBase, IntVector chunkPosition, Bounds bounds)
+    {
+        this.chunkPosition = chunkPosition;
+        this.cubeModelBase = cubeModelBase;
+        CullingApiWrapper.Subscribe(this);
+        Setup(bounds);
+    }
 
-    public void Setup(Bounds bounds) { }
-    public void OnStateChanged(CullingGroupEvent cullingGroupEvent) { }
-    public void HandleChange() { }
-    public void Destroy() { }
+    public void Setup(Bounds bounds)
+    {
+        float magnitude = bounds.extents.magnitude;
+        CullingApiWrapper.spheres[CullingIndex].position = bounds.center;
+        CullingApiWrapper.spheres[CullingIndex].radius = magnitude;
+        distanceBand = CullingApiWrapper.GetDistanceBand(magnitude);
+    }
+
+    public void OnStateChanged(CullingGroupEvent cullingGroupEvent)
+    {
+        cubeModelBase.ChunkInstances.GetChunk(chunkPosition).renderer.enabled = CullingApiWrapper.Visible(cullingGroupEvent, distanceBand);
+    }
+
+    public void HandleChange()
+    {
+        if (CullingApiWrapper.IsVisible(CullingIndex) && CullingApiWrapper.GetDistance(CullingIndex) <= distanceBand)
+        {
+            cubeModelBase.ChunkInstances.GetChunk(chunkPosition).renderer.enabled = true;
+        }
+    }
+
+    public void Destroy()
+    {
+        CullingApiWrapper.UnSubscribe(this);
+    }
 }

@@ -22,7 +22,29 @@ public class MoveAnimationBase : MonoBehaviour
 
     public MoveAnimationBase() { }
 
-    public virtual void Play(float offsetTime = 0f) { }
-    protected void Test() { }
-    public void SetTarget(Transform target) { }
+    public virtual void Play(float offsetTime = 0f)
+    {
+    }
+
+    protected void Test()
+    {
+        if (testState == State.Playing)
+        {
+            Play();
+            testState = State.None;
+        }
+    }
+
+    public void SetTarget(Transform target)
+    {
+        if (this.target == null)
+        {
+            this.target = target;
+            originalLocalPos = target.localPosition;
+        }
+        else
+        {
+            Debug.LogError("Target already set");
+        }
+    }
 }

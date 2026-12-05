@@ -6,10 +6,10 @@ namespace Borodar.FarlandSkies.CloudyCrownPro.DotParams
     [Serializable]
     public class CelestialParam : DotParam
     {
-        public Color TintColor;
-        public Color LightColor;
+        public Color TintColor = Color.gray;
+        public Color LightColor = Color.gray;
         [Range(0f, 8f)]
-        public float LightIntencity;
+    public float LightIntencity = 1f;
 
         public CelestialParam() { }
     }

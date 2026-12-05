@@ -10,5 +10,8 @@ public class ActorGoldRewardClient : IActorRewardClient
 
     public ActorGoldRewardClient() { }
 
-    public override string ToString() { return default; }
+    public override string ToString()
+    {
+        return $"RewardType {RewardType}. RewardRarity {RewardRarity}. goldAmount {goldAmount}.";
+    }
 }

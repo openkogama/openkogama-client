@@ -13,12 +13,14 @@ public class MVPressurePlateObject : ObjectPrefab
     private GameObject plateLogicModel;
     public GameObject useInteractionRotator;
 
-    public TriggerBoxEvents TriggerBoxEvents { get => default; }
-    public GameObject TriggerBoxLogic { get => default; }
-    public Transform PlateModelTranform { get => default; }
-    public PressurePlateTintObject TintObject { get => default; }
+    public TriggerBoxEvents TriggerBoxEvents => triggerBoxEvents;
+    public GameObject TriggerBoxLogic => plateLogicModel;
+    public Transform PlateModelTranform => plateModelTransform;
+    public PressurePlateTintObject TintObject => tintObject;
 
     public MVPressurePlateObject() { }
 
-    protected override void OnValidate() { }
+    protected override void OnValidate()
+    {
+    }
 }

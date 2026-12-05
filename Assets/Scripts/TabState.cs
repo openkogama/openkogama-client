@@ -1,19 +1,54 @@
 using System;
+using UnityEngine;
 
 public class TabState
 {
     private readonly int slotsPrPage;
     public readonly string name;
     public int highestSlotIndex;
-    public int currentPage;
+    public int currentPage = 1;
 
-    public int MaxPages { get => default; }
-    public int[] SlotRange { get => default; }
+    public int MaxPages => Mathf.Max(Mathf.CeilToInt((float)highestSlotIndex / (float)slotsPrPage), 1);
+
+    public int[] SlotRange => new int[2]
+    {
+        (currentPage - 1) * slotsPrPage,
+        currentPage * slotsPrPage
+    };
+
     public int TabID { get; private set; }
 
     public TabState(int tabId, string name, int slotsPrPage) { }
 
-    public bool UpdatePage(int pageDir) { return default; }
-    public bool SetPage(int page) { return default; }
-    public bool SlotIndexIsInRange(int slotIndex) { return default; }
+    public bool UpdatePage(int pageDir)
+    {
+        if (pageDir == -1 && currentPage == 1)
+        {
+            currentPage = MaxPages;
+            return true;
+        }
+        if (pageDir == 1 && currentPage == MaxPages)
+        {
+            currentPage = 1;
+            return true;
+        }
+        currentPage += pageDir;
+        return true;
+    }
+
+    public bool SetPage(int page)
+    {
+        currentPage = Mathf.Clamp(page, 1, MaxPages);
+        return true;
+    }
+
+    public bool SlotIndexIsInRange(int slotIndex)
+    {
+        int[] slotRange = SlotRange;
+        if (slotIndex >= slotRange[0] && slotIndex < slotRange[1])
+        {
+            return true;
+        }
+        return false;
+    }
 }

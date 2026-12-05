@@ -13,5 +13,9 @@ public class NotificationPopup : MonoBehaviour
 
     public NotificationPopup() { }
 
-    public void Initialize(string text, string header) { }
+    public void Initialize(string text, string header)
+    {
+        this.text.text = text;
+        this.header.text = header;
+    }
 }

@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 public class StarDisplayObject : MonoBehaviour
 {
@@ -12,8 +13,25 @@ public class StarDisplayObject : MonoBehaviour
 
     public StarDisplayObject() { }
 
-    private void Start() { }
-    public void Destroy() { }
-    public void SetAmount(int starAmount) { }
-    public void SetScale(Vector3 size) { }
+    private void Start()
+    {
+        handler.StartTextureStreaming();
+    }
+
+    public void Destroy()
+    {
+        Object.Destroy(frontText);
+        Object.Destroy(backText);
+    }
+
+    public void SetAmount(int starAmount)
+    {
+        frontText.text = starAmount.ToString();
+        backText.text = starAmount.ToString();
+    }
+
+    public void SetScale(Vector3 size)
+    {
+        transform.localScale = size;
+    }
 }

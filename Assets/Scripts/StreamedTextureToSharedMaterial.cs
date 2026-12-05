@@ -6,13 +6,23 @@ public class StreamedTextureToSharedMaterial : StreamingAsset<Texture2D, Texture
     [Header("Configuration")]
     [SerializeField]
     [Tooltip("For standard unity shaders \"_MainTex\" is the main textures name.")]
-    protected string shaderTextureVariableName;
+    protected string shaderTextureVariableName = "_MainTex";
     [Header("Dependencies")]
     [SerializeField]
     protected Material material;
 
     public StreamedTextureToSharedMaterial() { }
 
-    public void Reset() { }
-    protected override void OnAssetSet() { }
+    public void Reset()
+    {
+        if (material == null && GetComponent<Renderer>() != null)
+        {
+            material = GetComponent<Renderer>().sharedMaterial;
+        }
+    }
+
+    protected override void OnAssetSet()
+    {
+        material.SetTexture(shaderTextureVariableName, Asset);
+    }
 }

@@ -9,5 +9,11 @@ public class RespawnUIPlayButton : MonoBehaviour, IPointerDownHandler
 
     public RespawnUIPlayButton() { }
 
-    public void OnPointerDown(PointerEventData eventData) { }
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        if (eventData.button == PointerEventData.InputButton.Left)
+        {
+            respawnUIController.OnPressPlay();
+        }
+    }
 }

@@ -23,10 +23,48 @@ public class SpawnRoleTeamEditor : MonoBehaviour
 
     public SpawnRoleTeamEditor() { }
 
-    public void Initialize(MVTeam spawnRolesTeam, UnityAction<MVTeam> onTeamChangeCallback) { }
-    public void SelectRedTeam() { }
-    public void SelectBlueTeam() { }
-    public void SelectYellowTeam() { }
-    public void SelectGreenTeam() { }
-    private void SelectTeam(MVTeam teamSelected) { }
+    public void Initialize(MVTeam spawnRolesTeam, UnityAction<MVTeam> onTeamChangeCallback)
+    {
+        this.onTeamChangeCallback = onTeamChangeCallback;
+        for (int i = 0; i < teamButtons.Count; i++)
+        {
+            string text = MVGameControllerBase.Game.TeamManager.GetTeamNames()[teamButtons[i].team];
+            teamButtons[i].buttonSelectedText.text = text;
+            teamButtons[i].buttonNotSelectedText.text = text;
+            bool flag = spawnRolesTeam == teamButtons[i].team;
+            teamButtons[i].buttonSelected.SetActive(flag);
+            teamButtons[i].buttonNotSelected.SetActive(!flag);
+        }
+    }
+
+    public void SelectRedTeam()
+    {
+        SelectTeam(MVTeam.Red);
+    }
+
+    public void SelectBlueTeam()
+    {
+        SelectTeam(MVTeam.Blue);
+    }
+
+    public void SelectYellowTeam()
+    {
+        SelectTeam(MVTeam.Yellow);
+    }
+
+    public void SelectGreenTeam()
+    {
+        SelectTeam(MVTeam.Green);
+    }
+
+    private void SelectTeam(MVTeam teamSelected)
+    {
+        onTeamChangeCallback(teamSelected);
+        for (int i = 0; i < teamButtons.Count; i++)
+        {
+            bool flag = teamSelected == teamButtons[i].team;
+            teamButtons[i].buttonSelected.SetActive(flag);
+            teamButtons[i].buttonNotSelected.SetActive(!flag);
+        }
+    }
 }

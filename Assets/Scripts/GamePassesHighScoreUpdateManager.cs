@@ -5,5 +5,11 @@ public static class GamePassesHighScoreUpdateManager
 {
     public static Action<HighScoreDatas> OnHighScoreUpdate;
 
-    public static void UpdateHigscore(HighScoreDatas newHighScore) { }
+    public static void UpdateHigscore(HighScoreDatas newHighScore)
+    {
+        if (OnHighScoreUpdate != null)
+        {
+            OnHighScoreUpdate(newHighScore);
+        }
+    }
 }

@@ -13,6 +13,19 @@ public class CubePickingInfo
     public Vector3 point;
     public IntVector iLocalPos;
 
-    public CubePickingInfo() { }
-    public CubePickingInfo(CubePickingInfo cubePickingInfo) { }
+    public CubePickingInfo()
+    {
+    }
+
+    public CubePickingInfo(CubePickingInfo cubePickingInfo)
+    {
+        cube = cubePickingInfo.cube;
+        pickedFace = cubePickingInfo.pickedFace;
+        pickedEdge = cubePickingInfo.pickedEdge;
+        normal = cubePickingInfo.normal;
+        point = cubePickingInfo.point;
+        iLocalPos = cubePickingInfo.iLocalPos;
+        pickedEdgeIndex0 = cubePickingInfo.pickedEdgeIndex0;
+        pickedEdgeIndex1 = cubePickingInfo.pickedEdgeIndex1;
+    }
 }

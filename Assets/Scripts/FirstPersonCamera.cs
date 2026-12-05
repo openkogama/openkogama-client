@@ -1,23 +1,25 @@
 using System;
 using System.Collections.Generic;
+using MV.Common;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 public abstract class FirstPersonCamera : MVCameraBase
 {
     [Header("Configuration")]
     [SerializeField]
-    private float cameraHeight;
+    private float cameraHeight = 2f;
     [SerializeField]
-    protected float maxLookAngleDownward;
+    protected float maxLookAngleDownward = 60f;
     [SerializeField]
-    protected float maxLookAngleUpward;
+    protected float maxLookAngleUpward = 60f;
+    [SerializeField]
     [HideInInspector]
+    private Vector3 cameraOffset = new Vector3(0f, 2f, 0f);
     [SerializeField]
-    private Vector3 cameraOffset;
+    protected float pitchSensitivity = 0.5f;
     [SerializeField]
-    protected float pitchSensitivity;
-    [SerializeField]
-    protected float yawSensitivity;
+    protected float yawSensitivity = 0.5f;
     [SerializeField]
     private FirstPersonWeaponBob weaponBob;
     [Header("Dependencies")]
@@ -31,31 +33,161 @@ public abstract class FirstPersonCamera : MVCameraBase
     protected TargetRotation smoothRotation;
     protected Vector2 targetRotation;
     private MVAvatarLocal localAvatar;
-    private List<MeshRenderer> vehiclesHiddenMeshRenderers;
+    private List<MeshRenderer> vehiclesHiddenMeshRenderers = new List<MeshRenderer>(32);
     private bool haveHiddenVehicle;
 
-    public override CameraType CameraType { get => default; }
-    public override float FieldOfView { get => default; }
+    public override CameraType CameraType => CameraType.FirstPersonCamera;
+    public override float FieldOfView => 70f;
 
     protected FirstPersonCamera() { }
 
     protected abstract void UpdateCameraRotation();
-    public override void Reset() { }
-    public void Initialize(MVAvatarLocal avatarLocal) { }
-    private void Initialize() { }
-    public override void Enter(MVCameraController cameraController) { }
+
+    public override void Reset()
+    {
+        cameraOffset.y = cameraHeight;
+        maxLookAngleDownward = Mathf.Clamp(maxLookAngleDownward, 0.1f, 89f);
+        maxLookAngleUpward = Mathf.Clamp(maxLookAngleUpward, 0.1f, 89f);
+    }
+
+    public void Initialize(MVAvatarLocal avatarLocal)
+    {
+        localAvatar = avatarLocal;
+    }
+
+    private void Initialize()
+    {
+        targetRotation.x = MVGameControllerBase.MainCameraManager.transform.rotation.eulerAngles.x;
+        targetRotation.y = MVGameControllerBase.MainCameraManager.transform.rotation.eulerAngles.y;
+        transform.localRotation = MVGameControllerBase.MainCameraManager.transform.localRotation;
+        modifierIndicator.Initialize(localAvatar);
+        localAvatar.SetTransparency = 1f;
+        haveHiddenVehicle = false;
+    }
+
+    public override void Enter(MVCameraController cameraController)
+    {
+        base.Enter(cameraController);
+        Initialize();
+        ActivateFirstPerson();
+        UpdateCamera(cameraController, MVGameControllerBase.MainCameraManager.ProtectedTransform);
+    }
+
     public override void Resume(MVCameraController cameraController) { }
-    public override void Exit(MVCameraController camController) { }
-    public override void Suspend(MVCameraController camController) { }
+
+    public override void Exit(MVCameraController camController)
+    {
+        base.Exit(camController);
+        DeactivateFirstPerson();
+    }
+
+    public override void Suspend(MVCameraController camController)
+    {
+        base.Suspend(camController);
+        DeactivateFirstPerson();
+    }
+
     private void ActivateFirstPerson() { }
-    private void OnDestroy() { }
+
+    private void OnDestroy()
+    {
+        if (damageIndicator != null)
+        {
+            UnityEngine.Object.Destroy(damageIndicator.gameObject);
+        }
+        if (healingIndicator != null)
+        {
+            UnityEngine.Object.Destroy(healingIndicator.gameObject);
+        }
+        if (modifierIndicator != null)
+        {
+            UnityEngine.Object.Destroy(modifierIndicator.gameObject);
+        }
+    }
+
     private void DeactivateFirstPerson() { }
     private void MoveItemToFirstpersonView(PickupItem item) { }
-    private void HideBody(bool shouldHideBody) { }
-    private void HideBlinking(bool shouldHideBlinking) { }
-    private void HideVehicle() { }
-    private void ShowVehicle() { }
-    public override void UpdateCamera(MVCameraController camController, ProtectedTransform targetTransform) { }
-    private void UpdateCameraPosition() { }
-    private void UpdateAvatar() { }
+
+    private void HideBody(bool shouldHideBody)
+    {
+        Component[] componentsInChildren = localAvatar.Body.BodyData.GetPartBone(BodyData.PartIndex.Torso).GetComponentsInChildren<Renderer>();
+        if (shouldHideBody)
+        {
+            for (short num = 0; num < componentsInChildren.Length; num++)
+            {
+                Renderer renderer = (Renderer)componentsInChildren[num];
+                renderer.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+            }
+        }
+        else
+        {
+            for (short num2 = 0; num2 < componentsInChildren.Length; num2++)
+            {
+                Renderer renderer2 = (Renderer)componentsInChildren[num2];
+                renderer2.shadowCastingMode = ShadowCastingMode.On;
+            }
+        }
+    }
+
+    private void HideBlinking(bool shouldHideBlinking)
+    {
+        localAvatar.Body.ToggleBlinking(!shouldHideBlinking);
+    }
+
+    private void HideVehicle()
+    {
+        vehiclesHiddenMeshRenderers.Clear();
+        int woIDWithLocalOwnerHighestInHierarchy = MVGameControllerBase.WOCM.GetWoIDWithLocalOwnerHighestInHierarchy(localAvatar.Id);
+        MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(woIDWithLocalOwnerHighestInHierarchy);
+        worldObjectClient.GameObject.GetComponentsInChildren(includeInactive: false, vehiclesHiddenMeshRenderers);
+        for (int i = 0; i < vehiclesHiddenMeshRenderers.Count; i++)
+        {
+            vehiclesHiddenMeshRenderers[i].shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+        }
+    }
+
+    private void ShowVehicle()
+    {
+        vehiclesHiddenMeshRenderers.Clear();
+        int woIDWithLocalOwnerHighestInHierarchy = MVGameControllerBase.WOCM.GetWoIDWithLocalOwnerHighestInHierarchy(localAvatar.Id);
+        MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(woIDWithLocalOwnerHighestInHierarchy);
+        worldObjectClient.GameObject.GetComponentsInChildren(includeInactive: false, vehiclesHiddenMeshRenderers);
+        for (int i = 0; i < vehiclesHiddenMeshRenderers.Count; i++)
+        {
+            vehiclesHiddenMeshRenderers[i].shadowCastingMode = ShadowCastingMode.On;
+        }
+    }
+
+    public override void UpdateCamera(MVCameraController camController, ProtectedTransform targetTransform)
+    {
+        if (localAvatar.CurrentPickup.IsInFirstPersonMode)
+        {
+            UpdateAvatar();
+            UpdateCameraPosition();
+            UpdateCameraRotation();
+            weaponBob.Update();
+            UpdateImpactSimulation(targetTransform);
+            base.UpdateCamera(camController, targetTransform);
+        }
+    }
+
+    private void UpdateCameraPosition()
+    {
+        transform.position = localAvatar.Body.Transform.position + cameraOffset;
+    }
+
+    private void UpdateAvatar()
+    {
+        if (!localAvatar.IsInVehicle)
+        {
+            haveHiddenVehicle = false;
+            Transform transform = localAvatar.Transform;
+            transform.localRotation = Quaternion.Euler(0f, base.transform.localRotation.eulerAngles.y, 0f);
+        }
+        else if (!haveHiddenVehicle)
+        {
+            HideVehicle();
+            haveHiddenVehicle = true;
+        }
+    }
 }

@@ -1,4 +1,5 @@
 using System;
+using MV.Common;
 using UnityEngine;
 
 public class InGameButtons : MonoBehaviour
@@ -21,8 +22,64 @@ public class InGameButtons : MonoBehaviour
 
     public InGameButtons() { }
 
-    private void Update() { }
-    private void HandleFireVisibility() { }
-    private void HandleInPlayMode() { }
+    private void Update()
+    {
+        HandleFireVisibility();
+        if (PickupGUI.ShowEquipableUI != showingEquipableUI)
+        {
+            if (holsterButton != null)
+            {
+                holsterButton.gameObject.SetActive((PickupGUI.ShowEquipableUI & PickupGUIFlags.CanHolster) != 0);
+            }
+            dropWeapon.gameObject.SetActive((PickupGUI.ShowEquipableUI & PickupGUIFlags.CanUnequip) != 0);
+            showingEquipableUI = PickupGUI.ShowEquipableUI;
+        }
+        if (MVGameControllerBase.SpawnRoleDataMediatorLocal.IsSeated != leaveVehicle.gameObject.activeInHierarchy)
+        {
+            leaveVehicle.gameObject.SetActive(MVGameControllerBase.SpawnRoleDataMediatorLocal.IsSeated);
+        }
+        if (MVGameControllerBase.SpawnRoleDataMediatorLocal.SpawnRoleModeTypeWrapper.IsInMode(SpawnRoleModeType.Playing))
+        {
+            HandleInPlayMode();
+        }
+        else if (!MVGameControllerBase.SpawnRoleDataMediatorLocal.SpawnRoleModeTypeWrapper.IsInMode(SpawnRoleModeType.Playing))
+        {
+            HandleNotInPlayMode();
+        }
+    }
+
+    private void HandleFireVisibility()
+    {
+        bool flag = (PickupGUI.ShowEquipableUI & PickupGUIFlags.CanFire) != 0;
+        bool flag2 = (PickupGUI.ShowEquipableUI & PickupGUIFlags.IsHolstered) != 0;
+        if (flag && !flag2)
+        {
+            fire.gameObject.SetActive(value: true);
+            point.gameObject.SetActive(value: false);
+        }
+        else if (!MVGameControllerBase.SpawnRoleDataMediatorLocal.PickupItemIsInHand)
+        {
+            fire.gameObject.SetActive(value: false);
+            point.gameObject.SetActive(value: true);
+        }
+        else
+        {
+            fire.gameObject.SetActive(value: false);
+            point.gameObject.SetActive(value: false);
+        }
+    }
+
+    private void HandleInPlayMode()
+    {
+        if (!respawnButton.gameObject.activeSelf)
+        {
+            respawnButton.gameObject.SetActive(value: true);
+        }
+        if (!jumpButton.gameObject.activeSelf)
+        {
+            jumpButton.gameObject.SetActive(value: true);
+        }
+    }
+
     private void HandleNotInPlayMode() { }
 }

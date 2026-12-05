@@ -2,12 +2,38 @@ using System;
 
 internal class ESWaitForSelected : ESStateBase
 {
-    private bool useESInsert;
+    private bool useESInsert = true;
     private bool isNewPrototype;
 
     public ESWaitForSelected() { }
 
-    public override void Enter(EditorStateMachine e) { }
-    public override void Execute(EditorStateMachine e) { }
-    public override void Exit(EditorStateMachine e) { }
+    public override void Enter(EditorStateMachine e)
+    {
+        e.DeSelectAll();
+        isNewPrototype = e.Data.ContainsKey("IsNewPrototype");
+    }
+
+    public override void Execute(EditorStateMachine e)
+    {
+        base.Execute(e);
+        if (e.SingleSelectedWO != null)
+        {
+            if (useESInsert)
+            {
+                e.PushState(EditorEvent.ESInsert, EditorEvent.ObjectSelected);
+            }
+            else
+            {
+                e.PushState(EditorEvent.ESTranslate, EditorEvent.ObjectSelected);
+            }
+        }
+    }
+
+    public override void Exit(EditorStateMachine e)
+    {
+        if (isNewPrototype)
+        {
+            e.Data["IsNewPrototype"] = true;
+        }
+    }
 }

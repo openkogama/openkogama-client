@@ -7,12 +7,44 @@ public class TimeLimit : WinningCondition
 {
     private GameStatCounterType counterType;
 
-    public GameStatCounterType CounterType { get => default; set { } }
-    public override HighScores HighScores { get => default; }
-    public override bool IsSingleton { get => default; }
+    public GameStatCounterType CounterType
+    {
+        get
+        {
+            return counterType;
+        }
+        set
+        {
+            counterType = value;
+        }
+    }
 
-    public TimeLimit(WinningCondition parent, int id, GameStatCounterManager gameCounterManager) : base(default(WinningCondition), default(int), default(GameStatCounterManager), default(int), default(bool), default(GameStatCounterType), default(WinningConditionPresentStyle)) { }
+    public override HighScores HighScores => GetHighScores();
+    public override bool IsSingleton => true;
 
-    private HighScores GetHighScores() { return default; }
-    protected override void GameCountersQuery_OnCounterTypeChanged(object sender, OnCounterTypeChangedArgs e) { }
+    public TimeLimit(WinningCondition parent, int id, GameStatCounterManager gameCounterManager)
+        : base(parent, id, gameCounterManager, 0, isBriefingNode: true, GameStatCounterType.Time, WinningConditionPresentStyle.MultipleWinners)
+    {
+    }
+
+    private HighScores GetHighScores()
+    {
+        return CounterType switch
+        {
+            GameStatCounterType.Flag => gameCounterManager.GetHighScores(GameStatCounterType.Flag, gameCounterManager.ActiveTeams.Count > 1, WinningConditionPresentStyle.OneWinner, byAscending: false), 
+            GameStatCounterType.TimeAttackFlag => gameCounterManager.GetHighScores(GameStatCounterType.TimeAttackFlag, gameCounterManager.ActiveTeams.Count > 1, WinningConditionPresentStyle.OneWinner, byAscending: false), 
+            GameStatCounterType.Collectible => gameCounterManager.GetHighScores(GameStatCounterType.Collectible, gameCounterManager.ActiveTeams.Count > 1, WinningConditionPresentStyle.OneWinner, byAscending: false), 
+            GameStatCounterType.Kill => gameCounterManager.GetHighScores(GameStatCounterType.Kill, gameCounterManager.ActiveTeams.Count > 1, WinningConditionPresentStyle.OneWinner, byAscending: false), 
+            GameStatCounterType.OculusKill => gameCounterManager.GetHighScores(GameStatCounterType.OculusKill, gameCounterManager.ActiveTeams.Count > 1, WinningConditionPresentStyle.OneWinner, byAscending: false), 
+            _ => base.HighScores, 
+        };
+    }
+
+    protected override void GameCountersQuery_OnCounterTypeChanged(object sender, OnCounterTypeChangedArgs e)
+    {
+        if (e.count <= Limit)
+        {
+            SendWinningConditionChangedEvent(new EventArgs(), e);
+        }
+    }
 }

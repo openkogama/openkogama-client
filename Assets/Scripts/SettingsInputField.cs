@@ -11,8 +11,31 @@ public class SettingsInputField : MonoBehaviour
 
     public SettingsInputField() { }
 
-    public void Initialize(string key, string value) { }
-    private void Update() { }
-    private void ValueChanged(string value) { }
-    private void Reset() { }
+    public void Initialize(string key, string value)
+    {
+        this.key = key;
+        inputField.text = value;
+        inputField.onValueChanged.AddListener(ValueChanged);
+    }
+
+    private void Update()
+    {
+        if (inputField.isFocused)
+        {
+            MVInputWrapper.SuppressShortcutKeys();
+        }
+    }
+
+    private void ValueChanged(string value)
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IHandleSettingChanged handler, BaseEventData data) =>
+        {
+            handler.OnSettingChanged(key, value);
+        });
+    }
+
+    private void Reset()
+    {
+        inputField = GetComponent<InputField>();
+    }
 }

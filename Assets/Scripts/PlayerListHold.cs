@@ -19,9 +19,9 @@ public class PlayerListHold : PlayerListBase
     [SerializeField]
     private List<ScoreIconDef> winningConditionIcons;
 
-    public override MVTeam Team { get => default; }
-    public override int PlayerCount { get => default; }
-    public override int Score { get => default; }
+    public override MVTeam Team => team;
+    public override int PlayerCount => playerCount;
+    public override int Score => score;
 
     private struct PlayerElementHoldData
     {
@@ -40,8 +40,65 @@ public class PlayerListHold : PlayerListBase
 
     public PlayerListHold() { }
 
-    public override void Initialize(MVTeam team, int score, GameStatCounterType typeToDisplay) { }
-    public override void Add(MVPlayer player) { }
-    private PlayerElementHoldData CreatePlayerElementHoldData(int score, PlayerElementHold playerElementHold) { return default; }
-    private void SortAfterScore(PlayerElementHoldData playerElementHoldData) { }
+    public override void Initialize(MVTeam team, int score, GameStatCounterType typeToDisplay)
+    {
+        this.score = score;
+        this.team = team;
+        this.typeToDisplay = typeToDisplay;
+        teamTab.Initialize(team, typeToDisplay);
+        playerElementList = new List<PlayerElementHoldData>();
+        for (int i = 0; i < winningConditionIcons.Count; i++)
+        {
+            winningConditionIcons[i].icon.SetActive(winningConditionIcons[i].scoreType == typeToDisplay);
+        }
+    }
+
+    public override void Add(MVPlayer player)
+    {
+        PlayerElementHold playerElementHold = UnityEngine.Object.Instantiate(playerElementPrefab);
+        playerElementHold.transform.SetParent(contentPanel, worldPositionStays: false);
+        playerElementHold.gameObject.SetActive(value: true);
+        int gameStat = player.GetGameStat(typeToDisplay);
+        playerElementHold.Initialize(player, typeToDisplay, gameStat);
+        playerCount++;
+        PlayerElementHoldData playerElementHoldData = CreatePlayerElementHoldData(gameStat, playerElementHold);
+        SortAfterScore(playerElementHoldData);
+    }
+
+    private PlayerElementHoldData CreatePlayerElementHoldData(int score, PlayerElementHold playerElementHold)
+    {
+        return new PlayerElementHoldData
+        {
+            score = score,
+            playerElement = playerElementHold
+        };
+    }
+
+    private void SortAfterScore(PlayerElementHoldData playerElementHoldData)
+    {
+        bool flag = false;
+        for (int i = 0; i < playerElementList.Count; i++)
+        {
+            if (!flag)
+            {
+                if (WinningConditionControl.IsNewScoreBetter(playerElementHoldData.score, playerElementList[i].score, typeToDisplay))
+                {
+                    playerElementList.Insert(i, playerElementHoldData);
+                    flag = true;
+                }
+            }
+            else
+            {
+                playerElementList[i].playerElement.transform.SetAsLastSibling();
+            }
+        }
+        if (!flag)
+        {
+            playerElementList.Add(playerElementHoldData);
+        }
+        for (int j = 0; j < playerElementList.Count; j++)
+        {
+            playerElementList[j].playerElement.UpdateScoreIndex();
+        }
+    }
 }

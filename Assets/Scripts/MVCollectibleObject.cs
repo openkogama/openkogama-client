@@ -22,17 +22,23 @@ public class MVCollectibleObject : ObjectPrefab
     [SerializeField]
     private CollectibleEffects collectibleEffects;
 
-    public GreyOutObjectScript PickupItem { get => default; }
-    public GameObject PickupMesh { get => default; }
-    public ObjectParticleEmitterScript Particles { get => default; }
-    public AudioSource AudioSource { get => default; }
-    public WorldObjectEnableController WorldObjectEnableController { get => default; }
-    public TriggerBoxEvents TriggerBoxEvents { get => default; }
-    public AllWorldObjectTriggerBoxEvents AllWorldObjectTriggerBoxEvents { get => default; }
-    public CollectibleEffects CollectibleEffects { get => default; }
+    public GreyOutObjectScript PickupItem => pickupItem;
+    public GameObject PickupMesh => pickupMesh;
+    public ObjectParticleEmitterScript Particles => particles;
+    public AudioSource AudioSource => audioSource;
+    public WorldObjectEnableController WorldObjectEnableController => worldObjectEnableController;
+    public TriggerBoxEvents TriggerBoxEvents => triggerBoxEvents;
+    public AllWorldObjectTriggerBoxEvents AllWorldObjectTriggerBoxEvents => allWorldObjectTriggerBoxEvents;
+    public CollectibleEffects CollectibleEffects => collectibleEffects;
 
     public MVCollectibleObject() { }
 
-    private void Start() { }
-    protected override void OnValidate() { }
+    private void Start()
+    {
+        handler.StartTextureStreaming();
+    }
+
+    protected override void OnValidate()
+    {
+    }
 }

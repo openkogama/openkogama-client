@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
@@ -23,8 +24,13 @@ namespace MV.WorldObject
         public bool isDeleted;
         public string imagePath;
 
-        public MVItem() { }
+        public MVItem()
+    {
+    }
 
-        public override string ToString() { return default; }
+        public override string ToString()
+    {
+        return $"Name: {name} ItemID: {itemID} ItemTypeID: {itemTypeID}\nPriceGold: {priceGold} Resellable: {resellable} \n";
+    }
     }
 }

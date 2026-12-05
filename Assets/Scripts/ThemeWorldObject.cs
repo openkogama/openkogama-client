@@ -1,18 +1,47 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
+using Object = UnityEngine.Object;
 
 public class ThemeWorldObject : MVWorldObjectClient
 {
-    public bool SkyboxOverride { get => default; }
-    public Dictionary<object, object> SettingsData { get => default; }
-    public string Identifier { get => default; }
+    public bool SkyboxOverride => Visualization.OverrideSkyboxManager;
+    public Dictionary<object, object> SettingsData => (Dictionary<object, object>)Data["settings"];
+    public string Identifier => (string)Data["identifier"];
     public Theme Visualization { get; private set; }
 
-    public ThemeWorldObject(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
+    public ThemeWorldObject(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects)
+        : base(data, worldObjects)
+    {
+    }
 
-    public override void Initialize() { }
-    public override void Destroy() { }
-    public void CommitSettings() { }
-    public override void Reset() { }
-    public override void OnDataUpdate() { }
+    public override void Initialize()
+    {
+        Visualization = Object.Instantiate(ThemeRepository.Instance.GetThemePrefab(Identifier));
+        Visualization.Initialize(id);
+        Visualization.Activate();
+    }
+
+    public override void Destroy()
+    {
+        base.Destroy();
+        Visualization.Deactivate();
+        Object.Destroy(Visualization.gameObject);
+    }
+
+    public void CommitSettings()
+    {
+        MVGameControllerBase.OperationRequests.UpdateWorldObjectDataPartial(id, new Dictionary<object, object> { { "settings", SettingsData } });
+    }
+
+    public override void Reset()
+    {
+        base.Reset();
+        Visualization.ThemeReset();
+    }
+
+    public override void OnDataUpdate()
+    {
+        Visualization.Initialize(id);
+    }
 }

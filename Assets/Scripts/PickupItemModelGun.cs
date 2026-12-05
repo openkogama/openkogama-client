@@ -3,17 +3,18 @@ using System.Collections;
 using System.Collections.Generic;
 using MV.Common;
 using MV.WorldObject;
+using MV.WorldObject.RuntimeEvents;
 using UnityEngine;
 
 public class PickupItemModelGun : PickupItemWithDelay
 {
-    public float minDistanceToCubeFire;
+    public float minDistanceToCubeFire = 0.8f;
     public int maxAmmo;
     public RailRay railGunRayPrefab;
-    public float speed;
-    public float range;
+    public float speed = 30f;
+    public float range = 200f;
     public Transform chargeObject;
-    public float fireIntervalSecondary;
+    public float fireIntervalSecondary = 1.3f;
     public Bullet rocketPrefab;
     public GUICellCursor primaryCursor;
     public GUICellCursor secondaryCursor;
@@ -25,33 +26,271 @@ public class PickupItemModelGun : PickupItemWithDelay
     private float prevFireTime;
     private byte material;
     private bool waitingToFire;
-    private int currentAmmo;
-    private bool fireMain;
+    private int currentAmmo = 10;
+    private bool fireMain = true;
     private bool fireSecondary;
     public CubeBullet cubeBullet;
 
-    public override AvatarItemType Type { get => default; }
-    public override int Quantity { get => default; }
+    public override AvatarItemType Type => AvatarItemType.CubeGun;
+    public override int Quantity => currentAmmo;
     public override int MaxAmmo { get => default; }
-    protected override bool IsAmmoDepleted { get => default; }
+    protected override bool IsAmmoDepleted => currentAmmo <= 0 && !HasUnlimitedAmmo;
 
     public PickupItemModelGun() { }
 
-    private void Update() { }
-    private bool DoLineOfFireCheck(out VoxelHit hit) { hit = default; return default; }
-    private bool CanInsertCubeAtCubePos(IntVector cubePos) { return default; }
-    private void HandleCursors() { }
-    public override void OnUnequip() { }
-    public override void OnStateChanged(Dictionary<object, object> newState) { }
+    private void Update()
+    {
+        if (ShowCursors())
+        {
+            HandleCursors();
+        }
+        if (fireSecondary && GetComponent<AudioSource>().clip != chargeSound)
+        {
+            GetComponent<AudioSource>().clip = chargeSound;
+            GetComponent<AudioSource>().loop = true;
+            GetComponent<AudioSource>().Play();
+        }
+        if (IsAmmoDepleted && cubeBullet.GetComponent<Renderer>().enabled)
+        {
+            cubeBullet.GetComponent<Renderer>().enabled = false;
+        }
+        else if (!IsAmmoDepleted && !cubeBullet.GetComponent<Renderer>().enabled)
+        {
+            cubeBullet.GetComponent<Renderer>().enabled = true;
+        }
+    }
+
+    private bool DoLineOfFireCheck(out VoxelHit hit)
+    {
+        Ray ray = new Ray(owner.LookOrigin, owner.LookDirection);
+        LayerMask layerMask = 1 << LayerMask.NameToLayer("Default");
+        return CollisionDetection.MVHit(ray, out hit, range, new HashSet<int> { owner.WorldObjectOwner.Id }, layerMask);
+    }
+
+    private bool CanInsertCubeAtCubePos(IntVector cubePos)
+    {
+        Vector3 vector = SharedCubeFunctions.LocalToWorld(MVGameControllerBase.WOCM.GetSingletonWorldObject<MVCubeModelFineGrainedTerrain>().GameObject, cubePos);
+        if ((vector - owner.LookOrigin).magnitude < minDistanceToCubeFire)
+        {
+            return false;
+        }
+        return true;
+    }
+
+    private void HandleCursors()
+    {
+        if (DoLineOfFireCheck(out var hit))
+        {
+            if (fireSecondary)
+            {
+                primaryCursor.FadeOverride = FadeOverride.FadeAllOut;
+                MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(hit.woId);
+                if (worldObjectClient is MVCubeModelFineGrainedTerrain)
+                {
+                    if (hit.cubePos != secondaryCursor.LocalPos)
+                    {
+                        secondaryCursor.SetCursorCube(hit.cubePos, worldObjectClient.GameObject);
+                        secondaryCursor.FadeOverride = FadeOverride.FadeAllOut;
+                        secondaryCursor.FadeState = FadeState.FadeIn;
+                    }
+                    else if (secondaryCursor.FadeState != FadeState.FadeIn)
+                    {
+                        secondaryCursor.FadeState = FadeState.FadeIn;
+                    }
+                }
+                else
+                {
+                    secondaryCursor.FadeState = FadeState.FadeOut;
+                }
+            }
+            else
+            {
+                secondaryCursor.FadeOverride = FadeOverride.FadeAllOut;
+                IntVector cubePos = GetCubePos(hit);
+                if (!CanInsertCubeAtCubePos(cubePos))
+                {
+                    primaryCursor.FadeOverride = FadeOverride.FadeAllOut;
+                }
+                else if (cubePos != primaryCursor.LocalPos)
+                {
+                    primaryCursor.SetCursorCube(cubePos, MVGameControllerBase.WOCM.GetSingletonWorldObject<MVCubeModelFineGrainedTerrain>().GameObject);
+                    primaryCursor.FadeOverride = FadeOverride.FadeAllOut;
+                    primaryCursor.FadeState = FadeState.FadeIn;
+                }
+                else if (primaryCursor.FadeState != FadeState.FadeIn)
+                {
+                    primaryCursor.FadeState = FadeState.FadeIn;
+                }
+            }
+        }
+        else
+        {
+            primaryCursor.FadeState = FadeState.FadeOut;
+            secondaryCursor.FadeState = FadeState.FadeOut;
+        }
+    }
+
+    public override void OnUnequip()
+    {
+        base.OnUnequip();
+        if (ShowCursors())
+        {
+            primaryCursor.Destroy();
+            secondaryCursor.Destroy();
+        }
+    }
+
+    public override void OnStateChanged(Dictionary<object, object> newState)
+    {
+        Dictionary<object, object> dictionary = (Dictionary<object, object>)newState["itemData"];
+        material = (byte)dictionary["material"];
+        GetComponentInChildren<CubeBullet>().SetCubeMaterial(material);
+    }
+
     public override void ResetAmmo() { }
-    protected override void OnFire(bool isLocal) { }
-    protected void OnFireSecondary(bool isLocal) { }
-    public override void TriggerBegin(int instigatorActorNr) { }
-    private bool ShowCursors() { return default; }
-    private IEnumerator DoAutoFire() { return default; }
+
+    protected override void OnFire(bool isLocal)
+    {
+        if (IsAmmoDepleted)
+        {
+            return;
+        }
+        if (DoLineOfFireCheck(out var hit))
+        {
+            IntVector cubePos = GetCubePos(hit);
+            if (!CanInsertCubeAtCubePos(cubePos))
+            {
+                return;
+            }
+        }
+        Bullet bullet = Bullet.CreateBullet(PoolEnums.CubeGunBullet, muzzlePoint.position);
+        bullet.GetComponentInChildren<CubeBullet>().SetCubeMaterial(material);
+        if (isLocal)
+        {
+            bullet.onHitLocal = (Bullet.OnHitDelegate)Delegate.Combine(bullet.onHitLocal, new Bullet.OnHitDelegate(HandleCubeHitLocal));
+        }
+        bullet.onHit = (Bullet.OnHitDelegate)Delegate.Combine(bullet.onHit, new Bullet.OnHitDelegate(HandleCubeHit));
+        bullet.Fire(lineOfFire: new Ray(owner.LookOrigin, owner.LookDirection), speed: owner.GetAbsolutProjectileSpeed(speed), range: range, ignoreWoIDs: owner.IgnoreWOIDs);
+        MVGameControllerBase.AudioManager.Play("cubeFire", firePrimary, muzzlePoint.position, 0.6f, SoundRangeDistance.Long);
+        currentAmmo--;
+    }
+
+    protected void OnFireSecondary(bool isLocal)
+    {
+        GetComponent<AudioSource>().clip = releaseSound;
+        GetComponent<AudioSource>().loop = false;
+        GetComponent<AudioSource>().Play();
+        Ray ray = new Ray(owner.LookOrigin, owner.LookDirection);
+        int num = -5 & ~(1 << LayerMask.NameToLayer("Player"));
+        num &= ~(1 << LayerMask.NameToLayer("Logic"));
+        Vector3 point;
+        if (CollisionDetection.MVHit(ray, out var voxelHit, range, null, num))
+        {
+            point = voxelHit.point;
+            MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(voxelHit.woId);
+            if (worldObjectClient is MVCubeModelFineGrainedTerrain)
+            {
+                currentAmmo++;
+                if (isLocal)
+                {
+                    MVGameControllerBase.Game.World.RuntimeEventManager.SendRuntimeEvent(new SingleCubeFineGrainedEvent(voxelHit.cubePos));
+                }
+                MVGameControllerBase.AudioManager.Play("cube Destroyed", cubeDestroyedSound, point, 0.6f, SoundRangeDistance.Long);
+            }
+        }
+        else
+        {
+            point = ray.GetPoint(range);
+        }
+        RailRay railRay = UnityEngine.Object.Instantiate(railGunRayPrefab, muzzlePoint.position, Quaternion.identity);
+        railRay.target = point;
+        railRay.startColor = Color.yellow;
+    }
+
+    public override void TriggerBegin(int instigatorActorNr)
+    {
+        if (isFiring)
+        {
+            Debug.Log("Got TriggerStart, but were firing");
+        }
+        else if (!waitingToFire)
+        {
+            StartCoroutine(DoAutoFire());
+        }
+    }
+
+    private bool ShowCursors()
+    {
+        if (owner.IsLocal && owner.WorldObjectOwner is MVAvatarLocal)
+        {
+            return true;
+        }
+        return false;
+    }
+
+    private IEnumerator DoAutoFire()
+    {
+        isFiring = true;
+        fireMain = true;
+        fireSecondary = false;
+        if (Time.time - prevFireTime > (float)fireInterval)
+        {
+            prevFireTime = Time.time - (float)fireInterval;
+        }
+        while (isFiring)
+        {
+            float timeFiring = Time.time - prevFireTime;
+            bool prevFireSecondary = fireSecondary;
+            fireSecondary = timeFiring > fireIntervalSecondary;
+            fireMain = !fireSecondary;
+            if (fireSecondary && !prevFireSecondary)
+            {
+                chargeObject.gameObject.SetActive(value: true);
+            }
+            yield return 0;
+        }
+        while (Time.time - prevFireTime <= (float)fireInterval)
+        {
+            waitingToFire = true;
+            yield return 0;
+        }
+        if (fireMain)
+        {
+            OnFire(owner.IsLocal);
+            prevFireTime = Time.time;
+        }
+        if (fireSecondary)
+        {
+            OnFireSecondary(owner.IsLocal);
+            prevFireTime = Time.time;
+            chargeObject.gameObject.SetActive(value: false);
+        }
+        fireMain = false;
+        fireSecondary = false;
+        waitingToFire = false;
+    }
+
     private bool GetCubePosFromFineGrainedTerrain(VoxelHit voxelHit, float maxDistanceToEdge, ref IntVector pos) { return default; }
     private static int GetEdgeVertexMatchCount(MVWorldObjectClient wo, VoxelHit voxelHit, Face face, Edge edge, Vector3[] edgeVerticesCubeHit) { return default; }
-    private void HandleCubeHitLocal(VoxelHit voxelHit, Ray lineOfFire) { }
-    private void HandleCubeHit(VoxelHit voxelHit, Ray lineOfFire) { }
-    private IntVector GetCubePos(VoxelHit voxelHit) { return default; }
+
+    private void HandleCubeHitLocal(VoxelHit voxelHit, Ray lineOfFire)
+    {
+        IntVector cubePos = GetCubePos(voxelHit);
+        MVGameControllerBase.Game.World.RuntimeEventManager.SendRuntimeEvent(new SingleCubeFineGrainedEvent(cubePos, material));
+    }
+
+    private void HandleCubeHit(VoxelHit voxelHit, Ray lineOfFire)
+    {
+        MVGameControllerBase.AudioManager.Play("cubeLanded", cubeLandedSound, voxelHit.point, 0.6f, SoundRangeDistance.Long);
+    }
+
+    private IntVector GetCubePos(VoxelHit voxelHit)
+    {
+        IntVector pos = default;
+        if (!GetCubePosFromFineGrainedTerrain(voxelHit, 0.2f, ref pos))
+        {
+            return SharedCubeFunctions.WorldToLocal(MVGameControllerBase.WOCM.GetSingletonWorldObject<MVCubeModelFineGrainedTerrain>().GameObject, voxelHit.point + voxelHit.normal * 0.1f);
+        }
+        return pos;
+    }
 }

@@ -8,6 +8,20 @@ public class StreamedFlareToLensFlare : StreamingAsset<Flare, Flare>
 
     public StreamedFlareToLensFlare() { }
 
-    protected override void OnAssetSet() { }
-    protected void Reset() { }
+    protected override void OnAssetSet()
+    {
+        lensFlare.flare = Asset;
+    }
+
+    protected void Reset()
+    {
+        if (lensFlare == null)
+        {
+            lensFlare = GetComponent<LensFlare>();
+        }
+        if (lensFlare == null)
+        {
+            lensFlare = GetComponentInParent<LensFlare>();
+        }
+    }
 }

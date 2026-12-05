@@ -10,9 +10,13 @@ namespace MV.WorldObject.KogamaSettings.KogamaSettingsCore.KogamaSettingTypes
     {
         public readonly KogamaSettingEnum KogamaSettingEnum;
 
-        public override IKogamaSetting KogamaSetting { get => default; }
+        public override IKogamaSetting KogamaSetting => KogamaSettingEnum;
         public int EnumValue { get => default; }
 
-        public KogamaSettingEnumBase(string key, int value, int min, int max, KogamaSettingsCollectionBase parent) : base(default(string), default(KogamaSettingsCollectionBase)) { }
+        public KogamaSettingEnumBase(string key, int value, int min, int max, KogamaSettingsCollectionBase parent)
+        : base(key, parent)
+    {
+        KogamaSettingEnum = new KogamaSettingEnum(value, min, max);
+    }
     }
 }

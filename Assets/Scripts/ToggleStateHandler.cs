@@ -12,5 +12,15 @@ public class ToggleStateHandler : ToggleStatHandlerBase
 
     public ToggleStateHandler() { }
 
-    protected override void UpdateToggleState() { }
+    protected override void UpdateToggleState()
+    {
+        if (toggleState)
+        {
+            button.image.sprite = toggleOn;
+        }
+        else
+        {
+            button.image.sprite = toggleOff;
+        }
+    }
 }

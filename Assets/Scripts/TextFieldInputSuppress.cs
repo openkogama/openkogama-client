@@ -10,6 +10,16 @@ public class TextFieldInputSuppress : MonoBehaviour
 
     public TextFieldInputSuppress() { }
 
-    private void Update() { }
-    private void Reset() { }
+    private void Update()
+    {
+        if (inputField.isFocused)
+        {
+            MVInputWrapper.SuppressAllInput();
+        }
+    }
+
+    private void Reset()
+    {
+        inputField = GetComponent<InputField>();
+    }
 }

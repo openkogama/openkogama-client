@@ -8,7 +8,15 @@ public class FreeGoldAndroid : MonoBehaviour
 
     public FreeGoldAndroid() { }
 
-    public void UpdateControllerUpdate() { }
-    public void UpdateControllerFixedUpdate() { }
-    public void Initialize() { }
+    public void UpdateControllerUpdate()
+    {
+    }
+
+    public void UpdateControllerFixedUpdate()
+    {
+    }
+
+    public void Initialize()
+    {
+    }
 }

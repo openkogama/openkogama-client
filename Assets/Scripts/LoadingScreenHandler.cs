@@ -8,7 +8,21 @@ using UnityEngine.UI;
 public class LoadingScreenHandler : MonoBehaviour
 {
     private const float WaitBeforeStartingAnimationTime = 0.1f;
-    private readonly Dictionary<MVGameMode, int> eventCountLookup;
+    private Dictionary<MVGameMode, int> eventCountLookup = new Dictionary<MVGameMode, int>
+    {
+        {
+            MVGameMode.Play,
+            7
+        },
+        {
+            MVGameMode.Edit,
+            16
+        },
+        {
+            MVGameMode.CharacterEditor,
+            14
+        }
+    };
     [Header("References")]
     [SerializeField]
     private RectTransform centerTransform;
@@ -37,8 +51,8 @@ public class LoadingScreenHandler : MonoBehaviour
     private float targetLoadingBarTime;
     private CanvasGroup centerCanvasGroup;
     private Coroutine loadingBarCoroutine;
-    private int eventsCount;
-    private int currentEventCount;
+    private int eventsCount = 17;
+    private int currentEventCount = 1;
     private float targetProgress;
     private bool hasCapturedSessionData;
 
@@ -49,5 +63,9 @@ public class LoadingScreenHandler : MonoBehaviour
     private void OnGameMessageReceived(MVGameMsgType gameMsgType, Dictionary<object, object> gameMsgData) { }
     private IEnumerator LoadingBarAnimation() { return default; }
     private IEnumerator FadeInAnimation() { return default; }
-    private void OnDestroy() { }
+
+    private void OnDestroy()
+    {
+        MVGameControllerBase.OnReceivedGameMsg = (MVGameControllerBase.OnReceivedGameMsgDelegate)Delegate.Remove(MVGameControllerBase.OnReceivedGameMsg, new MVGameControllerBase.OnReceivedGameMsgDelegate(OnGameMessageReceived));
+    }
 }

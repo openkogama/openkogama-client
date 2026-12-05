@@ -11,9 +11,13 @@ public class ThemeSettingsSideBar : MonoBehaviour
     [SerializeField]
     private Image backImage;
 
-    public RectTransform Content { get => default; }
+    public RectTransform Content => content;
 
     public ThemeSettingsSideBar() { }
 
-    public void InitializeForPreview() { }
+    public void InitializeForPreview()
+    {
+        closeImage.gameObject.SetActive(value: false);
+        backImage.gameObject.SetActive(value: true);
+    }
 }

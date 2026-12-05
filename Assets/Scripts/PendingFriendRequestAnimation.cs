@@ -18,6 +18,31 @@ public class PendingFriendRequestAnimation : MonoBehaviour
 
     public PendingFriendRequestAnimation() { }
 
-    private void Update() { }
-    private void MoveAnimation(float amount) { }
+    private void Update()
+    {
+        if (Time.time > lastDotAnimationTime + dotAnimationCooldown)
+        {
+            if (currentDot == dotAmount)
+            {
+                MoveAnimation((0f - moveAmount) * (float)dotAmount);
+                currentDot = 0;
+            }
+            else
+            {
+                MoveAnimation(moveAmount);
+                currentDot++;
+            }
+            lastDotAnimationTime = Time.time;
+        }
+    }
+
+    private void MoveAnimation(float amount)
+    {
+        Vector3 localPosition = maskTransform.localPosition;
+        Vector3 localPosition2 = friendRequestImageTransform.localPosition;
+        localPosition.x += amount;
+        localPosition2.x -= amount;
+        maskTransform.localPosition = localPosition;
+        friendRequestImageTransform.localPosition = localPosition2;
+    }
 }

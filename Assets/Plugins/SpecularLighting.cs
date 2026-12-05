@@ -10,6 +10,20 @@ public class SpecularLighting : MonoBehaviour
 
     public SpecularLighting() { }
 
-    public void Start() { }
-    public void Update() { }
+    public void Start()
+    {
+        waterBase = GetComponent<WaterBase>();
+    }
+
+    public void Update()
+    {
+        if (!waterBase)
+        {
+            waterBase = GetComponent<WaterBase>();
+        }
+        if ((bool)specularLight && (bool)waterBase.sharedMaterial)
+        {
+            waterBase.sharedMaterial.SetVector("_WorldLightDir", specularLight.transform.forward);
+        }
+    }
 }

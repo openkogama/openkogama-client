@@ -18,7 +18,22 @@ public class GamePassesHighlightArrow : MonoBehaviour
 
     public GamePassesHighlightArrow() { }
 
-    private void Start() { }
-    private void OnEnable() { }
-    private void Update() { }
+    private void Start()
+    {
+        startPosition = transformToMove.localPosition;
+        moveStartTime = Time.time;
+    }
+
+    private void OnEnable()
+    {
+        moveStartTime = Time.time;
+    }
+
+    private void Update()
+    {
+        Vector3 localPosition = transformToMove.localPosition;
+        localPosition.y = startPosition.y + moveAmount * moveCurve.Evaluate(Time.time - moveStartTime) * directionX;
+        localPosition.x = startPosition.x + moveAmount * moveCurve.Evaluate(Time.time - moveStartTime) * directionY;
+        transformToMove.localPosition = localPosition;
+    }
 }

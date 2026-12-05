@@ -9,5 +9,11 @@ public class CameraImpact
     public readonly Space impactSpace;
     public float time;
 
-    public CameraImpact(Vector3 impactDirection, AnimationCurve impactCurve, float forceMultiplier, Space impactSpace = Space.World) { }
+    public CameraImpact(Vector3 impactDirection, AnimationCurve impactCurve, float forceMultiplier, Space impactSpace = Space.World)
+    {
+        this.impactDirection = impactDirection;
+        this.impactCurve = impactCurve;
+        this.forceMultiplier = forceMultiplier;
+        this.impactSpace = impactSpace;
+    }
 }

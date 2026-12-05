@@ -18,13 +18,73 @@ public class HurryUpNotification : Notification
     private int previousSecondCount;
     private const int mininumMillieSecondDelayBeforePlayingSound = 900;
 
-    protected override NotificationLifetime Lifetime { get => default; }
+    protected override NotificationLifetime Lifetime => NotificationLifetime.High;
 
     public HurryUpNotification() { }
 
-    public override void Initialize(Dictionary<object, object> data) { }
-    protected override void Update() { }
-    private void DestroyNotification() { }
-    private void OnRoundEnd(IWinningCondition winningCondition) { }
-    private void OnDestroy() { }
+    public override void Initialize(Dictionary<object, object> data)
+    {
+        base.Initialize(data);
+        timeStamp = (int)data[(byte)17];
+        timeLeftFromTimeStamp = (int)data[(byte)4];
+        int serverTimeInMilliSeconds = MVGameControllerBase.Game.ServerTimeInMilliSeconds;
+        int num = timeLeftFromTimeStamp - (serverTimeInMilliSeconds - timeStamp);
+        int num2 = (int)((float)num / 1000f);
+        if (num2 > 10)
+        {
+            fader.Activate();
+        }
+        else
+        {
+            countdownFader.Activate();
+            timeSinceStart = (float)(Lifetime - num2) - 2f;
+        }
+        NotificationFade notificationFade = fader;
+        notificationFade.OnFinished = (Action)Delegate.Combine(notificationFade.OnFinished, new Action(DestroyNotification));
+        MVNetworkGame game = MVGameControllerBase.Game;
+        game.OnWinningConditionFulfilled = (Action<IWinningCondition>)Delegate.Combine(game.OnWinningConditionFulfilled, new Action<IWinningCondition>(OnRoundEnd));
+    }
+
+    protected override void Update()
+    {
+        base.Update();
+        int serverTimeInMilliSeconds = MVGameControllerBase.Game.ServerTimeInMilliSeconds;
+        int num = timeLeftFromTimeStamp - (serverTimeInMilliSeconds - timeStamp);
+        string text = WinningConditionControl.MakeIntoScoreText(num, GameStatCounterType.Flag);
+        if (num <= 0)
+        {
+            text = "00:00:00";
+        }
+        int num2 = Mathf.FloorToInt((float)num / 1000f);
+        timeText.text = text;
+        if ((float)num <= 10000f && num2 != previousSecondCount && num - num2 * 1000 > 900)
+        {
+            MVGameControllerBase.AudioManager.Play("Sound - CountDown", countDownSound, transform.position);
+        }
+        if (num < 0)
+        {
+            fader.Deactivate();
+            countdownFader.Deactivate();
+        }
+        previousSecondCount = num2;
+    }
+
+    private void DestroyNotification()
+    {
+        timeSinceStart = (float)Lifetime;
+    }
+
+    private void OnRoundEnd(IWinningCondition winningCondition)
+    {
+        DestroyNotification();
+    }
+
+    private void OnDestroy()
+    {
+        if (MVGameControllerBase.IsAlive && MVGameControllerBase.Game != null)
+        {
+            MVNetworkGame game = MVGameControllerBase.Game;
+            game.OnWinningConditionFulfilled = (Action<IWinningCondition>)Delegate.Remove(game.OnWinningConditionFulfilled, new Action<IWinningCondition>(OnRoundEnd));
+        }
+    }
 }

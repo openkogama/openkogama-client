@@ -4,5 +4,8 @@ public class TriggerEventArgs : EventArgs
 {
     public int instigatorWOID;
 
-    public TriggerEventArgs(int woid) { }
+    public TriggerEventArgs(int woid)
+    {
+        instigatorWOID = woid;
+    }
 }

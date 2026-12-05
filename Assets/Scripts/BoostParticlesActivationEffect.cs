@@ -15,7 +15,7 @@ public class BoostParticlesActivationEffect : MonoBehaviour
     private float activationCooldown;
     private SpawnRoleModeType previousMode;
     private float activationStartTime;
-    private List<BoostType> boostsToActivate;
+    private List<BoostType> boostsToActivate = new List<BoostType>();
 
     [Serializable]
     private struct BoosterColors
@@ -27,10 +27,53 @@ public class BoostParticlesActivationEffect : MonoBehaviour
 
     public BoostParticlesActivationEffect() { }
 
-    private void Start() { }
-    private void OnDestroy() { }
-    private void Update() { }
-    private void OnAvatarModeChange(SpawnRoleModeType newMode) { }
+    private void Start()
+    {
+        MVGameControllerBase.LocalPlayer.SpawnRoleDataMediator.SpawnRoleMode.OnChange += OnAvatarModeChange;
+    }
+
+    private void OnDestroy()
+    {
+        if (MVGameControllerBase.IsAlive)
+        {
+            MVGameControllerBase.LocalPlayer.SpawnRoleDataMediator.SpawnRoleMode.OnChange -= OnAvatarModeChange;
+        }
+    }
+
+    private void Update()
+    {
+        if (activationStartTime + activationCooldown <= Time.time && boostsToActivate.Count > 0)
+        {
+            ActivateParticles(boostsToActivate[0]);
+            boostsToActivate.RemoveAt(0);
+        }
+    }
+
+    private void OnAvatarModeChange(SpawnRoleModeType newMode)
+    {
+        if ((previousMode == SpawnRoleModeType.Hidden || previousMode == SpawnRoleModeType.Dead) && newMode == SpawnRoleModeType.Playing)
+        {
+            OnAvatarSpawn();
+        }
+        previousMode = newMode;
+    }
+
     private void OnAvatarSpawn() { }
-    private void ActivateParticles(BoostType typeToActivate) { }
+
+    private void ActivateParticles(BoostType typeToActivate)
+    {
+        for (int i = 0; i < boostColors.Count; i++)
+        {
+            if (boostColors[i].type == typeToActivate)
+            {
+                ParticleSystem.MainModule main = rayParticles.main;
+                main.startColor = boostColors[i].rayColor;
+                rayParticles.Play();
+                ParticleSystem.MainModule main2 = bubbleParticles.main;
+                main2.startColor = boostColors[i].bubbleColor;
+                bubbleParticles.Play();
+            }
+        }
+        activationStartTime = Time.time;
+    }
 }

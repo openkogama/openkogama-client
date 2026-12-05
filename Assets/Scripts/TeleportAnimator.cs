@@ -10,6 +10,13 @@ public class TeleportAnimator : MonoBehaviour
 
     public TeleportAnimator() { }
 
-    private void Awake() { }
-    private void Update() { }
+    private void Awake()
+    {
+        _material = teleportRenderer.material;
+    }
+
+    private void Update()
+    {
+        _material.SetTextureOffset("_MainTex", new Vector2(Time.time * 0.1f, 0f));
+    }
 }

@@ -9,5 +9,10 @@ public class FirstTimePlayModeWelcome : MonoBehaviour
 
     public FirstTimePlayModeWelcome() { }
 
-    private void Start() { }
+    private void Start()
+    {
+        string text = TM._("Welcome:");
+        text = text + " " + MVGameControllerBase.Game.LocalPlayer.UserProfileData.UserName;
+        welcomeText.text = text;
+    }
 }

@@ -1,6 +1,7 @@
 using System;
 using ThemeSettings;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 public abstract class ThemeSettingsMenuBase : MonoBehaviour, IMenu
 {
@@ -15,7 +16,36 @@ public abstract class ThemeSettingsMenuBase : MonoBehaviour, IMenu
 
     protected ThemeSettingsMenuBase() { }
 
-    protected void Initialize(Theme theme, RectTransform content) { }
-    public void Refresh() { }
-    protected void OnDestroy() { }
+    protected void Initialize(Theme theme, RectTransform content)
+    {
+        this.theme = theme;
+        this.content = content;
+        theme.Settings.SubscribeToSettingsUI(this);
+    }
+
+    public void Refresh()
+    {
+        foreach (RectTransform item in content)
+        {
+            Object.Destroy(item.gameObject);
+        }
+        RectTransform[] settingsUI = theme.Settings.SettingsUI;
+        foreach (RectTransform rectTransform2 in settingsUI)
+        {
+            rectTransform2.SetParent(content, worldPositionStays: false);
+        }
+        foreach (RectTransform item2 in controllerArea)
+        {
+            Object.Destroy(item2.gameObject);
+        }
+        foreach (RectTransform controller in theme.Controllers)
+        {
+            controller.SetParent(controllerArea, worldPositionStays: false);
+        }
+    }
+
+    protected void OnDestroy()
+    {
+        theme.Settings.UnsubscribeToSettingsUI();
+    }
 }

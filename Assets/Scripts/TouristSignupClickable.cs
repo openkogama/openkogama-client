@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using Object = UnityEngine.Object;
 
 public class TouristSignupClickable : MonoBehaviour
 {
@@ -13,6 +14,26 @@ public class TouristSignupClickable : MonoBehaviour
 
     public TouristSignupClickable() { }
 
-    public void Start() { }
-    public void OnClick() { }
+    public void Start()
+    {
+        EmbeddedSiteConfigData currentSiteData = embeddedPlayerConfig.GetCurrentSiteData();
+        signupBtn.SetActive(currentSiteData.allowsModals || currentSiteData.allowsOpenInNewTab || currentSiteData.allowsRedirectToWebpage);
+    }
+
+    public void OnClick()
+    {
+        EmbeddedSiteConfigData currentSiteData = embeddedPlayerConfig.GetCurrentSiteData();
+        if (!currentSiteData.allowsRedirectToWebpage && !currentSiteData.allowsOpenInNewTab && !currentSiteData.allowsModals)
+        {
+            GameObject popup = Object.Instantiate(redirectNotAllowedPopup);
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+            {
+                x.Push(popup, UIPushOption.Blocking, null, UIGroupFlags.Popup);
+            });
+        }
+        else
+        {
+            BrowserCommGotoRequests.GotoSignup(newTab: false, modalPopup: true);
+        }
+    }
 }

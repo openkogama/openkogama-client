@@ -8,13 +8,27 @@ public class BackButtonHandler : MonoBehaviour
     [SerializeField]
     private UnityEngine.UI.Button invokeButton;
     [SerializeField]
-    private KogamaControls kogamaControl;
+    private KogamaControls kogamaControl = KogamaControls.Escape;
     [SerializeField]
-    private KeyState onKeyState;
+    private KeyState onKeyState = KeyState.Down;
 
     public BackButtonHandler() { }
 
-    private void OnEnable() { }
-    private void InvokeButton() { }
-    private void OnDisable() { }
+    private void OnEnable()
+    {
+        BackButtonManager.Subscribe(this, kogamaControl, onKeyState, InvokeButton);
+    }
+
+    private void InvokeButton()
+    {
+        if (invokeButton.interactable)
+        {
+            invokeButton.onClick.Invoke();
+        }
+    }
+
+    private void OnDisable()
+    {
+        BackButtonManager.Unsubscribe(this);
+    }
 }

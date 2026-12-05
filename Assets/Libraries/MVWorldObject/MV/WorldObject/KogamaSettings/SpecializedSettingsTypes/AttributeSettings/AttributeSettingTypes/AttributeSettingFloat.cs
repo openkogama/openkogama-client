@@ -11,12 +11,24 @@ namespace MV.WorldObject.KogamaSettings.SpecializedSettingsTypes.AttributeSettin
     {
         public readonly IAttributePointFloatCalculator Calculator;
 
-        public int AttributeValue { get => default; }
+        public int AttributeValue => Calculator.Calc(KogamaSettingNumeric.NumericValue);
         public AttributeSettingsExclusivityFlag ExclusivityFlag { get; private set; }
 
-        private AttributeSettingFloat(string key, float value, float min, float max, IAttributePointFloatCalculator calculator, KogamaSettingsCollectionBase parent) : base(default(string), default(float), default(float), default(float), default(KogamaSettingsCollectionBase)) { }
-        public AttributeSettingFloat(string key, float value, float min, float max, IAttributePointFloatCalculator calculator, AttributeSettingsExclusivityFlag attributeSettingsExclusivityFlag, KogamaSettingsCollectionBase parent) : base(default(string), default(float), default(float), default(float), default(KogamaSettingsCollectionBase)) { }
+        private AttributeSettingFloat(string key, float value, float min, float max, IAttributePointFloatCalculator calculator, KogamaSettingsCollectionBase parent)
+        : base(key, value, min, max, parent)
+    {
+        Calculator = calculator;
+    }
 
-        public override string ToString() { return default; }
+        public AttributeSettingFloat(string key, float value, float min, float max, IAttributePointFloatCalculator calculator, AttributeSettingsExclusivityFlag attributeSettingsExclusivityFlag, KogamaSettingsCollectionBase parent)
+        : this(key, value, min, max, calculator, parent)
+    {
+        ExclusivityFlag = attributeSettingsExclusivityFlag;
+    }
+
+        public override string ToString()
+    {
+        return $"AttributeValue {AttributeValue}. AttributePointExchangeRate {Calculator} ExclusivityFlag {ExclusivityFlag}.  {KogamaSettingNumeric}";
+    }
     }
 }

@@ -14,13 +14,15 @@ public class ShootableButtonObject : ObjectPrefab
     [SerializeField]
     private GameObject visualRoot;
 
-    public Collider EditCollider { get => default; }
-    public Collider TargetCollider2D { get => default; }
-    public Collider TargetCollider3D { get => default; }
-    public GreyOutObjectScript GreyOutObject { get => default; }
-    public GameObject VisualRoot { get => default; }
+    public Collider EditCollider => editCollider;
+    public Collider TargetCollider2D => targetCollider2D;
+    public Collider TargetCollider3D => targetCollider3D;
+    public GreyOutObjectScript GreyOutObject => greyOutObject;
+    public GameObject VisualRoot => visualRoot;
 
     public ShootableButtonObject() { }
 
-    protected override void OnValidate() { }
+    protected override void OnValidate()
+    {
+    }
 }

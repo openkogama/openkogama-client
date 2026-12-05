@@ -11,11 +11,13 @@ public class MVCheckpointObject : ObjectPrefab
     private Animation objAnimation;
     public GameObject useInteractionRotator;
 
-    public TriggerBoxEvents TriggerBoxEvents { get => default; }
-    public Animation Animation { get => default; }
-    public GameObject VisualObject { get => default; }
+    public TriggerBoxEvents TriggerBoxEvents => triggerBoxEvents;
+    public Animation Animation => objAnimation;
+    public GameObject VisualObject => visualObject;
 
     public MVCheckpointObject() { }
 
-    protected override void OnValidate() { }
+    protected override void OnValidate()
+    {
+    }
 }

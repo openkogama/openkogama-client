@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using MV.WorldObject.Subscription;
+using MV.WorldObject.Subscription.SubscriptionRules;
 using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
@@ -14,7 +16,7 @@ public class XPNotification : Notification
     [SerializeField]
     private TertiaryNotificationUI tertiaryNotificationUI;
 
-    protected override NotificationLifetime Lifetime { get => default; }
+    protected override NotificationLifetime Lifetime => NotificationLifetime.High;
 
     public XPNotification() { }
 

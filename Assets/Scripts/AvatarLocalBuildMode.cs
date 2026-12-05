@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 public class AvatarLocalBuildMode : MonoBehaviour
 {
@@ -9,11 +10,19 @@ public class AvatarLocalBuildMode : MonoBehaviour
     [SerializeField]
     private AvatarEnabledChangeHandler enabledChangeHandler;
 
-    public AvatarEnabledChangeHandler EnabledChangeHandler { get => default; }
-    public AvatarCamerasDesktopBuildMode AvatarCamerasDesktopBuildMode { get => default; }
+    public AvatarEnabledChangeHandler EnabledChangeHandler => enabledChangeHandler;
+    public AvatarCamerasDesktopBuildMode AvatarCamerasDesktopBuildMode => avatarCamerasDesktop;
 
     public AvatarLocalBuildMode() { }
 
-    public void Initialize(MVBuildModeAvatarLocal buildModeAvatar) { }
-    public void Activate() { }
+    public void Initialize(MVBuildModeAvatarLocal buildModeAvatar)
+    {
+        avatarCamerasDesktop = Object.Instantiate(avatarCamerasDesktopPrefab);
+        avatarCamerasDesktop.Initialize(buildModeAvatar);
+    }
+
+    public void Activate()
+    {
+        avatarCamerasDesktop.ActivateCameraController();
+    }
 }

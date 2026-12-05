@@ -4,7 +4,7 @@ using UnityEngine;
 public class CullingSubscriberDynamic : IUpdatecontrollerSubscriberUpdate, ICullingSubscriber
 {
     private readonly int cullingBandIndex;
-    private readonly int overrideDistanceBandIndex;
+    private int overrideDistanceBandIndex = -1;
     private readonly bool keepRootAlive;
     private readonly GameObject root;
     private readonly GameObject[] cullingGroup;
@@ -17,8 +17,24 @@ public class CullingSubscriberDynamic : IUpdatecontrollerSubscriberUpdate, ICull
     public void OnStateChanged(CullingGroupEvent cullingGroupEvent) { }
     private void SetStateRoot(bool visible) { }
     private void SetStateCullingGroupUpdate(bool visible) { }
-    public void UpdateControllerUpdate() { }
-    public void SetCullingRadius(float radius) { }
-    public void UpdateControllerFixedUpdate() { }
-    public void Destroy() { }
+
+    public void UpdateControllerUpdate()
+    {
+        CullingApiWrapper.spheres[CullingIndex].position = rootTransform.position;
+    }
+
+    public void SetCullingRadius(float radius)
+    {
+        CullingApiWrapper.spheres[CullingIndex].radius = radius;
+    }
+
+    public void UpdateControllerFixedUpdate()
+    {
+    }
+
+    public void Destroy()
+    {
+        CullingApiWrapper.UnSubscribe(this);
+        UpdateController.RemoveUpdateObject(this);
+    }
 }

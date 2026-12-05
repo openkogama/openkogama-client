@@ -16,8 +16,32 @@ public class HealthbarLerp : GameMeterVisualEffect
 
     public HealthbarLerp() { }
 
-    private void OnEnable() { }
-    public override void ExecuteEffect() { }
-    private void OnDisable() { }
+    private void OnEnable()
+    {
+        progressBar.Progress = targetProgressBar.Progress;
+        isInitialized = true;
+    }
+
+    public override void ExecuteEffect()
+    {
+        if (gameObject.activeInHierarchy && isInitialized)
+        {
+            if (progressBar.Progress < targetProgressBar.Progress)
+            {
+                progressBar.Progress = targetProgressBar.Progress;
+            }
+            lerpStart = Time.realtimeSinceStartup;
+            startProgress = progressBar.Progress;
+            StopAllCoroutines();
+            StartCoroutine(LerpProgress());
+        }
+    }
+
+    private void OnDisable()
+    {
+        StopAllCoroutines();
+        progressBar.Progress = targetProgressBar.Progress;
+    }
+
     private IEnumerator LerpProgress() { return default; }
 }

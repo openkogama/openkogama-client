@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
 using CodeStage.AntiCheat.ObscuredTypes;
+using MV.Common;
+using MV.WorldObject;
 using UnityEngine;
+using UnityEngine.Events;
 
 public class CollectTheItemDropOff : MVBlueprintBase, ILogicWorldObject
 {
@@ -12,37 +15,185 @@ public class CollectTheItemDropOff : MVBlueprintBase, ILogicWorldObject
     private CollectTheItemDropOffObject triggerObject;
     private CullingSubscriberBase cullingSubscriberBase;
     private CollectTheItem controller;
-    private ObscuredIntVector minBounds;
-    private ObscuredIntVector maxBounds;
-    private ObscuredInt minCubes;
+    private ObscuredIntVector minBounds = new ObscuredIntVector(-5, -4, -6);
+    private ObscuredIntVector maxBounds = new ObscuredIntVector(7, 8, 6);
+    private ObscuredInt minCubes = 10;
     private OutputSignalTransmitter outputSignalTransmitter;
     private bool sendSignal;
 
-    public override Vector3 OutputConnectorOffset { get => default; }
-    public override bool HasOutputConnector { get => default; }
-    public override bool HasInputConnector { get => default; }
+    public override Vector3 OutputConnectorOffset => new Vector3(3.5f, 0f, 0f);
+    public override bool HasOutputConnector => true;
+    public override bool HasInputConnector => false;
     public IInputSignalReceiver InputSignalReceiver { get; private set; }
-    public bool IsActive { get => default; }
-    public bool DoOnce { get => default; }
+    public bool IsActive => (ObscuredBool)RunTimeData.GetObscuredType("isActive");
+    public bool DoOnce => (bool)blueprintData["doOnce"];
 
-    public CollectTheItemDropOff(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
+    public CollectTheItemDropOff(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects)
+        : base(data, PrefabPool.Instance.CollectTheItemDropOffPrefab, worldObjects)
+    {
+        InteractionFlags |= InteractionFlags.CanEdit;
+        InteractionFlags |= InteractionFlags.DirectlySelectable;
+        InteractionFlags |= InteractionFlags.HasSettings;
+        InteractionFlags |= InteractionFlags.CanResetLogic;
+        InteractionFlags &= ~InteractionFlags.CanClone;
+        triggerObject = (CollectTheItemDropOffObject)component;
+    }
 
-    public void InitializeWithController(CollectTheItem controller) { }
+    public void InitializeWithController(CollectTheItem controller)
+    {
+        this.controller = controller;
+    }
+
     public override void Initialize() { }
-    private void SignalCallback(bool b, bool wasHot, LogicObjectManager logicObjectManager) { }
-    private void OnChunkEditReset(object sender, EditStateEventArgs args) { }
-    public void ReInitializeVisuals() { }
-    private void OnEditModeChange(EditModeChangeArgs arg) { }
-    private void OnCollected(bool shouldbeActiveOnCollect) { }
-    public override void Reset() { }
-    private void SetupCulling() { }
-    private new void OnPositionChanged(MVWorldObjectClient arg0, PositionChangedEventArgs positionChangedEventArgs) { }
-    public void OnStateChanged(CullingGroupEvent cullingEvent) { }
-    public override void OnDataUpdate() { }
-    public void DropWoId(int instigatorWoID) { }
+
+    private void SignalCallback(bool b, bool wasHot, LogicObjectManager logicObjectManager)
+    {
+        outputSignalTransmitter.Send(sendSignal);
+        sendSignal = false;
+    }
+
+    private void OnChunkEditReset(object sender, EditStateEventArgs args)
+    {
+        ReInitializeVisuals();
+    }
+
+    public void ReInitializeVisuals()
+    {
+        triggerObject.GreyOutScript.InitializeOriginalMaterials();
+        triggerObject.Blinker.MeshFilters = editableCubeModelWrapper.CubeModel.GameObject.GetComponentsInChildren<MeshFilter>();
+    }
+
+    private void OnEditModeChange(EditModeChangeArgs arg)
+    {
+        triggerObject.EditCollider.enabled = true;
+        if (arg.playInEditor)
+        {
+            triggerObject.EditCollider.enabled = false;
+        }
+    }
+
+    private void OnCollected(bool shouldbeActiveOnCollect)
+    {
+        triggerObject.VisualObject.SetActive(shouldbeActiveOnCollect);
+        triggerObject.Collider.enabled = shouldbeActiveOnCollect;
+        triggerObject.Blinker.OnBlinkingActivated(shouldbeActiveOnCollect, BlinkType.DropOffCollectedItem);
+        if (MVGameControllerBase.GameMode == MVGameMode.Edit && !shouldbeActiveOnCollect)
+        {
+            triggerObject.GreyOutScript.GreyOut();
+        }
+    }
+
+    public override void Reset()
+    {
+        base.Reset();
+        triggerObject.VisualObject.SetActive(value: true);
+        triggerObject.Collider.enabled = true;
+        if (MVGameControllerBase.GameMode == MVGameMode.Edit)
+        {
+            triggerObject.GreyOutScript.GreyIn();
+            if (OnPickupCollected != null)
+            {
+                OnPickupCollected(obj: true);
+            }
+            triggerObject.Blinker.DeactivateBlinking();
+        }
+    }
+
+    private void SetupCulling()
+    {
+        cullingSubscriberBase = new CullingSubscriberBase(3.5f, Transform.position, OnStateChanged);
+        PositionChanged = (UnityAction<MVWorldObjectClient, PositionChangedEventArgs>)Delegate.Combine(PositionChanged, new UnityAction<MVWorldObjectClient, PositionChangedEventArgs>(OnPositionChanged));
+    }
+
+    private void OnPositionChanged(MVWorldObjectClient arg0, PositionChangedEventArgs positionChangedEventArgs)
+    {
+        cullingSubscriberBase.Position = positionChangedEventArgs.NewPos;
+    }
+
+    public void OnStateChanged(CullingGroupEvent cullingEvent)
+    {
+        bool active = CullingApiWrapper.Visible(cullingEvent, cullingSubscriberBase.DistanceBandIndex);
+        triggerObject.CullingObject.SetActive(active);
+    }
+
+    public override void OnDataUpdate()
+    {
+        LogicObjectManager.ResetChunk(Id, MVGameControllerBase.WOCM);
+    }
+
+    public void DropWoId(int instigatorWoID)
+    {
+        sendSignal = true;
+        MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(instigatorWoID);
+        if (worldObjectClient == null)
+        {
+            return;
+        }
+        int woIDWithLocalOwnerHighestInHierarchy = MVGameControllerBase.WOCM.GetWoIDWithLocalOwnerHighestInHierarchy(instigatorWoID);
+        if (woIDWithLocalOwnerHighestInHierarchy == -1)
+        {
+            ParticleSystem particleSystem = UnityEngine.Object.Instantiate(PrefabPool.Instance.CollectTheItemParticles);
+            particleSystem.transform.position = worldObjectClient.Transform.position;
+            if (OnPickupCollected != null)
+            {
+                OnPickupCollected(!DoOnce);
+            }
+        }
+        MVEquipable mVEquipable = worldObjectClient.GameObject.GetComponent<MVEquipable>();
+        if (mVEquipable == null)
+        {
+            return;
+        }
+        MVPickupOwner componentInChildren = worldObjectClient.GameObject.GetComponentInChildren<MVPickupOwner>();
+        if (componentInChildren == null)
+        {
+            return;
+        }
+        PickupItem currentItem = componentInChildren.CurrentItem;
+        if (!(currentItem == null) && currentItem is PickupItemCollectTheItem)
+        {
+            mVEquipable.Unequip();
+            PickupItemCollectTheItem pickupItemCollectTheItem = currentItem as PickupItemCollectTheItem;
+            ParticleSystem particleSystem2 = UnityEngine.Object.Instantiate(PrefabPool.Instance.CollectTheItemParticles);
+            particleSystem2.transform.position = pickupItemCollectTheItem.transform.position;
+            if (OnPickupCollected != null)
+            {
+                OnPickupCollected(!DoOnce);
+            }
+        }
+    }
+
     private void TriggerBoxEvents_TriggerEnter(object sender, TriggerEventArgs e) { }
-    public override void Destroy() { }
-    public override bool OnExitObject(EditorStateMachine e) { return default; }
-    public override bool OnEnterObject(EditorStateMachine e) { return default; }
-    public override bool Delete(MVWorldObjectClientManager worldObjectClientManager, ref string errorText) { return default; }
+
+    public override void Destroy()
+    {
+        OnPickupCollected = null;
+        if (MVGameControllerBase.GameMode == MVGameMode.Edit)
+        {
+            IEditModeUI editModeUI = MVGameControllerBase.EditModeUI;
+            editModeUI.EditModeChange = (Action<EditModeChangeArgs>)Delegate.Remove(editModeUI.EditModeChange, new Action<EditModeChangeArgs>(OnEditModeChange));
+        }
+        if (cullingSubscriberBase != null)
+        {
+            PositionChanged = (UnityAction<MVWorldObjectClient, PositionChangedEventArgs>)Delegate.Remove(PositionChanged, new UnityAction<MVWorldObjectClient, PositionChangedEventArgs>(OnPositionChanged));
+            cullingSubscriberBase.Destroy();
+            cullingSubscriberBase = null;
+        }
+        base.Destroy();
+    }
+
+    public override bool OnExitObject(EditorStateMachine e)
+    {
+        return editableCubeModelWrapper.OnExitObject(e);
+    }
+
+    public override bool OnEnterObject(EditorStateMachine e)
+    {
+        return editableCubeModelWrapper.OnEnterObject(e);
+    }
+
+    public override bool Delete(MVWorldObjectClientManager worldObjectClientManager, ref string errorText)
+    {
+        return worldObjectClientManager.GetWorldObjectClient(groupId)?.Delete(worldObjectClientManager, ref errorText) ?? false;
+    }
 }

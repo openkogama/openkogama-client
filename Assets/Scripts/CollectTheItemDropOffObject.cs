@@ -16,14 +16,16 @@ public class CollectTheItemDropOffObject : ObjectPrefab
     [SerializeField]
     private GreyOutObjectScript greyout;
 
-    public GameObject CullingObject { get => default; }
-    public CollectTheItemBlinker Blinker { get => default; }
-    public GameObject VisualObject { get => default; }
-    public TriggerBoxEvents TriggerBoxEvents { get => default; }
-    public Collider EditCollider { get => default; }
-    public GreyOutObjectScript GreyOutScript { get => default; }
+    public GameObject CullingObject => cullingObject;
+    public CollectTheItemBlinker Blinker => blinker;
+    public GameObject VisualObject => visualObject;
+    public TriggerBoxEvents TriggerBoxEvents => triggerBoxEvents;
+    public Collider EditCollider => editCollider;
+    public GreyOutObjectScript GreyOutScript => greyout;
 
     public CollectTheItemDropOffObject() { }
 
-    protected override void OnValidate() { }
+    protected override void OnValidate()
+    {
+    }
 }

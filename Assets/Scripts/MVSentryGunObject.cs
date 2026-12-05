@@ -8,10 +8,12 @@ public class MVSentryGunObject : ObjectPrefab
     [SerializeField]
     private AudioSource audioSource;
 
-    public SentryGunScript SentryGunScript { get => default; }
-    public AudioSource AudioSource { get => default; }
+    public SentryGunScript SentryGunScript => sentryGunScript;
+    public AudioSource AudioSource => audioSource;
 
     public MVSentryGunObject() { }
 
-    protected override void OnValidate() { }
+    protected override void OnValidate()
+    {
+    }
 }

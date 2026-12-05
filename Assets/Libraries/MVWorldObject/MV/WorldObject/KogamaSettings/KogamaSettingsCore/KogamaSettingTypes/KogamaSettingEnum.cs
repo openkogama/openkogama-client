@@ -11,11 +11,31 @@ namespace MV.WorldObject.KogamaSettings.KogamaSettingsCore.KogamaSettingTypes
     {
         public readonly RangeValidator<int> RangeValidator;
 
-        public override KogamaSettingValueType KogamaSettingValueType { get => default; }
-        public int EnumValue { get => default; set { } }
+        public override KogamaSettingValueType KogamaSettingValueType => KogamaSettingValueType.Enum;
 
-        public KogamaSettingEnum(int value, int min, int max) { }
+        public int EnumValue
+    {
+        get
+        {
+            return (int)Value;
+        }
+        set
+        {
+            int num = RangeValidator.Validate(value, fixIfInValid: true);
+            Value = num;
+        }
+    }
 
-        public override string ToString() { return default; }
+        public KogamaSettingEnum(int value, int min, int max)
+    {
+        RangeValidator = new RangeValidator<int>(min, max);
+        RangeValidator.Validate(value, fixIfInValid: false);
+        EnumValue = value;
+    }
+
+        public override string ToString()
+    {
+        return $"Value {Value}. {RangeValidator}";
+    }
     }
 }

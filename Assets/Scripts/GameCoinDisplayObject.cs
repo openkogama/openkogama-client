@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 public class GameCoinDisplayObject : MonoBehaviour
 {
@@ -12,7 +13,26 @@ public class GameCoinDisplayObject : MonoBehaviour
 
     public GameCoinDisplayObject() { }
 
-    public void SetAmount(int amount) { }
-    public void Destroy() { }
-    public void SetScale(Vector3 size) { }
+    public void SetAmount(int amount)
+    {
+        string text = string.Empty;
+        if (amount > 0)
+        {
+            text = amount.ToString();
+        }
+        textMesh1.text = text;
+        textMesh2.text = text;
+    }
+
+    public void Destroy()
+    {
+        Object.Destroy(textMesh1);
+        Object.Destroy(textMesh2);
+        Object.Destroy(coinMesh);
+    }
+
+    public void SetScale(Vector3 size)
+    {
+        transform.localScale = size;
+    }
 }

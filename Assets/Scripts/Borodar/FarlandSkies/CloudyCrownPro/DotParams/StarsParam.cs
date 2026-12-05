@@ -6,7 +6,7 @@ namespace Borodar.FarlandSkies.CloudyCrownPro.DotParams
     [Serializable]
     public class StarsParam : DotParam
     {
-        public Color TintColor;
+        public Color TintColor = Color.gray;
 
         public StarsParam() { }
     }

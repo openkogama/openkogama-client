@@ -9,8 +9,18 @@ namespace MV.WorldObject
     [Serializable]
     public class EndOfStreamException : Exception
     {
-        public EndOfStreamException() { }
-        public EndOfStreamException(string message) { }
-        protected EndOfStreamException(SerializationInfo info, StreamingContext context) { }
+        public EndOfStreamException()
+    {
+    }
+
+        public EndOfStreamException(string message)
+        : base(message)
+    {
+    }
+
+        protected EndOfStreamException(SerializationInfo info, StreamingContext context)
+        : base(info, context)
+    {
+    }
     }
 }

@@ -9,5 +9,12 @@ public class AvatarRepositoryItem
     public string name;
     public int itemID;
 
-    public AvatarRepositoryItem(Dictionary<object, object> outData, int key) { }
+    public AvatarRepositoryItem(Dictionary<object, object> outData, int key)
+    {
+        data = (byte[])((Dictionary<object, object>)outData[key])[(byte)89];
+        itemID = key;
+        name = "Avatar " + key;
+        priceGold = (int)((Dictionary<object, object>)outData[key])[(byte)75];
+        slotPosition = (int)((Dictionary<object, object>)outData[key])[(byte)98];
+    }
 }

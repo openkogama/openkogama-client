@@ -5,13 +5,41 @@ using UnityEngine.EventSystems;
 
 public class DragInputHandler : MonoBehaviour, IBeginDragHandler, IEndDragHandler, IDragHandler
 {
-    private List<IDragInputReciever> dragInputRecievers;
+    private List<IDragInputReciever> dragInputRecievers = new List<IDragInputReciever>();
 
     public DragInputHandler() { }
 
-    public void AddInputReciever(IDragInputReciever newInputReciever) { }
-    public void RemoveInputReciever(IDragInputReciever inputReciever) { }
-    public void OnBeginDrag(PointerEventData data) { }
-    public void OnEndDrag(PointerEventData eventData) { }
-    public void OnDrag(PointerEventData eventData) { }
+    public void AddInputReciever(IDragInputReciever newInputReciever)
+    {
+        dragInputRecievers.Add(newInputReciever);
+    }
+
+    public void RemoveInputReciever(IDragInputReciever inputReciever)
+    {
+        dragInputRecievers.Remove(inputReciever);
+    }
+
+    public void OnBeginDrag(PointerEventData data)
+    {
+        for (int i = 0; i < dragInputRecievers.Count; i++)
+        {
+            dragInputRecievers[i].OnBeginDrag();
+        }
+    }
+
+    public void OnEndDrag(PointerEventData eventData)
+    {
+        for (int i = 0; i < dragInputRecievers.Count; i++)
+        {
+            dragInputRecievers[i].OnEndDrag();
+        }
+    }
+
+    public void OnDrag(PointerEventData eventData)
+    {
+        for (int i = 0; i < dragInputRecievers.Count; i++)
+        {
+            dragInputRecievers[i].OnDrag();
+        }
+    }
 }

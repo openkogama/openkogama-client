@@ -1,4 +1,5 @@
 using System;
+using MV.Common;
 using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;
@@ -17,8 +18,44 @@ public class StreamPngToSprite : MonoBehaviour
 
     public void StartDownloading(string downloadUrl, bool useStreamingAssets = true, WWWRequestPriority priority = WWWRequestPriority.WaitUntilSyncronizingIsDone) { }
     public void CancelDownload() { }
-    private void StreamingTextureLoaded(UnityWebRequest www) { }
-    public void SetImageTexture(Texture texture) { }
-    public void Reset() { }
-    private void OnDestroy() { }
+
+    private void StreamingTextureLoaded(UnityWebRequest www)
+    {
+        currentlyDownloading = false;
+        Texture2D content = DownloadHandlerTexture.GetContent(www);
+        if (content != null && string.IsNullOrEmpty(www.error))
+        {
+            SetImageTexture(content);
+            if (OnDownloadFinish != null)
+            {
+                OnDownloadFinish();
+            }
+        }
+        else
+        {
+            Debug.Log("URL: " + www.url + ": " + www.error);
+            Debug.LogError("Error streaming png to sprite");
+        }
+    }
+
+    public void SetImageTexture(Texture texture)
+    {
+        if (rawImage != null)
+        {
+            rawImage.texture = texture;
+        }
+    }
+
+    public void Reset()
+    {
+        if (rawImage == null)
+        {
+            rawImage = GetComponent<RawImage>();
+        }
+    }
+
+    private void OnDestroy()
+    {
+        CancelDownload();
+    }
 }

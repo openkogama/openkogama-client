@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using MV.Common;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class LevelLoader : MonoBehaviour
 {
@@ -11,14 +12,42 @@ public class LevelLoader : MonoBehaviour
     private const string SceneTouchEditMode = "AndroidEditModeGUI";
     private const string SceneDesktopEditMode = "DesktopEditModeGUI";
     private const string SceneDesktopAvatarEditMode = "DesktopAvatarEditModeGUI";
-    private static readonly Dictionary<ScenesForMode, string[]> scenesForModeMap;
-    private readonly List<AsyncOperation> pendingScenes;
+    private static Dictionary<ScenesForMode, string[]> scenesForModeMap = new Dictionary<ScenesForMode, string[]>
+    {
+        {
+            ScenesForMode.PlayMode,
+            new string[1] { "DesktopPlayModeGUI" }
+        },
+        {
+            ScenesForMode.PlayModeTourist,
+            new string[1] { "DesktopPlayModeGUI" }
+        },
+        {
+            ScenesForMode.EditMode,
+            new string[2] { "DesktopEditModeGUI", "DesktopPlayModeGUI" }
+        },
+        {
+            ScenesForMode.AvatarEditMode,
+            new string[1] { "DesktopAvatarEditModeGUI" }
+        }
+    };
+    private List<AsyncOperation> pendingScenes = new List<AsyncOperation>();
     private Action callback;
 
     public LevelLoader() { }
     static LevelLoader() { }
 
     public void LoadScenes(MVGameMode gameMode, bool tourist, bool useTouch, Action callback) { }
-    private void LoadScenes(ScenesForMode mode, Action callbackAction) { }
+
+    private void LoadScenes(ScenesForMode mode, Action callback)
+    {
+        this.callback = callback;
+        string[] array = scenesForModeMap[mode];
+        for (int i = 0; i < array.Length; i++)
+        {
+            pendingScenes.Add(SceneManager.LoadSceneAsync(array[i], LoadSceneMode.Additive));
+        }
+    }
+
     private IEnumerator WaitForLoadingScenesCoroutine() { return default; }
 }

@@ -29,7 +29,7 @@ public class MVTextMsgObject : ObjectPrefab, StreamedTextMeshProFont.IReceiver
     private float storedWidth;
     private float storedPadding;
 
-    public GameObject VisualObject { get => default; }
+    public GameObject VisualObject => visualObject;
     public GameObject TextMessageParentObject { get => default; }
     public TextMeshProUGUI TextMesh { get => default; }
     public RoundedRectangle Background { get => default; }

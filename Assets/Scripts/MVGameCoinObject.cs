@@ -17,14 +17,16 @@ public class MVGameCoinObject : ObjectPrefab
     private RotateLocal rotateLocal;
     public GameObject useInteractionRotator;
 
-    public TriggerBoxEvents TriggerBoxEvents { get => default; }
-    public AudioSource AudioSource { get => default; }
-    public GreyOutObjectScript PickupItem { get => default; }
-    public ObjectParticleEmitterScript Particles { get => default; }
-    public RotateLocal RotateLocal { get => default; }
-    public GameObject VisualObject { get => default; }
+    public TriggerBoxEvents TriggerBoxEvents => triggerBoxEvents;
+    public AudioSource AudioSource => audioSource;
+    public GreyOutObjectScript PickupItem => pickupItem;
+    public ObjectParticleEmitterScript Particles => particles;
+    public RotateLocal RotateLocal => rotateLocal;
+    public GameObject VisualObject => visualObject;
 
     public MVGameCoinObject() { }
 
-    protected override void OnValidate() { }
+    protected override void OnValidate()
+    {
+    }
 }

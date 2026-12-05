@@ -1,55 +1,204 @@
 using System;
 using UnityEngine;
+using UnityStandardAssets.CrossPlatformInput;
 
 internal static class MVInputWrapper
 {
-    private static float mouseSensitivtyModifier;
-    private static InputSuppression isInputAllSuppressed;
-    private static InputSuppression isShortcutKeysSuppressed;
-    private static InputSuppression isInGameInputSuppressed;
+    private static float mouseSensitivtyModifier = 1f;
+    private static InputSuppression isInputAllSuppressed = false;
+    private static InputSuppression isShortcutKeysSuppressed = false;
+    private static InputSuppression isInGameInputSuppressed = false;
     private static IKogamaInputMap inputMap;
 
-    public static float MouseSensitivityModifier { get => default; set { } }
-    public static bool IsAllInputSuppressed { get => default; }
-    public static bool IsShortcutKeysSuppressed { get => default; }
-    public static bool IsInGameInputSuppressed { get => default; }
+    public static float MouseSensitivityModifier
+    {
+        get
+        {
+            return mouseSensitivtyModifier;
+        }
+        set
+        {
+            mouseSensitivtyModifier = value;
+        }
+    }
+
+    public static bool IsAllInputSuppressed => isInputAllSuppressed;
+    public static bool IsShortcutKeysSuppressed => (bool)isShortcutKeysSuppressed || IsAllInputSuppressed;
+    public static bool IsInGameInputSuppressed => (bool)isInGameInputSuppressed || IsAllInputSuppressed;
 
     public class InputSuppression
     {
         private int suppressionFrame;
 
-        protected virtual bool IsSuppressed { get => default; set { } }
+        protected virtual bool IsSuppressed
+        {
+            get
+            {
+                int num = Mathf.Abs(Time.frameCount - suppressionFrame);
+                return num < 2;
+            }
+            set
+            {
+                suppressionFrame = (value ? Time.frameCount : 0);
+            }
+        }
 
-        protected InputSuppression(bool a) { }
+        protected InputSuppression(bool a)
+        {
+            IsSuppressed = a;
+        }
 
-        public static implicit operator InputSuppression(bool a) { return default; }
-        public static implicit operator bool(InputSuppression a) { return default; }
+        public static implicit operator InputSuppression(bool a)
+        {
+            return new InputSuppression(a);
+        }
+
+        public static implicit operator bool(InputSuppression a)
+        {
+            return a.IsSuppressed;
+        }
     }
 
     static MVInputWrapper() { }
 
-    public static void SuppressAllInput() { }
-    public static void SuppressShortcutKeys() { }
-    public static void SuppressInGameInput() { }
-    public static void SetInputMap(IKogamaInputMap inputMap) { }
-    public static bool GetBooleanControl(KogamaControls control) { return default; }
-    public static bool GetBooleanControlDown(KogamaControls control) { return default; }
-    public static bool GetBooleanControlUp(KogamaControls control) { return default; }
-    private static bool GetBooleanControl(KogamaControls control, KeyState keyState) { return default; }
-    public static Vector3 GetPointerPosition() { return default; }
-    public static float GetAxis(string axis) { return default; }
-    public static float GetAxisWithoutSensitivity(string axis) { return default; }
-    public static float GetAxisRaw(string axis) { return default; }
-    public static float GetAxisRawWithoutSensitivity(string axis) { return default; }
-    public static void ResetInput() { }
+    public static void SuppressAllInput()
+    {
+        isInputAllSuppressed = true;
+    }
+
+    public static void SuppressShortcutKeys()
+    {
+        isShortcutKeysSuppressed = true;
+    }
+
+    public static void SuppressInGameInput()
+    {
+        isInGameInputSuppressed = true;
+    }
+
+    public static void SetInputMap(IKogamaInputMap inputMap)
+    {
+        MVInputWrapper.inputMap = inputMap;
+    }
+
+    public static bool GetBooleanControl(KogamaControls control)
+    {
+        return GetBooleanControl(control, KeyState.Pressed);
+    }
+
+    public static bool GetBooleanControlDown(KogamaControls control)
+    {
+        return GetBooleanControl(control, KeyState.Down);
+    }
+
+    public static bool GetBooleanControlUp(KogamaControls control)
+    {
+        return GetBooleanControl(control, KeyState.Up);
+    }
+
+    private static bool GetBooleanControl(KogamaControls control, KeyState keyState)
+    {
+        if (IsAllInputSuppressed && control != KogamaControls.PointerSelect && control != KogamaControls.PointerSelectAlt)
+        {
+            return false;
+        }
+        if (inputMap == null)
+        {
+            return false;
+        }
+        return inputMap.GetBooleanControl(control, keyState);
+    }
+
+    public static Vector3 GetPointerPosition()
+    {
+        return Input.mousePosition;
+    }
+
+    public static float GetAxis(string axis)
+    {
+        if (IsInGameInputSuppressed)
+        {
+            return 0f;
+        }
+        return CrossPlatformInputManager.GetAxis(axis) * MouseSensitivityModifier;
+    }
+
+    public static float GetAxisWithoutSensitivity(string axis)
+    {
+        if (IsInGameInputSuppressed)
+        {
+            return 0f;
+        }
+        return CrossPlatformInputManager.GetAxis(axis);
+    }
+
+    public static float GetAxisRaw(string axis)
+    {
+        if (IsInGameInputSuppressed)
+        {
+            return 0f;
+        }
+        return CrossPlatformInputManager.GetAxisRaw(axis) * MouseSensitivityModifier;
+    }
+
+    public static float GetAxisRawWithoutSensitivity(string axis)
+    {
+        if (IsInGameInputSuppressed)
+        {
+            return 0f;
+        }
+        return CrossPlatformInputManager.GetAxisRaw(axis);
+    }
+
+    public static void ResetInput()
+    {
+        ((DesktopDefaultKeyboardMapping)inputMap).Reset();
+    }
+
     public static bool GetBooleanControlDeviceDependent(KogamaControls kogamaControls) { return default; }
-    public static bool DebugGetKeyDown(KeyCode key) { return default; }
-    public static bool DebugGetKeyDown(string st) { return default; }
-    public static bool DebugGetKey(KeyCode key) { return default; }
-    public static bool DebugGetKey(string st) { return default; }
-    public static bool DebugGetKeyUp(KeyCode key) { return default; }
-    public static bool DebugGetKeyUp(string st) { return default; }
-    public static bool InputCharActive(KeyCode key) { return default; }
-    public static bool InputCharActiveDown(KeyCode key) { return default; }
-    public static string GetStringInput() { return default; }
+
+    public static bool DebugGetKeyDown(KeyCode key)
+    {
+        return Input.GetKeyDown(key);
+    }
+
+    public static bool DebugGetKeyDown(string st)
+    {
+        return Input.GetKeyDown(st);
+    }
+
+    public static bool DebugGetKey(KeyCode key)
+    {
+        return Input.GetKey(key);
+    }
+
+    public static bool DebugGetKey(string st)
+    {
+        return Input.GetKey(st);
+    }
+
+    public static bool DebugGetKeyUp(KeyCode key)
+    {
+        return Input.GetKeyUp(key);
+    }
+
+    public static bool DebugGetKeyUp(string st)
+    {
+        return Input.GetKeyUp(st);
+    }
+
+    public static bool InputCharActive(KeyCode key)
+    {
+        return Input.GetKey(key);
+    }
+
+    public static bool InputCharActiveDown(KeyCode key)
+    {
+        return Input.GetKeyDown(key);
+    }
+
+    public static string GetStringInput()
+    {
+        return Input.inputString;
+    }
 }

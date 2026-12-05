@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace Borodar.FarlandSkies.CloudyCrownPro.Helpers
 {
@@ -8,7 +9,29 @@ namespace Borodar.FarlandSkies.CloudyCrownPro.Helpers
     {
         private static T _instance;
 
-        public static T Instance { get => default; }
+        public static T Instance
+    {
+        get
+        {
+            if (_instance == null)
+            {
+                T[] array = Object.FindObjectsOfType<T>();
+                if (array.Length == 1)
+                {
+                    _instance = array[0];
+                }
+                else if (array.Length > 1)
+                {
+                    Debug.LogError(string.Concat(typeof(T), ": There is more than 1 instance in the scene."));
+                }
+                else
+                {
+                    Debug.LogError(string.Concat(typeof(T), ": Instance doesn't exist in the scene."));
+                }
+            }
+            return _instance;
+        }
+    }
 
         public Singleton() { }
     }

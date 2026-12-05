@@ -9,6 +9,17 @@ public class StreamedSharedMaterialHandler : MonoBehaviour
 
     public StreamedSharedMaterialHandler() { }
 
-    public static void Reset() { }
-    public void StartTextureStreaming() { }
+    public static void Reset()
+    {
+        streamComponentSet = false;
+    }
+
+    public void StartTextureStreaming()
+    {
+        if (!streamComponentSet)
+        {
+            MVGameControllerBase.StreamingAssetManager.Instantiate(streamedTextureToSharedMaterialPrefab);
+            streamComponentSet = true;
+        }
+    }
 }

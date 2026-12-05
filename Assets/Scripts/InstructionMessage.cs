@@ -14,11 +14,28 @@ public class InstructionMessage : Notification
     private float currentTime;
     private NotificationLifetime lifeTime;
 
-    protected override NotificationLifetime Lifetime { get => default; }
+    protected override NotificationLifetime Lifetime => lifeTime;
 
     public InstructionMessage() { }
 
-    public override void Initialize(Dictionary<object, object> data) { }
-    private void OnEnable() { }
-    protected override void Update() { }
+    public override void Initialize(Dictionary<object, object> data)
+    {
+        base.Initialize(data);
+        text.text = (string)data[(byte)1];
+        currentTime = 0f;
+        lifeTime = (NotificationLifetime)data[(byte)2];
+        Debug.Log("Initialize");
+    }
+
+    private void OnEnable()
+    {
+        canvasGroup.alpha = fadeCurve.keys[0].value;
+    }
+
+    protected override void Update()
+    {
+        base.Update();
+        currentTime += Time.deltaTime;
+        canvasGroup.alpha = fadeCurve.Evaluate(currentTime / (float)Lifetime);
+    }
 }

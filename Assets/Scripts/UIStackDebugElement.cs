@@ -10,5 +10,9 @@ public class UIStackDebugElement : MonoBehaviour
 
     public UIStackDebugElement() { }
 
-    public void Initialize(UIPushOption pushOption = UIPushOption.None, UIGroupFlags group = UIGroupFlags.None | UIGroupFlags.Default) { }
+    public void Initialize(UIPushOption pushOption = UIPushOption.None, UIGroupFlags group = UIGroupFlags.Default)
+    {
+        pushOptions = pushOption;
+        this.group = group;
+    }
 }

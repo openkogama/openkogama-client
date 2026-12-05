@@ -15,10 +15,39 @@ public class InventoryItemCubeModelHandler : InventoryItemPreview
 
     public InventoryItemCubeModelHandler() { }
 
-    public override void Initialize(InventoryItem item, RawImage image) { }
-    public void OnSellClicked() { }
-    private void OnSellUpdated() { }
-    public void OnDeleteClicked() { }
-    private void Update() { }
+    public override void Initialize(InventoryItem item, RawImage image)
+    {
+        base.Initialize(item, image);
+        previewedItem = item;
+    }
+
+    public void OnSellClicked()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IModalPopupCreator x, BaseEventData y) =>
+        {
+            x.CreateErrorNotificationPopup(TM._("You cannot sell your model through the standalone client. Play in browser to place in shop.\n"));
+        });
+    }
+
+    private void OnSellUpdated()
+    {
+        title.text = previewedItem.name;
+        description.text = previewedItem.description;
+    }
+
+    public void OnDeleteClicked()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IModalPopupCreator x, BaseEventData y) =>
+        {
+            x.Create(TM._("This will remove the current item from your inventory and shop. Are you sure you wish to do this?"), OnDeleteConfirmation, TM._("Remove"));
+        });
+    }
+
+    private void Update()
+    {
+        MVInputWrapper.SuppressInGameInput();
+        MVInputWrapper.SuppressAllInput();
+    }
+
     public void OnDeleteConfirmation(bool affirmative, ConfirmationPopup popup) { }
 }

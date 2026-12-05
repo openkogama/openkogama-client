@@ -4,8 +4,8 @@ using UnityEngine.Scripting;
 
 public class AccessoryShopDataClient
 {
-    public Dictionary<int, AccessoryDataClient> accessoryDatas;
-    public AccessoryBundleClient accessoryBundle;
+    public Dictionary<int, AccessoryDataClient> accessoryDatas = new Dictionary<int, AccessoryDataClient>();
+    public AccessoryBundleClient accessoryBundle = new AccessoryBundleClient();
 
     [Preserve]
     public AccessoryShopDataClient() { }

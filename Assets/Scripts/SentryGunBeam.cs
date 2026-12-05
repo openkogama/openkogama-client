@@ -1,11 +1,12 @@
 using System;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 public class SentryGunBeam : MonoBehaviour
 {
     public LineRenderer lineRenderer;
     private const float timeout = 1f;
-    private float deleteTimer;
+    private float deleteTimer = 1f;
 
     public bool Active { get; set; }
     public Vector3 StartPosition { get; private set; }
@@ -13,9 +14,41 @@ public class SentryGunBeam : MonoBehaviour
 
     public SentryGunBeam() { }
 
-    public static SentryGunBeam Create(SentryGunBeam prefab, SentryGunBeamType beamType, MVSentryGun owner) { return default; }
-    protected virtual void OnUpdate() { }
-    private void Update() { }
-    public void RefreshTime() { }
-    public void SetBeamPositions(Vector3 start, Vector3 end) { }
+    public static SentryGunBeam Create(SentryGunBeam prefab, SentryGunBeamType beamType, MVSentryGun owner)
+    {
+        SentryGunBeam sentryGunBeam = Object.Instantiate(prefab, owner.WorldPosition, owner.WorldRotation);
+        sentryGunBeam.lineRenderer.sharedMaterial = sentryGunBeam.lineRenderer.sharedMaterials[(uint)beamType];
+        return sentryGunBeam;
+    }
+
+    protected virtual void OnUpdate()
+    {
+    }
+
+    private void Update()
+    {
+        if (deleteTimer > 0f)
+        {
+            OnUpdate();
+            deleteTimer -= Time.deltaTime;
+        }
+        else
+        {
+            Object.Destroy(gameObject);
+        }
+    }
+
+    public void RefreshTime()
+    {
+        deleteTimer = 1f;
+    }
+
+    public void SetBeamPositions(Vector3 start, Vector3 end)
+    {
+        transform.rotation = Quaternion.LookRotation((end - start).normalized, Vector3.up);
+        StartPosition = start;
+        EndPosition = end;
+        lineRenderer.SetPosition(0, start);
+        lineRenderer.SetPosition(1, end);
+    }
 }

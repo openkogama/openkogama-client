@@ -10,8 +10,26 @@ public class TierUnlockedPopupContentSpawnRole : TierUnlockedPopupContentBase
 
     public TierUnlockedPopupContentSpawnRole() { }
 
-    public override void Initialize(GamePassTier unlockedGamePassTier, UnityAction onDisplayDoneCallback) { }
-    protected override void HandleDisplaying() { }
-    public void AddSpawnRoleRewardInfo(GamePassesSpawnRoleRewardInfo spawnRoleInfo) { }
-    public void OnContinuePressed() { }
+    public override void Initialize(GamePassTier unlockedGamePassTier, UnityAction onDisplayDoneCallback)
+    {
+        base.Initialize(unlockedGamePassTier, onDisplayDoneCallback);
+        contentCuller.Initialize();
+    }
+
+    protected override void HandleDisplaying()
+    {
+        HandleSlideTitleText();
+    }
+
+    public void AddSpawnRoleRewardInfo(GamePassesSpawnRoleRewardInfo spawnRoleInfo)
+    {
+        spawnRoleInfo.transform.SetParent(mainContent, worldPositionStays: false);
+        spawnRoleInfo.gameObject.SetActive(value: true);
+        contentCuller.AddContentElement(spawnRoleInfo);
+    }
+
+    public void OnContinuePressed()
+    {
+        onDisplayDoneCallback();
+    }
 }

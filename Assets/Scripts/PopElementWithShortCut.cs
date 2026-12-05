@@ -9,6 +9,19 @@ public class PopElementWithShortCut : MonoBehaviour
 
     public PopElementWithShortCut() { }
 
-    private void Update() { }
-    public void Pop() { }
+    private void Update()
+    {
+        if (MVInputWrapper.GetBooleanControlUp(kogamaControl))
+        {
+            Pop();
+        }
+    }
+
+    public void Pop()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Pop();
+        });
+    }
 }

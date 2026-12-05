@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UGUI.Desktop.Scripts.EditMode.Inventories;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Events;
 
 public class DesktopEditModeController : ModeControllerBase, IEditStateCommands, IEditModeUI, IGridSnapHandler, IEditModeController
 {
@@ -48,13 +49,13 @@ public class DesktopEditModeController : ModeControllerBase, IEditStateCommands,
     private GoldPurchasedTracker goldPurchasedTracker;
     private float focusTime;
     private bool enterPlayModeOnceGuard;
-    private bool enterBuildModeOnceGuard;
+    private bool enterBuildModeOnceGuard = true;
     private bool isInPlayInEditMode;
     private bool gridSnap;
     private bool canEdit;
     private bool canEnterPlayMode;
     private bool storedRenderLogicState;
-    private bool focusSuppressInput;
+    private bool focusSuppressInput = true;
     private Action<EditModeChangeArgs> editModeChange;
     private DesktopPlayModeController desktopPlayModeController;
     private PlayModeOnlyStateMachine playModeOnlyStateMachine;
@@ -62,42 +63,239 @@ public class DesktopEditModeController : ModeControllerBase, IEditStateCommands,
     private FSMEntity stateMachine;
 
     public EditorStateMachine EditModeStateMachine { get; private set; }
-    public bool IsInPlayInEditMode { get => default; }
+    public bool IsInPlayInEditMode => isInPlayInEditMode;
     public PlayerShopInventoryRepository PlayerShopInventoryRepository { get; set; }
-    public Action<EditModeChangeArgs> EditModeChange { get => default; set { } }
+
+    public Action<EditModeChangeArgs> EditModeChange
+    {
+        get
+        {
+            return editModeChange;
+        }
+        set
+        {
+            editModeChange = value;
+        }
+    }
 
     public DesktopEditModeController() { }
 
-    private void Awake() { }
-    protected void OnDestroy() { }
-    private void Start() { }
+    private void Awake()
+    {
+        chatController = UnityEngine.Object.Instantiate(chatController);
+        chatController.transform.SetParent(stackBottom.transform, worldPositionStays: false);
+        chatController.SubscribeToMessages();
+        uiStack.Push(stackBottom, UIPushOption.None, null, UIGroupFlags.StackBottom);
+        MVGameControllerDesktop.RegisterEditModeController(this);
+        if (MVGameControllerBase.Game.LocalPlayer.IsReady)
+        {
+            SetUIReady();
+        }
+        else
+        {
+            MVGameControllerBase.OnFirstFrameUpdateActorReady = (Action)Delegate.Combine(MVGameControllerBase.OnFirstFrameUpdateActorReady, new Action(SetUIReady));
+        }
+    }
+
+    protected void OnDestroy()
+    {
+        MVGameControllerDesktop.UnregisterEditModeController();
+    }
+
+    private void Start()
+    {
+        RegisterShortcuts();
+    }
+
     private void OnStackChanged() { }
     private void HandleFocusInputSuppress() { }
     private void Update() { }
     private void HandleInput() { }
-    private void OnApplicationFocus(bool focus) { }
-    public void RegisterPlayModeController(DesktopPlayModeController desktopPlayModeController) { }
+
+    private void OnApplicationFocus(bool focus)
+    {
+        if (focus)
+        {
+            focusSuppressInput = true;
+            focusTime = Time.realtimeSinceStartup;
+        }
+    }
+
+    public void RegisterPlayModeController(DesktopPlayModeController desktopPlayModeController)
+    {
+        this.desktopPlayModeController = desktopPlayModeController;
+        desktopPlayModeController.gameObject.SetActive(value: false);
+        desktopPlayModeController.OnLeaveEditPlayMode = (UnityAction)Delegate.Combine(desktopPlayModeController.OnLeaveEditPlayMode, new UnityAction(LeaveEditPlayMode));
+    }
+
     private bool CanEdit() { return default; }
     private bool CanEnterPlayMode() { return default; }
-    public override void Initialize() { }
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        MVGameControllerBase.MainCameraManager.IsLogicRendered = true;
+        drawPlaneController.Initialize();
+        DrawPlane.Initialize(drawPlaneController);
+        chatBubbleController = UnityEngine.Object.Instantiate(chatBubbleController);
+        chatBubbleController.transform.SetParent(transform, worldPositionStays: false);
+        EditModeStateMachine = new EditorStateMachine(gameObject, contextMenuController, gizmoController);
+        editorWorldObjectCreation.Initialize(EditModeStateMachine);
+        materialsController.Initialize(EditModeStateMachine.CubeModelingStateMachine);
+        uiStack.Push(materialsController.SetActive().gameObject, UIPushOption.None, null, UIGroupFlags.MainUI);
+        EditModeStateMachine.CubeModelingStateMachine.CurrentMaterialId = 21;
+        chatController.Initialize();
+        contextMenuController.Initialize(EditModeStateMachine);
+        gizmoController.Initialize(EditModeStateMachine);
+        MVInputWrapper.SetInputMap(new DesktopPlayMode());
+        EditModeStateMachine.Event = EditorEvent.ESTerrainEdit;
+        clientShopController.Initialize(repositoryController);
+        playerInventoryController.Initialize();
+        desktopPlayModeController.Initialize();
+        MVGameControllerBase.WOCM.RootGroup.PlayModeInitialize();
+        goldPurchasedTracker.Initialize();
+        notificationsManager = UnityEngine.Object.Instantiate(notificationsManager);
+        notificationsManager.transform.SetParent(stackBottom.transform, worldPositionStays: false);
+        firstTimeSetupTerrainEditTutorial.Initialize(EditModeStateMachine.CubeModelingStateMachine, materialsController);
+        setupCubeModelTutorialUI.Initialize(EditModeStateMachine.CubeModelingStateMachine);
+        ChatCommandManager.UpdateChatCommandCallback(ChatCommand.HideAllUI, (Action)Delegate.Combine(ChatCommandManager.GetChatCommandCallback(ChatCommand.HideAllUI), new Action(HideUI)));
+    }
+
     private void InitializeEditSystems() { }
     private void InitializePlayModeSystems() { }
     private void DestroyFirstTimeEditTutorials() { }
-    private void HideUI() { }
-    public void DisableEditMode() { }
-    public void EnterPlayMode() { }
-    private void LeaveEditPlayMode() { }
-    public void EnterBuildMode() { }
+
+    private void HideUI()
+    {
+        gameObject.SetActive(value: false);
+    }
+
+    public void DisableEditMode()
+    {
+        isInPlayInEditMode = true;
+        desktopPlayModeController.gameObject.SetActive(value: true);
+        gameObject.SetActive(value: false);
+        if (editModeChange != null)
+        {
+            editModeChange(new EditModeChangeArgs(state: true));
+        }
+        enterBuildModeOnceGuard = false;
+    }
+
+    public void EnterPlayMode()
+    {
+        if (!enterPlayModeOnceGuard)
+        {
+            ClearStateStack();
+            SetState(EditorEvent.ESWaitForPlayModeAvatar);
+            enterPlayModeOnceGuard = true;
+        }
+    }
+
+    private void LeaveEditPlayMode()
+    {
+        if (!enterBuildModeOnceGuard)
+        {
+            desktopPlayModeController.gameObject.SetActive(value: false);
+            gameObject.SetActive(value: true);
+            EditModeStateMachine.Event = EditorEvent.ESWaitForBuildModeAvatar;
+            enterBuildModeOnceGuard = true;
+        }
+    }
+
+    public void EnterBuildMode()
+    {
+        isInPlayInEditMode = false;
+        StartCoroutine(HandleCursorVisible());
+        if (editModeChange != null)
+        {
+            editModeChange(new EditModeChangeArgs(state: false));
+        }
+        enterPlayModeOnceGuard = false;
+    }
+
     public IState GetCurrentState() { return default; }
-    public void SetState(EditorEvent editorEvent) { }
+
+    public void SetState(EditorEvent editorEvent)
+    {
+        EditModeStateMachine.Event = editorEvent;
+    }
+
     public void SetState(PlayModeOnlyEvent playModeOnlyEvent) { }
-    public void ClearStateStack() { }
-    private IEnumerator HandleCursorVisible() { return default; }
-    public bool IsGridSnap() { return default; }
-    public void Set(bool snap) { }
-    private void RegisterShortcuts() { }
-    public void Respawn() { }
-    public void MoveToSelectedObject() { }
-    public void DeleteWoid(int woid) { }
-    public void SetUIReady() { }
+
+    public void ClearStateStack()
+    {
+        EditModeStateMachine.ClearStateStack();
+    }
+
+    private IEnumerator HandleCursorVisible()
+    {
+        if (!Cursor.visible)
+        {
+            Cursor.visible = true;
+            yield return null;
+        }
+    }
+
+    public bool IsGridSnap()
+    {
+        return gridSnap;
+    }
+
+    public void Set(bool snap)
+    {
+        gridSnap = snap;
+    }
+
+    private void RegisterShortcuts()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IShortcutKeyRegister x, BaseEventData y) =>
+        {
+            x.RegisterShortcutKey(KogamaControls.Respawn, KeyState.Up, Respawn);
+        });
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IShortcutKeyRegister x, BaseEventData y) =>
+        {
+            x.RegisterShortcutKey(KogamaControls.FocusOnSelectedModel, KeyState.Up, MoveToSelectedObject);
+        });
+    }
+
+    public void Respawn()
+    {
+        MVGameControllerBase.GameEventManager.AvatarCommandsPlayMode.KillSelf();
+    }
+
+    public void MoveToSelectedObject()
+    {
+        MVWorldObjectClient singleSelectedWO = EditModeStateMachine.SingleSelectedWO;
+        if (singleSelectedWO != null)
+        {
+            MVGameControllerBase.MainCameraManager.CurrentCamera.FocusOnObject(singleSelectedWO);
+        }
+    }
+
+    public void DeleteWoid(int woid)
+    {
+        EditModeStateMachine.DeSelectAll();
+        string errorText = string.Empty;
+        if (!MVGameControllerBase.WOCM.GetWorldObjectClient(woid).Delete(MVGameControllerBase.WOCM, ref errorText))
+        {
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IModalPopupCreator x, BaseEventData y) =>
+            {
+                x.CreateErrorNotificationPopup(errorText);
+            });
+        }
+        else
+        {
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack handler, BaseEventData data) =>
+            {
+                handler.Pop();
+            });
+        }
+    }
+
+    public void SetUIReady()
+    {
+        uiStack.SetStackReady();
+        MVGameControllerBase.OnFirstFrameUpdateActorReady = (Action)Delegate.Remove(MVGameControllerBase.OnFirstFrameUpdateActorReady, new Action(SetUIReady));
+    }
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MV.Common;
 using MV.WorldObject;
 using UnityEngine;
 
@@ -8,16 +9,16 @@ public class MVGameCoin : MVLogicObject
     private MVGameCoinObject pickupObject;
     private UseInteractor useInteractor;
     private GameCoinClientState state;
-    private bool isVisible;
-    private float pickedUpStateDuration;
-    private float reshowingStateDuration;
+    private bool isVisible = true;
+    private float pickedUpStateDuration = 0.8f;
+    private float reshowingStateDuration = 0.5f;
     private float pickedUpTime;
     private const UseGUIResult purchaseOptions = UseGUIResult.CanAfford | UseGUIResult.CannotAfford;
 
-    public override MVWorldObjectDocumentationType DocumentationType { get => default; }
-    public override bool HasInputConnector { get => default; }
-    public override bool HasOutputConnector { get => default; }
-    protected override bool HasVisualsInPlaymode { get => default; }
+    public override MVWorldObjectDocumentationType DocumentationType => MVWorldObjectDocumentationType.Coin;
+    public override bool HasInputConnector => false;
+    public override bool HasOutputConnector => false;
+    protected override bool HasVisualsInPlaymode => true;
 
     public enum GameCoinClientState
     {
@@ -27,20 +28,154 @@ public class MVGameCoin : MVLogicObject
         Invisible = 3
     }
 
-    public MVGameCoin(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
+    public MVGameCoin(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects)
+        : base(data, PrefabPool.Instance.MVGameCoinPrefab, worldObjects)
+    {
+        pickupObject = (MVGameCoinObject)component;
+        interactionFlags |= InteractionFlags.CanUseLevel;
+        if (pickupObject.TriggerBoxEvents != null)
+        {
+            pickupObject.TriggerBoxEvents.TriggerEnter += triggerBoxEvents_TriggerEnter;
+        }
+        else
+        {
+            Debug.LogError("A TriggerBoxEvents object is missing in PickupItem type: " + GetType().Name);
+        }
+        SetVisible();
+        MVGameControllerBase.Game.GameCoinManager.ReportPickupChangeInEditor();
+    }
 
-    public override void Initialize() { }
+    public override void Initialize()
+    {
+        SetupUserInteractor();
+        useInteractor.UpdateData(Data);
+        MVGameControllerBase.Game.GameCoinManager.ReportPickupChangeInEditor();
+        base.Initialize();
+        SetupCulling(pickupObject.VisualObject);
+        MVNetworkGame game = MVGameControllerBase.Game;
+        game.OnWinningConditionFulfilled = (Action<IWinningCondition>)Delegate.Combine(game.OnWinningConditionFulfilled, new Action<IWinningCondition>(OnWinningConditionFulfilled));
+    }
+
     private void SetupUserInteractor() { }
-    public override void OnDataUpdate() { }
-    public override MVWorldObjectClient Clone(int ownerActorNumber, int cloneGroupId, CloneBookkeeping cloneBookkeeping, Dictionary<int, MVWorldObjectClient> worldObjects, Dictionary<int, RuntimePrototypeCubeModel> prototypes) { return default; }
-    public override MVWorldObject DeepCopy() { return default; }
+
+    public override void OnDataUpdate()
+    {
+        useInteractor.UpdateData(Data);
+        base.OnDataUpdate();
+    }
+
+    public override MVWorldObjectClient Clone(int ownerActorNumber, int cloneGroupId, CloneBookkeeping cloneBookkeeping, Dictionary<int, MVWorldObjectClient> worldObjects, Dictionary<int, RuntimePrototypeCubeModel> prototypes)
+    {
+        MVGameControllerBase.Game.GameCoinManager.ReportPickupChangeInEditor();
+        return base.Clone(ownerActorNumber, cloneGroupId, cloneBookkeeping, worldObjects, prototypes);
+    }
+
+    public override MVWorldObject DeepCopy()
+    {
+        MVGameControllerBase.Game.GameCoinManager.ReportPickupChangeInEditor();
+        return base.DeepCopy();
+    }
+
     public override void Destroy() { }
-    private void SetVisible() { }
-    public virtual bool OnPickup(int instigatorID) { return default; }
-    public bool IsCoinTakeable(int woId, MVInteractableBase avatarInteractable) { return default; }
-    public override void Reset() { }
-    protected override void OnUpdate() { }
-    private void triggerBoxEvents_TriggerEnter(object sender, TriggerEventArgs e) { }
-    public override Vector3 GetClosestGridPoint(float gridSize, Vector3 position) { return default; }
-    private void OnWinningConditionFulfilled(IWinningCondition winningCondition) { }
+
+    private void SetVisible()
+    {
+        if (!isVisible)
+        {
+            pickupObject.PickupItem.GreyIn();
+            isVisible = true;
+        }
+        state = GameCoinClientState.Visible;
+    }
+
+    public virtual bool OnPickup(int instigatorID)
+    {
+        if ((instigatorID == MVGameControllerBase.Game.LocalPlayer.ActorNr || instigatorID == MVGameControllerBase.Game.LocalPlayer.SpawnRoleDataMediator.WoId) && state == GameCoinClientState.Visible)
+        {
+            isVisible = false;
+            pickupObject.PickupItem.GreyOut();
+            state = GameCoinClientState.PickedUp;
+            pickedUpTime = Time.realtimeSinceStartup;
+            if ((bool)pickupObject.AudioSource)
+            {
+                pickupObject.AudioSource.Play();
+            }
+            pickupObject.Particles.Play();
+            MVGameControllerBase.Game.GameCoinManager.GameCoinCollect();
+            if (MVClientSettings.IsFlagSet(ClientSettingFlags.GamePassSilentReleaseEnabled))
+            {
+                MVGameControllerBase.OperationRequests.TriggerBoxEnter(Id, MVGameControllerBase.Game.LocalPlayer.SpawnRoleDataMediator.WoId);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    public bool IsCoinTakeable(int woId, MVInteractableBase avatarInteractable)
+    {
+        if (state != GameCoinClientState.Visible)
+        {
+            return false;
+        }
+        return true;
+    }
+
+    public override void Reset()
+    {
+        SetVisible();
+    }
+
+    protected override void OnUpdate()
+    {
+        if (state == GameCoinClientState.Visible || state == GameCoinClientState.Invisible)
+        {
+            if (!pickupObject.RotateLocal.enabled)
+            {
+                pickupObject.RotateLocal.enabled = true;
+            }
+        }
+        else if (state == GameCoinClientState.PickedUp)
+        {
+            if (pickupObject.RotateLocal.enabled)
+            {
+                pickupObject.RotateLocal.enabled = false;
+            }
+            if (Time.realtimeSinceStartup - pickedUpTime > pickedUpStateDuration)
+            {
+                state = GameCoinClientState.ReShowing;
+            }
+        }
+        else if (state == GameCoinClientState.ReShowing)
+        {
+            if (pickupObject.RotateLocal.enabled)
+            {
+                pickupObject.RotateLocal.enabled = false;
+            }
+            float num = pickedUpTime + pickedUpStateDuration;
+            if (Time.realtimeSinceStartup - num > reshowingStateDuration)
+            {
+                state = GameCoinClientState.Invisible;
+            }
+        }
+    }
+
+    private void triggerBoxEvents_TriggerEnter(object sender, TriggerEventArgs e)
+    {
+        if ((useInteractor.EvaluateRequirementsUsability() & (UseGUIResult.CanAfford | UseGUIResult.CannotAfford)) == 0)
+        {
+            OnPickup(MVGameControllerBase.WOCM.GetWorldObjectClient(e.instigatorWOID).OwnerActorNr);
+        }
+    }
+
+    public override Vector3 GetClosestGridPoint(float gridSize, Vector3 position)
+    {
+        Vector3 one = Vector3.one;
+        one *= 2f;
+        return SharedCubeFunctions.GetClosestGridPoint(position, gameObject.transform.rotation, gridSize, one);
+    }
+
+    private void OnWinningConditionFulfilled(IWinningCondition winningCondition)
+    {
+        Reset();
+    }
 }

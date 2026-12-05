@@ -5,5 +5,8 @@ public class DayNightSlider : Slider
 {
     public DayNightSlider() { }
 
-    public void SetValue(float val, bool sendEvent) { }
+    public void SetValue(float val, bool sendEvent)
+    {
+        Set(val, sendEvent);
+    }
 }

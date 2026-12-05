@@ -10,9 +10,9 @@ public class CubeModelChunkPrefab : MonoBehaviour
     [SerializeField]
     private BoxCollider boxCollider;
 
-    public MeshFilter MeshFilter { get => default; }
-    public MeshRenderer MeshRenderer { get => default; }
-    public BoxCollider BoxCollider { get => default; }
+    public MeshFilter MeshFilter => meshFilter;
+    public MeshRenderer MeshRenderer => meshRenderer;
+    public BoxCollider BoxCollider => boxCollider;
 
     public CubeModelChunkPrefab() { }
 }

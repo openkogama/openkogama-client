@@ -8,26 +8,98 @@ public class DictionaryWithChangeEvent<TKey, TValue> : IDictionary<TKey, TValue>
     private IDictionary<TKey, TValue> dictionary;
     public OnDictionaryChangeDelegate OnDictionaryChange;
 
-    public bool IsReadOnly { get => default; }
-    public int Count { get => default; }
-    public ICollection<TKey> Keys { get => default; }
-    public ICollection<TValue> Values { get => default; }
-    public TValue this[TKey key] { get => default; set {} }
+    public bool IsReadOnly => dictionary.IsReadOnly;
+    public int Count => dictionary.Count;
+    public ICollection<TKey> Keys => dictionary.Keys;
+    public ICollection<TValue> Values => dictionary.Values;
+
+    public TValue this[TKey key]
+    {
+        get
+        {
+            return dictionary[key];
+        }
+        set
+        {
+            dictionary[key] = value;
+            NotifyDictionaryChange();
+        }
+    }
 
     public delegate void OnDictionaryChangeDelegate(IDictionary<TKey, TValue> dictionary);
 
-    public DictionaryWithChangeEvent() { }
+    public DictionaryWithChangeEvent()
+    {
+        dictionary = new Dictionary<TKey, TValue>();
+    }
 
-    public void Add(KeyValuePair<TKey, TValue> pair) { }
-    public void Add(TKey key, TValue value) { }
-    public bool Remove(KeyValuePair<TKey, TValue> pair) { return default; }
-    public bool Remove(TKey key) { return default; }
-    public void Clear() { }
-    public bool Contains(KeyValuePair<TKey, TValue> pair) { return default; }
-    public bool ContainsKey(TKey key) { return default; }
-    IEnumerator<KeyValuePair<TKey, TValue>> IEnumerable<KeyValuePair<TKey, TValue>>.GetEnumerator() { return default; }
-    public IEnumerator GetEnumerator() { return default; }
-    public void CopyTo(KeyValuePair<TKey, TValue>[] array, int arrayIndex) { }
-    private void NotifyDictionaryChange() { }
-    public bool TryGetValue(TKey key, out TValue value) { value = default; return default; }
+    public void Add(KeyValuePair<TKey, TValue> pair)
+    {
+        Add(pair.Key, pair.Value);
+    }
+
+    public void Add(TKey key, TValue value)
+    {
+        dictionary.Add(key, value);
+        NotifyDictionaryChange();
+    }
+
+    public bool Remove(KeyValuePair<TKey, TValue> pair)
+    {
+        return Remove(pair.Key);
+    }
+
+    public bool Remove(TKey key)
+    {
+        bool flag = dictionary.Remove(key);
+        if (flag)
+        {
+            NotifyDictionaryChange();
+        }
+        return flag;
+    }
+
+    public void Clear()
+    {
+        dictionary.Clear();
+        NotifyDictionaryChange();
+    }
+
+    public bool Contains(KeyValuePair<TKey, TValue> pair)
+    {
+        return dictionary.Contains(pair);
+    }
+
+    public bool ContainsKey(TKey key)
+    {
+        return dictionary.ContainsKey(key);
+    }
+
+    IEnumerator<KeyValuePair<TKey, TValue>> IEnumerable<KeyValuePair<TKey, TValue>>.GetEnumerator()
+    {
+        return dictionary.GetEnumerator();
+    }
+
+    public IEnumerator GetEnumerator()
+    {
+        return dictionary.GetEnumerator();
+    }
+
+    public void CopyTo(KeyValuePair<TKey, TValue>[] array, int arrayIndex)
+    {
+        dictionary.CopyTo(array, arrayIndex);
+    }
+
+    private void NotifyDictionaryChange()
+    {
+        if (OnDictionaryChange != null)
+        {
+            OnDictionaryChange(this);
+        }
+    }
+
+    public bool TryGetValue(TKey key, out TValue value)
+    {
+        return dictionary.TryGetValue(key, out value);
+    }
 }

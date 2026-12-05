@@ -4,5 +4,13 @@ public class FirstTimeActivatablePopupTimedParentToGameobject : FirstTimeActivat
 {
     public FirstTimeActivatablePopupTimedParentToGameobject() { }
 
-    public override void OnShow() { }
+    public override void OnShow()
+    {
+        if (!isShown)
+        {
+            isShown = true;
+            CreatePopup();
+            ParentPopupToGameObject();
+        }
+    }
 }

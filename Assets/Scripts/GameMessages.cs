@@ -33,10 +33,54 @@ public class GameMessages
 
     public GameMessages() { }
 
-    public static Dictionary<object, object> MakePlayerKilledMessage(int avatarId, int killerId, PlayerKilledByType weaponType) { return default; }
-    public static PlayerJoinMessage ParsePlayerJoinMessage(Dictionary<object, object> package) { return default; }
-    public static PlayerLeftMessage ParsePlayerLeftMessage(Dictionary<object, object> package) { return default; }
-    public static CollectibleMessage ParseCollectibleMessage(Dictionary<object, object> package) { return default; }
-    public static AchievementGetMessage ParseAchievementGetMessage(Dictionary<object, object> package) { return default; }
-    public static CheckpointMessage ParseCheckpointMessage(Dictionary<object, object> package) { return default; }
+    public static Dictionary<object, object> MakePlayerKilledMessage(int avatarId, int killerId, PlayerKilledByType weaponType)
+    {
+        Dictionary<object, object> dictionary = new Dictionary<object, object>();
+        dictionary.Add((byte)0, avatarId);
+        dictionary.Add((byte)1, killerId);
+        dictionary.Add((byte)2, (byte)weaponType);
+        return dictionary;
+    }
+
+    public static PlayerJoinMessage ParsePlayerJoinMessage(Dictionary<object, object> package)
+    {
+        return new PlayerJoinMessage
+        {
+            playerId = (int)package[(byte)0]
+        };
+    }
+
+    public static PlayerLeftMessage ParsePlayerLeftMessage(Dictionary<object, object> package)
+    {
+        return new PlayerLeftMessage
+        {
+            playerId = (int)package[(byte)0],
+            userName = (string)package[(byte)3]
+        };
+    }
+
+    public static CollectibleMessage ParseCollectibleMessage(Dictionary<object, object> package)
+    {
+        return new CollectibleMessage
+        {
+            playerId = (int)package[(byte)0]
+        };
+    }
+
+    public static AchievementGetMessage ParseAchievementGetMessage(Dictionary<object, object> package)
+    {
+        return new AchievementGetMessage
+        {
+            playerId = (int)package[(byte)0],
+            achievementType = (AchievementType)package[(byte)4]
+        };
+    }
+
+    public static CheckpointMessage ParseCheckpointMessage(Dictionary<object, object> package)
+    {
+        return new CheckpointMessage
+        {
+            playerID = (int)package[(byte)0]
+        };
+    }
 }

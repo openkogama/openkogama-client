@@ -1,4 +1,6 @@
 using System;
+using MV.WorldObject;
+using UnityEngine;
 
 internal class ESTerrainEdit : ESStateBase
 {
@@ -6,10 +8,103 @@ internal class ESTerrainEdit : ESStateBase
 
     public ESTerrainEdit() { }
 
-    public override void Enter(EditorStateMachine e) { }
-    public override void Execute(EditorStateMachine esm) { }
+    public override void Enter(EditorStateMachine e)
+    {
+        MVMaterialRepository.AllowDestructibleMaterialSelection = true;
+        if (e.SingleSelectedWO != null)
+        {
+            e.DeSelectAll();
+        }
+        terrain = MVGameControllerBase.WOCM.GetSingletonWorldObject<MVCubeModelPrototypeTerrain>();
+        e.CubeModelingStateMachine.StartEdit(terrain);
+        tintedWo = MVWorldObjectClientManager.GetWorldObjectClientRefNullRef();
+    }
+
+    public override void Execute(EditorStateMachine e)
+    {
+        base.Execute(e);
+        VoxelHit hit = default;
+        bool flag = EditModeObjectPicker.Pick(ref hit);
+        if (flag && (hit.woId == terrain.Id || hit.woId == -1))
+        {
+            flag = false;
+        }
+        bool flag2 = ESStateBase.SelectionIsAllowedByLogicEnabled(hit.woId);
+        TintObjectsOnMouseOver(e, flag && flag2, hit);
+        if (MVInputWrapper.GetBooleanControlDown(KogamaControls.PointerSelect) || MVInputWrapper.GetBooleanControlDown(KogamaControls.PointerSelectAlt))
+        {
+            WorldObjectClientRef worldObjectClientRef = e.Select(addToSelection: false);
+            if (flag2 && worldObjectClientRef != null && worldObjectClientRef.WorldObjectClient != null)
+            {
+                e.Event = EditorEvent.ObjectSelected;
+                return;
+            }
+        }
+        if (ResettingTerrain(hit))
+        {
+            return;
+        }
+        e.CubeModelingStateMachine.Update();
+        if (hit.woId != 0 && hit.woId != terrain.Id && flag2)
+        {
+            e.CubeModelingStateMachine.CursorVisible = false;
+        }
+        if (!MVGameControllerBase.MainCameraManager.IsLogicRendered || !MVInputWrapper.GetBooleanControlDown(KogamaControls.PointerSelectAlt))
+        {
+            return;
+        }
+        VoxelHit hit2 = default;
+        float num = float.PositiveInfinity;
+        if (EditModeObjectPicker.Pick(ref hit2))
+        {
+            num = hit2.distance;
+        }
+        Ray ray = MVGameControllerBase.MainCameraManager.MainCamera.ScreenPointToRay(MVInputWrapper.GetPointerPosition());
+        int layerMask = 1 << LayerUtil.GetLayerNumber(LayerFlags.Logic);
+        Physics.Raycast(ray, out var hitInfo, float.PositiveInfinity, layerMask);
+        if (hitInfo.collider != null)
+        {
+            LinkObjectBase componentInChildren = hitInfo.collider.gameObject.GetComponentInChildren<LinkObjectBase>();
+            if (componentInChildren != null && hitInfo.distance < num)
+            {
+                e.Event = EditorEvent.ObjectSelected;
+            }
+        }
+    }
+
     private bool SelectedObject(EditorStateMachine esm, VoxelHit targetHit, bool woPickSuccess, bool selectionAllowedByLogicEnabled) { return default; }
     private bool SelectedObjectLink(EditorStateMachine esm, bool didHitObject, float hitDistance, bool selectionAllowedByLogicEnabled) { return default; }
-    private bool ResettingTerrain(VoxelHit targetHit) { return default; }
-    public override void Exit(EditorStateMachine e) { }
+
+    private bool ResettingTerrain(VoxelHit targetHit)
+    {
+        if ((MVInputWrapper.GetBooleanControlUp(KogamaControls.PointerSelect) || MVInputWrapper.GetBooleanControlDown(KogamaControls.PointerSelect)) && targetHit.woId != -1)
+        {
+            MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(targetHit.woId);
+            if (worldObjectClient != null && (worldObjectClient.WorldObjectType == WorldObjectType.CubeModelTerrainFineGrained || worldObjectClient.WorldObjectType == WorldObjectType.CubeModelPrototypeTerrain))
+            {
+                MVCubeModelPrototypeTerrain singletonWorldObject = MVGameControllerBase.WOCM.GetSingletonWorldObject<MVCubeModelPrototypeTerrain>();
+                MVCubeModelFineGrainedTerrain singletonWorldObject2 = MVGameControllerBase.WOCM.GetSingletonWorldObject<MVCubeModelFineGrainedTerrain>();
+                if (singletonWorldObject.RequiresResetToEdit || singletonWorldObject2.RequiresResetToEdit)
+                {
+                    MVGameControllerBase.Game.World.RuntimeEventManager.ResetTerrain();
+                    MVGameControllerBase.OperationRequests.RequestResetTerrain();
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public override void Exit(EditorStateMachine e)
+    {
+        MVMaterialRepository.AllowDestructibleMaterialSelection = false;
+        MVGameControllerBase.GameEventManager.AvatarCommandsBuildMode.LaserCommands.ChangeState(LaserPointerState.Idle);
+        if (e.SelectedIDs.Count == 0)
+        {
+            DeTintCurrent();
+        }
+        e.CubeModelingStateMachine.RemoveCursors();
+        e.CubeModelingStateMachine.EndEdit();
+        terrain = null;
+    }
 }

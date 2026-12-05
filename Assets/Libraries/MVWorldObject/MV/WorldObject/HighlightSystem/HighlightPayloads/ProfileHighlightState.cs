@@ -8,7 +8,7 @@ namespace MV.WorldObject.HighlightSystem.HighlightPayloads
 {
     public class ProfileHighlightState
     {
-        public Dictionary<int, int> slotSeenIdMap;
+        public Dictionary<int, int> slotSeenIdMap = new Dictionary<int, int>();
 
         public ProfileHighlightState() { }
     }

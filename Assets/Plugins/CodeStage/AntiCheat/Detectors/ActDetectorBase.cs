@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.Events;
+using Object = UnityEngine.Object;
 
 namespace CodeStage.AntiCheat.Detectors
 {
@@ -12,11 +13,11 @@ namespace CodeStage.AntiCheat.Detectors
         protected const string GAME_OBJECT_MENU_PATH = "GameObject/Create Other/Code Stage/Anti-Cheat Toolkit/";
         protected static GameObject detectorsContainer;
         [Tooltip("Automatically start detector. Detection Event will be called on detection.")]
-        public bool autoStart;
+    public bool autoStart = true;
         [Tooltip("Detector will survive new level (scene) load if checked.")]
-        public bool keepAlive;
+    public bool keepAlive = true;
         [Tooltip("Automatically dispose Detector after firing callback.")]
-        public bool autoDispose;
+    public bool autoDispose = true;
         [SerializeField]
         protected UnityEvent detectionEvent;
         protected UnityAction detectionAction;
@@ -27,15 +28,94 @@ namespace CodeStage.AntiCheat.Detectors
 
         protected ActDetectorBase() { }
 
-        private void Start() { }
-        private void OnEnable() { }
-        private void OnDisable() { }
-        private void OnApplicationQuit() { }
-        protected virtual void OnDestroy() { }
-        protected virtual bool Init(ActDetectorBase instance, string detectorName) { return default; }
-        protected virtual void DisposeInternal() { }
-        protected virtual bool DetectorHasAdditionalCallbacks() { return default; }
-        internal virtual void OnCheatingDetected() { }
+        private void Start()
+    {
+        if (detectorsContainer == null && gameObject.name == "Anti-Cheat Toolkit Detectors")
+        {
+            detectorsContainer = gameObject;
+        }
+        if (autoStart && !started)
+        {
+            StartDetectionAutomatically();
+        }
+    }
+
+        private void OnEnable()
+    {
+        if (started && (detectionEventHasListener || detectionAction != null || DetectorHasAdditionalCallbacks()))
+        {
+            ResumeDetector();
+        }
+    }
+
+        private void OnDisable()
+    {
+        if (started)
+        {
+            PauseDetector();
+        }
+    }
+
+        private void OnApplicationQuit()
+    {
+        DisposeInternal();
+    }
+
+        protected virtual void OnDestroy()
+    {
+        StopDetectionInternal();
+        if (transform.childCount == 0 && GetComponentsInChildren<Component>().Length <= 2)
+        {
+            Object.Destroy(gameObject);
+        }
+        else if (name == "Anti-Cheat Toolkit Detectors" && GetComponentsInChildren<ActDetectorBase>().Length <= 1)
+        {
+            Object.Destroy(gameObject);
+        }
+    }
+
+        protected virtual bool Init(ActDetectorBase instance, string detectorName)
+    {
+        if (instance != null && instance != this && instance.keepAlive)
+        {
+            Debug.LogWarning("[ACTk] " + name + ": self-destroying, other instance already exists & only one instance allowed!", gameObject);
+            Object.Destroy(this);
+            return false;
+        }
+        Object.DontDestroyOnLoad(gameObject);
+        return true;
+    }
+
+        protected virtual void DisposeInternal()
+    {
+        Object.Destroy(this);
+    }
+
+        protected virtual bool DetectorHasAdditionalCallbacks()
+    {
+        return false;
+    }
+
+        internal virtual void OnCheatingDetected()
+    {
+        if (detectionAction != null)
+        {
+            detectionAction();
+        }
+        if (detectionEventHasListener)
+        {
+            detectionEvent.Invoke();
+        }
+        if (autoDispose)
+        {
+            DisposeInternal();
+        }
+        else
+        {
+            StopDetectionInternal();
+        }
+    }
+
         protected abstract void StartDetectionAutomatically();
         protected abstract void StopDetectionInternal();
         protected abstract void PauseDetector();

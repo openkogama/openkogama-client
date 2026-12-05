@@ -12,7 +12,7 @@ namespace ThemeAttributes
         [SerializeField]
         private Setter prefab;
 
-        public override object Data { get => default; }
+        public override object Data => ToSerializable(value);
 
         public abstract class Setter : MonoBehaviour
         {
@@ -33,12 +33,53 @@ namespace ThemeAttributes
 
         public ColorAttribute() { }
 
-        public override void Initialize(SettingsWrapper settings, string key, int groups, Action<Color> onChange) { }
-        private Dictionary<object, object> ToSerializable(Color c) { return default; }
-        private static Color ConvertToColor(Dictionary<object, object> value) { return default; }
-        private float Constrain(float value) { return default; }
-        private Color Constrain(Color value) { return default; }
-        protected override void OnSettingsChanged(Color value) { }
-        public override RectTransform GetSettingsUIObject() { return default; }
+        public override void Initialize(SettingsWrapper settings, string key, int groups, Action<Color> onChange)
+    {
+        base.Initialize(settings, key, groups, onChange);
+        value = Constrain(ConvertToColor(settings.GetValueForAttribute<Dictionary<object, object>>(this)));
+    }
+
+        private Dictionary<object, object> ToSerializable(Color c)
+    {
+        Dictionary<object, object> dictionary = new Dictionary<object, object>();
+        dictionary.Add("Red", c.r);
+        dictionary.Add("Green", c.g);
+        dictionary.Add("Blue", c.b);
+        dictionary.Add("Alpha", c.a);
+        return dictionary;
+    }
+
+        private static Color ConvertToColor(Dictionary<object, object> value)
+    {
+        return new Color((float)value["Red"], (float)value["Green"], (float)value["Blue"], (float)value["Alpha"]);
+    }
+
+        private float Constrain(float value)
+    {
+        return Mathf.Clamp(value, 0f, 1f);
+    }
+
+        private Color Constrain(Color value)
+    {
+        value.r = Constrain(value.r);
+        value.g = Constrain(value.g);
+        value.b = Constrain(value.b);
+        value.a = Constrain(value.a);
+        return value;
+    }
+
+        protected override void OnSettingsChanged(Color value)
+    {
+        base.value = value;
+        UpdateSettings(Key, ToSerializable(value));
+        themeCallback(base.value);
+    }
+
+        public override RectTransform GetSettingsUIObject()
+    {
+        Setter setter = UnityEngine.Object.Instantiate(prefab);
+        setter.Initialize(this, OnSettingsChanged);
+        return (RectTransform)setter.transform;
+    }
     }
 }

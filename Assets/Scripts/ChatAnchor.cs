@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 [ExecuteInEditMode]
 [RequireComponent(typeof(Transform))]
@@ -8,15 +9,15 @@ public class ChatAnchor : MonoBehaviour
     private const float screenEdgeOffset = 40f;
     [Tooltip("Chat Bubble that should be anchored at this transform.")]
     public ChatBubble AttachedBubble;
-    [Tooltip("Radius in world units from the anchor transform to the bubble\'s pivot.")]
-    public float AttachedRadius;
+    [Tooltip("Radius in world units from the anchor transform to the bubble's pivot.")]
+    public float AttachedRadius = 1f;
     [Range(-180f, 180f)]
-    [Tooltip("Angle in degrees around the transform to the bubble\'s pivot.")]
-    public float AttachedAngle;
+    [Tooltip("Angle in degrees around the transform to the bubble's pivot.")]
+    public float AttachedAngle = 90f;
     [Tooltip("Smoothing speed as the bubble follows the anchor transform.")]
-    public float TrackingSpeed;
+    public float TrackingSpeed = 15f;
     [Tooltip("True if the bubble should stay within the screen bounds until the anchor position is no longer visible.")]
-    public bool KeepInView;
+    public bool KeepInView = true;
     private bool snapTracking;
     private bool inViewport;
     private bool isLocal;
@@ -28,15 +29,49 @@ public class ChatAnchor : MonoBehaviour
 
     public ChatAnchor() { }
 
-    public void Initialize(bool isLocal, Avatar avatar) { }
-    private void OnEnable() { }
-    private void OnValidate() { }
-    private void OnDestroy() { }
+    public void Initialize(bool isLocal, Avatar avatar)
+    {
+        this.isLocal = isLocal;
+        this.avatar = avatar;
+    }
+
+    private void OnEnable()
+    {
+        snapTracking = true;
+    }
+
+    private void OnValidate()
+    {
+        if (AttachedRadius < 0f)
+        {
+            AttachedRadius = 0f;
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (AttachedBubble != null)
+        {
+            Object.Destroy(AttachedBubble.gameObject);
+        }
+    }
+
     private void Update() { }
     public bool BindAttachedBubble(ChatBubble value, string ownerName) { return default; }
     public void UpdateAttachedBubblePosition() { }
     private Vector3 HandleOffScreenChatBubble(Camera camera, Vector3 adjustedPosition) { return default; }
     private void InterpolateToNewBubblePosition(Vector3 adjustedPosition) { }
-    public void SkipInterpolation() { }
-    public void HideChatBubble() { }
+
+    public void SkipInterpolation()
+    {
+        snapTracking = true;
+    }
+
+    public void HideChatBubble()
+    {
+        if (AttachedBubble != null)
+        {
+            AttachedBubble.HideBubble();
+        }
+    }
 }

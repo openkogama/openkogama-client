@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using Object = UnityEngine.Object;
 
 public class PlayerInventoryItemManager : MonoBehaviour, ITabSelected
 {
@@ -18,7 +19,7 @@ public class PlayerInventoryItemManager : MonoBehaviour, ITabSelected
     private InventoryItemPreviewSell itemSellTabPrefab;
     [SerializeField]
     private ItemInventoryDeleteTab ItemRemovalPrefab;
-    private readonly List<ItemManagePageDef> tabList;
+    private readonly List<ItemManagePageDef> tabList = new List<ItemManagePageDef>();
     private int currentTab;
     private InventoryItem previewedItem;
     private ManageItemPage currentManageItemPage;
@@ -29,13 +30,50 @@ public class PlayerInventoryItemManager : MonoBehaviour, ITabSelected
         public readonly TabMenuButton Button;
         public readonly ManageItemPage PageItemPrefab;
 
-        public ItemManagePageDef(TabMenuButton button, ManageItemPage pageItemPrefab) { }
+        public ItemManagePageDef(TabMenuButton button, ManageItemPage pageItemPrefab)
+        {
+            Button = button;
+            PageItemPrefab = pageItemPrefab;
+        }
     }
 
     public PlayerInventoryItemManager() { }
 
     public void Initialize(InventoryItem item, RawImage itemPreview) { }
-    private void AddTabMenuButton(int categoryIndex, string categoryName, ManageItemPage pageItem) { }
-    public void TabSelected(int tabId) { }
-    public void UpdateContent() { }
+
+    private void AddTabMenuButton(int categoryIndex, string categoryName, ManageItemPage pageItem)
+    {
+        TabMenuButton tabMenuButton = Object.Instantiate(tabMenuButtonPrefab);
+        tabMenuButton.Initialize(categoryIndex, categoryName);
+        tabMenuButton.transform.SetParent(tabsRoot, worldPositionStays: false);
+        ItemManagePageDef item = new ItemManagePageDef(tabMenuButton, pageItem);
+        tabList.Add(item);
+    }
+
+    public void TabSelected(int tabId)
+    {
+        int num = tabId - 1;
+        if (currentTab == num)
+        {
+            return;
+        }
+        currentTab = num;
+        foreach (ItemManagePageDef tab in tabList)
+        {
+            tab.Button.SetAsDeselected();
+        }
+        tabList[currentTab].Button.SetAsSelected();
+        UpdateContent();
+    }
+
+    public void UpdateContent()
+    {
+        if (currentManageItemPage != null)
+        {
+            Object.Destroy(currentManageItemPage.gameObject);
+        }
+        currentManageItemPage = Object.Instantiate(tabList[currentTab].PageItemPrefab);
+        currentManageItemPage.transform.SetParent(pageContentRoot, worldPositionStays: false);
+        currentManageItemPage.Initialize(itemImage, previewedItem);
+    }
 }

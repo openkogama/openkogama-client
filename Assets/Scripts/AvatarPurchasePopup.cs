@@ -13,6 +13,18 @@ public class AvatarPurchasePopup : MonoBehaviour
 
     public AvatarPurchasePopup() { }
 
-    public void Initialize(RawImage image, AvatarRepositoryItem item) { }
-    public void OnPurchaseClicked() { }
+    public void Initialize(RawImage image, AvatarRepositoryItem item)
+    {
+        this.item = item;
+        avatarGoldCost.text = item.priceGold.ToString();
+        avatarImage.texture = image.texture;
+    }
+
+    public void OnPurchaseClicked()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IPurchaseAvatar x, BaseEventData y) =>
+        {
+            x.PurchaseAvatar(item);
+        });
+    }
 }

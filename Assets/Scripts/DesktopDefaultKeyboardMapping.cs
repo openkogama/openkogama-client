@@ -3,28 +3,102 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
+using UnityEngine.Events;
 
 public class DesktopDefaultKeyboardMapping : IKogamaInputMap
 {
     protected Dictionary<KogamaControls, KeyCode[]> keyMapping;
-    protected ControlBitArray controlDown;
+    protected ControlBitArray controlDown = new ControlBitArray();
 
     protected class ControlBitArray
     {
-        private BitArray controlDown;
+        private BitArray controlDown = new BitArray(52);
 
-        public bool this[KogamaControls ctrl] { get => default; set {} }
+        public bool this[KogamaControls ctrl]
+        {
+            get
+            {
+                return controlDown[(int)ctrl];
+            }
+            set
+            {
+                controlDown[(int)ctrl] = value;
+            }
+        }
 
         public ControlBitArray() { }
 
-        public void Reset() { }
+        public void Reset()
+        {
+            controlDown.SetAll(value: false);
+        }
     }
 
     public DesktopDefaultKeyboardMapping() { }
 
-    public void Reset() { }
+    public void Reset()
+    {
+        controlDown.Reset();
+    }
+
     private static Dictionary<KogamaControls, KeyCode[]> ModifiedEmbeddedKeyBindings(Dictionary<KogamaControls, KeyCode[]> keyBindings) { return default; }
-    public bool GetBooleanControl(KogamaControls control, KeyState keyState) { return default; }
-    private bool KeyDown(KogamaControls control) { return default; }
-    private bool KeyUp(KogamaControls control) { return default; }
+
+    public bool GetBooleanControl(KogamaControls control, KeyState keyState)
+    {
+        bool flag = KeyDown(control);
+        if (flag)
+        {
+            controlDown[control] = true;
+        }
+        bool result = controlDown[control];
+        bool flag2 = KeyUp(control);
+        if (flag2)
+        {
+            controlDown[control] = false;
+        }
+        switch (keyState)
+        {
+        case KeyState.Pressed:
+            return result;
+        case KeyState.Down:
+            return flag;
+        case KeyState.Up:
+            return flag2;
+        default:
+            Debug.LogError("Unexpected key state.");
+            return false;
+        }
+    }
+
+    private bool KeyDown(KogamaControls control)
+    {
+        KeyCode[] array = keyMapping[control];
+        foreach (KeyCode key in array)
+        {
+            if (Input.GetKeyDown(key))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private bool KeyUp(KogamaControls control)
+    {
+        bool result = false;
+        KeyCode[] array = keyMapping[control];
+        foreach (KeyCode key in array)
+        {
+            bool flag = (controlDown[control] && !Input.GetKey(key)) || Input.GetKeyUp(key);
+            if (!flag && controlDown[control])
+            {
+                return false;
+            }
+            if (flag)
+            {
+                result = true;
+            }
+        }
+        return result;
+    }
 }

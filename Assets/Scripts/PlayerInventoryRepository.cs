@@ -1,27 +1,151 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using MV.WorldObject;
+using UnityEngine;
 
 public class PlayerInventoryRepository
 {
-    private readonly Dictionary<int, List<InventoryItem>> repository;
-    public readonly Dictionary<InventoryCategoryType, string> categories;
+    private readonly Dictionary<int, List<InventoryItem>> repository = new Dictionary<int, List<InventoryItem>>();
+    public readonly Dictionary<InventoryCategoryType, string> categories = new Dictionary<InventoryCategoryType, string>
+    {
+        {
+            InventoryCategoryType.CubeModels,
+            "Cube\nModels"
+        },
+        {
+            InventoryCategoryType.PremiumModels,
+            "Premium\nModels"
+        },
+        {
+            InventoryCategoryType.Pickups,
+            "Pickups"
+        },
+        {
+            InventoryCategoryType.Blueprints,
+            "Blueprints"
+        },
+        {
+            InventoryCategoryType.Logic,
+            "Logic"
+        },
+        {
+            InventoryCategoryType.AdvancedLogic,
+            "Advanced\nLogic"
+        }
+    };
 
-    public PlayerInventoryRepository() { }
+    public PlayerInventoryRepository()
+    {
+        foreach (InventoryCategoryType key in categories.Keys)
+        {
+            List<InventoryItem> value = new List<InventoryItem>();
+            repository.Add((int)key, value);
+        }
+    }
 
     public void AddItem(InventoryItem item) { }
     public void RemoveItem(InventoryItem item) { }
-    public int CountItemsWithOriginalID(InventoryItem item) { return default; }
+
+    public int CountItemsWithOriginalID(InventoryItem item)
+    {
+        if (item.originalItemID == 0)
+        {
+            return 1;
+        }
+        return repository[item.itemCategoryID].Count((InventoryItem p) => p.originalItemID == item.originalItemID);
+    }
+
     public void RemoveItem(int itemID) { }
-    public void SwapItemSlotPositions(InventoryItem from, InventoryItem to) { }
-    public void UpdateShopInventoryID(int itemID, int shopInventoryID) { }
-    public List<InventoryItem> GetItemsInCategory(InventoryCategoryType category) { return default; }
-    public List<InventoryItem> GetItemsInCategorySlow(string category) { return default; }
+
+    public void SwapItemSlotPositions(InventoryItem from, InventoryItem to)
+    {
+        Debug.Log("SwapItemSlotPositions");
+        int slotPosition = from.slotPosition;
+        from.slotPosition = to.slotPosition;
+        to.slotPosition = slotPosition;
+    }
+
+    public void UpdateShopInventoryID(int itemID, int shopInventoryID)
+    {
+        List<InventoryItem> list = repository[1];
+        for (int i = 0; i < list.Count; i++)
+        {
+            if (list[i].itemID == itemID)
+            {
+                list[i].shopInventoryID = shopInventoryID;
+            }
+        }
+    }
+
+    public List<InventoryItem> GetItemsInCategory(InventoryCategoryType category)
+    {
+        List<InventoryItem> list = new List<InventoryItem>(repository[(int)category]);
+        list.Reverse();
+        return list;
+    }
+
+    public List<InventoryItem> GetItemsInCategorySlow(string category)
+    {
+        int key = 0;
+        foreach (KeyValuePair<InventoryCategoryType, string> category2 in categories)
+        {
+            if (category2.Value == category)
+            {
+                key = (int)category2.Key;
+                break;
+            }
+        }
+        List<InventoryItem> list = new List<InventoryItem>(repository[key]);
+        list.Reverse();
+        return list;
+    }
+
     public void ClearCategory(InventoryCategoryType category) { }
     public void ClearAllCategories() { }
-    public bool GetItemByWorldObjectTypeInCategory(InventoryCategoryType inventoryCategory, WorldObjectType wo, out InventoryItem item) { item = default; return default; }
-    public int CategoryItemCount(int category) { return default; }
-    public int HighestSlotIndex(InventoryCategoryType category) { return default; }
+
+    public bool GetItemByWorldObjectTypeInCategory(InventoryCategoryType inventoryCategory, WorldObjectType wo, out InventoryItem item)
+    {
+        List<InventoryItem> list = new List<InventoryItem>(repository[(int)inventoryCategory]);
+        for (int i = 0; i < list.Count; i++)
+        {
+            BytePacker koGaMaData = new BytePacker(list[i].data);
+            KoGaMaPackageClient koGaMaPackageClient = new KoGaMaPackageClient(koGaMaData, readRuntimeValues: false);
+            koGaMaPackageClient.InventoryInitialize();
+            koGaMaPackageClient.Destroy();
+            Dictionary<int, MVWorldObjectClient> worldObjects = koGaMaPackageClient.worldObjects;
+            foreach (MVWorldObjectClient value in worldObjects.Values)
+            {
+                if (value.WorldObjectType == wo)
+                {
+                    item = list[i];
+                    return true;
+                }
+            }
+        }
+        item = null;
+        return false;
+    }
+
+    public int CategoryItemCount(int category)
+    {
+        return repository[category].Count;
+    }
+
+    public int HighestSlotIndex(InventoryCategoryType category)
+    {
+        int num = 1;
+        for (int i = 0; i < repository[(int)category].Count; i++)
+        {
+            int slotPosition = repository[(int)category][i].slotPosition;
+            if (num < slotPosition)
+            {
+                num = slotPosition;
+            }
+        }
+        return num;
+    }
+
     public InventoryItem AddPurchasedItem(ShopItem purchasedItem) { return default; }
     public void UpdateItemData(int itemID, int itemCategoryID, byte[] data) { }
     private InventoryItem GetInventoryItem(int itemID, int itemCategoryID) { return default; }

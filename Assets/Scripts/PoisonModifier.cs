@@ -2,19 +2,62 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 public class PoisonModifier : AvatarModifier
 {
     public ParticleSystem poisonParticles;
     private bool isDeactivating;
 
-    public override AvatarModifierPackageType ModifierType { get => default; }
+    public override AvatarModifierPackageType ModifierType => AvatarModifierPackageType.Poison;
 
     public PoisonModifier() { }
 
-    protected override void OnActivated(Avatar target) { }
-    protected override void OnDeactivated(Avatar target) { }
-    private void OnDisable() { }
-    private IEnumerator DoFadeAndDestroy() { return default; }
-    private void Destroy() { }
+    protected override void OnActivated(Avatar target)
+    {
+        transform.SetParent(target.mvAvatar.Body.BodyData.GetPartBone(BodyData.PartIndex.Head), worldPositionStays: false);
+        if (!gameObject.activeInHierarchy)
+        {
+            poisonParticles.Stop();
+        }
+    }
+
+    protected override void OnDeactivated(Avatar target)
+    {
+        isDeactivating = true;
+        if (gameObject.activeInHierarchy)
+        {
+            transform.parent = null;
+            StartCoroutine(DoFadeAndDestroy());
+        }
+        else
+        {
+            poisonParticles.Stop();
+            Destroy();
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (isDeactivating)
+        {
+            Object.Destroy(gameObject);
+        }
+    }
+
+    private IEnumerator DoFadeAndDestroy()
+    {
+        poisonParticles.Stop();
+        while (poisonParticles.particleCount > 0)
+        {
+            yield return 0;
+        }
+        Destroy();
+    }
+
+    private void Destroy()
+    {
+        StopAllCoroutines();
+        Object.Destroy(gameObject);
+    }
 }

@@ -9,5 +9,11 @@ public class DrawPlaneAltitude : MonoBehaviour
 
     public DrawPlaneAltitude() { }
 
-    private void Update() { }
+    private void Update()
+    {
+        if (altitudeText.text != DrawPlane.Altitude.ToString())
+        {
+            altitudeText.text = DrawPlane.Altitude.ToString();
+        }
+    }
 }

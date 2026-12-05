@@ -10,7 +10,21 @@ public class SpawnPointInfo : MonoBehaviour, IGamePassShopContent
 
     public SpawnPointInfo() { }
 
-    public void Initialize(MVTeam teamRequirement) { }
-    public void Activate() { }
-    public void Deactivate() { }
+    public void Initialize(MVTeam teamRequirement)
+    {
+        bool darkTeam = false;
+        if (teamRequirement == MVTeam.None || MVGameControllerBase.Game.TeamManager.GetTeamList().Count <= 1)
+        {
+            darkTeam = true;
+        }
+        TeamRequirementImage.color = Styles.GetTeamColor(teamRequirement, darkTeam);
+    }
+
+    public void Activate()
+    {
+    }
+
+    public void Deactivate()
+    {
+    }
 }

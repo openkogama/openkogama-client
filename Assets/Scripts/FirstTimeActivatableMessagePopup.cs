@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using Object = UnityEngine.Object;
 
 public class FirstTimeActivatableMessagePopup : FirstTimeActivatableElementBase
 {
@@ -13,19 +14,71 @@ public class FirstTimeActivatableMessagePopup : FirstTimeActivatableElementBase
     [SerializeField]
     private FirstTimeEventMessage firstTimeEventMessagePrefab;
     [SerializeField]
-    private List<UIPushOption> pushOptions;
+    private List<UIPushOption> pushOptions = new List<UIPushOption>();
     [SerializeField]
-    private float stayTimeInSeconds;
+    private float stayTimeInSeconds = 2f;
     protected FirstTimeEventMessage firstTimeEventMessage;
 
-    public override bool CanShow { get => default; }
+    public override bool CanShow => !IsBlocked && gameObject.activeInHierarchy;
 
     public FirstTimeActivatableMessagePopup() { }
 
-    public override void OnShow() { }
-    private void PushToStack() { }
-    private void OnFinished(GameObject firstTimeEventMessage) { }
-    private void OnPop() { }
-    public void FadeOut() { }
-    private void Update() { }
+    public override void OnShow()
+    {
+        firstTimeEventMessage = Object.Instantiate(firstTimeEventMessagePrefab);
+        firstTimeEventMessage.SetText(TM._(messageText));
+        isShown = true;
+        PushToStack();
+        firstTimeEventMessage.FadeIn();
+    }
+
+    private void PushToStack()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            UIPushOption uIPushOption = UIPushOption.None;
+            for (int i = 0; i < pushOptions.Count; i++)
+            {
+                uIPushOption |= pushOptions[i];
+            }
+            x.Push(firstTimeEventMessage.gameObject, uIPushOption, OnPop, UIGroupFlags.Popup);
+        });
+    }
+
+    private void OnFinished(GameObject firstTimeEventMessage)
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            if (x.PopToStackElement(firstTimeEventMessage))
+            {
+                x.Pop();
+            }
+        });
+    }
+
+    private void OnPop()
+    {
+        FirstTimeEventManager.SetFirstTimeEvent(firstTimeEvent);
+    }
+
+    public void FadeOut()
+    {
+        firstTimeEventMessage.FadeOut(OnFinished);
+    }
+
+    private void Update()
+    {
+        if (!isDone)
+        {
+            if (showedTime > stayTimeInSeconds)
+            {
+                FadeOut();
+                isDone = true;
+            }
+            if (isShown)
+            {
+                showedTime += Time.deltaTime;
+            }
+        }
+    }
 }

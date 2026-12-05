@@ -24,16 +24,29 @@ namespace Assets.Scripts.Network.Player.SpawnRoles.SpawnRoleData.Mediator
         public SpawnRoleReceiverVariable<ReviveState> reviveState;
         public SpawnRoleReceiverVariable<LastRespawnType> lastRespawnType;
         public SpawnRoleReceiverVariable<GamePassTier> tierRequirement;
-        protected bool isActive;
+        protected bool isActive = true;
 
-        public bool IsActive { get => default; }
+        public bool IsActive => isActive;
 
         public event Action<int, int, PlayerKilledByType> OnKilled;
         public event Action OnSuicide;
 
         public SpawnRoleDataReceiver() { }
 
-        public void NotifyKilled(int localPlayerActorNr, int dmgDealerActorNr, PlayerKilledByType damageType) { }
-        public void NotifySuicide() { }
+        public void NotifyKilled(int localPlayerActorNr, int dmgDealerActorNr, PlayerKilledByType damageType)
+    {
+        if (OnKilled != null)
+        {
+            OnKilled(localPlayerActorNr, dmgDealerActorNr, damageType);
+        }
+    }
+
+        public void NotifySuicide()
+    {
+        if (OnSuicide != null)
+        {
+            OnSuicide();
+        }
+    }
     }
 }

@@ -2,5 +2,8 @@ using System;
 
 public class WorldObjectClientRef : WorldObjectClientRef<MVWorldObjectClient>
 {
-    protected WorldObjectClientRef(int woId) : base(default(int)) { }
+    protected WorldObjectClientRef(int woId)
+        : base(woId)
+    {
+    }
 }

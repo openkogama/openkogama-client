@@ -7,9 +7,34 @@ public class MVMovingPlatformNode : MVWorldObjectClient
     public MVMovingPlatformNode Previous { get; set; }
     public MVMovingPlatformNode Next { get; set; }
 
-    public MVMovingPlatformNode(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
+    public MVMovingPlatformNode(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects)
+        : base(data, PrefabPool.Instance.MVMovingPlatformNodePrefab, worldObjects)
+    {
+        interactionFlags &= ~(InteractionFlags.CanRotateX | InteractionFlags.CanRotateY | InteractionFlags.CanRotateZ);
+        interactionFlags |= InteractionFlags.Selectable | InteractionFlags.DirectlySelectable;
+    }
 
-    public override void Select(Color color) { }
-    public override Bounds GetLocalBounds(BoundsContext boundsContext) { return default; }
-    public override bool Delete(MVWorldObjectClientManager WOCM, ref string errorText) { return default; }
+    public override void Select(Color color)
+    {
+        AddSelectionBox();
+        Selected = true;
+    }
+
+    public override Bounds GetLocalBounds(BoundsContext boundsContext)
+    {
+        Bounds bounds = Collider.bounds;
+        bounds.center = Vector3.zero;
+        return bounds;
+    }
+
+    public override bool Delete(MVWorldObjectClientManager WOCM, ref string errorText)
+    {
+        Debug.Log("Delete");
+        MVWorldObjectClient worldObjectClient = WOCM.GetWorldObjectClient(groupId);
+        if (worldObjectClient != null && worldObjectClient is MVMovingPlatformGroup)
+        {
+            return worldObjectClient.Delete(WOCM, ref errorText);
+        }
+        return true;
+    }
 }

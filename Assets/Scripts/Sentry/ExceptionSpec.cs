@@ -10,6 +10,11 @@ namespace Sentry
         public string value;
         public StackTraceContainer stacktrace;
 
-        public ExceptionSpec(string type, string value, List<StackTraceSpec> stacktrace) { }
+        public ExceptionSpec(string type, string value, List<StackTraceSpec> stacktrace)
+    {
+        this.type = type;
+        this.value = value;
+        this.stacktrace = new StackTraceContainer(stacktrace);
+    }
     }
 }

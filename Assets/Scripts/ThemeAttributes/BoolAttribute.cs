@@ -11,7 +11,7 @@ namespace ThemeAttributes
         [SerializeField]
         private Setter togglePrefab;
 
-        public override object Data { get => default; }
+        public override object Data => value;
 
         public abstract class Setter : MonoBehaviour
         {
@@ -22,8 +22,24 @@ namespace ThemeAttributes
 
         public BoolAttribute() { }
 
-        public override void Initialize(SettingsWrapper settings, string key, int groups, Action<bool> onChange) { }
-        protected override void OnSettingsChanged(bool value) { }
-        public override RectTransform GetSettingsUIObject() { return default; }
+        public override void Initialize(SettingsWrapper settings, string key, int groups, Action<bool> onChange)
+    {
+        base.Initialize(settings, key, groups, onChange);
+        value = settings.GetValueForAttribute<bool>(this);
+    }
+
+        protected override void OnSettingsChanged(bool value)
+    {
+        base.value = value;
+        UpdateSettings(Key, value);
+        themeCallback(base.value);
+    }
+
+        public override RectTransform GetSettingsUIObject()
+    {
+        Setter setter = UnityEngine.Object.Instantiate(togglePrefab);
+        setter.Initialize(this, OnSettingsChanged);
+        return (RectTransform)setter.transform;
+    }
     }
 }

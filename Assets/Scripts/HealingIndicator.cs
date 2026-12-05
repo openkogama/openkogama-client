@@ -1,4 +1,5 @@
 using System;
+using MV.Common;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,7 +15,24 @@ public class HealingIndicator : MonoBehaviour
 
     public HealingIndicator() { }
 
-    private void Awake() { }
+    private void Awake()
+    {
+        transform.SetParent(null, worldPositionStays: false);
+    }
+
     public void ShowHealing(float healingAmount, MVPlayer healer) { }
-    private void Update() { }
+
+    private void Update()
+    {
+        timer += Time.deltaTime;
+        float a = curve.Evaluate(timer);
+        Color color = healthOverlay.color;
+        color.a = a;
+        healthOverlay.color = color;
+        if (timer >= targetTime)
+        {
+            timer = 0f;
+            enabled = false;
+        }
+    }
 }

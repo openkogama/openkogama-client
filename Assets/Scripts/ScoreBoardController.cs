@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 public class ScoreBoardController : MonoBehaviour
 {
@@ -10,5 +11,12 @@ public class ScoreBoardController : MonoBehaviour
 
     public ScoreBoardController() { }
 
-    public ScoreBoardBase GetInstantiatedScoreboard(WinningConditionType winConType) { return default; }
+    public ScoreBoardBase GetInstantiatedScoreboard(WinningConditionType winConType)
+    {
+        if (MVGameControllerBase.Game.TeamManager.TeamCount() > 1)
+        {
+            return Object.Instantiate(scoreboardTeam);
+        }
+        return Object.Instantiate(scoreboardSingle);
+    }
 }

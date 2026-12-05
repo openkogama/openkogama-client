@@ -10,6 +10,17 @@ public class PointerDownController : MonoBehaviour, IPointerDownHandler
 
     public PointerDownController() { }
 
-    public void Initialize(UnityAction pointerDownCallback) { }
-    public void OnPointerDown(PointerEventData eventData) { }
+    public void Initialize(UnityAction pointerDownCallback)
+    {
+        this.pointerDownCallback = pointerDownCallback;
+        isInitialized = true;
+    }
+
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        if (isInitialized && eventData.button == PointerEventData.InputButton.Left)
+        {
+            pointerDownCallback();
+        }
+    }
 }

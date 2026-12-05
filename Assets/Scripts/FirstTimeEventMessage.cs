@@ -11,7 +11,18 @@ public class FirstTimeEventMessage : MonoBehaviour
 
     public FirstTimeEventMessage() { }
 
-    public void FadeIn() { }
-    public void FadeOut(Action<GameObject> onFinished) { }
-    public void SetText(string messageText) { }
+    public void FadeIn()
+    {
+        fader.StartFadeIn();
+    }
+
+    public void FadeOut(Action<GameObject> onFinished)
+    {
+        fader.StartFadeOut(onFinished, gameObject);
+    }
+
+    public void SetText(string messageText)
+    {
+        message.text = messageText;
+    }
 }

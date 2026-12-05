@@ -12,13 +12,43 @@ public class GamePassesTextBubble : MonoBehaviour
     private bool deactivateAfterFade;
     private bool isActive;
 
-    public bool DeactivateAfterFade { set { } }
-    public bool IsActive { get => default; }
+    public bool DeactivateAfterFade
+    {
+        set
+        {
+            deactivateAfterFade = value;
+        }
+    }
+
+    public bool IsActive => isActive;
 
     public GamePassesTextBubble() { }
 
-    private void Start() { }
-    private void OnDestroy() { }
-    private void OnFaderDone() { }
-    public void Activate(string textBubbleText) { }
+    private void Start()
+    {
+        NotificationFade notificationFade = fader;
+        notificationFade.OnFinished = (Action)Delegate.Combine(notificationFade.OnFinished, new Action(OnFaderDone));
+    }
+
+    private void OnDestroy()
+    {
+        NotificationFade notificationFade = fader;
+        notificationFade.OnFinished = (Action)Delegate.Remove(notificationFade.OnFinished, new Action(OnFaderDone));
+    }
+
+    private void OnFaderDone()
+    {
+        isActive = false;
+        if (deactivateAfterFade)
+        {
+            gameObject.SetActive(value: false);
+        }
+    }
+
+    public void Activate(string textBubbleText)
+    {
+        fader.Activate();
+        text.text = textBubbleText;
+        isActive = true;
+    }
 }

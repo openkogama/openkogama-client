@@ -10,33 +10,142 @@ public class PickupItemFlamethrower : PickupItem
     [SerializeField]
     private ParticleSystem flameParticles;
     [SerializeField]
-    private float hitRadius;
+    private float hitRadius = 1.2f;
     [SerializeField]
     [Tooltip("How many seconds a fueltank lasts.")]
-    private ObscuredFloat maxFuelTime;
+    private ObscuredFloat maxFuelTime = 100f;
     [SerializeField]
-    private float maxRange;
+    private float maxRange = 50f;
     [SerializeField]
-    private float flamerMinimumBurnTime;
+    private float flamerMinimumBurnTime = 0.5f;
     [SerializeField]
     private AudioSource audioSource;
     private float flamerStartTime;
     private bool isFlaming;
-    private ObscuredFloat currentFuel;
+    private ObscuredFloat currentFuel = 0f;
 
-    public override AvatarItemType Type { get => default; }
-    public override int Quantity { get => default; }
+    public override AvatarItemType Type => AvatarItemType.Flamethrower;
+    public override int Quantity => Mathf.RoundToInt((float)currentFuel / (float)maxFuelTime * 100f);
     public override int MaxAmmo { get => default; }
     public override bool HasPercentageAmmo { get => default; }
 
     public PickupItemFlamethrower() { }
 
-    private bool IsStillFlaming() { return default; }
-    private void Awake() { }
-    private void Update() { }
+    private bool IsStillFlaming()
+    {
+        return isFlaming || flamerStartTime + flamerMinimumBurnTime >= Time.time;
+    }
+
+    private void Awake()
+    {
+        ResetAmmo();
+    }
+
+    private void Update()
+    {
+        if (isFlaming)
+        {
+            if (!audioSource.isPlaying)
+            {
+                audioSource.Play();
+            }
+            if (!flameParticles.isPlaying)
+            {
+                flameParticles.Play();
+            }
+            if (!owner.IsLocal)
+            {
+                flameParticles.transform.rotation = Quaternion.LookRotation(owner.LookDirection);
+            }
+        }
+    }
+
     public override void ResetAmmo() { }
-    private IEnumerator DoFlaming() { return default; }
-    private IEnumerator DoFuelBurn() { return default; }
-    public override void TriggerBegin(int instigatorActorNr) { }
-    public override void TriggerEnd() { }
+
+    private IEnumerator DoFlaming()
+    {
+        while (IsStillFlaming() && ((float)currentFuel > 0f || HasUnlimitedAmmo))
+        {
+            Ray lineofFire = new Ray(muzzlePoint.position, owner.LookDirection);
+            List<VoxelHit> hits = CollisionDetection.MVSphereCastAll(layerMask: 1 << LayerMask.NameToLayer("Player"), ray: lineofFire, radius: hitRadius, distance: maxRange, ignoreWoIds: owner.IgnoreWOIDs);
+            for (int i = 0; i < hits.Count; i++)
+            {
+                MVWorldObjectClient mVObject = MVWorldObjectClientManager.GetMVObject(hits[i].transform);
+                if (mVObject == null || MVGameControllerBase.Game.LocalPlayer.IsOnSameTeam(mVObject))
+                {
+                    continue;
+                }
+                InteractionDataHandlerBase interactionDataHandlerBase = mVObject.InteractionDataHandlerBase;
+                if (interactionDataHandlerBase != null)
+                {
+                    interactionDataHandlerBase.HandleInteraction(owner, FlamethrowerHitPackage.Create(), interactionIsLocal: false);
+                    if (mVObject is IBulletImpactVisualizer)
+                    {
+                        ((IBulletImpactVisualizer)mVObject).VisualizeBulletImpact(hits[i], lineofFire, owner.WorldObjectOwner.OwnerActorNr, 0f);
+                    }
+                }
+            }
+            yield return new WaitForSeconds(0.2f);
+        }
+    }
+
+    private IEnumerator DoFuelBurn()
+    {
+        while (IsStillFlaming())
+        {
+            PickupItemFlamethrower pickupItemFlamethrower = this;
+            pickupItemFlamethrower.currentFuel = (float)pickupItemFlamethrower.currentFuel - Time.deltaTime;
+            muzzlePoint.transform.forward = owner.LookDirection;
+            MVRigidBody mvRigidBody = owner.WorldObjectOwner.GameObject.GetComponent<MVRigidBody>();
+            if (!mvRigidBody.Grounded)
+            {
+                float y = mvRigidBody.Velocity.y;
+                if (y < 0f)
+                {
+                    float a = owner.LookDirection.y * (float)MVPhysics.Gravity * 0.95f * Time.deltaTime * 40f;
+                    float num = Mathf.Min(a, y);
+                    mvRigidBody.AddImpulse(new Vector3(0f, 0f - num, 0f), suspendImpactDamage: true);
+                }
+            }
+            if (IsAmmoDepleted)
+            {
+                MVEquipable component = owner.WorldObjectOwner.GameObject.GetComponent<MVEquipable>();
+                if (component != null)
+                {
+                    component.Unequip();
+                }
+                break;
+            }
+            yield return 0;
+        }
+    }
+
+    public override void TriggerBegin(int instigatorActorNr)
+    {
+        ParticleSystem.EmissionModule emission = flameParticles.emission;
+        if (IsStillFlaming())
+        {
+            isFlaming = true;
+            flamerStartTime = Time.time;
+            emission.enabled = true;
+            isFlaming = true;
+            return;
+        }
+        flamerStartTime = Time.time;
+        emission.enabled = true;
+        isFlaming = true;
+        if (owner.IsLocal)
+        {
+            StartCoroutine(DoFlaming());
+            StartCoroutine(DoFuelBurn());
+        }
+    }
+
+    public override void TriggerEnd()
+    {
+        isFlaming = false;
+        ParticleSystem.EmissionModule emission = flameParticles.emission;
+        emission.enabled = false;
+        audioSource.Stop();
+    }
 }

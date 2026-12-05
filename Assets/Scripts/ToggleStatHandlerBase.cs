@@ -21,15 +21,61 @@ public abstract class ToggleStatHandlerBase : MonoBehaviour
     private bool waitingForToggleCallback;
 
     protected Image CurrentImage { get => default; }
-    public bool ToggleState { get => default; set { } }
+
+    public bool ToggleState
+    {
+        get
+        {
+            return toggleState;
+        }
+        set
+        {
+            if (waitingForToggleCallback)
+            {
+                Debug.LogError("Overriding toggle state while waiting for callback. This is undefined behaviour");
+            }
+            toggleState = value;
+            UpdateToggleState();
+        }
+    }
 
     protected ToggleStatHandlerBase() { }
 
     protected abstract void UpdateToggleState();
     protected virtual void Start() { }
-    private void Reset() { }
-    private void OnValidate() { }
+
+    private void Reset()
+    {
+        button = GetComponent<Button>();
+    }
+
+    private void OnValidate()
+    {
+        if (!Application.isPlaying)
+        {
+            UpdateToggleState();
+        }
+    }
+
     public virtual bool CurrentToggleState() { return default; }
-    public void Toggle() { }
-    private void ToggleCallback(bool newState) { }
+
+    public void Toggle()
+    {
+        if (!waitingForToggleCallback)
+        {
+            bool flag = !toggleState;
+            if (toggleHandler != null)
+            {
+                waitingForToggleCallback = true;
+                toggleHandler.ExecuteToggleState(flag, ToggleCallback);
+            }
+        }
+    }
+
+    private void ToggleCallback(bool toggleState)
+    {
+        this.toggleState = toggleState;
+        UpdateToggleState();
+        waitingForToggleCallback = false;
+    }
 }

@@ -12,6 +12,30 @@ public class AvatarPooledXPParticles : MonoBehaviour
 
     public AvatarPooledXPParticles() { }
 
-    private void Update() { }
-    public void Initialize(int xpDelta) { }
+    private void Update()
+    {
+        if (!hasStarted && Time.time > initStartTime + 1.2f)
+        {
+            xpParticleSystem.Play();
+            hasStarted = true;
+        }
+        if (!xpParticleSystem.isPlaying && hasStarted)
+        {
+            PrefabPool.Instance.EnumPoolManager.Return(this, PoolEnums.XP);
+        }
+    }
+
+    public void Initialize(int xpDelta)
+    {
+        hasStarted = false;
+        xpParticleSystem.Stop();
+        ParticleSystem.EmissionModule emission = xpParticleSystem.emission;
+        ParticleSystem.MinMaxCurve rateOverTime = emission.rateOverTime;
+        ParticleSystem.MainModule main = xpParticleSystem.main;
+        float constant = rateOverTime.constant;
+        rateOverTime.constant = (float)xpDelta * 1f;
+        float constant2 = rateOverTime.constant;
+        emission.rateOverTime = rateOverTime;
+        initStartTime = Time.time;
+    }
 }

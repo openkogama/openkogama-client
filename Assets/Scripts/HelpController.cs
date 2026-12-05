@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using Object = UnityEngine.Object;
 
 public class HelpController : MonoBehaviour
 {
@@ -10,7 +11,26 @@ public class HelpController : MonoBehaviour
 
     public HelpController() { }
 
-    public void OnClick() { }
-    private void Update() { }
-    private void OnClosed() { }
+    public void OnClick()
+    {
+        GameObject popup = Object.Instantiate(helpScreen);
+        pressed = true;
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Push(popup.gameObject, UIPushOption.Blocking, OnClosed, UIGroupFlags.Popup);
+        });
+    }
+
+    private void Update()
+    {
+        if (pressed)
+        {
+            MVInputWrapper.SuppressAllInput();
+        }
+    }
+
+    private void OnClosed()
+    {
+        pressed = false;
+    }
 }

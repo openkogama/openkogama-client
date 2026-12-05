@@ -15,5 +15,9 @@ public class ChunkInstancesChanged : EventArgs
         NotTransparent = 4
     }
 
-    public ChunkInstancesChanged(ChangeType changeType, IntVector chunkPos) { }
+    public ChunkInstancesChanged(ChangeType changeType, IntVector chunkPos)
+    {
+        this.changeType = changeType;
+        this.chunkPos = chunkPos;
+    }
 }

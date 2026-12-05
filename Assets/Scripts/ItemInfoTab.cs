@@ -13,5 +13,10 @@ public class ItemInfoTab : ManageItemPage
 
     public ItemInfoTab() { }
 
-    public override void Initialize(RawImage preview, InventoryItem item) { }
+    public override void Initialize(RawImage preview, InventoryItem item)
+    {
+        previewImage.texture = preview.texture;
+        itemName.text = item.name;
+        description.text = item.description;
+    }
 }

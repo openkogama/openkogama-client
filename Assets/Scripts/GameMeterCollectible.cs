@@ -11,16 +11,62 @@ public class GameMeterCollectible : GameMeterBase
     private int prevValue;
     private AllCollectiblesCollectedClient collectedClient;
 
-    public override GameMeterType GameMeterType { get => default; }
+    public override GameMeterType GameMeterType => GameMeterType.Collectibles;
 
     public GameMeterCollectible() { }
 
-    public override void Initialize() { }
-    private void OnVictoryConditionMet(object sender, EventArgs args) { }
-    private void OnDestroy() { }
+    public override void Initialize()
+    {
+        MVGameControllerBase.Game.WinningConditionManager.OnWinningConditionReset += OnVictoryConditionMet;
+    }
+
+    private void OnVictoryConditionMet(object sender, EventArgs args)
+    {
+        UpdateValue();
+    }
+
+    private void OnDestroy()
+    {
+        if (MVGameControllerBase.IsAlive && MVGameControllerBase.Game != null)
+        {
+            MVGameControllerBase.Game.WinningConditionManager.OnWinningConditionReset -= OnVictoryConditionMet;
+        }
+    }
+
     public override bool SetGameMeterVisibility() { return default; }
-    public override void UpdateValue() { }
-    private void Hide() { }
-    private void Show() { }
-    public override void SetShowGameMeter(bool show) { }
+
+    public override void UpdateValue()
+    {
+        if (collectedClient == null)
+        {
+            return;
+        }
+        int num = ((MVGameControllerBase.Game.TeamManager.GetTeamList().Count <= 1) ? MVGameControllerBase.Game.LocalPlayer.GetGameStat(GameStatCounterType.Collectible) : MVGameControllerBase.Game.GameStatCounterManager.GetTeamCount(GameStatCounterType.Collectible, MVGameControllerBase.Game.LocalPlayer.Team));
+        if (prevValue != num && num != 0)
+        {
+            for (int i = 0; i < gameMeterVisualEffects.Count; i++)
+            {
+                gameMeterVisualEffects[i].ExecuteEffect();
+            }
+            prevValue = num;
+        }
+        string text = num + "/" + collectedClient.Limit;
+        collectibleText.text = text;
+    }
+
+    private void Hide()
+    {
+        gameObject.SetActive(value: false);
+    }
+
+    private void Show()
+    {
+        gameObject.SetActive(value: true);
+    }
+
+    public override void SetShowGameMeter(bool show)
+    {
+        collectibleBar.enabled = show;
+        collectibleText.enabled = show;
+    }
 }

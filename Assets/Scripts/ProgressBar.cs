@@ -8,7 +8,18 @@ public class ProgressBar : MonoBehaviour
     private Scrollbar progressBar;
     private float progress;
 
-    public float Progress { get => default; set { } }
+    public float Progress
+    {
+        get
+        {
+            return progress;
+        }
+        set
+        {
+            progress = Mathf.Clamp01(value);
+            progressBar.size = progress;
+        }
+    }
 
     public ProgressBar() { }
 }

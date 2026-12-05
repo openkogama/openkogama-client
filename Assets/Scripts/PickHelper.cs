@@ -1,4 +1,5 @@
 using System;
+using MV.WorldObject;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -11,7 +12,40 @@ public class PickHelper : MonoBehaviour
 
     public PickHelper() { }
 
-    public void Initialize(UnityAction<MVWorldObjectClient, MVWorldObjectClient> onPickCallback, string msg) { }
-    private void Update() { }
+    public void Initialize(UnityAction<MVWorldObjectClient, MVWorldObjectClient> onPickCallback, string msg)
+    {
+        message.text = msg;
+        pickCallback = onPickCallback;
+    }
+
+    private void Update()
+    {
+        MVInputWrapper.SuppressInGameInput();
+        if (pickCallback == null || !Input.GetKeyUp(KeyCode.Mouse0))
+        {
+            return;
+        }
+        VoxelHit hit = default;
+        bool flag = EditModeObjectPicker.Pick(ref hit);
+        if (flag && (MVGameControllerBase.WOCM.IsType(hit.woId, WorldObjectType.CubeModelPrototypeTerrain) || hit.woId == -1))
+        {
+            flag = false;
+        }
+        if (flag)
+        {
+            int woId = hit.woId;
+            MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(hit.woId);
+            if (MVObjectIsType(worldObjectClient.Transform, null, out woId))
+            {
+                Transform parent = worldObjectClient.Transform.parent;
+                pickCallback(worldObjectClient, MVGameControllerBase.WOCM.GetWorldObjectByGoId(parent.GetInstanceID()));
+            }
+            else
+            {
+                Debug.Log("tried to pick something else: " + worldObjectClient.GetType());
+            }
+        }
+    }
+
     private bool MVObjectIsType(Transform t, System.Type type, out int woId) { woId = default; return default; }
 }

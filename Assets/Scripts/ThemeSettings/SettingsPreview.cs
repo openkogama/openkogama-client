@@ -1,11 +1,17 @@
 using System;
+using System.Collections.Generic;
 
 namespace ThemeSettings
 {
     public class SettingsPreview : SettingsWrapper
     {
-        public SettingsPreview() { }
+        public SettingsPreview()
+    {
+        settingsData = new Dictionary<object, object>();
+    }
 
-        public override void CommitChanges() { }
+        public override void CommitChanges()
+    {
+    }
     }
 }

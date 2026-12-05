@@ -3,9 +3,12 @@ using System.Collections.Generic;
 
 public class JetPackOverheatNotification : Notification
 {
-    protected override NotificationLifetime Lifetime { get => default; }
+    protected override NotificationLifetime Lifetime => NotificationLifetime.Low;
 
     public JetPackOverheatNotification() { }
 
-    public override void Initialize(Dictionary<object, object> data) { }
+    public override void Initialize(Dictionary<object, object> data)
+    {
+        base.Initialize(data);
+    }
 }

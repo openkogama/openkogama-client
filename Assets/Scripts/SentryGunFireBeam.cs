@@ -7,5 +7,10 @@ public class SentryGunFireBeam : SentryGunBeam
 
     public SentryGunFireBeam() { }
 
-    protected override void OnUpdate() { }
+    protected override void OnUpdate()
+    {
+        Vector3 vector = EndPosition - StartPosition;
+        ParticleSystem.MainModule main = fireParticles.main;
+        main.startSpeedMultiplier = vector.magnitude;
+    }
 }

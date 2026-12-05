@@ -15,14 +15,63 @@ public class AccessorySizeSlider : MonoBehaviour
     private MVBody avatarBody;
     private bool isInPreview;
 
-    public bool IsInPreview { set { } }
+    public bool IsInPreview
+    {
+        set
+        {
+            isInPreview = value;
+        }
+    }
 
     public AccessorySizeSlider() { }
 
-    public void Initialize(AccessorySlotType accessorySlot, int streamingAssetID) { }
-    private void Initialize(MVBody avatarBody) { }
-    public void ValueChanged() { }
-    public void ChangeValue(float value) { }
-    private void Reset() { }
-    public void SyncScale() { }
+    public void Initialize(AccessorySlotType accessorySlot, int streamingAssetID)
+    {
+        this.accessorySlot = accessorySlot;
+        if (MVGameControllerBase.GameMode == MVGameMode.CharacterEditor)
+        {
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IGetCurrentBody x, BaseEventData y) =>
+            {
+                x.GetCurrentBody(Initialize);
+            });
+        }
+        else
+        {
+            Initialize(MVGameControllerBase.LocalPlayer.Body);
+        }
+    }
+
+    private void Initialize(MVBody avatarBody)
+    {
+        this.avatarBody = avatarBody;
+        if (!isInPreview)
+        {
+            slider.value = avatarBody.GetAccessoryScale(accessorySlot);
+        }
+        else
+        {
+            slider.value = defaultValue;
+        }
+    }
+
+    public void ValueChanged()
+    {
+        float value = slider.value;
+        avatarBody.ApplyAccessorySize(value, accessorySlot);
+    }
+
+    public void ChangeValue(float value)
+    {
+        slider.value += value;
+    }
+
+    private void Reset()
+    {
+        slider = GetComponent<Slider>();
+    }
+
+    public void SyncScale()
+    {
+        avatarBody.SyncScale(accessorySlot, slider.value);
+    }
 }

@@ -15,5 +15,12 @@ public class SettingsButton : MonoBehaviour
     public SettingsButton() { }
 
     public void Initialize(string key, int value, MVTeam team, bool hasTeam) { }
-    private void ValueChanged() { }
+
+    private void ValueChanged()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IHandleSettingChanged handler, BaseEventData data) =>
+        {
+            handler.OnSettingChanged(key, value);
+        });
+    }
 }

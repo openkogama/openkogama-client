@@ -9,5 +9,8 @@ public class FirstTimeSystemGetPublishLevelRequired : MonoBehaviour
 
     public FirstTimeSystemGetPublishLevelRequired() { }
 
-    private void Start() { }
+    private void Start()
+    {
+        levelRequired.text = string.Format(levelRequired.text, MVGameControllerBase.Game.PublishLevel);
+    }
 }

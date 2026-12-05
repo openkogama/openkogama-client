@@ -10,9 +10,25 @@ namespace MV.WorldObject.KogamaSettings.KogamaSettingsCore.KogamaSettingTypes
     {
         public readonly KogamaSettingBool KogamaSettingBool;
 
-        public bool ValueBool { get => default; set { } }
-        public override IKogamaSetting KogamaSetting { get => default; }
+        public bool ValueBool
+    {
+        get
+        {
+            return KogamaSettingBool.ValueBool;
+        }
+        set
+        {
+            KogamaSettingBool.ValueBool = value;
+        }
+    }
 
-        public KogamaSettingBoolBase(string key, bool value, KogamaSettingsCollectionBase parent) : base(default(string), default(KogamaSettingsCollectionBase)) { }
+        public override IKogamaSetting KogamaSetting => KogamaSettingBool;
+
+        public KogamaSettingBoolBase(string key, bool value, KogamaSettingsCollectionBase parent)
+        : base(key, parent)
+    {
+        KogamaSettingBool = new KogamaSettingBool(value);
+        KogamaSettingBool.OnValueChange += KogamaSettingOnOnValueChange;
+    }
     }
 }

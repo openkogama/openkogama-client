@@ -15,26 +15,105 @@ public class DesktopCubeModelingToolsController : MonoBehaviour
     protected UnityEngine.UI.Button paintCube;
     [SerializeField]
     protected UnityEngine.UI.Button pickCubeColor;
-    [Header("Settings")]
     [SerializeField]
-    private float disabledAlpha;
+    private float disabledAlpha = 0.3f;
     [SerializeField]
-    private float enabledAlpha;
+    private float enabledAlpha = 1f;
     private CubeModelingStateMachine cubeModelingStateMachine;
 
     public CubeModelingEvent ActiveTool { get; private set; }
 
     public DesktopCubeModelingToolsController() { }
 
-    private void Awake() { }
-    public CubeModelingStateMachine.HoverType CurrentlyHovered() { return default; }
-    public virtual void SetupButtons() { }
-    public void Initialize(CubeModelingStateMachine cubeModelingStateMachine) { }
-    private void Start() { }
-    protected void SetToolActive(CubeModelingEvent cubeTool) { }
-    private void SetButtonTransparency(CubeModelingEvent cubeTool) { }
-    public void Select(CubeModelingEvent tool) { }
-    public void SetAllToTransparent() { }
-    private void SetAlpha(Image image, float alpha) { }
+    private void Awake()
+    {
+        SetupButtons();
+    }
+
+    public CubeModelingStateMachine.HoverType CurrentlyHovered()
+    {
+        return cubeModelingStateMachine.CurrentlyHovered();
+    }
+
+    public virtual void SetupButtons()
+    {
+        editCube.onClick.AddListener(() =>
+        {
+            SetToolActive(CubeModelingEvent.EditCubes);
+        });
+        deletecube.onClick.AddListener(() =>
+        {
+            SetToolActive(CubeModelingEvent.DeleteCubes);
+        });
+        paintCube.onClick.AddListener(() =>
+        {
+            SetToolActive(CubeModelingEvent.PaintCubes);
+        });
+    }
+
+    public void Initialize(CubeModelingStateMachine cubeModelingStateMachine)
+    {
+        this.cubeModelingStateMachine = cubeModelingStateMachine;
+    }
+
+    private void Start()
+    {
+        ActiveTool = (CubeModelingEvent)cubeModelingStateMachine.curEvent;
+        if (defaultTool == null)
+        {
+            SetButtonTransparency(ActiveTool);
+        }
+        else
+        {
+            defaultTool.onClick.Invoke();
+        }
+    }
+
+    protected void SetToolActive(CubeModelingEvent cubeTool)
+    {
+        ActiveTool = cubeTool;
+        SetButtonTransparency(cubeTool);
+        if (gameObject.activeInHierarchy)
+        {
+            Select(cubeTool);
+        }
+    }
+
+    private void SetButtonTransparency(CubeModelingEvent cubeTool)
+    {
+        SetAllToTransparent();
+        switch (cubeTool)
+        {
+        case CubeModelingEvent.EditCubes:
+            SetAlpha(editCube.image, enabledAlpha);
+            break;
+        case CubeModelingEvent.DeleteCubes:
+            SetAlpha(deletecube.image, enabledAlpha);
+            break;
+        case CubeModelingEvent.PaintCubes:
+            SetAlpha(paintCube.image, enabledAlpha);
+            break;
+        }
+    }
+
+    public void Select(CubeModelingEvent tool)
+    {
+        cubeModelingStateMachine.Event = tool;
+    }
+
+    public void SetAllToTransparent()
+    {
+        SetAlpha(editCube.image, disabledAlpha);
+        SetAlpha(deletecube.image, disabledAlpha);
+        SetAlpha(paintCube.image, disabledAlpha);
+    }
+
+    private void SetAlpha(Image image, float alpha)
+    {
+        Color color = image.color;
+        color.a = alpha;
+        image.color = color;
+    }
+
     public void SwitchToDefaultTool() { }
 }

@@ -11,6 +11,16 @@ public class RequirementPanel : MonoBehaviour
 
     public RequirementPanel() { }
 
-    public void SetRequirementCostText(int cost) { }
-    public void SetCanAfford(Sprite canAffordSprite) { }
+    public void SetRequirementCostText(int cost)
+    {
+        requirementCost.text = cost.ToString();
+    }
+
+    public void SetCanAfford(Sprite canAffordSprite)
+    {
+        if (canUseSprite.sprite != canAffordSprite)
+        {
+            canUseSprite.sprite = canAffordSprite;
+        }
+    }
 }

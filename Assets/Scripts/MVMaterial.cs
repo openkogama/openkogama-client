@@ -1,4 +1,5 @@
 using System;
+using MV.Common;
 using MV.WorldObject;
 using UnityEngine;
 
@@ -13,15 +14,82 @@ public class MVMaterial
     public PhysicalProperties PhysicalProperties { get; private set; }
     public AvatarModifierPackageType ModifierPackageType { get; private set; }
     public Texture2D ButtonTexture { get; private set; }
-    public bool IsAvailable { get => default; }
-    public bool IsDestructible { get => default; }
+    public bool IsAvailable => MVMaterialRepository.AllowDestructibleMaterialSelection || PhysicalProperties.toughness == 0f;
+    public bool IsDestructible => PhysicalProperties.toughness != 0f;
 
-    public MVMaterial() { }
-    public MVMaterial(PhysicalProperties physicalProperties, MaterialSound materialSound, AvatarModifierPackageType modifierPackageType) { }
+    public MVMaterial()
+    {
+    }
+
+    public MVMaterial(PhysicalProperties physicalProperties, MaterialSound materialSound, AvatarModifierPackageType modifierPackageType)
+    {
+        PhysicalProperties = physicalProperties;
+        ModifierPackageType = modifierPackageType;
+    }
+
     public MVMaterial(string name, string description, PhysicalProperties physicalProperties, MaterialSound materialSound, AvatarModifierPackageType modifierPackageType, int unlockPriceGold, bool isUnlocked) { }
-    public MVMaterial(int materialId, string name, string description, PhysicalProperties physicalProperties, MaterialSound materialSound, AvatarModifierPackageType modifierPackageType, int unlockPriceGold, bool isUnlocked, MaterialButtonTextureGenerator materialButtonTextureGenerator = null) { }
+
+    public MVMaterial(int materialId, string name, string description, PhysicalProperties physicalProperties, MaterialSound materialSound, AvatarModifierPackageType modifierPackageType, int priceGold, bool isUnlocked, MaterialButtonTextureGenerator materialButtonTextureGenerator)
+        : this(physicalProperties, materialSound, modifierPackageType)
+    {
+        if (materialId == 63)
+        {
+            materialId = 24;
+        }
+        GenerateCube(materialId);
+        if (MVGameControllerBase.GameMode != MVGameMode.Play && materialButtonTextureGenerator != null)
+        {
+            ButtonTexture = materialButtonTextureGenerator.TakePicture(Mesh);
+        }
+        unlockPriceGold = priceGold;
+        this.isUnlocked = isUnlocked;
+        Name = name;
+        Description = description;
+    }
 
     public void RegenerateButtonTexture(MaterialButtonTextureGenerator materialButtonTextureGenerator) { }
     private void GenerateCube(int materialID) { }
-    private void AddVertices(int direction) { }
+
+    private void AddVertices(int direction)
+    {
+        switch (direction)
+        {
+        case 0:
+            MeshDataPool.AddVertex(new Vector3(-0.5f, 0.5f, -0.5f));
+            MeshDataPool.AddVertex(new Vector3(0.5f, 0.5f, -0.5f));
+            MeshDataPool.AddVertex(new Vector3(-0.5f, -0.5f, -0.5f));
+            MeshDataPool.AddVertex(new Vector3(0.5f, -0.5f, -0.5f));
+            break;
+        case 1:
+            MeshDataPool.AddVertex(new Vector3(0.5f, 0.5f, 0.5f));
+            MeshDataPool.AddVertex(new Vector3(-0.5f, 0.5f, 0.5f));
+            MeshDataPool.AddVertex(new Vector3(0.5f, -0.5f, 0.5f));
+            MeshDataPool.AddVertex(new Vector3(-0.5f, -0.5f, 0.5f));
+            break;
+        case 2:
+            MeshDataPool.AddVertex(new Vector3(-0.5f, 0.5f, 0.5f));
+            MeshDataPool.AddVertex(new Vector3(-0.5f, 0.5f, -0.5f));
+            MeshDataPool.AddVertex(new Vector3(-0.5f, -0.5f, 0.5f));
+            MeshDataPool.AddVertex(new Vector3(-0.5f, -0.5f, -0.5f));
+            break;
+        case 3:
+            MeshDataPool.AddVertex(new Vector3(0.5f, 0.5f, -0.5f));
+            MeshDataPool.AddVertex(new Vector3(0.5f, 0.5f, 0.5f));
+            MeshDataPool.AddVertex(new Vector3(0.5f, -0.5f, -0.5f));
+            MeshDataPool.AddVertex(new Vector3(0.5f, -0.5f, 0.5f));
+            break;
+        case 4:
+            MeshDataPool.AddVertex(new Vector3(-0.5f, 0.5f, 0.5f));
+            MeshDataPool.AddVertex(new Vector3(0.5f, 0.5f, 0.5f));
+            MeshDataPool.AddVertex(new Vector3(-0.5f, 0.5f, -0.5f));
+            MeshDataPool.AddVertex(new Vector3(0.5f, 0.5f, -0.5f));
+            break;
+        case 5:
+            MeshDataPool.AddVertex(new Vector3(0.5f, -0.5f, 0.5f));
+            MeshDataPool.AddVertex(new Vector3(-0.5f, -0.5f, 0.5f));
+            MeshDataPool.AddVertex(new Vector3(0.5f, -0.5f, -0.5f));
+            MeshDataPool.AddVertex(new Vector3(-0.5f, -0.5f, -0.5f));
+            break;
+        }
+    }
 }

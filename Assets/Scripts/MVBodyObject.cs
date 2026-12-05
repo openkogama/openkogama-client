@@ -12,10 +12,10 @@ public class MVBodyObject : ObjectPrefab
     [SerializeField]
     private BodyData bodyData;
 
-    public BoneAnimation BoneAnimation { get => default; }
-    public AvatarBlobShadowController AvatarBlobShadowController { get => default; }
-    public AvatarBlinker AvatarBlinker { get => default; }
-    public BodyData BodyData { get => default; }
+    public BoneAnimation BoneAnimation => boneAnimation;
+    public AvatarBlobShadowController AvatarBlobShadowController => avatarBlobShadowController;
+    public AvatarBlinker AvatarBlinker => avatarBlinker;
+    public BodyData BodyData => bodyData;
 
     public MVBodyObject() { }
 }

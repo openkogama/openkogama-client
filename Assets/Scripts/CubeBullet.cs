@@ -9,11 +9,19 @@ public class CubeBullet : MonoBehaviour
     private MeshRenderer meshRenderer;
 
     public byte MaterialID { get; private set; }
-    public MeshFilter MeshFilter { get => default; }
-    public MeshRenderer MeshRenderer { get => default; }
+    public MeshFilter MeshFilter => meshFilter;
+    public MeshRenderer MeshRenderer => meshRenderer;
 
     public CubeBullet() { }
 
-    private void Update() { }
-    public void SetCubeMaterial(byte id) { }
+    private void Update()
+    {
+        transform.Rotate(Vector3.up, 300f * Time.deltaTime);
+    }
+
+    public void SetCubeMaterial(byte id)
+    {
+        meshFilter.sharedMesh = MVGameControllerBase.Game.MaterialRepository.GetMaterial(id).Mesh;
+        meshRenderer.sharedMaterial = MVGameControllerBase.MaterialLoader.CubeModelMaterial;
+    }
 }

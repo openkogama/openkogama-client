@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using MV.WorldObject.Subscription;
+using MV.WorldObject.Subscription.SubscriptionRules;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -35,14 +37,14 @@ public class XPBoostNotification : Notification
     private const float closeDuration = 0.5f;
     private const float boostEffectOnStartDelay = 0.208334f;
     private float stateStartTime;
-    private List<MVPlayer> memberList;
-    private int currentMemberBeingHighlighted;
+    private List<MVPlayer> memberList = new List<MVPlayer>();
+    private int currentMemberBeingHighlighted = -1;
     private XPBoostStateType currentState;
     private float backgroundOriginalWidth;
     private float backgroundOriginalHeigt;
     private Vector2 backgroundOriginalSizeDelta;
 
-    protected override NotificationLifetime Lifetime { get => default; }
+    protected override NotificationLifetime Lifetime => NotificationLifetime.High;
 
     private enum XPBoostStateType : byte
     {
@@ -57,22 +59,189 @@ public class XPBoostNotification : Notification
     public XPBoostNotification() { }
 
     public override void Initialize(Dictionary<object, object> data) { }
-    protected override void Update() { }
-    private void CloseNotification() { }
-    private void UpdateBoostAmount() { }
-    private void ChangeState(XPBoostStateType newState) { }
-    private void HandleState() { }
-    private void HandleWaitBeforeStart(float currentStateTime) { }
-    private void HandleStartState(float currentStateTime) { }
-    private void StartNextState() { }
-    private void StartNewMemberHighlight() { }
-    private bool IsMemberHighlightingDone() { return default; }
-    private void HandleHighlightState(float currentStateTime) { }
-    private void HandleClosingDownState(float currentStateTime) { }
-    private void UpdateBoostTextEffect(float stateProgress) { }
-    private void FadeOut(float stateProgress) { }
-    private void CloseNotification(float stateProgress) { }
-    private void SwapMemberName(float stateProgress) { }
-    private void SlideOutName(float stateProgress) { }
-    private void SlideInName(float stateProgress) { }
+
+    protected override void Update()
+    {
+        HandleState();
+    }
+
+    private void CloseNotification()
+    {
+        if (gameObject.activeSelf)
+        {
+            gameObject.SetActive(value: false);
+        }
+        pool.Return(this);
+    }
+
+    private void UpdateBoostAmount()
+    {
+        int totalXPBoost = MVGameControllerBase.Game.LocalPlayer.SubscriptionRules.GetRule<XpBooster>(SubscriptionBenefit.XPBoost).GetTotalXPBoost(currentMemberBeingHighlighted + 1);
+        boostAmountText.text = "+" + totalXPBoost + "%  XP";
+    }
+
+    private void ChangeState(XPBoostStateType newState)
+    {
+        currentState = newState;
+        stateStartTime = Time.time;
+    }
+
+    private void HandleState()
+    {
+        float currentStateTime = Time.time - stateStartTime;
+        switch (currentState)
+        {
+        case XPBoostStateType.WaitBeforeStartState:
+            HandleWaitBeforeStart(currentStateTime);
+            break;
+        case XPBoostStateType.StartState:
+            HandleStartState(currentStateTime);
+            break;
+        case XPBoostStateType.HighlightState:
+            HandleHighlightState(currentStateTime);
+            break;
+        case XPBoostStateType.ClosingDownState:
+            HandleClosingDownState(currentStateTime);
+            break;
+        case XPBoostStateType.NotInitializedState:
+        case XPBoostStateType.EndState:
+            break;
+        }
+    }
+
+    private void HandleWaitBeforeStart(float currentStateTime)
+    {
+        if (content.activeSelf)
+        {
+            content.SetActive(value: false);
+        }
+        if (currentStateTime > 1f)
+        {
+            ChangeState(XPBoostStateType.StartState);
+            content.SetActive(value: true);
+            Update();
+        }
+    }
+
+    private void HandleStartState(float currentStateTime)
+    {
+        UpdateBoostTextEffect(currentStateTime - 0.208334f);
+        FadeOut(0.5f - currentStateTime);
+        CloseNotification(0.5f - currentStateTime);
+        if (currentStateTime > 1.5f)
+        {
+            StartNextState();
+        }
+    }
+
+    private void StartNextState()
+    {
+        if (IsMemberHighlightingDone())
+        {
+            ChangeState(XPBoostStateType.ClosingDownState);
+            return;
+        }
+        ChangeState(XPBoostStateType.HighlightState);
+        StartNewMemberHighlight();
+    }
+
+    private void StartNewMemberHighlight()
+    {
+        currentMemberBeingHighlighted++;
+        if (currentMemberBeingHighlighted % 2 == 0)
+        {
+            UserNameText1.text = memberList[currentMemberBeingHighlighted].UserProfileData.UserName;
+        }
+        else
+        {
+            UserNameText2.text = memberList[currentMemberBeingHighlighted].UserProfileData.UserName;
+        }
+        UpdateBoostAmount();
+    }
+
+    private bool IsMemberHighlightingDone()
+    {
+        return memberList.Count == currentMemberBeingHighlighted + 1;
+    }
+
+    private void HandleHighlightState(float currentStateTime)
+    {
+        if (currentMemberBeingHighlighted > 0)
+        {
+            UpdateBoostTextEffect(currentStateTime);
+            SwapMemberName(currentStateTime);
+        }
+        if (currentStateTime > 2f)
+        {
+            StartNextState();
+        }
+    }
+
+    private void HandleClosingDownState(float currentStateTime)
+    {
+        UpdateBoostTextEffect(currentStateTime);
+        FadeOut(currentStateTime);
+        CloseNotification(currentStateTime);
+        if (currentStateTime > 0.5f)
+        {
+            CloseNotification();
+        }
+    }
+
+    private void UpdateBoostTextEffect(float stateProgress)
+    {
+        float num = updateBoostTextEffectCurve.Evaluate(stateProgress);
+        Vector3 localScale = new Vector3(num, num, boostAmountText.transform.localScale.z);
+        boostAmountText.transform.localScale = localScale;
+    }
+
+    private void FadeOut(float stateProgress)
+    {
+        backgroundCanvasGroup.alpha = fadeOutCurve.Evaluate(stateProgress);
+    }
+
+    private void CloseNotification(float stateProgress)
+    {
+        Vector2 sizeDelta = new Vector2
+        {
+            x = closeShrinkXEffectCurve.Evaluate(stateProgress) * backgroundOriginalWidth - backgroundOriginalWidth,
+            y = closeShrinkYEffectCurve.Evaluate(stateProgress) * backgroundOriginalHeigt - backgroundOriginalHeigt
+        };
+        sizeDelta += backgroundOriginalSizeDelta;
+        backGround.sizeDelta = sizeDelta;
+    }
+
+    private void SwapMemberName(float stateProgress)
+    {
+        SlideOutName(stateProgress);
+        SlideInName(stateProgress);
+    }
+
+    private void SlideOutName(float stateProgress)
+    {
+        Vector3 localPosition = ((currentMemberBeingHighlighted % 2 != 0) ? UserNameText1.transform.localPosition : UserNameText2.transform.localPosition);
+        localPosition.x = slideUserNameOutCurve.Evaluate(stateProgress);
+        if (currentMemberBeingHighlighted % 2 == 0)
+        {
+            UserNameText2.transform.localPosition = localPosition;
+        }
+        else
+        {
+            UserNameText1.transform.localPosition = localPosition;
+        }
+    }
+
+    private void SlideInName(float stateProgress)
+    {
+        Vector3 localPosition = ((currentMemberBeingHighlighted % 2 != 0) ? UserNameText2.transform.localPosition : UserNameText1.transform.localPosition);
+        localPosition.x = slideUserNameInCurve.Evaluate(stateProgress);
+        if (currentMemberBeingHighlighted % 2 == 0)
+        {
+            UserNameText1.transform.localPosition = localPosition;
+        }
+        else
+        {
+            UserNameText2.transform.localPosition = localPosition;
+        }
+    }
 }

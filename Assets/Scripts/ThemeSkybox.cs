@@ -8,79 +8,79 @@ public class ThemeSkybox : ThemeComponent
     private Material skyboxMaterial;
     [SerializeField]
     [Tooltip("Color at the top pole of skybox sphere")]
-    private Color _topColor;
+    private Color _topColor = new Color(0.247f, 0.318f, 0.561f);
     [SerializeField]
     [Tooltip("Color at the bottom pole of skybox sphere")]
-    private Color _bottomColor;
+    private Color _bottomColor = new Color(0.773f, 0.455f, 0.682f);
     [SerializeField]
     private bool fogEnabled;
     [Range(0f, 0.5f)]
     [SerializeField]
     private float fogDensity;
     [SerializeField]
-    private float fogStartDist;
+    private float fogStartDist = 10f;
     [SerializeField]
-    private float fogEndDist;
+    private float fogEndDist = 100f;
     [SerializeField]
-    private Color _starsTint;
+    private Color _starsTint = Color.gray;
+    [SerializeField]
     [Range(0f, 10f)]
-    [SerializeField]
     [Tooltip("Reduction in stars apparent brightness closer to the horizon")]
-    private float _starsExtinction;
-    [Range(0f, 25f)]
+    private float _starsExtinction = 2f;
     [SerializeField]
+    [Range(0f, 25f)]
     [Tooltip("Variation in stars apparent brightness caused by the atmospheric turbulence")]
-    private float _starsTwinklingSpeed;
+    private float _starsTwinklingSpeed = 4f;
     [SerializeField]
     private FlareLight _sun;
     [SerializeField]
-    private Color _sunTint;
+    private Color _sunTint = Color.gray;
+    [SerializeField]
     [Range(0.1f, 3f)]
+    private float _sunSize = 1f;
     [SerializeField]
-    private float _sunSize;
     [Range(0.01f, 2f)]
-    [SerializeField]
     [Tooltip("Actual flare brightness depends on sun tint alpha, and this property is just a coefficient for that value")]
-    private float _sunFlareBrightness;
+    private float _sunFlareBrightness = 0.3f;
+    [SerializeField]
     [Range(0f, 1f)]
+    private float _sunLightContrast = 0.5f;
     [SerializeField]
-    private float _sunLightContrast;
     [Range(0f, 8f)]
-    [SerializeField]
-    private float _sunLightIntensity;
+    private float _sunLightIntensity = 1f;
     [SerializeField]
     private FlareLight _moon;
     [SerializeField]
-    private Color _moonTint;
+    private Color _moonTint = Color.gray;
+    [SerializeField]
     [Range(0.1f, 3f)]
+    private float _moonSize = 1f;
     [SerializeField]
-    private float _moonSize;
     [Range(0.01f, 2f)]
-    [SerializeField]
     [Tooltip("Actual flare brightness depends on moon tint alpha, and this property is just a coefficient for that value")]
-    private float _moonFlareBrightness;
+    private float _moonFlareBrightness = 0.3f;
+    [SerializeField]
     [Range(0f, 1f)]
+    private float _moonLightContrast = 0.5f;
     [SerializeField]
-    private float _moonLightContrast;
     [Range(0f, 8f)]
-    [SerializeField]
-    private float _moonLightIntensity;
+    private float _moonLightIntensity = 1f;
     [Range(-0.75f, 0.75f)]
     [SerializeField]
     [Tooltip("Height of the clouds relative to the horizon")]
     private float _cloudsHeight;
+    [SerializeField]
     [Range(0f, 1f)]
-    [SerializeField]
     [Tooltip("Distance between the cloud waves")]
-    private float _cloudsOffset;
+    private float _cloudsOffset = 0.2f;
+    [SerializeField]
     [Range(-50f, 50f)]
-    [SerializeField]
     [Tooltip("Rotation of the clouds around the positive y axis")]
-    private float _cloudsRotationSpeed;
-    [Range(0f, 10f)]
+    private float _cloudsRotationSpeed = 1f;
     [SerializeField]
+    [Range(0f, 10f)]
     [Tooltip("Adjusts the brightness of the skybox")]
-    private float _exposure;
+    private float _exposure = 1f;
     [SerializeField]
     private AnimationCurve lightIntensityByEmitterHeight;
     private Material previousSkyboxMaterial;
@@ -88,42 +88,393 @@ public class ThemeSkybox : ThemeComponent
     private float sunAngle;
     private float moonAngle;
 
-    public Material Material { get => default; }
-    public Color TopColor { get => default; set { } }
-    public Color BottomColor { get => default; set { } }
-    public bool FogEnabled { get => default; set { } }
-    public float FogDensity { get => default; set { } }
-    public float FogStartDistance { get => default; set { } }
-    public float FogEndDistance { get => default; set { } }
-    public Color StarsTint { get => default; set { } }
-    public float StarsExtinction { get => default; set { } }
-    public float StarsTwinklingSpeed { get => default; set { } }
-    public Light SunLight { get => default; }
-    public LensFlare SunFlare { get => default; }
-    public Color SunTint { get => default; set { } }
-    public float SunSize { get => default; set { } }
-    public float SunLightContrast { get => default; set { } }
-    public float SunLightIntensity { get => default; set { } }
-    public float SunFlareBrightness { get => default; set { } }
-    public float SunHeight { set { } }
-    public float SunAxisDegrees { set { } }
-    public Quaternion SunRotation { get => default; set { } }
-    public Light MoonLight { get => default; }
-    public LensFlare MoonFlare { get => default; }
-    public float MoonSize { get => default; set { } }
-    public Color MoonTint { get => default; set { } }
-    public float MoonLightContrast { get => default; set { } }
-    public float MoonLightIntensity { get => default; set { } }
-    public float MoonFlareBrightness { get => default; set { } }
-    public float MoonHeight { set { } }
-    public float MoonAxisDegrees { set { } }
-    public Quaternion MoonRotation { get => default; set { } }
-    public float CloudsHeight { get => default; set { } }
-    public float CloudsOffset { get => default; set { } }
-    public float CloudsRotationSpeed { get => default; set { } }
-    public float Exposure { get => default; set { } }
-    private Skybox Skybox { get => default; }
-    private Camera Camera { get => default; }
+    public Material Material => skyboxMaterial;
+
+    public Color TopColor
+    {
+        get
+        {
+            return _topColor;
+        }
+        set
+        {
+            _topColor = value;
+            skyboxMaterial.SetColor("_TopColor", _topColor);
+        }
+    }
+
+    public Color BottomColor
+    {
+        get
+        {
+            return _bottomColor;
+        }
+        set
+        {
+            _bottomColor = value;
+            skyboxMaterial.SetColor("_BottomColor", _bottomColor);
+            RecalculateFogColor();
+            RenderSettings.ambientLight = _bottomColor;
+        }
+    }
+
+    public bool FogEnabled
+    {
+        get
+        {
+            return fogEnabled;
+        }
+        set
+        {
+            fogEnabled = value;
+            RenderSettings.fog = value;
+        }
+    }
+
+    public float FogDensity
+    {
+        get
+        {
+            return fogDensity;
+        }
+        set
+        {
+            fogDensity = value;
+            RenderSettings.fogDensity = value;
+        }
+    }
+
+    public float FogStartDistance
+    {
+        get
+        {
+            return fogStartDist;
+        }
+        set
+        {
+            fogStartDist = value;
+            RenderSettings.fogStartDistance = value;
+        }
+    }
+
+    public float FogEndDistance
+    {
+        get
+        {
+            return fogEndDist;
+        }
+        set
+        {
+            fogEndDist = value;
+            RenderSettings.fogEndDistance = value;
+        }
+    }
+
+    public Color StarsTint
+    {
+        get
+        {
+            return _starsTint;
+        }
+        set
+        {
+            _starsTint = value;
+            skyboxMaterial.SetColor("_StarsTint", _starsTint);
+        }
+    }
+
+    public float StarsExtinction
+    {
+        get
+        {
+            return _starsExtinction;
+        }
+        set
+        {
+            _starsExtinction = value;
+            skyboxMaterial.SetFloat("_StarsExtinction", _starsExtinction);
+        }
+    }
+
+    public float StarsTwinklingSpeed
+    {
+        get
+        {
+            return _starsTwinklingSpeed;
+        }
+        set
+        {
+            _starsTwinklingSpeed = value;
+            skyboxMaterial.SetFloat("_StarsTwinklingSpeed", _starsTwinklingSpeed);
+        }
+    }
+
+    public Light SunLight => _sun.Light;
+    public LensFlare SunFlare => _sun.LensFlare;
+
+    public Color SunTint
+    {
+        get
+        {
+            return _sunTint;
+        }
+        set
+        {
+            _sunTint = value;
+            skyboxMaterial.SetColor("_SunTint", _sunTint);
+        }
+    }
+
+    public float SunSize
+    {
+        get
+        {
+            return _sunSize;
+        }
+        set
+        {
+            _sunSize = value;
+            skyboxMaterial.SetFloat("_SunSize", _sunSize);
+        }
+    }
+
+    public float SunLightContrast
+    {
+        get
+        {
+            return _sunLightContrast;
+        }
+        set
+        {
+            _sunLightContrast = value;
+            RecalculateSunLight();
+        }
+    }
+
+    public float SunLightIntensity
+    {
+        get
+        {
+            return _sunLightIntensity;
+        }
+        set
+        {
+            _sunLightIntensity = value;
+            RecalculateSunLight();
+        }
+    }
+
+    public float SunFlareBrightness
+    {
+        get
+        {
+            return _sunFlareBrightness;
+        }
+        set
+        {
+            _sunFlareBrightness = value;
+            RecalculateSunLight();
+        }
+    }
+
+    public float SunHeight
+    {
+        set
+        {
+            sunAngle = Mathf.Clamp(value * 90f, -90f, 90f);
+            Vector3 localEulerAngles = _sun.transform.localEulerAngles;
+            localEulerAngles.x = sunAngle;
+            _sun.transform.localEulerAngles = localEulerAngles;
+            skyboxMaterial.SetMatrix("sunMatrix", _sun.transform.worldToLocalMatrix);
+        }
+    }
+
+    public float SunAxisDegrees
+    {
+        set
+        {
+            Vector3 localEulerAngles = _sun.transform.localEulerAngles;
+            localEulerAngles.y = value;
+            _sun.transform.localEulerAngles = localEulerAngles;
+            skyboxMaterial.SetMatrix("sunMatrix", _sun.transform.worldToLocalMatrix);
+        }
+    }
+
+    public Quaternion SunRotation
+    {
+        get
+        {
+            return _sun.transform.rotation;
+        }
+        set
+        {
+            _sun.transform.rotation = value;
+            skyboxMaterial.SetMatrix("sunMatrix", _sun.transform.worldToLocalMatrix);
+        }
+    }
+
+    public Light MoonLight => _moon.Light;
+    public LensFlare MoonFlare => _moon.LensFlare;
+
+    public float MoonSize
+    {
+        get
+        {
+            return _moonSize;
+        }
+        set
+        {
+            _moonSize = value;
+            skyboxMaterial.SetFloat("_MoonSize", _moonSize);
+        }
+    }
+
+    public Color MoonTint
+    {
+        get
+        {
+            return _moonTint;
+        }
+        set
+        {
+            _moonTint = value;
+            skyboxMaterial.SetColor("_MoonTint", _moonTint);
+        }
+    }
+
+    public float MoonLightContrast
+    {
+        get
+        {
+            return _moonLightContrast;
+        }
+        set
+        {
+            _moonLightContrast = value;
+            RecalculateMoonLight();
+        }
+    }
+
+    public float MoonLightIntensity
+    {
+        get
+        {
+            return _moonLightIntensity;
+        }
+        set
+        {
+            _moonLightIntensity = value;
+            RecalculateMoonLight();
+        }
+    }
+
+    public float MoonFlareBrightness
+    {
+        get
+        {
+            return _moonFlareBrightness;
+        }
+        set
+        {
+            _moonFlareBrightness = value;
+            MoonFlare.brightness = MoonLight.intensity * value;
+        }
+    }
+
+    public float MoonHeight
+    {
+        set
+        {
+            moonAngle = Mathf.Clamp(value * 90f, -90f, 90f);
+            Vector3 localEulerAngles = _moon.transform.localEulerAngles;
+            localEulerAngles.x = moonAngle;
+            _moon.transform.localEulerAngles = localEulerAngles;
+            skyboxMaterial.SetMatrix("moonMatrix", _moon.transform.worldToLocalMatrix);
+        }
+    }
+
+    public float MoonAxisDegrees
+    {
+        set
+        {
+            Vector3 localEulerAngles = _moon.transform.localEulerAngles;
+            localEulerAngles.y = value;
+            _moon.transform.localEulerAngles = localEulerAngles;
+            skyboxMaterial.SetMatrix("moonMatrix", _moon.transform.worldToLocalMatrix);
+        }
+    }
+
+    public Quaternion MoonRotation
+    {
+        get
+        {
+            return _sun.transform.rotation;
+        }
+        set
+        {
+            _moon.transform.rotation = value;
+            skyboxMaterial.SetMatrix("moonMatrix", _moon.transform.worldToLocalMatrix);
+        }
+    }
+
+    public float CloudsHeight
+    {
+        get
+        {
+            return _cloudsHeight;
+        }
+        set
+        {
+            _cloudsHeight = value;
+            skyboxMaterial.SetFloat("_CloudsHeight", _cloudsHeight);
+            RecalculateMoonLight();
+            RecalculateSunLight();
+        }
+    }
+
+    public float CloudsOffset
+    {
+        get
+        {
+            return _cloudsOffset;
+        }
+        set
+        {
+            _cloudsOffset = value;
+            skyboxMaterial.SetFloat("_CloudsOffset", _cloudsOffset);
+        }
+    }
+
+    public float CloudsRotationSpeed
+    {
+        get
+        {
+            return _cloudsRotationSpeed;
+        }
+        set
+        {
+            _cloudsRotationSpeed = value;
+            skyboxMaterial.SetFloat("_CloudsRotationSpeed", _cloudsRotationSpeed);
+        }
+    }
+
+    public float Exposure
+    {
+        get
+        {
+            return _exposure;
+        }
+        set
+        {
+            _exposure = value;
+            skyboxMaterial.SetFloat("_Exposure", _exposure);
+            RenderSettings.ambientLight = _bottomColor * _exposure;
+            RecalculateFogColor();
+        }
+    }
+
+    private Skybox Skybox => MVGameControllerBase.MainCameraManager.Skybox;
+    private Camera Camera => MVGameControllerBase.MainCameraManager.MainCamera;
 
     [Serializable]
     private class PlatformSpecificMaterial
@@ -137,17 +488,79 @@ public class ThemeSkybox : ThemeComponent
 
         public PlatformSpecificMaterial() { }
 
-        public static implicit operator Material(PlatformSpecificMaterial m) { return default; }
+        public static implicit operator Material(PlatformSpecificMaterial m)
+        {
+            return m.skyboxMaterialStandalone;
+        }
     }
 
     public ThemeSkybox() { }
 
-    protected void Awake() { }
-    protected void OnDestroy() { }
-    public override void Activate() { }
-    public override void Deactivate() { }
-    public void RecalculateSunLight() { }
-    public void RecalculateMoonLight() { }
-    public void RecalculateFogColor() { }
-    private void ApplyRenderSettings() { }
+    protected void Awake()
+    {
+        skyboxMaterial = UnityEngine.Object.Instantiate((Material)skyboxMaterialSerialized);
+    }
+
+    protected void OnDestroy()
+    {
+        UnityEngine.Object.Destroy(skyboxMaterial);
+    }
+
+    public override void Activate()
+    {
+        previousSkyboxMaterial = Skybox.material;
+        Skybox.material = skyboxMaterial;
+        skyboxMaterial.SetMatrix("sunMatrix", _sun.Light.transform.worldToLocalMatrix);
+        skyboxMaterial.SetMatrix("moonMatrix", _moon.Light.transform.worldToLocalMatrix);
+        previousClearFlags = Camera.clearFlags;
+        Camera.clearFlags = CameraClearFlags.Skybox;
+        _sun.enabled = true;
+        _moon.enabled = true;
+        ApplyRenderSettings();
+    }
+
+    public override void Deactivate()
+    {
+        Skybox.material = previousSkyboxMaterial;
+        Camera.clearFlags = previousClearFlags;
+        _sun.enabled = false;
+        _moon.enabled = false;
+        SkyboxManager.ResetAmbientLight();
+    }
+
+    public void RecalculateSunLight()
+    {
+        SunLight.color = _sunTint * _sunLightContrast + Color.white * (1f - _sunLightContrast);
+        float time = sunAngle / 90f - _cloudsHeight;
+        SunLight.intensity = lightIntensityByEmitterHeight.Evaluate(time) * _sunLightIntensity;
+        SunFlare.brightness = SunLight.intensity * _sunFlareBrightness;
+        SunFlare.enabled = !Mathf.Approximately(SunFlare.brightness, 0f);
+    }
+
+    public void RecalculateMoonLight()
+    {
+        MoonLight.color = _moonTint * _moonLightContrast + Color.white * (1f - _moonLightContrast);
+        float time = moonAngle / 90f - _cloudsHeight;
+        MoonLight.intensity = lightIntensityByEmitterHeight.Evaluate(time) * _moonLightIntensity;
+        MoonFlare.brightness = MoonLight.intensity * _moonFlareBrightness;
+        MoonFlare.enabled = !Mathf.Approximately(MoonFlare.brightness, 0f);
+    }
+
+    public void RecalculateFogColor()
+    {
+        Color fogColor = _bottomColor * _exposure;
+        fogColor.a = 1f;
+        RenderSettings.fogColor = fogColor;
+    }
+
+    private void ApplyRenderSettings()
+    {
+        RenderSettings.fog = fogEnabled;
+        RenderSettings.fogMode = FogMode.ExponentialSquared;
+        RenderSettings.fogStartDistance = fogStartDist;
+        RenderSettings.fogEndDistance = fogEndDist;
+        RenderSettings.fogDensity = fogDensity;
+        RecalculateFogColor();
+        RenderSettings.ambientLight = _bottomColor * _exposure;
+    }
 }

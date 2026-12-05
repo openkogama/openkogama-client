@@ -1,6 +1,7 @@
 using System;
 using MV.WorldObject;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 public class PressurePlateTintObject : TintObject
 {
@@ -8,12 +9,45 @@ public class PressurePlateTintObject : TintObject
     private MeshRenderer meshRendererToTint;
     [SerializeField]
     private Material materialCylinderToTint;
-    private Color OriginalColor;
+    private Color OriginalColor = new Color(1f, 1f, 1f, 0f);
 
     public PressurePlateTintObject() { }
 
-    private void Awake() { }
-    private void OnDestroy() { }
-    public override void TeamTint(MVTeam team) { }
+    private void Awake()
+    {
+        meshRendererToTint.materials = new Material[1] { materialCylinderToTint };
+        materialCylinderToTint = meshRendererToTint.materials[0];
+    }
+
+    private void OnDestroy()
+    {
+        Object.Destroy(materialCylinderToTint);
+    }
+
+    public override void TeamTint(MVTeam team)
+    {
+        switch (team)
+        {
+        case MVTeam.Blue:
+            Tint(0.01f, 0.54f, 1f, 0f);
+            break;
+        case MVTeam.Red:
+            Tint(0.855f, 0f, 0f, 0f);
+            break;
+        case MVTeam.Green:
+            Tint(0f, 0.655f, 0f, 0f);
+            break;
+        case MVTeam.Yellow:
+            Tint(1f, 1f, 0f, 0f);
+            break;
+        case MVTeam.None:
+            Tint(OriginalColor);
+            break;
+        default:
+            Tint(OriginalColor);
+            break;
+        }
+    }
+
     public override void Tint(Color c) { }
 }

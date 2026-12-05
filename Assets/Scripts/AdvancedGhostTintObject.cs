@@ -10,6 +10,21 @@ public class AdvancedGhostTintObject : TintObject
 
     public AdvancedGhostTintObject() { }
 
-    public override void TeamTint(MVTeam team) { }
-    public override void Tint(Color c) { }
+    public override void TeamTint(MVTeam team)
+    {
+        MVTeam mVTeam = ((team != MVTeam.None) ? team : MVTeam.Server);
+        for (int i = 0; i < teamIrisObjects.Count; i++)
+        {
+            teamIrisObjects[i].gameobject.SetActive(value: false);
+            if (teamIrisObjects[i].team == mVTeam)
+            {
+                teamIrisObjects[i].gameobject.SetActive(value: true);
+            }
+        }
+    }
+
+    public override void Tint(Color c)
+    {
+        Debug.LogWarning("Attempting to tint oculus object, this is not supposed to be called due to changes to oculus teams.");
+    }
 }

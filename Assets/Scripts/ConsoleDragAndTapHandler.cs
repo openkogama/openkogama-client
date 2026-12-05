@@ -10,17 +10,59 @@ public class ConsoleDragAndTapHandler : MonoBehaviour, IDragHandler, IBeginDragH
     private bool dragging;
     private float dragStart;
     private const float minDragDurationForClick = 0.2f;
-    private bool scrollingEnabled;
+    private bool scrollingEnabled = true;
     [SerializeField]
     private ScrollRect scrollRect;
 
     public ConsoleDragAndTapHandler() { }
 
-    public void OnChatModeClick() { }
-    public void SetScrollingEnabled(bool scrollEnabled) { }
-    public void OnDrag(PointerEventData eventData) { }
-    public void OnBeginDrag(PointerEventData eventData) { }
-    public void OnEndDrag(PointerEventData eventData) { }
-    public void OnPointerDown(PointerEventData eventData) { }
-    public void OnPointerUp(PointerEventData eventData) { }
+    public void OnChatModeClick()
+    {
+        if (OnClick != null)
+        {
+            OnClick();
+        }
+    }
+
+    public void SetScrollingEnabled(bool scrollEnabled)
+    {
+        scrollingEnabled = scrollEnabled;
+    }
+
+    public void OnDrag(PointerEventData eventData)
+    {
+        if (scrollingEnabled)
+        {
+            scrollRect.OnDrag(eventData);
+        }
+    }
+
+    public void OnBeginDrag(PointerEventData eventData)
+    {
+        dragging = true;
+        dragStart = Time.time;
+        scrollRect.OnBeginDrag(eventData);
+    }
+
+    public void OnEndDrag(PointerEventData eventData)
+    {
+        dragging = false;
+        if (Time.time - dragStart < 0.2f)
+        {
+            OnChatModeClick();
+        }
+        scrollRect.OnEndDrag(eventData);
+    }
+
+    public void OnPointerDown(PointerEventData eventData)
+    {
+    }
+
+    public void OnPointerUp(PointerEventData eventData)
+    {
+        if (!dragging)
+        {
+            OnChatModeClick();
+        }
+    }
 }

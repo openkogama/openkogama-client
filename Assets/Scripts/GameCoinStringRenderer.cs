@@ -6,7 +6,7 @@ public class GameCoinStringRenderer : MonoBehaviour
 {
     [SerializeField]
     private Material stringMaterial;
-    private Queue<PriceTagString> strings;
+    private Queue<PriceTagString> strings = new Queue<PriceTagString>();
 
     private struct PriceTagString
     {
@@ -17,8 +17,44 @@ public class GameCoinStringRenderer : MonoBehaviour
 
     public GameCoinStringRenderer() { }
 
-    public void Start() { }
-    public void AddString(Vector3 start, Vector3 end, Color color) { }
-    private void OnPostRender() { }
-    private void DrawString(PriceTagString s) { }
+    public void Start()
+    {
+        enabled = true;
+    }
+
+    public void AddString(Vector3 start, Vector3 end, Color color)
+    {
+        PriceTagString item = new PriceTagString
+        {
+            start = start,
+            end = end,
+            color = color
+        };
+        strings.Enqueue(item);
+    }
+
+    private void OnPostRender()
+    {
+        while (strings.Count > 0)
+        {
+            DrawString(strings.Dequeue());
+        }
+    }
+
+    private void DrawString(PriceTagString s)
+    {
+        try
+        {
+            stringMaterial.SetPass(0);
+            GL.Begin(1);
+            GL.Color(s.color);
+            GL.Vertex3(s.start.x, s.start.y, s.start.z);
+            GL.Vertex3(s.end.x, s.end.y, s.end.z);
+            GL.End();
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("Draw string exception: " + ex);
+        }
+    }
 }

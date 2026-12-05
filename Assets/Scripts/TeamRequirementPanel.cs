@@ -1,4 +1,5 @@
 using System;
+using MV.WorldObject;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -16,5 +17,20 @@ public class TeamRequirementPanel : NotificationRequirementPanel
 
     public TeamRequirementPanel() { }
 
-    public override void OnToggleEnabled(object team, Sprite checkmarkSprite, bool enabled) { }
+    public override void OnToggleEnabled(object team, Sprite checkmarkSprite, bool enabled)
+    {
+        checkmark.sprite = checkmarkSprite;
+        textField.text = MVGameControllerBase.Game.TeamManager.GetTeamNames()[(MVTeam)team];
+        switch ((MVTeam)team)
+        {
+        case MVTeam.Red:
+            break;
+        case MVTeam.Green:
+            break;
+        case MVTeam.Blue:
+            break;
+        case MVTeam.Yellow:
+            break;
+        }
+    }
 }

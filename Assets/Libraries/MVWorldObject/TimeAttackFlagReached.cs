@@ -5,9 +5,14 @@ using System.Runtime.Versioning;
 
 public class TimeAttackFlagReached : WinningCondition
 {
-    public override bool IsSingleton { get => default; }
+    public override bool IsSingleton => true;
 
-    public TimeAttackFlagReached(WinningCondition parent, int id, GameStatCounterManager gameCounterManager) : base(default(WinningCondition), default(int), default(GameStatCounterManager), default(int), default(bool), default(GameStatCounterType), default(WinningConditionPresentStyle)) { }
+    public TimeAttackFlagReached(WinningCondition parent, int id, GameStatCounterManager gameCounterManager)
+        : base(parent, id, gameCounterManager, 0, isBriefingNode: true, GameStatCounterType.TimeAttackFlag, WinningConditionPresentStyle.OneWinner)
+    {
+    }
 
-    protected override void GameCountersQuery_OnCounterTypeChanged(object sender, OnCounterTypeChangedArgs e) { }
+    protected override void GameCountersQuery_OnCounterTypeChanged(object sender, OnCounterTypeChangedArgs e)
+    {
+    }
 }

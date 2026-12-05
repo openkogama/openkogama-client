@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using MV.WorldObject;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -40,5 +42,29 @@ public class TeamRequirementSettings : MonoBehaviour, IHandleSettingChanged
     public TeamRequirementSettings() { }
 
     public void Initialize(int woID, GameObject root) { }
-    public void OnSettingChanged(string key, object value) { }
+
+    public void OnSettingChanged(string key, object value)
+    {
+        currentOutline.enabled = false;
+        switch ((MVTeam)value)
+        {
+        case MVTeam.Blue:
+            currentOutline = outlineTeamBlue;
+            break;
+        case MVTeam.Red:
+            currentOutline = outlineTeamRed;
+            break;
+        case MVTeam.Green:
+            currentOutline = outlineTeamGreen;
+            break;
+        case MVTeam.Yellow:
+            currentOutline = outlineTeamYellow;
+            break;
+        default:
+            currentOutline = outlineTeamNone;
+            break;
+        }
+        currentOutline.enabled = true;
+        settingsBase.OnSettingChanged(key, Convert.ToInt32(value));
+    }
 }

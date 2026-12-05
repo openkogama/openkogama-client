@@ -8,7 +8,18 @@ public class ProgressBarAndroid : MonoBehaviour
     private Scrollbar ProgressBar;
     private float progress;
 
-    public float Progress { get => default; set { } }
+    public float Progress
+    {
+        get
+        {
+            return progress;
+        }
+        set
+        {
+            progress = Mathf.Clamp01(value);
+            ProgressBar.size = progress;
+        }
+    }
 
     public ProgressBarAndroid() { }
 }

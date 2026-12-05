@@ -14,21 +14,71 @@ public class StreamedSpriteToImageManual : StreamingAsset<Sprite, Texture2D>
 
     private class StreamedAssetSpriteHandler
     {
-        private static readonly Dictionary<string, Sprite> sprites;
+        private static Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>();
 
         public StreamedAssetSpriteHandler() { }
         static StreamedAssetSpriteHandler() { }
 
-        public static Sprite GetSprite(string url) { return default; }
-        public static void CacheSpriteUrl(string url, Sprite sprite) { }
+        public static Sprite GetSprite(string url)
+        {
+            if (sprites.TryGetValue(url, out var value))
+            {
+                return value;
+            }
+            return null;
+        }
+
+        public static void CacheSpriteUrl(string url, Sprite sprite)
+        {
+            sprites[url] = sprite;
+        }
     }
 
     public StreamedSpriteToImageManual() { }
 
-    protected override void Start() { }
-    public void Download(string url, UnityAction onAssetSet) { }
-    protected override void OnDownloadFinished(UnityWebRequest www) { }
-    private void OnAssetSetCallback() { }
-    public void Reset() { }
-    protected override void OnAssetSet() { }
+    protected override void Start()
+    {
+    }
+
+    public void Download(string url, UnityAction onAssetSet)
+    {
+        onAssetSetManual = onAssetSet;
+        base.url = url;
+        onAssetSetAction = (UnityAction)Delegate.Combine(onAssetSetAction, new UnityAction(OnAssetSetCallback));
+        DownloadWhenPossible();
+    }
+
+    protected override void OnDownloadFinished(UnityWebRequest www)
+    {
+        if (www != null && string.IsNullOrEmpty(www.error))
+        {
+            Asset = StreamingAsset.UnpackBundle_Cached<Sprite>(www);
+            if (!useCache)
+            {
+                StartCoroutine("DelayedUnload", www);
+            }
+        }
+    }
+
+    private void OnAssetSetCallback()
+    {
+        onAssetSetAction = (UnityAction)Delegate.Remove(onAssetSetAction, new UnityAction(OnAssetSetCallback));
+        if (onAssetSetManual != null)
+        {
+            onAssetSetManual();
+        }
+    }
+
+    public void Reset()
+    {
+        if (image == null)
+        {
+            image = GetComponent<Image>();
+        }
+    }
+
+    protected override void OnAssetSet()
+    {
+        image.sprite = Asset;
+    }
 }

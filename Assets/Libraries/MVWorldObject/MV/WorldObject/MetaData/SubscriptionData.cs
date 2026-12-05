@@ -15,8 +15,22 @@ namespace MV.WorldObject.MetaData
 
         public SubscriptionData() { }
 
-        public static SubscriptionData GetTouristProfileData() { return default; }
-        private TimeSpan GetTimeLeft() { return default; }
-        public bool GetHasTimeLeft() { return default; }
+        public static SubscriptionData GetTouristProfileData()
+    {
+        SubscriptionData subscriptionData = new SubscriptionData();
+        subscriptionData.SubscriptionType = SubscriptionType.None;
+        return subscriptionData;
+    }
+
+        private TimeSpan GetTimeLeft()
+    {
+        TimeSpan timeSpan = DateTime.UtcNow - SubscriptionActivateTime;
+        return SubscriptionDuration - timeSpan;
+    }
+
+        public bool GetHasTimeLeft()
+    {
+        return GetTimeLeft().TotalSeconds > 0.0;
+    }
     }
 }

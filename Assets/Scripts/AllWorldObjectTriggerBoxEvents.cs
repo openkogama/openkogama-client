@@ -1,4 +1,5 @@
 using System;
+using MV.Common;
 using UnityEngine;
 
 public class AllWorldObjectTriggerBoxEvents : MonoBehaviour
@@ -8,6 +9,24 @@ public class AllWorldObjectTriggerBoxEvents : MonoBehaviour
 
     public AllWorldObjectTriggerBoxEvents() { }
 
-    private void OnTriggerEnter(Collider other) { }
-    private void OnTriggerExit(Collider other) { }
+    private void OnTriggerEnter(Collider other)
+    {
+        if (MVGameControllerBase.Game.NetworkGameStateListener.CurrentGameState == MVGameStateType.Round)
+        {
+            MVWorldObjectClient mVObject = MVWorldObjectClientManager.GetMVObject(other.gameObject.transform);
+            if (mVObject != null && TriggerEnter != null)
+            {
+                TriggerEnter(this, new TriggerEventArgs(mVObject.Id));
+            }
+        }
+    }
+
+    private void OnTriggerExit(Collider other)
+    {
+        MVWorldObjectClient mVObject = MVWorldObjectClientManager.GetMVObject(other.gameObject.transform);
+        if (mVObject != null && TriggerExit != null)
+        {
+            TriggerExit(this, new TriggerEventArgs(mVObject.Id));
+        }
+    }
 }

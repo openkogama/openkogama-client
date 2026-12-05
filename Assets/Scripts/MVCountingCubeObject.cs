@@ -10,11 +10,13 @@ public class MVCountingCubeObject : ObjectPrefab
     [SerializeField]
     private MVCountingCubeDigits digitManager;
 
-    public AudioSource AudioSource { get => default; }
-    public MVCountingCubeDigits DigitManager { get => default; }
-    public GameObject VisualObject { get => default; }
+    public AudioSource AudioSource => audioSource;
+    public MVCountingCubeDigits DigitManager => digitManager;
+    public GameObject VisualObject => visualObject;
 
     public MVCountingCubeObject() { }
 
-    protected override void OnValidate() { }
+    protected override void OnValidate()
+    {
+    }
 }

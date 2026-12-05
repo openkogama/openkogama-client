@@ -7,6 +7,13 @@ public class ProximityDamageAndImpulse : InteractionPackage
 {
     public ProximityDamageAndImpulse() { }
 
-    public static InteractionData Create(float damage, Vector3 impulse, PlayerKilledByType playerKilledByType = PlayerKilledByType.None) { return default; }
-    public override void ParseAndHandlePackage(MVWorldObjectClient worldObjectClient, MVPlayer shooter, InteractionData interactionStruct) { }
+    public static InteractionData Create(float damage, Vector3 impulse, PlayerKilledByType playerKilledByType = PlayerKilledByType.None)
+    {
+        return new InteractionData(InteractionPackageType.ProximityDamageAndImpulse, damage, impulse, playerKilledByType);
+    }
+
+    public override void ParseAndHandlePackage(MVWorldObjectClient worldObjectClient, MVPlayer shooter, InteractionData interactionStruct)
+    {
+        HandlePackage(worldObjectClient, shooter, interactionStruct.Damage, interactionStruct.PlayerKilledByType, interactionStruct.Impulse);
+    }
 }

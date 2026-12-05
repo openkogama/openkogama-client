@@ -10,10 +10,25 @@ public class GoldRewardNotification : Notification
     private TertiaryNotificationUI tertiaryNotificationUI;
     private NotificationLifetime lifeTime;
 
-    protected override NotificationLifetime Lifetime { get => default; }
+    protected override NotificationLifetime Lifetime => lifeTime;
 
     public GoldRewardNotification() { }
 
-    public override void Initialize(Dictionary<object, object> data) { }
-    public void RewardClicked() { }
+    public override void Initialize(Dictionary<object, object> data)
+    {
+        base.Initialize(data);
+        lifeTime = (NotificationLifetime)data[(byte)2];
+    }
+
+    public void RewardClicked()
+    {
+        if (!TimedPlayReward.RewardTracker.IsCollected)
+        {
+            if (TimedPlayReward.RewardTracker.CollectedChanged != null)
+            {
+                TimedPlayReward.RewardTracker.CollectedChanged();
+            }
+            Close();
+        }
+    }
 }

@@ -1,17 +1,39 @@
 using System;
 using CodeStage.AntiCheat.ObscuredTypes;
 using MV.WorldObject;
+using UnityEngine;
 
 public static class MVPhysics
 {
-    private static ObscuredFloat gravity;
-    public static PhysicalProperties airPhysicalProperties;
+    private static ObscuredFloat gravity = 30f;
+    public static PhysicalProperties airPhysicalProperties = new PhysicalProperties(0f, 0f, 0f, 0f, 0f);
 
-    public static ObscuredFloat Gravity { get => default; set { } }
+    public static ObscuredFloat Gravity
+    {
+        get
+        {
+            return gravity;
+        }
+        set
+        {
+            gravity = value;
+        }
+    }
 
     static MVPhysics() { }
 
-    public static void Reset() { }
-    public static float CalculateJumpVerticalSpeed(float targetJumpHeight) { return default; }
-    public static float CalculateJumpForceFromVerticalVelocity(float velocity) { return default; }
+    public static void Reset()
+    {
+        gravity = 30f;
+    }
+
+    public static float CalculateJumpVerticalSpeed(float targetJumpHeight)
+    {
+        return Mathf.Sqrt(2f * targetJumpHeight * (float)Gravity);
+    }
+
+    public static float CalculateJumpForceFromVerticalVelocity(float velocity)
+    {
+        return velocity * velocity / 2f / (float)Gravity;
+    }
 }

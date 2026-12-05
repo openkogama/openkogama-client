@@ -6,7 +6,7 @@ public class AdNotification : Notification
     [SerializeField]
     private TertiaryNotificationUI tertiaryNotificationUI;
 
-    protected override NotificationLifetime Lifetime { get => default; }
+    protected override NotificationLifetime Lifetime => NotificationLifetime.Low;
 
     public AdNotification() { }
 }

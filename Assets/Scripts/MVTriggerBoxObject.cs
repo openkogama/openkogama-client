@@ -9,10 +9,12 @@ public class MVTriggerBoxObject : ObjectPrefab
     private TriggerBoxEvents triggerBoxEvents;
     public GameObject useInteractionRotator;
 
-    public GameObject VisualObject { get => default; }
-    public TriggerBoxEvents TriggerBoxEvents { get => default; }
+    public GameObject VisualObject => visualObject;
+    public TriggerBoxEvents TriggerBoxEvents => triggerBoxEvents;
 
     public MVTriggerBoxObject() { }
 
-    protected override void OnValidate() { }
+    protected override void OnValidate()
+    {
+    }
 }

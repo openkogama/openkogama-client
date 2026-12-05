@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class RotateUIElement : MonoBehaviour
 {
-    public float rotationSpeed;
+    public float rotationSpeed = 360f;
     [SerializeField]
     private bool repeatRotationFromAngle;
     [SerializeField]
@@ -17,5 +17,9 @@ public class RotateUIElement : MonoBehaviour
     public RotateUIElement() { }
 
     private void Awake() { }
-    private void Update() { }
+
+    private void Update()
+    {
+        transform.Rotate(Vector3.forward, rotationSpeed * Time.deltaTime, Space.World);
+    }
 }

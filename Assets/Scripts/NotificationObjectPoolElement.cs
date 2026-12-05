@@ -4,7 +4,7 @@ using System;
 public class NotificationObjectPoolElement
 {
     public Notification Prefab;
-    public int Instances;
+    public int Instances = 1;
 
     public NotificationObjectPoolElement() { }
 }

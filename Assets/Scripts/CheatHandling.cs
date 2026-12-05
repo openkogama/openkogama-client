@@ -1,15 +1,45 @@
 using System;
 using System.Diagnostics;
+using CodeStage.AntiCheat.Detectors;
 using MV.Common;
 
 public static class CheatHandling
 {
-    public static void Init() { }
+    public static void Init()
+    {
+        SpeedHackDetector.StartDetection(SpeedHackDetected, 1f, 3);
+        ObscuredCheatingDetector.StartDetection(ObscuredCheatingDetected);
+    }
+
     [Conditional("UNITY_STANDALONE_WIN")]
-    public static void MachineBanDetected() { }
-    public static void CheatSoftwareRunningDetected() { }
-    public static void TextureHackDetected() { }
-    private static void SpeedHackDetected() { }
-    private static void ObscuredCheatingDetected() { }
-    private static void ExecuteBan(CheatType cheatType) { }
+    public static void MachineBanDetected()
+    {
+        MVGameControllerBase.ApplicationQuit(null);
+    }
+
+    public static void CheatSoftwareRunningDetected()
+    {
+        ExecuteBan(CheatType.CheatSoftwareRunning);
+    }
+
+    public static void TextureHackDetected()
+    {
+        ExecuteBan(CheatType.TextureTampering);
+    }
+
+    private static void SpeedHackDetected()
+    {
+        ExecuteBan(CheatType.SpeedHack);
+    }
+
+    private static void ObscuredCheatingDetected()
+    {
+        ExecuteBan(CheatType.MemTampering);
+    }
+
+    private static void ExecuteBan(CheatType cheatType)
+    {
+        MVGameControllerBase.OperationRequests.Ban(cheatType);
+        BrowserCommGotoRequests.GotoSignout();
+    }
 }

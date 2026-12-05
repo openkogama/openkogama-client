@@ -16,14 +16,67 @@ public class FlipDrawPlane : MonoBehaviour
     [SerializeField]
     private Image ZAxisImage;
     private int currentIndex;
-    private List<DrawPlaneAxis> drawPlaneAxises;
+    private List<DrawPlaneAxis> drawPlaneAxises = new List<DrawPlaneAxis>
+    {
+        DrawPlaneAxis.Y,
+        DrawPlaneAxis.X,
+        DrawPlaneAxis.Z
+    };
     private Image currentlySelectedImage;
 
     public FlipDrawPlane() { }
 
-    private void Awake() { }
-    private void OnEnable() { }
-    private void InitalizeImages() { }
-    public void Flip() { }
-    private void HighlightImages() { }
+    private void Awake()
+    {
+        InitalizeImages();
+        DrawPlane.Orientation = DrawPlaneAxis.Y;
+    }
+
+    private void OnEnable()
+    {
+        for (int i = 0; i < drawPlaneAxises.Count; i++)
+        {
+            if (drawPlaneAxises[i] == DrawPlane.Orientation)
+            {
+                currentIndex = i;
+                break;
+            }
+        }
+        HighlightImages();
+    }
+
+    private void InitalizeImages()
+    {
+        XAxisImage.color = NormalColor;
+        YAxisImage.color = SelectedColor;
+        ZAxisImage.color = NormalColor;
+        currentlySelectedImage = YAxisImage;
+    }
+
+    public void Flip()
+    {
+        currentIndex++;
+        currentIndex %= drawPlaneAxises.Count;
+        DrawPlane.Orientation = drawPlaneAxises[currentIndex];
+        HighlightImages();
+    }
+
+    private void HighlightImages()
+    {
+        DrawPlaneAxis orientation = DrawPlane.Orientation;
+        currentlySelectedImage.color = NormalColor;
+        switch (orientation)
+        {
+        case DrawPlaneAxis.X:
+            currentlySelectedImage = XAxisImage;
+            break;
+        case DrawPlaneAxis.Y:
+            currentlySelectedImage = YAxisImage;
+            break;
+        case DrawPlaneAxis.Z:
+            currentlySelectedImage = ZAxisImage;
+            break;
+        }
+        currentlySelectedImage.color = SelectedColor;
+    }
 }

@@ -8,7 +8,7 @@ public class MVAvatarSpawnRoleCreatorObject : ObjectPrefab
     [SerializeField]
     public GameObject useInteractionRotator;
 
-    public TintObject SpawnPlate { get => default; }
+    public TintObject SpawnPlate => spawnPlate;
 
     public MVAvatarSpawnRoleCreatorObject() { }
 }

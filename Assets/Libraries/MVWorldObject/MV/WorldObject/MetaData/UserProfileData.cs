@@ -18,6 +18,15 @@ namespace MV.WorldObject.MetaData
 
         public static UserProfileData CreateRegisteredProfileData(bool admin, string username, int gold, System.DateTime? age) { return default; }
         private static bool CheckUnderAge(bool admin, System.DateTime? age) { return default; }
-        public static UserProfileData GetTouristProfileData(string userName) { return default; }
+
+        public static UserProfileData GetTouristProfileData(string userName)
+    {
+        UserProfileData userProfileData = new UserProfileData();
+        userProfileData.IsAdmin = false;
+        userProfileData.UserName = userName;
+        userProfileData.Gold = 0;
+        userProfileData.SubscriptionData = SubscriptionData.GetTouristProfileData();
+        return userProfileData;
+    }
     }
 }

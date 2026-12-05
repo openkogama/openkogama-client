@@ -4,5 +4,8 @@ public class ScreenshotUploadedEventArgs : EventArgs
 {
     public readonly bool Uploaded;
 
-    public ScreenshotUploadedEventArgs(bool uploaded) { }
+    public ScreenshotUploadedEventArgs(bool uploaded)
+    {
+        Uploaded = uploaded;
+    }
 }

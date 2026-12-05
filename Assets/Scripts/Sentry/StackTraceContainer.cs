@@ -8,6 +8,9 @@ namespace Sentry
     {
         public List<StackTraceSpec> frames;
 
-        public StackTraceContainer(List<StackTraceSpec> frames) { }
+        public StackTraceContainer(List<StackTraceSpec> frames)
+    {
+        this.frames = frames;
+    }
     }
 }

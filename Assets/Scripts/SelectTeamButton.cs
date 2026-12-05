@@ -11,6 +11,13 @@ public class SelectTeamButton : MonoBehaviour
 
     public SelectTeamButton() { }
 
-    private void Start() { }
+    private void Start()
+    {
+        if (MVGameControllerBase.Game.TeamManager.TeamCount() > 1)
+        {
+            button.SetActive(value: true);
+        }
+    }
+
     public void ShowTeamMenu() { }
 }

@@ -4,5 +4,8 @@ public class ScaleArgs : EventArgs
 {
     public float scale;
 
-    public ScaleArgs(float aScale) { }
+    public ScaleArgs(float aScale)
+    {
+        scale = aScale;
+    }
 }

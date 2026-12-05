@@ -2,9 +2,10 @@ using System;
 using MV.Common;
 using MV.WorldObject;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.EventSystems;
+using UnityEngine.Events;
 using UnityEngine.UI;
+using Object = UnityEngine.Object;
 
 public class DefaultSpawnRoleSelectionElement : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 {
@@ -25,23 +26,99 @@ public class DefaultSpawnRoleSelectionElement : MonoBehaviour, IPointerDownHandl
     protected GameObject spawnRolePreviewObject;
     protected bool isDragging;
 
-    public bool IsDragging { set { } }
-    public int WOID { get => default; }
-    public virtual GamePassTier Tier { get => default; }
+    public bool IsDragging
+    {
+        set
+        {
+            isDragging = value;
+        }
+    }
+
+    public int WOID => woId;
+    public virtual GamePassTier Tier => GamePassTier.Tier0;
 
     public DefaultSpawnRoleSelectionElement() { }
 
-    public virtual void Initialize(int spawnRoleIndex, int woId, GamePassTier tierRequirement, MVTeam team, UnityAction<int> onSelectedCallback, UnityAction<int> onActivatedCallback) { }
-    public void SetupPreviewImage(GameObject spawnRoleObject) { }
+    public virtual void Initialize(int spawnRoleIndex, int woId, GamePassTier tierRequirement, MVTeam team, UnityAction<int> onSelectedCallback, UnityAction<int> onActivatedCallback)
+    {
+        this.spawnRoleIndex = spawnRoleIndex;
+        this.woId = woId;
+        this.onSelectedCallback = onSelectedCallback;
+        this.onActivatedCallback = onActivatedCallback;
+    }
+
+    public void SetupPreviewImage(GameObject spawnRoleObject)
+    {
+        spawnRolePreviewObject = spawnRoleObject;
+        spawnRolePreviewer = Object.Instantiate(spawnRolePreviewerPrefab);
+        GameObject gameObject = Object.Instantiate(spawnRoleObject);
+        gameObject.transform.localRotation = Quaternion.identity;
+        Transform previewSpawnRoleRoot = new GameObject("Preview Root - TierShopItem").transform;
+        Vector3 previewPosition = new Vector3(500f, 100f, 100f + 10f * (float)spawnRoleIndex);
+        Vector3 cameraOffset = new Vector3(0f, 1.5f, -6f);
+        spawnRolePreviewer.Initialize(previewWidth, previewHeight, CameraClearFlags.Color, LayerFlags.Default | LayerFlags.CamRotateTarget, cameraOffset, previewSpawnRoleRoot, previewPosition, "SpawnRole", spawnRoleIndex, gameObject);
+        spawnRoleImage.texture = spawnRolePreviewer.PreviewTexture;
+    }
+
     private void ResetAvatarRenderers(GameObject avatarObject) { }
-    public virtual void Select() { }
-    public virtual void OnSelctionHighlight() { }
-    public virtual void OnSelected() { }
-    public virtual void OnUnSelected() { }
-    public virtual void UpdateButtonUI() { }
-    public void OnPointerDown(PointerEventData eventData) { }
-    public void OnPointerUp(PointerEventData eventData) { }
-    public void Activate() { }
-    public void Deactivate() { }
-    protected virtual void OnDestroy() { }
+
+    public virtual void Select()
+    {
+        if (!isSelected)
+        {
+            onSelectedCallback(spawnRoleIndex);
+        }
+    }
+
+    public virtual void OnSelctionHighlight()
+    {
+        isSelected = true;
+        spawnRolePreviewer.SetRenderGrey(shouldRenderAsGrey: false);
+        spawnRolePreviewer.StartActiveAnimation();
+    }
+
+    public virtual void OnSelected()
+    {
+        isSelected = true;
+        spawnRolePreviewer.SetRenderGrey(shouldRenderAsGrey: false);
+        spawnRolePreviewer.StartActiveAnimation();
+    }
+
+    public virtual void OnUnSelected()
+    {
+        isSelected = false;
+        spawnRolePreviewer.SetRenderGrey(shouldRenderAsGrey: true);
+        spawnRolePreviewer.StartInactiveAnimation();
+    }
+
+    public virtual void UpdateButtonUI()
+    {
+    }
+
+    public void OnPointerDown(PointerEventData eventData)
+    {
+    }
+
+    public void OnPointerUp(PointerEventData eventData)
+    {
+        if (!isDragging)
+        {
+            Select();
+        }
+    }
+
+    public void Activate()
+    {
+        spawnRolePreviewer.ActivatePreview();
+    }
+
+    public void Deactivate()
+    {
+        spawnRolePreviewer.DeactivatePreview();
+    }
+
+    protected virtual void OnDestroy()
+    {
+        Object.Destroy(spawnRolePreviewer);
+    }
 }

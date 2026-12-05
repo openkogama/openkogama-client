@@ -1,23 +1,24 @@
 using System;
 using System.Collections.Generic;
 using MV.Common;
+using MV.WorldObject.RuntimeEvents;
 using UnityEngine;
 
 [RequireComponent(typeof(AudioSource))]
 public class PickupItemImpulseGun : PickupItem
 {
     public Transform chargeObject;
-    public float hitImpulse;
-    public float recoilImpulse;
-    public float maxRange;
-    public float chargingRate;
-    public float radius;
+    public float hitImpulse = 2400f;
+    public float recoilImpulse = 1600f;
+    public float maxRange = 50f;
+    public float chargingRate = 100f;
+    public float radius = 1.2f;
     public ImpulseRay impulseRayPrefab;
-    public Color hitColor;
-    public Color missColor;
-    public float shakeFrequency;
-    public float shakePower;
-    public Vector3 shakeDirection;
+    public Color hitColor = new Color(0.2f, 0.3f, 0.9f);
+    public Color missColor = new Color(0.9f, 0.3f, 0.2f);
+    public float shakeFrequency = 1f;
+    public float shakePower = 1f;
+    public Vector3 shakeDirection = new Vector3(1f, 1f, 1f);
     public AnimationCurve chargeCurve;
     public AnimationCurve shakeCurve;
     [SerializeField]
@@ -32,22 +33,91 @@ public class PickupItemImpulseGun : PickupItem
     private bool isCharging;
     private float chargeBeginTime;
 
-    protected override bool IsAmmoDepleted { get => default; }
-    public override AvatarItemType Type { get => default; }
-    public override int Quantity { get => default; }
+    protected override bool IsAmmoDepleted => false;
+    public override AvatarItemType Type => AvatarItemType.ImpulseGun;
+    public override int Quantity => 0;
     public override int MaxAmmo { get => default; }
     public override bool HasUnlimitedAmmo { get => default; }
-    public override float ChargeState { get => default; }
+
+    public override float ChargeState
+    {
+        get
+        {
+            if (!isCharging)
+            {
+                return 0f;
+            }
+            return chargeCurve.Evaluate(Time.time - chargeBeginTime);
+        }
+    }
 
     public PickupItemImpulseGun() { }
 
-    private void Awake() { }
-    private void DoChargingAnimation() { }
+    private void Awake()
+    {
+        maxVolume = audioSource.volume;
+    }
+
+    private void DoChargingAnimation()
+    {
+        float num = chargeCurve.Evaluate(Time.time - chargeBeginTime);
+        float num2 = shakeCurve.Evaluate((Time.time - chargeBeginTime) * shakeFrequency * num) / shakePower;
+        audioSource.volume = num * maxVolume;
+        modelTransform.localPosition = Vector3.zero + shakeDirection * num2;
+        chargeObject.localScale = Vector3.one * (num + num2 * 0.5f);
+    }
+
     public override void TriggerBegin(int instigatorActorNr) { }
-    private void Update() { }
+
+    private void Update()
+    {
+        if (isCharging)
+        {
+            if (!chargeObject.gameObject.activeInHierarchy)
+            {
+                chargeObject.gameObject.SetActive(value: true);
+            }
+            DoChargingAnimation();
+            if (!audioSource.isPlaying)
+            {
+                audioSource.Play();
+            }
+        }
+        else if (chargeObject.gameObject.activeInHierarchy)
+        {
+            chargeObject.gameObject.SetActive(value: false);
+            modelTransform.localPosition = Vector3.zero;
+        }
+    }
+
     public override void TriggerEnd() { }
     private void Fire(float impulseMagnitude, float recoilMagnitude) { }
-    private List<MVWorldObjectClient> SphereCastAgainstWorldObjects(Ray lineOfFire) { return default; }
-    private Vector3 FindRayTarget(Ray lineOfFire) { return default; }
-    private Vector3 ComputeImpulseDirection(Ray lineOfFire) { return default; }
+
+    private List<MVWorldObjectClient> SphereCastAgainstWorldObjects(Ray lineOfFire)
+    {
+        List<MVWorldObjectClient> list = new List<MVWorldObjectClient>();
+        List<VoxelHit> list2 = CollisionDetection.MVSphereCastAll(lineOfFire, radius, maxRange, owner.IgnoreWOIDs, 1 << LayerMask.NameToLayer("Player"));
+        for (int i = 0; i < list2.Count; i++)
+        {
+            MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(list2[i].woId);
+            if (worldObjectClient != null)
+            {
+                list.Add(worldObjectClient);
+            }
+        }
+        return list;
+    }
+
+    private Vector3 FindRayTarget(Ray lineOfFire)
+    {
+        VoxelHit voxelHit;
+        return (!CollisionDetection.MVHit(lineOfFire, out voxelHit, maxRange, new HashSet<int>(), 1 << LayerMask.NameToLayer("Default"))) ? lineOfFire.GetPoint(maxRange) : voxelHit.point;
+    }
+
+    private Vector3 ComputeImpulseDirection(Ray lineOfFire)
+    {
+        Vector3 direction = lineOfFire.direction;
+        direction.y += 0.2f;
+        return direction.normalized;
+    }
 }

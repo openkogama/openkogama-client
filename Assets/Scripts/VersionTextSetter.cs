@@ -9,6 +9,10 @@ public class VersionTextSetter : MonoBehaviour
 
     public VersionTextSetter() { }
 
-    protected void Start() { }
+    protected void Start()
+    {
+        SetText();
+    }
+
     private void SetText() { }
 }

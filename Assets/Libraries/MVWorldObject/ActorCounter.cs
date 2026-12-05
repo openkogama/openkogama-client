@@ -8,11 +8,26 @@ public class ActorCounter
 {
     private int count;
 
-    public int Count { get => default; }
+    public int Count => count;
 
-    public ActorCounter(int value) { }
-    public ActorCounter(BytePacker bp) { }
+    public ActorCounter(int value)
+    {
+        count = value;
+    }
 
-    public int Increment(int value) { return default; }
-    public override string ToString() { return default; }
+    public ActorCounter(BytePacker bp)
+    {
+        count = bp.ReadInt32();
+    }
+
+    public int Increment(int value)
+    {
+        count += value;
+        return count;
+    }
+
+    public override string ToString()
+    {
+        return count.ToString();
+    }
 }

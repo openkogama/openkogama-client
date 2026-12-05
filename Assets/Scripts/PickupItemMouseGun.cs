@@ -4,9 +4,12 @@ using MV.WorldObject;
 
 public class PickupItemMouseGun : SizeGunBase
 {
-    public override AvatarItemType Type { get => default; }
+    public override AvatarItemType Type => AvatarItemType.MouseGun;
 
     public PickupItemMouseGun() { }
 
-    protected override InteractionData GetPackageData() { return default; }
+    protected override InteractionData GetPackageData()
+    {
+        return MouseGunHitPackage.Create();
+    }
 }

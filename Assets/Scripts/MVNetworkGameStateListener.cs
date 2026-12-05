@@ -1,5 +1,6 @@
 using System;
 using MV.Common;
+using UnityEngine;
 
 public class MVNetworkGameStateListener
 {
@@ -8,16 +9,45 @@ public class MVNetworkGameStateListener
     private MVGameStateType currentGameState;
     private int timeLeft;
 
-    public int TimeLeftMS { get => default; }
-    public int CountdownInSeconds { get => default; }
-    public float CountdownInPercentage { get => default; }
-    public MVGameStateType CurrentGameState { get => default; }
-    public int StartTime { get => default; }
+    public int TimeLeftMS => timeLeft;
+    public int CountdownInSeconds => (int)Mathf.Ceil(MVGameControllerBase.Game.NetworkGameStateListener.TimeLeftMS / 1000);
+    public float CountdownInPercentage => (float)timeLeft / (float)duration;
+    public MVGameStateType CurrentGameState => currentGameState;
+    public int StartTime => startTime;
 
     public event EventHandler<GameStateChangeEventArgs> OnGameStateChanged;
 
     public MVNetworkGameStateListener() { }
 
-    public void ChangeState(MVGameStateType gameStateType, int startTime, int duration, bool fromGameSnapshot) { }
-    public void Update(MVNetworkGame game) { }
+    public void ChangeState(MVGameStateType gameStateType, int startTime, int duration, bool fromGameSnapshot)
+    {
+        currentGameState = gameStateType;
+        this.startTime = startTime;
+        this.duration = duration;
+        timeLeft = duration - (MVGameControllerBase.Game.ServerTimeInMilliSeconds - startTime);
+        if (!fromGameSnapshot && OnGameStateChanged != null)
+        {
+            OnGameStateChanged(this, new GameStateChangeEventArgs());
+        }
+    }
+
+    public void Update(MVNetworkGame game)
+    {
+        if (currentGameState == MVGameStateType.None)
+        {
+            return;
+        }
+        if (timeLeft > 0)
+        {
+            timeLeft = duration - (game.ServerTimeInMilliSeconds - startTime);
+            if (timeLeft < 0)
+            {
+                timeLeft = 0;
+            }
+        }
+        else
+        {
+            timeLeft = 0;
+        }
+    }
 }

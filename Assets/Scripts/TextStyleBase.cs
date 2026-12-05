@@ -9,11 +9,26 @@ public abstract class TextStyleBase : MonoBehaviour
     [SerializeField]
     private TextStyle textStyle;
     [SerializeField]
-    private ColorStyle colorStyle;
+    private ColorStyle colorStyle = ColorStyle.White;
 
     protected TextStyleBase() { }
 
-    private void Awake() { }
-    private void Reset() { }
-    private void OnValidate() { }
+    private void Awake()
+    {
+        Styles.SetStyle(text, textStyle, colorStyle);
+    }
+
+    private void Reset()
+    {
+        text = GetComponent<Text>();
+        Styles.SetStyle(text, textStyle, colorStyle);
+    }
+
+    private void OnValidate()
+    {
+        if (!Application.isPlaying && !(text == null))
+        {
+            Styles.SetStyle(text, textStyle, colorStyle);
+        }
+    }
 }

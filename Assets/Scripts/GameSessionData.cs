@@ -22,46 +22,52 @@ public class GameSessionData
     public const string DataSessionID = "newPlanetName";
     public const string DataPlanetName = "planetName";
     public const string DataPlanetImageURL = "planetImageURL";
-    public string serverIP;
-    public int profileID;
-    public int planetID;
-    public MVGameMode gameMode;
-    public string language;
+    public string serverIP = string.Empty;
+    public int profileID = -1;
+    public int planetID = -1;
+    public MVGameMode gameMode = MVGameMode.Play;
+    public string language = string.Empty;
     public bool embedded;
     public string embeddedSite;
-    public string token;
+    public string token = string.Empty;
     public string sessionToken;
-    public string newPlanetName;
+    public string newPlanetName = "game-server-test";
     public string planetName;
     public string planetImageURL;
-    public string pingURL;
-    public string disconnectURL;
-    public string gameRewardURL;
-    public string gamePublishedURL;
-    public string purchaseGoldURL;
-    public string loginURL;
-    public string signupURL;
-    public string idleURL;
-    public string disconnectedURL;
-    public string playerProfileURL;
-    public string eliteUpgradeURL;
-    public string region;
-    public string ezKey;
-    public string reauthURL;
-    public string gameRewardDataURL;
-    public string referrer;
+    public string pingURL = string.Empty;
+    public string disconnectURL = string.Empty;
+    public string gameRewardURL = string.Empty;
+    public string gamePublishedURL = string.Empty;
+    public string purchaseGoldURL = string.Empty;
+    public string loginURL = string.Empty;
+    public string signupURL = string.Empty;
+    public string idleURL = string.Empty;
+    public string disconnectedURL = string.Empty;
+    public string playerProfileURL = string.Empty;
+    public string eliteUpgradeURL = string.Empty;
+    public string region = "RegionNotDefined";
+    public string ezKey = "h5g9REtmi1LT7JY5";
+    public string reauthURL = string.Empty;
+    public string gameRewardDataURL = string.Empty;
+    public string referrer = string.Empty;
     public bool detailedStats;
     public bool playButtonAdsEnabledDefault;
     public bool boostersEnabledDefault;
     public bool interstitialsAdsEnabledDefault;
     public bool rewardedAdsEnabledDefault;
 
-    public ConnectionProtocol ConnectionProtocol { get => default; }
+    public ConnectionProtocol ConnectionProtocol => ConnectionProtocol.Udp;
 
-    [Preserve]
-    public GameSessionData() { }
+    public GameSessionData()
+    {
+    }
+
     public GameSessionData(Dictionary<string, object> gameSessionData) { }
 
-    public bool GetIsRedirectAllowed() { return default; }
+    public bool GetIsRedirectAllowed()
+    {
+        return true;
+    }
+
     public override string ToString() { return default; }
 }

@@ -13,7 +13,19 @@ public class ContextMenuButton : MonoBehaviour, IPointerDownHandler
 
     public ContextMenuButton() { }
 
-    public void Initialize(string buttonText, UnityAction onClickCallback) { }
+    public void Initialize(string buttonText, UnityAction onClickCallback)
+    {
+        text.text = buttonText;
+        button.onClick.AddListener(onClickCallback);
+    }
+
     public void Initialize(string buttonText) { }
-    public void OnPointerDown(PointerEventData eventData) { }
+
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IHandlePointerDownOnContextMenuButton x, BaseEventData y) =>
+        {
+            x.PointerIsDown();
+        });
+    }
 }

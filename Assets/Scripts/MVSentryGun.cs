@@ -1,55 +1,315 @@
 using System;
 using System.Collections.Generic;
+using CodeStage.AntiCheat.ObscuredTypes;
 using MV.Common;
 using MV.WorldObject;
 using UnityEngine;
+using UnityEngine.Events;
 
 public class MVSentryGun : MVLogicObject, ILogicWorldObject
 {
-    private float laserRange;
-    private float pushBackStrength;
+    private float laserRange = 20f;
+    private float pushBackStrength = 5f;
     private ClientSideNPCInteractable interactable;
     private InteractionPackageType interactionType;
-    private IntervalWithRandomSeed intervalWithRandomSeed;
-    private Dictionary<int, SentryGunBeam> woIdsBeamsMap;
-    private List<int> deleteList;
-    private float glowFactor;
-    private SentryGunBeamType beamType;
+    private IntervalWithRandomSeed intervalWithRandomSeed = new IntervalWithRandomSeed(1f);
+    private Dictionary<int, SentryGunBeam> woIdsBeamsMap = new Dictionary<int, SentryGunBeam>();
+    private List<int> deleteList = new List<int>(8);
+    private float glowFactor = 0.5f;
+    private SentryGunBeamType beamType = SentryGunBeamType.IceBeam;
     private MVSentryGunObject gunObject;
     private const float cullingRadius = 2f;
     private static List<int> overlappedWoIds;
     private bool wasDead;
 
-    public override MVWorldObjectDocumentationType DocumentationType { get => default; }
-    public IInputSignalReceiver InputSignalReceiver { get; private set; }
-    public override bool HasInputConnector { get => default; }
-    public override bool HasOutputConnector { get => default; }
-    protected override bool HasVisualsInPlaymode { get => default; }
-    public override Vector3 InputConnectorOffset { get => default; }
-    public HashSet<int> RaycastIgnoreWorldObjectIds { get; set; }
-    public SentryGunBeamType BeamType { get => default; }
+    public override MVWorldObjectDocumentationType DocumentationType => BeamType switch
+    {
+        SentryGunBeamType.FireBeam => MVWorldObjectDocumentationType.FireSentryTower, 
+        SentryGunBeamType.IceBeam => MVWorldObjectDocumentationType.FrostSentryTower, 
+        _ => MVWorldObjectDocumentationType.Missing, 
+    };
 
-    public MVSentryGun(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
+    public IInputSignalReceiver InputSignalReceiver { get; private set; }
+    public override bool HasInputConnector => true;
+    public override bool HasOutputConnector => false;
+    protected override bool HasVisualsInPlaymode => true;
+    public override Vector3 InputConnectorOffset => new Vector3(-2f, 0f, 0f);
+    public HashSet<int> RaycastIgnoreWorldObjectIds { get; set; }
+    public SentryGunBeamType BeamType => beamType;
+
+    public MVSentryGun(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects)
+        : base(data, PrefabPool.Instance.MVSentryGunPrefab, worldObjects)
+    {
+        interactionFlags |= InteractionFlags.CanResetLogic;
+        gunObject = (MVSentryGunObject)component;
+        RaycastIgnoreWorldObjectIds = new HashSet<int> { id };
+        PlayInteractionType = PlayInteractionType.HandlesHits;
+    }
+
     static MVSentryGun() { }
 
     public override void Initialize() { }
-    private new void OnPositionChanged(MVWorldObjectClient wo, PositionChangedEventArgs positionChangedEventArgs) { }
-    private void OnStateChange(CullingGroupEvent cullingGroupEvent) { }
-    public override void Destroy() { }
-    public override void InitializeInventory() { }
-    public void InitializeCommon() { }
-    public void ReceiveDamage(float amount, MVPlayer damageDealer, PlayerKilledByType damageType) { }
+
+    private void OnPositionChanged(MVWorldObjectClient wo, PositionChangedEventArgs positionChangedEventArgs)
+    {
+        cullingSubscriberBase.Position = positionChangedEventArgs.NewPos;
+    }
+
+    private void OnStateChange(CullingGroupEvent cullingGroupEvent)
+    {
+        bool active = CullingApiWrapper.Visible(cullingGroupEvent, cullingSubscriberBase.DistanceBandIndex);
+        if (cullingGroupEvent.currentDistance <= 3)
+        {
+            active = true;
+        }
+        gameObject.SetActive(active);
+    }
+
+    public override void Destroy()
+    {
+        base.Destroy();
+        if (cullingSubscriberBase != null)
+        {
+            cullingSubscriberBase.Destroy();
+            cullingSubscriberBase = null;
+        }
+    }
+
+    public override void InitializeInventory()
+    {
+        base.InitializeInventory();
+        InitializeCommon();
+        gunObject.SentryGunScript.glowPlane.gameObject.SetActive(value: false);
+    }
+
+    public void InitializeCommon()
+    {
+        if (Data.ContainsKey("beamType"))
+        {
+            beamType = (SentryGunBeamType)Data["beamType"];
+        }
+        gunObject.SentryGunScript.SetSentryGunBeamType(beamType);
+        if (beamType == SentryGunBeamType.FireBeam)
+        {
+            interactionType = InteractionPackageType.SentryTowerFire;
+        }
+        if (beamType == SentryGunBeamType.IceBeam)
+        {
+            interactionType = InteractionPackageType.SentryTowerIce;
+        }
+    }
+
+    public void ReceiveDamage(float amount, MVPlayer damageDealer, PlayerKilledByType damageType)
+    {
+        if (amount > 0f)
+        {
+            gunObject.SentryGunScript.BlinkDamage();
+        }
+        if (interactable.IsDead())
+        {
+            gunObject.SentryGunScript.Explode();
+            gunObject.SentryGunScript.EnableSmoke();
+            wasDead = true;
+        }
+        UpdateSentryState();
+    }
+
     private void RecieveHealing(float amount, MVPlayer healer) { }
-    private void UpdateSentryState() { }
-    public override void Select(Color color) { }
-    public override void DeSelect() { }
-    public override void Reset() { }
-    private bool DoRespawn() { return default; }
-    protected override void OnUpdate() { }
-    private void DoFrameDelete() { }
-    private bool HitsTarget(Ray ray, int woID) { return default; }
-    private void ApplyDamage(MVWorldObjectClient wo, InteractionDataHandlerBase interactionDataHandlerBase) { }
-    private static InteractionData BeamTypeToInteractionPackageType(SentryGunBeamType btype, Vector3 impulse) { return default; }
-    public override bool CompareWithKoGaMaPackage(MVWorldObjectClient wo, KoGaMaPackageClient koGaMaPackageClient, ref int insertedBy) { return default; }
+
+    private void UpdateSentryState()
+    {
+        if (interactable.IsDead())
+        {
+            gunObject.SentryGunScript.SetHealth(0f);
+            return;
+        }
+        gunObject.SentryGunScript.DisableSmoke();
+        gunObject.SentryGunScript.SetHealth((ObscuredFloat)RunTimeData.GetObscuredType("health"));
+    }
+
+    public override void Select(Color color)
+    {
+        Selected = true;
+    }
+
+    public override void DeSelect()
+    {
+        Selected = false;
+    }
+
+    public override void Reset()
+    {
+        wasDead = false;
+        interactable.Reset();
+        UpdateSentryState();
+    }
+
+    private bool DoRespawn()
+    {
+        if (wasDead && !interactable.IsDead())
+        {
+            wasDead = false;
+            return true;
+        }
+        return false;
+    }
+
+    protected override void OnUpdate()
+    {
+        base.OnUpdate();
+        if (DoRespawn())
+        {
+            UpdateSentryState();
+        }
+        if (InputSignalReceiver.CurrentlyIsHot && !interactable.IsDead())
+        {
+            if (intervalWithRandomSeed.Update() && MVGameControllerBase.Game.IsPlaying)
+            {
+                HashSet<int> hashSet = new HashSet<int>();
+                int num = Physics.OverlapSphereNonAlloc(gameObject.transform.position, laserRange, CollisionDetectionGlobalBuffers.colliderBuffer, 1 << LayerMask.NameToLayer("Player"));
+                for (int i = 0; i < num; i++)
+                {
+                    MVWorldObjectClient mVObject = MVWorldObjectClientManager.GetMVObject(CollisionDetectionGlobalBuffers.colliderBuffer[i].transform);
+                    if (mVObject == null)
+                    {
+                        continue;
+                    }
+                    int num2 = mVObject.Id;
+                    InteractionDataHandlerBase interactionDataHandlerBase = mVObject.InteractionDataHandlerBase;
+                    if (interactionDataHandlerBase == null || !interactionDataHandlerBase.CanHandle(interactionType, interactionIsLocal: true))
+                    {
+                        continue;
+                    }
+                    mVObject = MVGameControllerBase.WOCM.GetWorldObjectClient(num2);
+                    Vector3 targetPosition = mVObject.GetTargetPosition();
+                    Ray ray = new Ray(gameObject.transform.position, (targetPosition - gameObject.transform.position).normalized);
+                    if (!HitsTarget(ray, num2) || hashSet.Contains(num2))
+                    {
+                        continue;
+                    }
+                    if (woIdsBeamsMap.TryGetValue(mVObject.Id, out var value) && value != null)
+                    {
+                        value.RefreshTime();
+                    }
+                    else
+                    {
+                        woIdsBeamsMap.Remove(mVObject.Id);
+                        switch (beamType)
+                        {
+                        case SentryGunBeamType.FireBeam:
+                            value = SentryGunBeam.Create(PrefabPool.Instance.FireBeamObject, beamType, this);
+                            break;
+                        case SentryGunBeamType.IceBeam:
+                            value = SentryGunBeam.Create(PrefabPool.Instance.IceBeamObject, beamType, this);
+                            break;
+                        default:
+                            Debug.LogError("Sentry gun have an invalid beam type.");
+                            break;
+                        }
+                        woIdsBeamsMap.Add(mVObject.Id, value);
+                    }
+                    ApplyDamage(mVObject, interactionDataHandlerBase);
+                    hashSet.Add(mVObject.Id);
+                }
+                List<int> list = new List<int>();
+                foreach (KeyValuePair<int, SentryGunBeam> item in woIdsBeamsMap)
+                {
+                    if (!hashSet.Contains(item.Key))
+                    {
+                        list.Add(item.Key);
+                    }
+                }
+                foreach (int item2 in list)
+                {
+                    woIdsBeamsMap.Remove(item2);
+                }
+            }
+            gunObject.SentryGunScript.UpdateAnimation();
+        }
+        DoFrameDelete();
+        foreach (KeyValuePair<int, SentryGunBeam> item3 in woIdsBeamsMap)
+        {
+            MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(item3.Key);
+            Collider collider = worldObjectClient.Collider;
+            item3.Value.SetBeamPositions(gameObject.transform.position, collider.bounds.center);
+        }
+        if (woIdsBeamsMap.Count > 0 && !gunObject.AudioSource.isPlaying)
+        {
+            gunObject.AudioSource.Play();
+        }
+        if (woIdsBeamsMap.Count == 0 && gunObject.AudioSource.isPlaying)
+        {
+            gunObject.AudioSource.Stop();
+        }
+        float b = ((woIdsBeamsMap.Count <= 0) ? 0.5f : 1f);
+        if (interactable.IsDead())
+        {
+            b = 0f;
+        }
+        glowFactor = Mathf.Lerp(glowFactor, b, Time.deltaTime * 2.5f);
+    }
+
+    private void DoFrameDelete()
+    {
+        foreach (KeyValuePair<int, SentryGunBeam> item in woIdsBeamsMap)
+        {
+            MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(item.Key);
+            if (worldObjectClient == null || item.Value == null)
+            {
+                deleteList.Add(item.Key);
+                continue;
+            }
+            if (worldObjectClient.Collider == null)
+            {
+                deleteList.Add(item.Key);
+                continue;
+            }
+            Vector3 a = worldObjectClient.Collider.ClosestPointOnBounds(gameObject.transform.position);
+            if (Vector3.Distance(a, gameObject.transform.position) > laserRange)
+            {
+                deleteList.Add(item.Key);
+            }
+        }
+        int count = deleteList.Count;
+        for (int i = 0; i < count; i++)
+        {
+            woIdsBeamsMap.Remove(deleteList[i]);
+        }
+        deleteList.Clear();
+    }
+
+    private bool HitsTarget(Ray ray, int woID)
+    {
+        if (CollisionDetection.MVHit(ray, out var voxelHit, laserRange, RaycastIgnoreWorldObjectIds))
+        {
+            return voxelHit.woId == woID;
+        }
+        return true;
+    }
+
+    private void ApplyDamage(MVWorldObjectClient wo, InteractionDataHandlerBase interactionDataHandlerBase)
+    {
+        InteractionData interaction = BeamTypeToInteractionPackageType(beamType, (wo.GetTargetPosition() - gameObject.transform.position).normalized * pushBackStrength);
+        interactionDataHandlerBase.HandleInteraction(interaction, interactionIsLocal: true);
+    }
+
+    private static InteractionData BeamTypeToInteractionPackageType(SentryGunBeamType btype, Vector3 impulse)
+    {
+        return btype switch
+        {
+            SentryGunBeamType.FireBeam => SentryTowerFirePackage.Create(impulse), 
+            SentryGunBeamType.IceBeam => SentryTowerIcePackage.Create(impulse), 
+            _ => SentryTowerFirePackage.Create(impulse), 
+        };
+    }
+
+    public override bool CompareWithKoGaMaPackage(MVWorldObjectClient wo, KoGaMaPackageClient koGaMaPackageClient, ref int insertedBy)
+    {
+        MVSentryGun mVSentryGun = wo as MVSentryGun;
+        SentryGunBeamType sentryGunBeamType = (SentryGunBeamType)Data["beamType"];
+        SentryGunBeamType sentryGunBeamType2 = (SentryGunBeamType)mVSentryGun.Data["beamType"];
+        return sentryGunBeamType2 == sentryGunBeamType;
+    }
+
     public override bool OnClickHandler(EditorStateMachine esm, Collider collider) { return default; }
 }

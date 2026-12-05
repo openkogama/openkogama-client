@@ -8,11 +8,17 @@ public class TriggerCubePrefab : ObjectPrefab
     [SerializeField]
     private TriggerCubeTintObject tintObject;
 
-    public TriggerBoxEvents TriggerBoxEvents { get => default; }
-    public TriggerCubeTintObject TintObject { get => default; }
+    public TriggerBoxEvents TriggerBoxEvents => triggerBoxEvents;
+    public TriggerCubeTintObject TintObject => tintObject;
 
     public TriggerCubePrefab() { }
 
-    public void SetScale(Vector3 scale) { }
-    protected override void OnValidate() { }
+    public void SetScale(Vector3 scale)
+    {
+        triggerBoxEvents.transform.localScale = scale;
+    }
+
+    protected override void OnValidate()
+    {
+    }
 }

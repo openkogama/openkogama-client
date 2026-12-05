@@ -2,8 +2,18 @@ using System;
 
 public class KillLimitClient : KillLimit, IWinningConditionBriefing
 {
-    public KillLimitClient(WinningCondition parent, int id, GameStatCounterManager gameCounterManager, int killLimit) : base(default(WinningCondition), default(int), default(GameStatCounterManager), default(int)) { }
+    public KillLimitClient(WinningCondition parent, int id, GameStatCounterManager gameCounterManager, int killLimit)
+        : base(parent, id, gameCounterManager, killLimit)
+    {
+    }
 
-    public void GetBriefing(IBriefing winningConditionBriefingView) { }
-    public void GetDebriefing(IDebriefing winningConditionDebriefingView) { }
+    public void GetBriefing(IBriefing winningConditionBriefingView)
+    {
+        winningConditionBriefingView.AddBriefing(WinningConditionType.Kill, Limit);
+    }
+
+    public void GetDebriefing(IDebriefing winningConditionDebriefingView)
+    {
+        winningConditionDebriefingView.SetupDebriefing(WinningConditionType.Kill, HighScores, IsTeamMode);
+    }
 }

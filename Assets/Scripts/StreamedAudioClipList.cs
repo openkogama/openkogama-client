@@ -7,7 +7,7 @@ public class StreamedAudioClipList : MonoBehaviour
     [SerializeField]
     public List<StreamedAudioClipInfo> urls;
 
-    public List<StreamedAudioClipInfo> URLS { get => default; }
+    public List<StreamedAudioClipInfo> URLS => urls;
 
     public StreamedAudioClipList() { }
 }

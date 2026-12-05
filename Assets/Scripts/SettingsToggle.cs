@@ -12,7 +12,23 @@ public class SettingsToggle : MonoBehaviour
 
     public SettingsToggle() { }
 
-    public void Initialize(string key, bool value) { }
-    private void ValueChanged(bool value) { }
-    public bool IsSet() { return default; }
+    public void Initialize(string key, bool value)
+    {
+        this.key = key;
+        toggle.isOn = value;
+        toggle.onValueChanged.AddListener(ValueChanged);
+    }
+
+    private void ValueChanged(bool value)
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IHandleSettingChanged handler, BaseEventData data) =>
+        {
+            handler.OnSettingChanged(key, value);
+        });
+    }
+
+    public bool IsSet()
+    {
+        return toggle.isOn;
+    }
 }

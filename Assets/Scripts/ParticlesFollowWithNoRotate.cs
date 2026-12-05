@@ -7,6 +7,13 @@ public class ParticlesFollowWithNoRotate : MonoBehaviour
 
     public ParticlesFollowWithNoRotate() { }
 
-    private void Start() { }
-    private void LateUpdate() { }
+    private void Start()
+    {
+        startRotation = transform.localRotation;
+    }
+
+    private void LateUpdate()
+    {
+        transform.rotation = startRotation;
+    }
 }

@@ -9,6 +9,15 @@ public class SunPlane : MonoBehaviour
 
     public SunPlane() { }
 
-    private void Start() { }
-    private void OnPreRender() { }
+    private void Start()
+    {
+        mainCamera = Camera.main;
+    }
+
+    private void OnPreRender()
+    {
+        sunPlane.position = mainCamera.transform.position - mainLight.transform.forward * 30f;
+        sunPlane.LookAt(mainCamera.transform.position);
+        sunPlane.Rotate(sunPlane.right, 16200f / (float)Math.PI, Space.World);
+    }
 }

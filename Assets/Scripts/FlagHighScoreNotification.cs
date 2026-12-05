@@ -12,10 +12,26 @@ public class FlagHighScoreNotification : Notification
     [SerializeField]
     private NotificationFade fader;
 
-    protected override NotificationLifetime Lifetime { get => default; }
+    protected override NotificationLifetime Lifetime => NotificationLifetime.High;
 
     public FlagHighScoreNotification() { }
 
-    public override void Initialize(Dictionary<object, object> data) { }
-    private void DestroyNotification() { }
+    public override void Initialize(Dictionary<object, object> data)
+    {
+        int actorNr = (int)data[(byte)9];
+        if (MVGameControllerBase.Game.MVPlayerContainer.TryGetValue(actorNr, out var player))
+        {
+            base.Initialize(data);
+            timeText.text = (string)data[(byte)1];
+            userNameText.text = player.UserProfileData.UserName;
+            fader.Activate();
+            NotificationFade notificationFade = fader;
+            notificationFade.OnFinished = (Action)Delegate.Combine(notificationFade.OnFinished, new Action(DestroyNotification));
+        }
+    }
+
+    private void DestroyNotification()
+    {
+        timeSinceStart = (float)Lifetime;
+    }
 }

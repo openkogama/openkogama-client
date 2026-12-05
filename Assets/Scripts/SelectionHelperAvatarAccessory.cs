@@ -9,15 +9,25 @@ public class SelectionHelperAvatarAccessory : MonoBehaviour
     private int avatarBodyWoID;
     [HideInInspector]
     [SerializeField]
-    private int streamingAssetsId;
+    private int streamingAssetsId = -1;
 
-    public AvatarAccessory AvatarAccessory { get => default; }
-    public AccessorySlotType Slot { get => default; }
-    public int AvatarBodyWoID { get => default; }
-    public int StreamingAssetsId { get => default; }
+    public AvatarAccessory AvatarAccessory => avatarAccessory;
+    public AccessorySlotType Slot => slot;
+    public int AvatarBodyWoID => avatarBodyWoID;
+    public int StreamingAssetsId => streamingAssetsId;
 
     public SelectionHelperAvatarAccessory() { }
 
-    public void Init(AvatarAccessory avatarAccessory, AccessorySlotType slot, int avatarBodyWoID, int accessoryStreamingAssetsId) { }
-    public override string ToString() { return default; }
+    public void Init(AvatarAccessory avatarAccessory, AccessorySlotType slot, int avatarBodyWoID, int accessoryStreamingAssetsId)
+    {
+        this.avatarAccessory = avatarAccessory;
+        this.slot = slot;
+        this.avatarBodyWoID = avatarBodyWoID;
+        streamingAssetsId = accessoryStreamingAssetsId;
+    }
+
+    public override string ToString()
+    {
+        return string.Format("AvatarBodyWoID " + avatarBodyWoID);
+    }
 }

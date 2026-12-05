@@ -6,8 +6,32 @@ public class InputToPlayerMovement : IInputToPlayerMovement
     private MovementMapFlags frameUpdateMovementMapState;
     private MovementMapFlags movementMapState;
 
-    public Vector3 Direction { get => default; }
-    public bool Jump { get => default; }
+    public Vector3 Direction
+    {
+        get
+        {
+            Vector3 zero = Vector3.zero;
+            if ((movementMapState & MovementMapFlags.Forward) != 0)
+            {
+                zero += Vector3.forward;
+            }
+            if ((movementMapState & MovementMapFlags.Back) != 0)
+            {
+                zero -= Vector3.forward;
+            }
+            if ((movementMapState & MovementMapFlags.Left) != 0)
+            {
+                zero -= Vector3.right;
+            }
+            if ((movementMapState & MovementMapFlags.Right) != 0)
+            {
+                zero += Vector3.right;
+            }
+            return zero;
+        }
+    }
+
+    public bool Jump => (movementMapState & MovementMapFlags.Jump) != 0;
 
     [Flags]
     private enum MovementMapFlags

@@ -9,12 +9,41 @@ namespace UnityStandardAssets.CrossPlatformInput
 
         public ButtonHandler() { }
 
-        private void OnEnable() { }
-        private void OnDisable() { }
-        public void SetDownState() { }
-        public void SetUpState() { }
-        public void SetAxisPositiveState() { }
-        public void SetAxisNeutralState() { }
-        public void SetAxisNegativeState() { }
+        private void OnEnable()
+    {
+    }
+
+        private void OnDisable()
+    {
+        if (CrossPlatformInputManager.GetButton(Name))
+        {
+            SetUpState();
+        }
+    }
+
+        public void SetDownState()
+    {
+        CrossPlatformInputManager.SetButtonDown(Name);
+    }
+
+        public void SetUpState()
+    {
+        CrossPlatformInputManager.SetButtonUp(Name);
+    }
+
+        public void SetAxisPositiveState()
+    {
+        CrossPlatformInputManager.SetAxisPositive(Name);
+    }
+
+        public void SetAxisNeutralState()
+    {
+        CrossPlatformInputManager.SetAxisZero(Name);
+    }
+
+        public void SetAxisNegativeState()
+    {
+        CrossPlatformInputManager.SetAxisNegative(Name);
+    }
     }
 }

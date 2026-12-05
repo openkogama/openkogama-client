@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using MV.Common;
 using UnityEngine;
 
 namespace MV.WorldObject
@@ -13,9 +14,9 @@ namespace MV.WorldObject
         protected int groupId;
         protected int itemId;
         internal bool inputState;
-        internal List<Link> outputLinkRefs;
-        internal List<Link> inputLinkRefs;
-        internal List<ObjectLink> objectLinkRefs;
+        internal List<Link> outputLinkRefs = new List<Link>();
+        internal List<Link> inputLinkRefs = new List<Link>();
+        internal List<ObjectLink> objectLinkRefs = new List<ObjectLink>();
         private int ownerActorNr;
         private int previewOwnerProfileId;
         private Vector3 position;
@@ -23,53 +24,307 @@ namespace MV.WorldObject
         private Vector3 scale;
         private WorldObjectType type;
         internal Dictionary<object, object> data;
-        private Dictionary<object, object> runTimeData;
+        private Dictionary<object, object> runTimeData = new Dictionary<object, object>();
         private int timestamp;
         public Action<List<Link>> OnInputLinkChanged;
         public Action<List<Link>> OnOutputLinkChanged;
 
-        public int Id { get => default; }
-        public int GroupId { get => default; set { } }
-        public int ItemId { get => default; set { } }
-        public int OwnerActorNr { get => default; set { } }
-        public int PreviewOwnerProfileId { get => default; set { } }
-        public virtual Vector3 Position { get => default; set { } }
-        public virtual Quaternion Rotation { get => default; set { } }
-        public virtual Vector3 Scale { get => default; set { } }
-        public virtual Vector3 WorldPosition { get => default; }
-        public virtual Quaternion WorldRotation { get => default; }
-        public WorldObjectType WorldObjectType { get => default; set { } }
-        public Dictionary<object, object> Data { get => default; set { } }
-        public virtual Dictionary<object, object> RunTimeData { get => default; set { } }
-        public List<Link> InputLinkRefs { get => default; }
-        public List<Link> OutputLinkRefs { get => default; }
-        public List<ObjectLink> ObjectLinkRefs { get => default; }
-        public bool InputState { get => default; }
-        public virtual bool HasOutputConnector { get => default; }
-        public virtual bool HasInputConnector { get => default; }
-        public virtual bool HasObjectConnector { get => default; }
+        public int Id => id;
 
-        public MVWorldObject() { }
+        public int GroupId
+    {
+        get
+        {
+            return groupId;
+        }
+        set
+        {
+            groupId = value;
+        }
+    }
 
-        public virtual void OnInputStateChanged() { }
-        public virtual void Reset() { }
+        public int ItemId
+    {
+        get
+        {
+            return itemId;
+        }
+        set
+        {
+            itemId = value;
+        }
+    }
+
+        public int OwnerActorNr
+    {
+        get
+        {
+            return ownerActorNr;
+        }
+        set
+        {
+            ownerActorNr = value;
+        }
+    }
+
+        public int PreviewOwnerProfileId
+    {
+        get
+        {
+            return previewOwnerProfileId;
+        }
+        set
+        {
+            previewOwnerProfileId = value;
+        }
+    }
+
+        public virtual Vector3 Position
+    {
+        get
+        {
+            return position;
+        }
+        set
+        {
+            position = value;
+        }
+    }
+
+        public virtual Quaternion Rotation
+    {
+        get
+        {
+            return rotation;
+        }
+        set
+        {
+            rotation = value;
+        }
+    }
+
+        public virtual Vector3 Scale
+    {
+        get
+        {
+            return scale;
+        }
+        set
+        {
+            scale = value;
+        }
+    }
+
+        public virtual Vector3 WorldPosition => Vector3.zero;
+        public virtual Quaternion WorldRotation => Quaternion.identity;
+
+        public WorldObjectType WorldObjectType
+    {
+        get
+        {
+            return type;
+        }
+        set
+        {
+            type = value;
+        }
+    }
+
+        public Dictionary<object, object> Data
+    {
+        get
+        {
+            return data;
+        }
+        set
+        {
+            data = value;
+        }
+    }
+
+        public virtual Dictionary<object, object> RunTimeData
+    {
+        get
+        {
+            return runTimeData;
+        }
+        set
+        {
+            runTimeData = value;
+        }
+    }
+
+        public List<Link> InputLinkRefs => inputLinkRefs;
+        public List<Link> OutputLinkRefs => outputLinkRefs;
+        public List<ObjectLink> ObjectLinkRefs => objectLinkRefs;
+        public bool InputState => inputState;
+        public virtual bool HasOutputConnector => true;
+        public virtual bool HasInputConnector => true;
+        public virtual bool HasObjectConnector => true;
+
+        public MVWorldObject()
+    {
+    }
+
+        public virtual void OnInputStateChanged()
+    {
+    }
+
+        public virtual void Reset()
+    {
+    }
+
         public virtual void OnObjectLinkChanged(ObjectLinkChangeType changeType, ObjectLink objectLink) { }
-        public virtual bool IsSingletonObject() { return default; }
-        public Dictionary<object, object> DeepCopyWorldObjectDataParameters() { return default; }
-        protected void GetLinksForClone(List<int> links) { }
-        protected void GetObjectLinksForClone(List<int> objectLinks) { }
-        public void AddOutputLink(Link link) { }
-        public void AddInputLink(Link link) { }
+
+        public virtual bool IsSingletonObject()
+    {
+        return false;
+    }
+
+        public Dictionary<object, object> DeepCopyWorldObjectDataParameters()
+    {
+        Dictionary<object, object> dictionary = new Dictionary<object, object>();
+        dictionary.Add(WorldObjectDataParameters.WorldObjectType, WorldObjectType);
+        dictionary.Add(WorldObjectDataParameters.Id, Id);
+        dictionary.Add(WorldObjectDataParameters.GroudId, GroupId);
+        dictionary.Add(WorldObjectDataParameters.ItemId, ItemId);
+        dictionary.Add(WorldObjectDataParameters.OwnerActorNumber, OwnerActorNr);
+        dictionary.Add(WorldObjectDataParameters.PreviewOwnerProfileId, PreviewOwnerProfileId);
+        dictionary.Add(WorldObjectDataParameters.Position, Position);
+        dictionary.Add(WorldObjectDataParameters.Rotation, Rotation);
+        dictionary.Add(WorldObjectDataParameters.Scale, Scale);
+        dictionary.Add(WorldObjectDataParameters.Data, HashtableFunctions.DeepCopyHashTable(Data));
+        dictionary.Add(WorldObjectDataParameters.RuntimeData, HashtableFunctions.DeepCopyHashTable(RunTimeData));
+        return dictionary;
+    }
+
+        protected void GetLinksForClone(List<int> links)
+    {
+        foreach (Link inputLinkRef in inputLinkRefs)
+        {
+            if (!links.Contains(inputLinkRef.id))
+            {
+                links.Add(inputLinkRef.id);
+            }
+        }
+        foreach (Link outputLinkRef in outputLinkRefs)
+        {
+            if (!links.Contains(outputLinkRef.id))
+            {
+                links.Add(outputLinkRef.id);
+            }
+        }
+    }
+
+        protected void GetObjectLinksForClone(List<int> objectLinks)
+    {
+        foreach (ObjectLink objectLinkRef in objectLinkRefs)
+        {
+            if (!objectLinks.Contains(objectLinkRef.id))
+            {
+                objectLinks.Add(objectLinkRef.id);
+            }
+        }
+    }
+
+        public void AddOutputLink(Link link)
+    {
+        outputLinkRefs.Add(link);
+        link.outputWOID = id;
+        if (OnOutputLinkChanged != null)
+        {
+            OnOutputLinkChanged(outputLinkRefs);
+        }
+    }
+
+        public void AddInputLink(Link link)
+    {
+        inputLinkRefs.Add(link);
+        link.inputWOID = id;
+        if (OnInputLinkChanged != null)
+        {
+            OnInputLinkChanged(inputLinkRefs);
+        }
+    }
+
         public bool AddObjectLink(ObjectLink link) { return default; }
-        public bool RemoveOutputLink(Link link) { return default; }
-        public bool RemoveInputLink(Link link) { return default; }
+
+        public bool RemoveOutputLink(Link link)
+    {
+        bool result = outputLinkRefs.Remove(link);
+        if (OnOutputLinkChanged != null)
+        {
+            OnOutputLinkChanged(outputLinkRefs);
+        }
+        return result;
+    }
+
+        public bool RemoveInputLink(Link link)
+    {
+        bool result = inputLinkRefs.Remove(link);
+        OnInputLinkChanged(inputLinkRefs);
+        return result;
+    }
+
         public bool RemoveObjectLink(ObjectLink link) { return default; }
-        public bool ContainObjectLink(ObjectLink link) { return default; }
-        private int GetIndexOfObjectLink(ObjectLink link) { return default; }
-        public virtual MVWorldObject ShallowCopy() { return default; }
-        public virtual MVWorldObject DeepCopy() { return default; }
-        public override string ToString() { return default; }
-        public virtual void PartialUpdateWOData(Dictionary<object, object> newWOData) { }
-        public virtual void PartialRemoveFromWOData(Dictionary<object, object> dataToRemove) { }
+
+        public bool ContainObjectLink(ObjectLink link)
+    {
+        if (GetIndexOfObjectLink(link) == -1)
+        {
+            return false;
+        }
+        return true;
+    }
+
+        private int GetIndexOfObjectLink(ObjectLink link)
+    {
+        for (int i = 0; i < objectLinkRefs.Count; i++)
+        {
+            if (objectLinkRefs[i].objectConnectorWOID == link.objectConnectorWOID && objectLinkRefs[i].objectWOID == link.objectWOID)
+            {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+        public virtual MVWorldObject ShallowCopy()
+    {
+        return (MVWorldObject)MemberwiseClone();
+    }
+
+        public virtual MVWorldObject DeepCopy()
+    {
+        MVWorldObject mVWorldObject = ShallowCopy();
+        mVWorldObject.outputLinkRefs = new List<Link>();
+        foreach (Link outputLinkRef in outputLinkRefs)
+        {
+            mVWorldObject.outputLinkRefs.Add(new Link(outputLinkRef.id, outputLinkRef.inputWOID, outputLinkRef.inputWOID, outputLinkRef.isSet));
+        }
+        mVWorldObject.inputLinkRefs = new List<Link>();
+        foreach (Link inputLinkRef in inputLinkRefs)
+        {
+            mVWorldObject.inputLinkRefs.Add(new Link(inputLinkRef.id, inputLinkRef.inputWOID, inputLinkRef.inputWOID, inputLinkRef.isSet));
+        }
+        mVWorldObject.data = HashtableFunctions.DeepCopyHashTable(data);
+        mVWorldObject.runTimeData = HashtableFunctions.DeepCopyHashTable(runTimeData);
+        return mVWorldObject;
+    }
+
+        public override string ToString()
+    {
+        return string.Concat(WorldObjectType, " id: ", id, " groupId: ", groupId, " itemId: ", itemId);
+    }
+
+        public virtual void PartialUpdateWOData(Dictionary<object, object> newWOData)
+    {
+        CommonUtils.PartialUpdateHashtable(data, newWOData);
+    }
+
+        public virtual void PartialRemoveFromWOData(Dictionary<object, object> dataToRemove)
+    {
+        CommonUtils.PartialRemoveFromHashtable(data, dataToRemove);
+    }
     }
 }

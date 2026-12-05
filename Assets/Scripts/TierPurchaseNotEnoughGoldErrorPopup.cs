@@ -11,6 +11,19 @@ public class TierPurchaseNotEnoughGoldErrorPopup : MonoBehaviour
 
     public TierPurchaseNotEnoughGoldErrorPopup() { }
 
-    public void Initialize(GamePassTier tierToPurchase) { }
-    public void GetGold() { }
+    public void Initialize(GamePassTier tierToPurchase)
+    {
+        Text text = tierText;
+        int num = (int)tierToPurchase;
+        text.text = num.ToString();
+    }
+
+    public void GetGold()
+    {
+        BrowserCommGotoRequests.GotoPurchaseGold(newTab: false, modalPopup: true);
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Pop();
+        });
+    }
 }

@@ -11,7 +11,39 @@ public class HoverEnabler : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
     public HoverEnabler() { }
 
-    public void OnPointerEnter(PointerEventData eventData) { }
-    public void OnPointerExit(PointerEventData eventData) { }
-    private void OnDisable() { }
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (objectToEnable != null && !objectToEnable.activeSelf)
+        {
+            objectToEnable.SetActive(value: true);
+        }
+        if (objectToDisable != null && objectToDisable.activeSelf)
+        {
+            objectToDisable.SetActive(value: false);
+        }
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        if (objectToEnable != null && objectToEnable.activeSelf)
+        {
+            objectToEnable.SetActive(value: false);
+        }
+        if (objectToDisable != null && !objectToDisable.activeSelf)
+        {
+            objectToDisable.SetActive(value: true);
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (objectToEnable != null && objectToEnable.activeSelf)
+        {
+            objectToEnable.SetActive(value: false);
+        }
+        if (objectToDisable != null && !objectToDisable.activeSelf)
+        {
+            objectToDisable.SetActive(value: true);
+        }
+    }
 }

@@ -6,9 +6,29 @@ public class MVCubeGun : MVPickupItemBase
 {
     private CubeBullet cubeBullet;
 
-    public MVCubeGun(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
+    public MVCubeGun(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects)
+        : base(data, worldObjects)
+    {
+        interactionFlags |= InteractionFlags.HasSettings;
+        SetCubeMaterial();
+    }
 
     protected override void AddExtraUseRequirements(GameObject root, UseInteractor ui) { }
-    private void SetCubeMaterial() { }
-    public override void OnDataUpdate() { }
+
+    private void SetCubeMaterial()
+    {
+        if (cubeBullet == null)
+        {
+            cubeBullet = gameObject.GetComponentInChildren<CubeBullet>();
+        }
+        Dictionary<object, object> dictionary = (Dictionary<object, object>)Data["itemData"];
+        cubeBullet.SetCubeMaterial((byte)dictionary["material"]);
+        gameObject.GetComponentInChildren<GreyOutObjectScript>().InitializeOriginalMaterials();
+    }
+
+    public override void OnDataUpdate()
+    {
+        base.OnDataUpdate();
+        SetCubeMaterial();
+    }
 }

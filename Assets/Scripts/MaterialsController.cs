@@ -22,16 +22,116 @@ public class MaterialsController : MonoBehaviour, IMaterialClicked, IHandleMater
 
     public MaterialsController() { }
 
-    public void Initialize(CubeModelingStateMachine cubeModelingStateMachine) { }
-    public virtual Transform SetActive() { return default; }
-    public void Push(UIPushOption pushOption, UnityAction onPop) { }
-    public virtual void OnMaterialChanged(byte id) { }
-    public void ShowMaterialInventory() { }
-    public void ShowMaterialInventoryFirstPage() { }
-    public void OnMaterialClicked(byte materialID) { }
-    private void ShowInventory(UIPushOption pushOption, int page = 1) { }
-    public void PageTurned(int dir) { }
-    public void UpdateContent() { }
+    public void Initialize(CubeModelingStateMachine cubeModelingStateMachine)
+    {
+        this.cubeModelingStateMachine = cubeModelingStateMachine;
+        InitializeMaterialInventoryData();
+    }
+
+    public virtual Transform SetActive()
+    {
+        desktopCubeModelingController = UnityEngine.Object.Instantiate(desktopCubeModelingControllerPrefab);
+        desktopCubeModelingController.Initialize(cubeModelingStateMachine);
+        cubeModelingStateMachine.CurrentMaterialId = cubeModelingStateMachine.CurrentMaterialId;
+        OnMaterialChanged(cubeModelingStateMachine.CurrentMaterialId);
+        return desktopCubeModelingController.transform;
+    }
+
+    public void Push(UIPushOption pushOption, UnityAction onPop)
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Push(desktopCubeModelingController.gameObject, pushOption, onPop);
+        });
+    }
+
+    public virtual void OnMaterialChanged(byte id)
+    {
+        if (desktopCubeModelingController != null)
+        {
+            desktopCubeModelingController.SetMaterial(id);
+        }
+        if (materialChange != null)
+        {
+            materialChange(id);
+        }
+    }
+
+    public void ShowMaterialInventory()
+    {
+        if (!(inventoryController != null))
+        {
+            ShowInventory(UIPushOption.Blocking, tab.currentPage);
+        }
+    }
+
+    public void ShowMaterialInventoryFirstPage()
+    {
+        if (!(inventoryController != null))
+        {
+            ShowInventory(UIPushOption.Blocking);
+        }
+    }
+
+    public void OnMaterialClicked(byte materialID)
+    {
+        cubeModelingStateMachine.CurrentMaterialId = materialID;
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.PopGroups(UIGroupFlags.InventoryUI | UIGroupFlags.InventoryUISubMenu);
+        });
+    }
+
+    private void ShowInventory(UIPushOption pushOption, int page = 1)
+    {
+        this.inventoryController = UnityEngine.Object.Instantiate(inventoryControllerPrefab);
+        InventoryController inventoryController = this.inventoryController;
+        inventoryController.OnPageTurned = (UnityAction<int>)Delegate.Combine(inventoryController.OnPageTurned, new UnityAction<int>(PageTurned));
+        this.inventoryController.Initialize(numberOfSlotsPrPage);
+        tab.currentPage = page;
+        this.inventoryController.AddTab(0, tab.name);
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack handler, BaseEventData data) =>
+        {
+            handler.PopGroups(UIGroupFlags.InventoryUI | UIGroupFlags.InventoryUISubMenu);
+        });
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Push(this.inventoryController.gameObject, pushOption, OnPop, UIGroupFlags.InventoryUI);
+        });
+        UpdateContent();
+    }
+
+    public void PageTurned(int dir)
+    {
+        if (tab.UpdatePage(dir))
+        {
+            UpdateContent();
+        }
+    }
+
+    public void UpdateContent()
+    {
+        inventoryController.Clear();
+        inventoryController.SelectTab(0, tab.currentPage, tab.MaxPages);
+        for (byte b = 0; b < MVGameControllerBase.Game.MaterialRepository.MaterialCount; b++)
+        {
+            if (tab.SlotIndexIsInRange(b))
+            {
+                MVMaterial material = MVGameControllerBase.Game.MaterialRepository.GetMaterial(b);
+                MaterialViewItem materialViewItem = UnityEngine.Object.Instantiate(materialViewItemPrefab);
+                materialViewItem.Initialize(b, !material.isUnlocked, material.ButtonTexture, material.IsAvailable, b == cubeModelingStateMachine.CurrentMaterialId);
+                inventoryController.AddObject(materialViewItem.gameObject, b % numberOfSlotsPrPage);
+            }
+        }
+    }
+
     private void InitializeMaterialInventoryData() { }
-    private void OnPop() { }
+
+    private void OnPop()
+    {
+        if (materialsPop != null)
+        {
+            materialsPop();
+        }
+    }
 }

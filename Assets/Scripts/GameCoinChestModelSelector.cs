@@ -8,8 +8,25 @@ public class GameCoinChestModelSelector : MonoBehaviour
 
     public GameCoinChestModelSelector() { }
 
-    private void Awake() { }
-    public void Open() { }
-    public void Close() { }
-    public bool IsVisible() { return default; }
+    private void Awake()
+    {
+        enabled = false;
+    }
+
+    public void Open()
+    {
+        openMesh.enabled = true;
+        closedMesh.enabled = false;
+    }
+
+    public void Close()
+    {
+        openMesh.enabled = false;
+        closedMesh.enabled = true;
+    }
+
+    public bool IsVisible()
+    {
+        return openMesh.enabled || closedMesh.enabled;
+    }
 }

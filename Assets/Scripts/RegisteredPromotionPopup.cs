@@ -25,18 +25,93 @@ public class RegisteredPromotionPopup : MonoBehaviour
     private Image adIcon;
     private bool waitingForAd;
     private float startTime;
-    private float timeoutDelay;
+    private float timeoutDelay = 20f;
     private bool withAd;
 
     public RegisteredPromotionPopup() { }
 
-    public void Initialize(bool isEmbeddedPromotion, bool withAd) { }
-    protected void OnDestroy() { }
-    public void KogamaRedirect() { }
-    public void OnContinueClicked() { }
+    public void Initialize(bool isEmbeddedPromotion, bool withAd)
+    {
+        this.withAd = withAd;
+        if (isEmbeddedPromotion)
+        {
+            looksData.RandomizePromotion(embedded: true);
+            promotionHeader.text = looksData.GetPromotionText();
+            Image promotionImage = looksData.GetPromotionImage();
+            promotionImage.transform.SetParent(promotionImageParent, worldPositionStays: false);
+            MVNetworkGame game = MVGameControllerBase.Game;
+            game.OnWinningConditionFulfilled = (Action<IWinningCondition>)Delegate.Combine(game.OnWinningConditionFulfilled, new Action<IWinningCondition>(OnWinningConditionFulfilled));
+            Uri uri = new Uri(MVGameControllerBase.Game.KogamaMainpageURL);
+            redirectButtonURLText.text = uri.Host.Replace("www.", string.Empty).ToUpper();
+        }
+        adIcon.gameObject.SetActive(withAd);
+    }
+
+    protected void OnDestroy()
+    {
+        if (MVGameControllerBase.IsAlive)
+        {
+            MVNetworkGame game = MVGameControllerBase.Game;
+            game.OnWinningConditionFulfilled = (Action<IWinningCondition>)Delegate.Remove(game.OnWinningConditionFulfilled, new Action<IWinningCondition>(OnWinningConditionFulfilled));
+        }
+    }
+
+    public void KogamaRedirect()
+    {
+        if (MVGameControllerBase.GameSessionData.GetIsRedirectAllowed())
+        {
+            BrowserCommGotoRequests.GotoMainpage(newTab: true);
+        }
+        else
+        {
+            ShowGoToKogamaPopup();
+        }
+    }
+
+    public void OnContinueClicked()
+    {
+        StartCoroutine(FadeOutAndPopPromotion());
+    }
+
     public void OnViewAdClicked() { }
-    private IEnumerator FadeOutAndPopPromotion() { return default; }
-    private void OnWinningConditionFulfilled(IWinningCondition winningCondition) { }
-    private void ShowGoToKogamaPopup() { }
-    private void Update() { }
+
+    private IEnumerator FadeOutAndPopPromotion()
+    {
+        yield return StartCoroutine(pTween.To(0.5f, 1f, 0f, (float t) =>
+        {
+            canvasGroup.alpha = t;
+            if (t == 0f)
+            {
+                gameObject.SetActive(value: false);
+                ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+                {
+                    x.Pop();
+                });
+            }
+        }));
+    }
+
+    private void OnWinningConditionFulfilled(IWinningCondition winningCondition)
+    {
+        MVGameControllerDesktop.LockCursorManager.CursorLock = false;
+    }
+
+    private void ShowGoToKogamaPopup()
+    {
+        GameObject popUp = UnityEngine.Object.Instantiate(goToKogamaPopupPrefab);
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Push(popUp, UIPushOption.Blocking, null, UIGroupFlags.Popup);
+        });
+    }
+
+    private void Update()
+    {
+        if (waitingForAd && Time.time - startTime >= timeoutDelay)
+        {
+            Debug.Log("Show Ad timeout, try again");
+            continueButton.interactable = true;
+            waitingForAd = false;
+        }
+    }
 }

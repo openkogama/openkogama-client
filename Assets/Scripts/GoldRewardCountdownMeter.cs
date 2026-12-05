@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using Object = UnityEngine.Object;
 
 public class GoldRewardCountdownMeter : MonoBehaviour
 {
@@ -21,12 +22,72 @@ public class GoldRewardCountdownMeter : MonoBehaviour
 
     public GoldRewardCountdownMeter() { }
 
-    private void Start() { }
-    private void OnEnable() { }
-    private void Update() { }
-    private void UpdateCountdownVisibility() { }
+    private void Start()
+    {
+        UpdateCountdownVisibility();
+        tipBubble.Activate(TM._("Claim gold when countdown complete"));
+    }
+
+    private void OnEnable()
+    {
+        UpdateCountdownVisibility();
+    }
+
+    private void Update()
+    {
+        if (IsGoldRewardCountdownActive())
+        {
+            UpdateCountDownProgress();
+        }
+        else
+        {
+            UpdateCountdownVisibility();
+        }
+    }
+
+    private void UpdateCountdownVisibility()
+    {
+        if (goldRewardCountdownUI.activeSelf != IsGoldRewardCountdownActive())
+        {
+            goldRewardCountdownUI.SetActive(IsGoldRewardCountdownActive());
+        }
+    }
+
     private static bool IsGoldRewardCountdownActive() { return default; }
-    private void UpdateCountDownProgress() { }
+
+    private void UpdateCountDownProgress()
+    {
+        float goldRewardCountdownProgressPercentage = MVGameControllerBase.GoldRewardManager.GetGoldRewardCountdownProgressPercentage();
+        countdownProgressBar.Progress = goldRewardCountdownProgressPercentage;
+        float goldRewardTimeLeft = MVGameControllerBase.GoldRewardManager.GetGoldRewardTimeLeft();
+        if (goldRewardTimeLeft > 0f)
+        {
+            countdownText.text = (Mathf.FloorToInt(MVGameControllerBase.GoldRewardManager.GetGoldRewardTimeLeft()) + 1).ToString();
+            return;
+        }
+        countdownText.text = GetClaimText();
+        if (!goldRewardClaimableUI.activeSelf)
+        {
+            goldRewardClaimableUI.SetActive(value: true);
+        }
+        if (!isDone)
+        {
+            tipBubble.Activate(TM._("Go to menu to claim"));
+        }
+        isDone = true;
+    }
+
     private static string GetClaimText() { return default; }
-    public void TryShowClaimGoldRewardPopup() { }
+
+    public void TryShowClaimGoldRewardPopup()
+    {
+        if (MVGameControllerBase.GoldRewardManager.CanGetGoldReward() && MVGameControllerBase.GoldRewardManager.GetGoldRewardTimeLeft() <= 0f)
+        {
+            GameObject claimGoldRewardPopup = Object.Instantiate(claimGoldRewardPopupPrefab);
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+            {
+                x.Push(claimGoldRewardPopup.gameObject, UIPushOption.InvisibleBlocker, null, UIGroupFlags.InventoryUI);
+            });
+        }
+    }
 }

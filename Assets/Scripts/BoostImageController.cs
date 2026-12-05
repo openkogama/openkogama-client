@@ -17,5 +17,17 @@ public class BoostImageController : MonoBehaviour
 
     public BoostImageController() { }
 
-    public Image GetBoostVisualization(BoostType type) { return default; }
+    public Image GetBoostVisualization(BoostType type)
+    {
+        for (int i = 0; i < boosterImages.Count; i++)
+        {
+            if (boosterImages[i].type == type)
+            {
+                return boosterImages[i].image;
+            }
+        }
+        Debug.LogWarning("Boost type: " + type);
+        Debug.LogError("No image found for boost type.");
+        return null;
+    }
 }
