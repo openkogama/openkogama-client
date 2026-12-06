@@ -7,7 +7,11 @@ namespace UGUI.Portal.Scripts
     {
         private readonly string payload;
 
-        public Post(string urlPath, string authToken, string payload, Action<WebResponse> callback) : base(default(string), default(Action<WebResponse>)) { }
+        public Post(string urlPath, string authToken, string payload, Action<WebResponse> callback)
+            : base(urlPath, authToken, callback)
+        {
+            this.payload = payload;
+        }
 
         protected override UnityWebRequest CreateRequest() { return default; }
     }

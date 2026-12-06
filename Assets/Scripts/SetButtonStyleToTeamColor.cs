@@ -21,7 +21,13 @@ public class SetButtonStyleToTeamColor : MonoBehaviour
         UpdateColor();
     }
 
-    private void OnDestroy() { }
+    private void OnDestroy()
+    {
+        MVTeamManager teamManager = MVGameControllerBase.Game.TeamManager;
+        teamManager.OnTeamsUpdated = (MVTeamManager.OnTeamsUpdatedDelegate)Delegate.Remove(teamManager.OnTeamsUpdated, new MVTeamManager.OnTeamsUpdatedDelegate(UpdateColor));
+        MVPlayerContainer mVPlayerContainer = MVGameControllerBase.Game.MVPlayerContainer;
+        mVPlayerContainer.OnPlayerListChanged = (Action)Delegate.Remove(mVPlayerContainer.OnPlayerListChanged, new Action(UpdateColor));
+    }
 
     private void UpdateColor()
     {

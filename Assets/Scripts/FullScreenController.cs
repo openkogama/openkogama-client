@@ -17,7 +17,14 @@ public static class FullScreenController
 
     public static bool WaitingForFullscreenChange { get; private set; }
     public static bool ShouldHideOrientationWarning { get => default; }
-    public static bool FullScreen { get => default; set { } }
+    public static bool FullScreen
+    {
+        get
+        {
+            return fullScreen;
+        }
+        set { }
+    }
 
     static FullScreenController() { }
 

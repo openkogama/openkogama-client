@@ -334,7 +334,22 @@ public class Styles : MonoBehaviour
         return colorStylesDictionary[teamToColorStyle[MVTeam.None]].color;
     }
 
-    public static ColorStyle GetTeamColorStyle(MVTeam team, bool darkTeam = false, bool alwaysColor = false) { return default; }
+    public static ColorStyle GetTeamColorStyle(MVTeam team, bool darkTeam = false, bool alwaysColor = false)
+    {
+        if (darkTeam)
+        {
+            if (alwaysColor || MVGameControllerBase.Game.TeamManager.GetTeamList().Count > 1)
+            {
+                return teamToDarkColorStyle[team];
+            }
+            return teamToDarkColorStyle[MVTeam.None];
+        }
+        if (alwaysColor || MVGameControllerBase.Game.TeamManager.GetTeamList().Count > 1)
+        {
+            return teamToColorStyle[team];
+        }
+        return teamToColorStyle[MVTeam.None];
+    }
 
     public static Color GetColor(ColorStyle colorStyle)
     {

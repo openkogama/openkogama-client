@@ -11,8 +11,17 @@ namespace UGUI.Portal.Scripts
         private readonly Action<WebResponse> callback;
         private readonly string authToken;
 
-        protected WebRequest(string urlPath, Action<WebResponse> callback) { }
-        protected WebRequest(string urlPath, string authToken, Action<WebResponse> callback) { }
+        protected WebRequest(string urlPath, Action<WebResponse> callback)
+        {
+            url = urlPath;
+            this.callback = callback;
+        }
+
+        protected WebRequest(string urlPath, string authToken, Action<WebResponse> callback)
+            : this(urlPath, callback)
+        {
+            this.authToken = authToken;
+        }
 
         protected abstract UnityWebRequest CreateRequest();
         public IEnumerator DoRequest() { return default; }

@@ -14,7 +14,14 @@ public class SettingsButton : MonoBehaviour
 
     public SettingsButton() { }
 
-    public void Initialize(string key, int value, MVTeam team, bool hasTeam) { }
+    public void Initialize(string key, int value, MVTeam team, bool hasTeam)
+    {
+        button.interactable = hasTeam;
+        GetComponentInChildren<ColorStyleObject>().UpdateColorStyle(Styles.GetTeamColorStyle(team, !hasTeam, alwaysColor: true));
+        this.key = key;
+        this.value = value;
+        button.onClick.AddListener(ValueChanged);
+    }
 
     private void ValueChanged()
     {

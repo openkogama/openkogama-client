@@ -25,9 +25,35 @@ public class SpawnStateWrapper : IUpdatecontrollerSubscriberUpdate
         public int respawnCount;
     }
 
-    public SpawnStateWrapper(int respawnInterval, int respawnCount, int takenTime, Action<SpawnState> stateChangeCallback) { }
+    public SpawnStateWrapper(int respawnInterval, int respawnCount, int takenTime, Action<SpawnState> stateChangeCallback)
+    {
+        this.stateChangeCallback = stateChangeCallback;
+        this.respawnInterval = respawnInterval;
+        this.respawnCount = respawnCount;
+        this.takenTime = takenTime;
+        UpdateController.AddUpdateObject(this, UpdatePriority.UPDATEBUCKET_STANDARD);
+    }
 
-    public void UpdateControllerUpdate() { }
+    public void UpdateControllerUpdate()
+    {
+        if (WaitForTicks.Diff(takenTime) > respawnInterval)
+        {
+            SpawnState = ((respawnCount >= 0 && takenCounter >= respawnCount) ? SpawnState.Taken : SpawnState.Listening);
+        }
+        else
+        {
+            SpawnState = SpawnState.Taken;
+        }
+        if (prevSpawnState != SpawnState)
+        {
+            if (SpawnState == SpawnState.Taken)
+            {
+                takenCounter++;
+            }
+            stateChangeCallback(SpawnState);
+        }
+        prevSpawnState = SpawnState;
+    }
 
     public void UpdateControllerFixedUpdate()
     {
@@ -39,5 +65,10 @@ public class SpawnStateWrapper : IUpdatecontrollerSubscriberUpdate
         UpdateController.RemoveUpdateObject(this);
     }
 
-    public void UpdateConfiguration(SpawnStateConfiguration spawnStateConfiguration) { }
+    public void UpdateConfiguration(SpawnStateConfiguration spawnStateConfiguration)
+    {
+        respawnInterval = spawnStateConfiguration.respawnInterval;
+        respawnCount = spawnStateConfiguration.respawnCount;
+        takenCounter = 0;
+    }
 }

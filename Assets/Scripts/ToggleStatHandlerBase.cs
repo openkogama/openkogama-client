@@ -57,13 +57,16 @@ public abstract class ToggleStatHandlerBase : MonoBehaviour
         }
     }
 
-    public virtual bool CurrentToggleState() { return default; }
+    public virtual bool CurrentToggleState()
+    {
+        return toggleState;
+    }
 
     public void Toggle()
     {
         if (!waitingForToggleCallback)
         {
-            bool flag = !toggleState;
+            bool flag = !CurrentToggleState();
             if (toggleHandler != null)
             {
                 waitingForToggleCallback = true;

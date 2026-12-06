@@ -36,7 +36,26 @@ public class WinningConditionControl : MonoBehaviour
         return false;
     }
 
-    public static bool IsWinConditionPresent(WinningConditionType condition) { return default; }
+    public static bool IsWinConditionPresent(WinningConditionType condition)
+    {
+        switch (condition)
+        {
+        case WinningConditionType.Collectible:
+            return MVGameControllerBase.Game.WinningConditionManager.GetSingletonWinnerConditionByType<AllCollectiblesCollectedClient>() != null;
+        case WinningConditionType.Flag:
+            return MVGameControllerBase.Game.WinningConditionManager.GetSingletonWinnerConditionByType<FlagReachedClient>() != null;
+        case WinningConditionType.Kill:
+            return MVGameControllerBase.Game.WinningConditionManager.GetSingletonWinnerConditionByType<KillLimitClient>() != null;
+        case WinningConditionType.Oculus:
+            return MVGameControllerBase.Game.WinningConditionManager.GetSingletonWinnerConditionByType<OculusKillLimitClient>() != null;
+        case WinningConditionType.Time:
+            return MVGameControllerBase.Game.WinningConditionManager.GetSingletonWinnerConditionByType<TimeLimitClient>() != null;
+        case WinningConditionType.TimeAttackFlag:
+            return MVGameControllerBase.Game.WinningConditionManager.GetSingletonWinnerConditionByType<TimeAttackFlagReachedClient>() != null;
+        default:
+            return false;
+        }
+    }
 
     public static bool TryGetPrioritizedStat(out GameStatCounterType statType)
     {
