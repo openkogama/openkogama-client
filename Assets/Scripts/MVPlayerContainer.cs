@@ -1,7 +1,9 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
+using MV.Common;
 using MV.WorldObject;
 
 public class MVPlayerContainer : IEnumerator, IEnumerable<KeyValuePair<int, MVPlayer>>
@@ -17,8 +19,8 @@ public class MVPlayerContainer : IEnumerator, IEnumerable<KeyValuePair<int, MVPl
     public MVLocalPlayer LocalPlayer => (MVLocalPlayer)GetPlayerUnsafe(localPlayerActorNumber);
     public int Count => players.Count;
     public int PendingPlayersCount => pendingPlayers.Count;
-    public Dictionary<int, MVPlayer> Values { get => default; }
-    public Dictionary<int, MVPlayer> ActivePlayers { get => default; }
+    public Dictionary<int, MVPlayer>.ValueCollection Values => players.Values;
+    public Dictionary<int, MVPlayer>.ValueCollection ActivePlayers => players.Values.Where((MVPlayer mvPlayer) => mvPlayer.PlayerState != PlayerGameState.Observer).ToDictionary((MVPlayer mvPlayer) => mvPlayer.ActorNr).Values;
     public MVPlayer this[int actorNumber] => players[actorNumber];
     public object Current => players.GetEnumerator().Current;
 

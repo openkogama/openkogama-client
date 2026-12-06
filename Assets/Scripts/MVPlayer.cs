@@ -44,7 +44,44 @@ public class MVPlayer
     public UserProfileData UserProfileData { get; private set; }
     public SubscriptionRulesWrapper SubscriptionRules { get; private set; }
     public bool IsSubscriber { get => default; }
-    public PlayerGameState PlayerState { get => default; set { } }
+
+    public PlayerGameState PlayerState
+    {
+        get
+        {
+            return playerState;
+        }
+        set
+        {
+            if (value == playerState)
+            {
+                return;
+            }
+            playerState = value;
+            switch (value)
+            {
+            case PlayerGameState.Paused:
+                if (OnPause != null)
+                {
+                    OnPause();
+                }
+                break;
+            case PlayerGameState.Normal:
+                if (OnResume != null)
+                {
+                    OnResume();
+                }
+                break;
+            case PlayerGameState.Observer:
+                if (OnObserve != null)
+                {
+                    OnObserve();
+                }
+                break;
+            }
+        }
+    }
+
     public bool IsReady { get => default; }
     public bool IsPlayerStateInWorld { get => default; }
 
