@@ -21,7 +21,13 @@ public class AvatarShopController : MonoBehaviour, IPurchaseAvatar
 
     public AvatarShopController() { }
 
-    public void Initialize(AvatarEditModeBodyController editModeBodyController) { }
+    public void Initialize(AvatarEditModeBodyController editModeBodyController)
+    {
+        avatarEditModeBodyController = editModeBodyController;
+        avatarRepository = MVGameControllerBase.Game.AvatarShopRepository;
+        tab = new TabState(1, TM._("Avatars"), numberOfSlotsPrPage);
+        tab.highestSlotIndex = avatarRepository.Count - 1;
+    }
 
     private static MVWorldObjectClient GetWorldObjectFromItemData(AvatarRepositoryItem item)
     {

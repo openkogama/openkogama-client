@@ -128,5 +128,31 @@ public class PlayButton : PlayButtonBase, IPointerEnterHandler, IPointerExitHand
         return false;
     }
 
-    protected override void OnCountDownEnd() { }
+    protected override void OnCountDownEnd()
+    {
+        if (button.interactable)
+        {
+            return;
+        }
+        if (shouldConfirmPlay)
+        {
+            ConfirmPlay();
+        }
+        else if (!MVGameControllerDesktop.LockCursorManager.CursorLock)
+        {
+            StartPlaying();
+        }
+        else
+        {
+            MVGameControllerBase.PlayModeUI.IsInLobby = false;
+            if (shouldPop)
+            {
+                ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack handler, BaseEventData data) =>
+                {
+                    handler.Pop();
+                });
+            }
+        }
+        button.interactable = true;
+    }
 }

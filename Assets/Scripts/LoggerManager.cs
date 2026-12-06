@@ -75,7 +75,10 @@ public class LoggerManager
         }
     }
 
-    public ILogger GetLogger(System.Type type) { return default; }
+    public ILogger GetLogger(System.Type type)
+    {
+        return GetLogger(type.Name);
+    }
 
     public ILogger GetLogger(string name)
     {

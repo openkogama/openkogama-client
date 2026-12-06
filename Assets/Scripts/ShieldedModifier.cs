@@ -26,7 +26,25 @@ public class ShieldedModifier : AvatarModifier
         return true;
     }
 
-    protected override void OnActivated(Avatar target) { }
+    protected override void OnActivated(Avatar target)
+    {
+        owner = target;
+        transform.SetParent(owner.mvAvatar.Body.Transform);
+        transform.localPosition += new Vector3(0f, 1f, 0f);
+        shieldMat = shieldRenderer.material;
+        prevHealth = owner.mvAvatar.Health.Value;
+        MVRuntimeDataVariable<float> health = owner.mvAvatar.Health;
+        health.OnChange = (MVRuntimeDataVariable.OnChangeDelegate)Delegate.Combine(health.OnChange, new MVRuntimeDataVariable.OnChangeDelegate(OnHealthChange));
+        lineRenderer.Initialize();
+        transform.SetParent(owner.mvAvatar.Body.BodyData.GetPartBone("Torso"));
+        MVRuntimeDataVariable spawnRoleModeTypes = owner.mvAvatar.SpawnRoleModeTypes;
+        spawnRoleModeTypes.OnChange = (MVRuntimeDataVariable.OnChangeDelegate)Delegate.Combine(spawnRoleModeTypes.OnChange, new MVRuntimeDataVariable.OnChangeDelegate(AvatarStateChangedHandler));
+        if (MVGameControllerBase.PlayModeUI.IsInLobby)
+        {
+            gameObject.SetActive(value: false);
+            lineRenderer.OnSetHidden();
+        }
+    }
 
     protected override void OnDeactivated(Avatar target)
     {

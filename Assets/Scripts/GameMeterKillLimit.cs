@@ -27,7 +27,13 @@ public class GameMeterKillLimit : GameMeterKillBase
         }
     }
 
-    public override bool SetGameMeterVisibility() { return default; }
+    public override bool SetGameMeterVisibility()
+    {
+        killClient = MVGameControllerBase.Game.WinningConditionManager.GetSingletonWinnerConditionByType<KillLimitClient>();
+        bool flag = MVGameControllerBase.Game.WinningConditionManager.GetSingletonWinnerConditionByType<KillLimitClient>() != null;
+        gameObject.SetActive(flag);
+        return flag;
+    }
 
     public override void UpdateValue()
     {

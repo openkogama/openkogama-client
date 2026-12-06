@@ -27,7 +27,7 @@ public class PickupItemShotgun : PickupItemWithDelay
 
     public override AvatarItemType Type => AvatarItemType.Shotgun;
     public override int Quantity => currentAmmo;
-    public override int MaxAmmo { get => default; }
+    public override int MaxAmmo => CalculateMaxAmmo(maxAmmo);
     protected override bool IsAmmoDepleted => (int)currentAmmo <= 0 && !HasUnlimitedAmmo;
 
     public PickupItemShotgun() { }
@@ -38,7 +38,10 @@ public class PickupItemShotgun : PickupItemWithDelay
         ResetAmmo();
     }
 
-    public override void ResetAmmo() { }
+    public override void ResetAmmo()
+    {
+        currentAmmo = MaxAmmo;
+    }
 
     protected override void OnFire(bool isLocal)
     {

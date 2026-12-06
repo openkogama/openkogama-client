@@ -13,6 +13,13 @@ namespace UGUI.Desktop.Scripts.EditMode.ToolToggles
         public ToggleCameraEffects() { }
 
         private void Update() { }
-        public override void ExecuteToggleState(bool toggleState, UnityAction<bool> toggleCallback) { }
+
+        public override void ExecuteToggleState(bool toggleState, UnityAction<bool> toggleCallback)
+        {
+            ignoreCamEffectCallback = true;
+            PostProcessingManager.IsPostProcessEffectsEnabled = toggleState;
+            toggleCallback(toggleState);
+            ignoreCamEffectCallback = false;
+        }
     }
 }

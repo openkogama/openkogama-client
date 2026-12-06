@@ -60,7 +60,11 @@ public class PickupItemFlamethrower : PickupItem
         }
     }
 
-    public override void ResetAmmo() { }
+    public override void ResetAmmo()
+    {
+        base.ResetAmmo();
+        currentFuel = CalculateMaxAmmo((int)(float)maxFuelTime);
+    }
 
     private IEnumerator DoFlaming()
     {

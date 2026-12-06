@@ -46,5 +46,48 @@ public class InputToPlayerMovement : IInputToPlayerMovement
 
     public InputToPlayerMovement() { }
 
-    public void HandleInputState(bool fromFrameUpdate) { }
+    public void HandleInputState(bool fromFrameUpdate)
+    {
+        if (MVGameControllerBase.PlayModeUI.IsInLobby)
+        {
+            return;
+        }
+        MovementMapFlags movementMapFlags = MovementMapFlags.None;
+        movementMapState = MovementMapFlags.None;
+        if (MVInputWrapper.IsInGameInputSuppressed)
+        {
+            return;
+        }
+        if (MVInputWrapper.GetBooleanControl(KogamaControls.MoveForward))
+        {
+            movementMapFlags |= MovementMapFlags.Forward;
+        }
+        if (MVInputWrapper.GetBooleanControl(KogamaControls.MoveBackwards))
+        {
+            movementMapFlags |= MovementMapFlags.Back;
+        }
+        if (MVInputWrapper.GetBooleanControl(KogamaControls.MoveLeft))
+        {
+            movementMapFlags |= MovementMapFlags.Left;
+        }
+        if (MVInputWrapper.GetBooleanControl(KogamaControls.MoveRight))
+        {
+            movementMapFlags |= MovementMapFlags.Right;
+        }
+        if (MVInputWrapper.GetBooleanControl(KogamaControls.Jump))
+        {
+            movementMapFlags |= MovementMapFlags.Jump;
+        }
+        if (!MVGameControllerBase.PlayModeUI.IsInLobby)
+        {
+            if (fromFrameUpdate)
+            {
+                frameUpdateMovementMapState |= movementMapFlags;
+                return;
+            }
+            movementMapState |= movementMapFlags;
+            movementMapState |= frameUpdateMovementMapState;
+            frameUpdateMovementMapState = MovementMapFlags.None;
+        }
+    }
 }

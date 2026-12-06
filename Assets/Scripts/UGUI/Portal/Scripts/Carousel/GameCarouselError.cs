@@ -15,6 +15,10 @@ namespace UGUI.Portal.Scripts.Carousel
 
         public GameCarouselError() { }
 
-        public void Show(WebResponse response) { }
+        public void Show(WebResponse response)
+        {
+            errorText.text = response.ErrorMessage;
+            gameObject.SetActive(true);
+        }
     }
 }

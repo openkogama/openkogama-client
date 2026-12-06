@@ -14,7 +14,7 @@ public abstract class PickupItemWithDelay : PickupItem, IUpdatecontrollerSubscri
     private bool triggerBegin;
 
     protected override bool IsAmmoDepleted => false;
-    protected bool IsOnCooldown { get => default; }
+    protected bool IsOnCooldown => Time.time - lastFireTime <= (float)fireInterval;
 
     public override Color CrossHairColor
     {

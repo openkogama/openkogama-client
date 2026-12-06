@@ -55,5 +55,27 @@ public class VehicleCamera : PlaymodeCamera, IVehicleCamera
         transform.parent = originalTransformParent;
     }
 
-    private void UpdateTargetRotation() { }
+    private void UpdateTargetRotation()
+    {
+        Vector3 eulerAngles = targetRot.EulerAngles;
+        float num = 0f - eulerAngles.x;
+        float y = eulerAngles.y;
+        autoRotate = !MVGameControllerBase.PlayModeUI.IsInLobby;
+        if (autoRotate && (ignoreInputTypes & IgnoreInputTypes.MouseMovement) == 0)
+        {
+            rotationAroundY += MVInputWrapper.GetAxis("Mouse X") * mouseSensitivity;
+            rotationAroundY = Mathf.Clamp(rotationAroundY, -90f, 90f);
+            Quaternion quaternion = Quaternion.Euler(0f, lookAtTransform.rotation.eulerAngles.y, 0f);
+            Quaternion quaternion2 = Quaternion.AngleAxis(rotationAroundY, Vector3.up);
+            y = (quaternion2 * quaternion).eulerAngles.y;
+            num += MVInputWrapper.GetAxis("Mouse Y") * mouseSensitivity;
+        }
+        if (num > 180f)
+        {
+            num -= 360f;
+        }
+        num = Mathf.Clamp(num, minimumY, maximumY);
+        eulerAngles = new Vector3(0f - num, y, 0f);
+        targetRot.SetTargetRotation(eulerAngles.x, eulerAngles.y);
+    }
 }

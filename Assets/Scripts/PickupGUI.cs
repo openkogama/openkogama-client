@@ -66,7 +66,14 @@ public class PickupGUI : MonoBehaviour
         enabled = false;
     }
 
-    private void UpdateCrossHairVisibility() { }
+    private void UpdateCrossHairVisibility()
+    {
+        bool flag = !MVGameControllerBase.PlayModeUI.IsInLobby && canBeVisible && pickupOwner.IsLocal;
+        if (crossHair.Visible != flag)
+        {
+            crossHair.Visible = flag;
+        }
+    }
 
     public void AvatarLeftVehicle()
     {

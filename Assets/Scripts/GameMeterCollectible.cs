@@ -33,7 +33,13 @@ public class GameMeterCollectible : GameMeterBase
         }
     }
 
-    public override bool SetGameMeterVisibility() { return default; }
+    public override bool SetGameMeterVisibility()
+    {
+        collectedClient = MVGameControllerBase.Game.WinningConditionManager.GetSingletonWinnerConditionByType<AllCollectiblesCollectedClient>();
+        bool flag = MVGameControllerBase.Game.WinningConditionManager.GetSingletonWinnerConditionByType<AllCollectiblesCollectedClient>() != null;
+        gameObject.SetActive(flag);
+        return flag;
+    }
 
     public override void UpdateValue()
     {

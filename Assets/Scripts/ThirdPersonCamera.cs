@@ -63,5 +63,27 @@ public class ThirdPersonCamera : PlaymodeCamera, ICameraSettings
         targetDistanceStrength = 2f;
     }
 
-    private void UpdateTargetRotation() { }
+    private void UpdateTargetRotation()
+    {
+        if (MVGameControllerDesktop.LockCursorManager.CursorLock)
+        {
+            Vector3 eulerAngles = targetRot.EulerAngles;
+            float num = 0f - eulerAngles.x;
+            float num2 = eulerAngles.y;
+            autoRotate = !MVGameControllerBase.PlayModeUI.IsInLobby;
+            if (autoRotate && (ignoreInputTypes & IgnoreInputTypes.MouseMovement) == 0)
+            {
+                num2 += MVInputWrapper.GetAxis("Mouse X") * mouseSensitivity;
+                num += MVInputWrapper.GetAxis("Mouse Y") * mouseSensitivity;
+            }
+            num = MathFunctions.NormalizeAngle(num);
+            if (num > 180f)
+            {
+                num -= 360f;
+            }
+            num = Mathf.Clamp(num, minimumY, maximumY);
+            eulerAngles = new Vector3(0f - num, num2, 0f);
+            targetRot.SetTargetRotation(eulerAngles.x, eulerAngles.y);
+        }
+    }
 }

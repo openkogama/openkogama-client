@@ -20,7 +20,7 @@ public class SizeGunBase : PickupItemWithDelay
     private int layerMask;
 
     public override int Quantity => currentAmmo;
-    public override int MaxAmmo { get => default; }
+    public override int MaxAmmo => CalculateMaxAmmo(maxAmmo);
     public override AvatarItemType Type => AvatarItemType.MouseGun;
     protected override bool IsAmmoDepleted => (int)currentAmmo <= 0 && !HasUnlimitedAmmo;
 
@@ -32,7 +32,10 @@ public class SizeGunBase : PickupItemWithDelay
         ResetAmmo();
     }
 
-    public override void ResetAmmo() { }
+    public override void ResetAmmo()
+    {
+        currentAmmo = MaxAmmo;
+    }
 
     protected override void OnFire(bool isLocal)
     {

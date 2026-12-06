@@ -196,7 +196,24 @@ public class DeathUIController : MonoBehaviour
         boostMenu.Initialize();
     }
 
-    private void OnFadeFinished() { }
+    private void OnFadeFinished()
+    {
+        if (fader.gameObject.activeSelf)
+        {
+            fader.gameObject.SetActive(value: false);
+            isDeathBriefActive = false;
+            gameObject.SetActive(value: false);
+            Debug.Log("Fade finished");
+            if (!MVGameControllerBase.PlayModeUI.IsInLobby && GamePassesManager.GamePassesActive && ShouldShowTierReward(GamePassesManager.PlayerPlanetData.gamePassTier))
+            {
+                ShowTierUnlockedPopup(wasPurchased: false, wasTempUnlocked: false);
+            }
+            else if (!ShowingClaimGold())
+            {
+                ShowDeadmodeUI();
+            }
+        }
+    }
 
     private void ShowTierUnlockedPopup(bool wasPurchased, bool wasTempUnlocked)
     {
@@ -266,7 +283,24 @@ public class DeathUIController : MonoBehaviour
         }
     }
 
-    private void StartDeathBriefing(string deathText) { }
+    private void StartDeathBriefing(string deathText)
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Push(UnityEngine.Object.Instantiate(invisibleBlocker), UIPushOption.InvisibleBlocker | UIPushOption.SuppressInput, null, UIGroupFlags.Popup);
+        });
+        Debug.Log("StartDeathBriefing");
+        if (!MVGameControllerBase.PlayModeUI.IsInLobby)
+        {
+            waitTime = Time.time;
+            gameObject.SetActive(value: true);
+            deathReason.text = deathText;
+        }
+        else
+        {
+            ShowDeadmodeUI();
+        }
+    }
 
     private void OnRoundEnd(IWinningCondition winningCondition)
     {

@@ -14,5 +14,30 @@ public class InputToPlayerMovementAndroid : IInputToPlayerMovement
 
     public InputToPlayerMovementAndroid() { }
 
-    public void HandleInputState(bool fromFrameUpdate) { }
+    public void HandleInputState(bool fromFrameUpdate)
+    {
+        if (MVGameControllerBase.PlayModeUI.IsInLobby || MVInputWrapper.IsInGameInputSuppressed)
+        {
+            return;
+        }
+        float axis = CrossPlatformInputManager.GetAxis("Vertical");
+        float axis2 = CrossPlatformInputManager.GetAxis("Horizontal");
+        direction = new Vector3(axis2, 0f, axis);
+        if (MVInputWrapper.GetBooleanControl(KogamaControls.Jump))
+        {
+            if (fromFrameUpdate)
+            {
+                jumpFrameUpdate = true;
+            }
+            else
+            {
+                jumpFixedUpdate = true;
+            }
+        }
+        if (!fromFrameUpdate)
+        {
+            jump = jumpFrameUpdate || jumpFixedUpdate;
+            jumpFrameUpdate = (jumpFixedUpdate = false);
+        }
+    }
 }

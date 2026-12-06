@@ -54,7 +54,13 @@ public abstract class LobbyFlowMenu : MonoBehaviour
         UpdateAvailableMenues();
     }
 
-    protected virtual void OnDestroy() { }
+    protected virtual void OnDestroy()
+    {
+        if (MVGameControllerBase.IsAlive && MVGameControllerBase.PlayModeUI != null && !MVGameControllerBase.PlayModeUI.IsInLobby)
+        {
+            MVGameControllerBase.MainCameraManager.CamMaskMode = MaskMode.Default;
+        }
+    }
 
     protected void UpdateAvailableMenues()
     {
@@ -201,5 +207,23 @@ public abstract class LobbyFlowMenu : MonoBehaviour
         }
     }
 
-    protected virtual void StartPlaying() { }
+    protected virtual void StartPlaying()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Pop();
+        });
+        if (!FirstTimePressPlayController.HaveBeenPressed)
+        {
+            FirstTimePressPlayController.OnFirstTimePlayIsPressed();
+        }
+        if (!MVGameControllerDesktop.LockCursorManager.CursorLock)
+        {
+            MVGameControllerDesktop.LockCursorManager.CursorLock = true;
+        }
+        else
+        {
+            MVGameControllerBase.PlayModeUI.IsInLobby = false;
+        }
+    }
 }

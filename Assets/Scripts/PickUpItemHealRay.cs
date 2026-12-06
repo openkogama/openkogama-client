@@ -107,7 +107,11 @@ public class PickUpItemHealRay : PickupItem
         hitParticles.Stop();
     }
 
-    public override void ResetAmmo() { }
+    public override void ResetAmmo()
+    {
+        base.ResetAmmo();
+        currentAmmoLeft = CalculateMaxAmmo((int)(float)maxAmmoTime);
+    }
 
     private bool IsStillChargingRay()
     {

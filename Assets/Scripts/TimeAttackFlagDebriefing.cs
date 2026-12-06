@@ -53,10 +53,82 @@ public class TimeAttackFlagDebriefing : MonoBehaviour
         }
     }
 
-    private void Update() { }
-    public void Initialize(int captureTime) { }
+    private void Update()
+    {
+        if (isWaitingForStart)
+        {
+            if (waitStartTime + 4f < Time.time && MVGameControllerBase.Game.NetworkGameStateListener.CurrentGameState != MVGameStateType.RoundEnded)
+            {
+                isDebriefingOn = false;
+                isWaitingForStart = false;
+                gameObject.SetActive(value: false);
+                countdownEndTime = Time.time;
+                scoreBoardCanvasGroup.alpha = 0f;
+                MVGameControllerBase.FlagDebriefingControl.EndFlagCountDown();
+                Debug.Log("Count down");
+                MVGameControllerBase.GameEventManager.AvatarCommandsPlayMode.EnterPlayingState();
+                if (!MVGameControllerDesktop.LockCursorManager.CursorLock)
+                {
+                    MVGameControllerBase.PlayModeUI.IsInLobby = true;
+                }
+                else
+                {
+                    MVGameControllerBase.PlayModeUI.IsInLobby = false;
+                }
+            }
+        }
+        else
+        {
+            UpdateButton();
+        }
+        if (shouldStartFlagCountdown)
+        {
+            shouldStartFlagCountdown = false;
+            MVGameControllerBase.FlagDebriefingControl.StartFlagCountDown();
+        }
+    }
+
+    public void Initialize(int captureTime)
+    {
+        isExitingDebriefing = false;
+        isDebriefingOn = true;
+        canvasGroup.alpha = 1f;
+        scoreBoardCanvasGroup.alpha = 1f;
+        MVGameControllerBase.PlayModeUI.IsInLobby = true;
+        scoreBoardSingle.Initialize(GameStatCounterType.TimeAttackFlag);
+        scoreBoardTeam.Initialize(GameStatCounterType.TimeAttackFlag);
+        localPlayerScore.Initialize();
+        playButton.interactable = true;
+        bool flag = WinningConditionControl.IsNewScoreBetter(captureTime, GetTopPlayerScore(), GameStatCounterType.TimeAttackFlag);
+        HandleScoreBoardVisibility(captureTime);
+        localPlayerScore.Activate();
+        sunshineObject.SetActive(flag);
+        MVGameControllerBase.SpawnRoleDataMediatorLocal.ReviveState.Value.ResetSafePostions();
+        MVGameControllerBase.GameEventManager.AvatarCommandsPlayMode.SetIntermediateDebriefing(WinningConditionType.TimeAttackFlag);
+        SendNotification(captureTime, flag);
+    }
+
     private void OnEnterPlayModeFromEditMode() { }
-    public void InitializeCountDown() { }
+
+    public void InitializeCountDown()
+    {
+        if (!isDebriefingOn)
+        {
+            isDebriefingOn = true;
+            MVGameControllerBase.PlayModeUI.IsInLobby = false;
+            canvasGroup.alpha = 0f;
+            scoreBoardCanvasGroup.alpha = 1f;
+            scoreBoardSingle.Initialize(GameStatCounterType.TimeAttackFlag);
+            scoreBoardTeam.Initialize(GameStatCounterType.TimeAttackFlag);
+            localPlayerScore.Initialize();
+            MVPlayer localPlayer = MVGameControllerBase.Game.LocalPlayer;
+            HandleScoreBoardVisibility(MVGameControllerBase.Game.GameStatCounterManager.GetActorCount(GameStatCounterType.TimeAttackFlag, localPlayer.Team, localPlayer.ActorNr));
+            localPlayerScore.Activate();
+            isWaitingForStart = true;
+            waitStartTime = Time.time - 1f;
+            SendCountDownNotification();
+        }
+    }
 
     public void OnPressPlay()
     {
@@ -202,5 +274,21 @@ public class TimeAttackFlagDebriefing : MonoBehaviour
     }
 
     private void ExitDebriefing() { }
-    private void EndDebriefingEarly() { }
+
+    private void EndDebriefingEarly()
+    {
+        if (isActiveAndEnabled)
+        {
+            MVGameControllerBase.FlagDebriefingControl.EndFlagDebriefing();
+            MVGameControllerDesktop.LockCursorManager.CursorLock = true;
+            MVGameControllerBase.PlayModeUI.IsInLobby = false;
+            isDebriefingOn = false;
+            isWaitingForStart = false;
+            gameObject.SetActive(value: false);
+            countdownEndTime = Time.time;
+            scoreBoardCanvasGroup.alpha = 0f;
+            MVGameControllerBase.FlagDebriefingControl.EndFlagCountDown();
+            MVGameControllerBase.GameEventManager.AvatarCommandsPlayMode.EnterPlayingState();
+        }
+    }
 }

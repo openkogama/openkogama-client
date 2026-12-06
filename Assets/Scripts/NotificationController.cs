@@ -58,7 +58,12 @@ public class NotificationController : MonoBehaviour
         }
     }
 
-    public static void ToggleHDIsDeprecated() { }
+    public static void ToggleHDIsDeprecated()
+    {
+        Dictionary<object, object> dictionary = new Dictionary<object, object>();
+        dictionary.Add((byte)1, TM._("Toggling HD is deprecated, please use the new settings menu in the pause screen"));
+        PushNotification(NotificationType.PlayerTip, dictionary, NotificationLifetime.High);
+    }
 
     public static void PushNotification(string text, Sprite sprite = null, int lifeTime = 5)
     {

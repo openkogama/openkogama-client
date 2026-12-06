@@ -17,7 +17,7 @@ namespace Misc
         private bool takeAction;
         private MVOrientation desiredOrientation;
 
-        public static MVOrientation CurrentOrientation { get => default; }
+        public static MVOrientation CurrentOrientation => MapFromScreenOrientation(Screen.orientation);
 
         public OrientationControl() { }
 

@@ -43,7 +43,23 @@ public class DeathUIBoostMenuController : MonoBehaviour
     public DeathUIBoostMenuController() { }
 
     public void Initialize() { }
-    public void OpenMenu() { }
+
+    public void OpenMenu()
+    {
+        if (buttonFader.IsPaused)
+        {
+            if (!isGhost)
+            {
+                MVGameControllerBase.GameEventManager.AvatarCommandsPlayMode.SpawnAsGhost();
+                isGhost = true;
+            }
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+            {
+                x.Pop();
+            });
+            MVGameControllerBase.PlayModeUI.IsInLobby = true;
+        }
+    }
 
     private void OnDestroy()
     {

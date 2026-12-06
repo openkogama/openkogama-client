@@ -27,7 +27,13 @@ public class GameMeterOculus : GameMeterKillBase
         }
     }
 
-    public override bool SetGameMeterVisibility() { return default; }
+    public override bool SetGameMeterVisibility()
+    {
+        oculusClient = MVGameControllerBase.Game.WinningConditionManager.GetSingletonWinnerConditionByType<OculusKillLimitClient>();
+        bool flag = MVGameControllerBase.Game.WinningConditionManager.GetSingletonWinnerConditionByType<OculusKillLimitClient>() != null;
+        gameObject.SetActive(flag);
+        return flag;
+    }
 
     public override void UpdateValue()
     {

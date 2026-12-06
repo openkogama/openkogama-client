@@ -135,7 +135,21 @@ public class LobbyStateButton : MonoBehaviour, IPointerDownHandler, IPointerEnte
         }
     }
 
-    private void StartPlaying() { }
+    private void StartPlaying()
+    {
+        if (!FirstTimePressPlayController.HaveBeenPressed)
+        {
+            FirstTimePressPlayController.OnFirstTimePlayIsPressed();
+        }
+        if (!MVGameControllerDesktop.LockCursorManager.CursorLock)
+        {
+            MVGameControllerDesktop.LockCursorManager.CursorLock = true;
+        }
+        else
+        {
+            MVGameControllerBase.PlayModeUI.IsInLobby = false;
+        }
+    }
 
     private void LockCursor()
     {

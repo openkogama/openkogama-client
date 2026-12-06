@@ -17,8 +17,19 @@ namespace UGUI.Portal.Scripts
 
         public PopupHandler() { }
 
-        public void UpdatePopup(string title, Action actionButtonPressedCallback = null) { }
-        public void FadeIn() { }
+        public void UpdatePopup(string title, Action actionButtonPressedCallback = null)
+        {
+            titleText.text = title;
+            actionButtonCallback = actionButtonPressedCallback;
+        }
+
+        public void FadeIn()
+        {
+            canvasGroup.alpha = 0f;
+            gameObject.SetActive(true);
+            fadingTween.FadeIn(0.4f);
+        }
+
         public void ActionButtonPressed() { }
     }
 }

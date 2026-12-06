@@ -129,7 +129,16 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
             SetMode(GetStartState());
         }
 
-        private AvatarRuntimeState GetStartState() { return default; }
+        private AvatarRuntimeState GetStartState()
+        {
+            AvatarRuntimeState avatarRuntimeState = AvatarRuntimeState.Playing;
+            if (MVGameControllerBase.PlayModeUI.IsInLobby || MVGameControllerBase.Game.NetworkGameStateListener.CurrentGameState == MVGameStateType.RoundEnded)
+            {
+                return AvatarRuntimeState.Hidden;
+            }
+            return AvatarRuntimeState.Playing;
+        }
+
         public bool HasDied() { return default; }
     }
 
@@ -259,7 +268,10 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
             mvAvatar.avatarRespawnHandler.Respawn();
         }
 
-        private void OnEnterEditMode() { }
+        private void OnEnterEditMode()
+        {
+            MVGameControllerBase.PlayModeUI.IsInLobby = true;
+        }
     }
 
     public abstract class EditAvatarModeBase : AvatarMode
@@ -336,7 +348,10 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
             NotificationController.PushNotification(NotificationType.WaitCountDown, dictionary);
         }
 
-        private void OnEnterEditMode() { }
+        private void OnEnterEditMode()
+        {
+            MVGameControllerBase.PlayModeUI.IsInLobby = true;
+        }
 
         private IAvatarInputController CreateInputController()
         {
@@ -355,7 +370,24 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
         {
         }
 
-        public override void Activate(AvatarRuntimeState fromMode) { }
+        public override void Activate(AvatarRuntimeState fromMode)
+        {
+            bool flag = MVGameControllerBase.GameMode != MVGameMode.Edit || (MVGameControllerBase.GameMode == MVGameMode.Edit && MVGameControllerBase.EditModeUI.IsInPlayInEditMode);
+            base.Activate(fromMode);
+            LayerUtil.SetLayerRecursively(mvAvatar.Body.Transform, "Player", "CamRotateTarget");
+            if (flag)
+            {
+                MVGameControllerBase.MainCameraManager.CamMaskMode = MaskMode.AvatarLobbyFocus;
+            }
+            MVGameControllerBase.PlayModeUI.IsInLobby = true;
+            mvAvatar.Body.Transform.localRotation = Quaternion.AngleAxis(180f, Vector3.up);
+            mvAvatar.ResetAvatar();
+            mvAvatar.SetToSpawnTransform();
+            mvAvatar.AvatarLocal.CameraController.PushCamera(CameraType.LobbyState);
+            LobbyStateCamera lobbyStateCamera = (LobbyStateCamera)MVGameControllerBase.MainCameraManager.CurrentCamera;
+            lobbyStateCamera.SetRotation(mvAvatar.transform.rotation);
+            mvAvatar.Body.Visible = true;
+        }
 
         public override void DeActivate(AvatarRuntimeState toMode)
         {
@@ -454,7 +486,10 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
             reviveElapsed = true;
         }
 
-        private void OnEnterEditMode() { }
+        private void OnEnterEditMode()
+        {
+            MVGameControllerBase.PlayModeUI.IsInLobby = true;
+        }
     }
 
     protected class ReviveWaitMode : AvatarMode
@@ -870,7 +905,20 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
         }
 
         public override void FixedUpdate(IInputToPlayerMovement movementMap) { }
-        private void HandleFocus() { }
+
+        private void HandleFocus()
+        {
+            if (MVGameControllerBase.MainCameraManager.CurrentCamera.CameraType == CameraType.LobbyState && !MVGameControllerBase.PlayModeUI.IsInLobby)
+            {
+                mvAvatar.AvatarLocal.CameraController.RemoveCamera(CameraType.LobbyState);
+            }
+            else if (MVGameControllerBase.MainCameraManager.CurrentCamera.CameraType != CameraType.LobbyState && MVGameControllerBase.PlayModeUI.IsInLobby)
+            {
+                mvAvatar.AvatarLocal.CameraController.PushCamera(CameraType.LobbyState);
+                LobbyStateCamera lobbyStateCamera = (LobbyStateCamera)MVGameControllerBase.MainCameraManager.CurrentCamera;
+                lobbyStateCamera.SetRotation(MVGameControllerBase.MainCameraManager.transform.rotation);
+            }
+        }
 
         private void HandleStuck()
         {
@@ -1014,7 +1062,46 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
 
     private void OnResume() { }
     private void OnObserve() { }
-    public void Activate(int idFrom, SpawnRoleDataReceiver spawnRoleDataReceiver, Vector3 position, Quaternion rotation) { }
+
+    public void Activate(int idFrom, SpawnRoleDataReceiver spawnRoleDataReceiver, Vector3 position, Quaternion rotation)
+    {
+        suspended = false;
+        SetNetworkObject(local: true);
+        SubscribeToExternalEvents();
+        this.spawnRoleDataReceiver = spawnRoleDataReceiver;
+        if (MVGameControllerBase.LocalPlayer.IsReady && MVGameControllerDesktop.LockCursorManager.CursorLock)
+        {
+            MVGameControllerBase.PlayModeUI.IsInLobby = false;
+        }
+        SetToSpawnTransform();
+        MVWorldObject worldObject = MVGameControllerBase.WOCM.GetWorldObject(idFrom);
+        if (worldObject is MVBuildModeAvatar)
+        {
+            Position = position;
+            Rotation = rotation;
+            SetTransform(Position, Rotation);
+        }
+        SetupSpawnroleReceiver(spawnRoleDataReceiver);
+        ((AvatarLocal)avatar).CameraController.ActivateCameraController();
+        if (Id == idFrom || MVGameControllerBase.Game.NetworkGameStateListener.CurrentGameState == MVGameStateType.RoundEnded)
+        {
+            avatarLocalModes.SetMode(AvatarRuntimeState.Hidden);
+        }
+        else
+        {
+            avatarLocalModes.SetMode(AvatarRuntimeState.Playing);
+        }
+        gameObject.SetActive(value: true);
+        MVGameControllerBase.Game.PlayerController.SetAvatarLocalObject(this);
+        if (idFrom > 0)
+        {
+            MVGameControllerBase.MainCameraManager.CurrentCamera.Reset();
+            MVGameControllerBase.MainCameraManager.CurrentCamera.transform.rotation = worldObject.Rotation;
+        }
+        CullingApiWrapper.SetDistanceReferencePoint(transform);
+        MVGameControllerBase.Game.LocalPlayer.BoostController.SubscribeToBoostChanged(BoostType.ExtraHealthFloatMultiplier, OnHealthBoostedChanged);
+        OnHealthBoostedChanged();
+    }
 
     private void SubscribeToExternalEvents()
     {

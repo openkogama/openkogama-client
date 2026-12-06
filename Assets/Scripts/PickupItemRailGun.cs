@@ -41,7 +41,7 @@ public class PickupItemRailGun : PickupItemWithDelay
     public override AvatarItemType Type => AvatarItemType.RailGun;
     protected override bool IsAmmoDepleted => (int)currentAmmo <= 0 && !HasUnlimitedAmmo;
     public override int Quantity => currentAmmo;
-    public override int MaxAmmo { get => default; }
+    public override int MaxAmmo => CalculateMaxAmmo(maxAmmo);
 
     public override float ChargeState
     {
@@ -76,7 +76,10 @@ public class PickupItemRailGun : PickupItemWithDelay
         toFieldOfView = targetFieldOfView;
     }
 
-    public override void ResetAmmo() { }
+    public override void ResetAmmo()
+    {
+        currentAmmo = MaxAmmo;
+    }
 
     public override void OnLeaveVehicleWithWeapon()
     {

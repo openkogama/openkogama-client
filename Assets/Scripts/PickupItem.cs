@@ -139,7 +139,14 @@ public abstract class PickupItem : MonoBehaviour
     {
     }
 
-    protected virtual int CalculateMaxAmmo(int defaultAmmo) { return default; }
+    protected virtual int CalculateMaxAmmo(int defaultAmmo)
+    {
+        if (MVGameControllerBase.Game.LocalPlayer.BoostController.TryGetActiveBoost(BoostType.AmmoIntMultiplier, out var _))
+        {
+            return defaultAmmo * 2;
+        }
+        return defaultAmmo;
+    }
 
     public virtual void UpdateWithDirection(Vector3 dir)
     {

@@ -12,7 +12,15 @@ public class PhysicsCollisionData
 
     public PhysicsCollisionData() { }
 
-    public void Set(UnityEngine.RaycastHit hit) { }
+    public void Set(UnityEngine.RaycastHit hit)
+    {
+        point = hit.point;
+        transform = hit.collider.transform;
+        isInsideCollider = false;
+        distance = hit.distance;
+        normal = hit.normal;
+        collider = hit.collider;
+    }
 
     public void Set(Collider collider, Vector3 origin)
     {

@@ -40,5 +40,31 @@ public class InputToInGameAction
 
     public InputToInGameAction() { }
 
-    public void HandleInputState() { }
+    public void HandleInputState()
+    {
+        use = false;
+        fire = false;
+        drop = false;
+        holster = false;
+        ignorePickupOwner = false;
+        if (MVGameControllerBase.PlayModeUI == null || !MVGameControllerBase.PlayModeUI.IsInLobby)
+        {
+            if (MVInputWrapper.GetBooleanControlDown(KogamaControls.Use))
+            {
+                use = true;
+            }
+            if (MVInputWrapper.GetBooleanControlDown(KogamaControls.DropCurrentItem))
+            {
+                drop = true;
+            }
+            if (MVInputWrapper.GetBooleanControlDown(KogamaControls.Holster))
+            {
+                holster = true;
+            }
+            if (MVInputWrapper.GetBooleanControl(KogamaControls.Fire) || MVInputWrapper.GetBooleanControlDown(KogamaControls.Fire))
+            {
+                fire = true;
+            }
+        }
+    }
 }
