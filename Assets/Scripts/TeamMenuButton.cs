@@ -22,7 +22,15 @@ public class TeamMenuButton : MonoBehaviour
         SetButtonIsActive();
     }
 
-    private void OnDestroy() { }
+    private void OnDestroy()
+    {
+        if (MVGameControllerBase.IsAlive)
+        {
+            MVGameControllerBase.SpawnRoleDataMediatorLocal.SpawnRoleModeTypeWrapper.OnChange -= AvatarStateChanged;
+            MVGameControllerBase.Game.TeamManager.OnTeamAdded -= TeamChanged;
+            MVGameControllerBase.Game.TeamManager.OnTeamRemoved -= TeamChanged;
+        }
+    }
 
     private void AvatarStateChanged(SpawnRoleModeType state)
     {

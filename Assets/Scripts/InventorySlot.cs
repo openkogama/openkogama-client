@@ -52,5 +52,14 @@ public class InventorySlot : MonoBehaviour, IDropHandler
         }
     }
 
-    public void OnDrop(PointerEventData eventData) { }
+    public void OnDrop(PointerEventData eventData)
+    {
+        if (eventData.selectedObject != null && eventData.selectedObject.GetComponent<InventoryItemMetaData>() != null)
+        {
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IGameObjectDroppedInSlot x, BaseEventData y) =>
+            {
+                x.SlotChanged(eventData.selectedObject, AbsoluteSlot);
+            });
+        }
+    }
 }

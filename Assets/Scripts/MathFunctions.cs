@@ -849,7 +849,10 @@ public static class MathFunctions
         return new Bounds(center, 2f * vector);
     }
 
-    public static float SmoothInverseLerp(float a, float b, float value) { return default; }
+    public static float SmoothInverseLerp(float a, float b, float value)
+    {
+        return Mathf.InverseLerp(a, b, Mathf.SmoothStep(a, b, Mathf.InverseLerp(a, b, value)));
+    }
 
     public static Vector3 Multiply(this Vector3 a, Vector3 b)
     {
@@ -866,5 +869,8 @@ public static class MathFunctions
         return new IntVector((short)v.x, (short)v.y, (short)v.z);
     }
 
-    public static float[] ToFloatArray(this Vector3 v) { return default; }
+    public static float[] ToFloatArray(this Vector3 v)
+    {
+        return new float[3] { v.x, v.y, v.z };
+    }
 }

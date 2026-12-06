@@ -17,9 +17,28 @@ public class VehicleInteractable : MVInteractable, IMoveHitHandler
         }
     }
 
-    public override void TakeDamageOverTime(AvatarModifierPackageType type, MVPlayer damageDealer, PlayerKilledByType damageType) { }
-    public override void Heal(float amount, MVPlayer healer) { }
-    public override void HealOverTime(AvatarModifierPackageType type, MVPlayer healer) { }
+    public override void TakeDamageOverTime(AvatarModifierPackageType type, MVPlayer damageDealer, PlayerKilledByType damageType)
+    {
+        AddModifier(type, damageDealer.ActorNr);
+    }
+
+    public override void Heal(float amount, MVPlayer healer)
+    {
+        if (IgnoreHealing(healer))
+        {
+            return;
+        }
+        health.Value += amount;
+        if (maxHealth != null && health.Value > (float)maxHealth.Value)
+        {
+            health.Value = maxHealth.Value;
+        }
+    }
+
+    public override void HealOverTime(AvatarModifierPackageType type, MVPlayer healer)
+    {
+        AddModifier(type, healer.ActorNr);
+    }
 
     public override void AddModifier(AvatarModifierPackageType type, int id = -1, AvatarModifierPackage.AvatarModifier[] additionalModifers = null)
     {

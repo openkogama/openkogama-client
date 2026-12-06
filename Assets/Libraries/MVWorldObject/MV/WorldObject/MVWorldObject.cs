@@ -247,7 +247,12 @@ namespace MV.WorldObject
             }
         }
 
-        public bool AddObjectLink(ObjectLink link) { return default; }
+        public bool AddObjectLink(ObjectLink link)
+        {
+            objectLinkRefs.Add(link);
+            OnObjectLinkChanged(ObjectLinkChangeType.Add, link);
+            return true;
+        }
 
         public bool RemoveOutputLink(Link link)
         {
@@ -266,7 +271,17 @@ namespace MV.WorldObject
             return result;
         }
 
-        public bool RemoveObjectLink(ObjectLink link) { return default; }
+        public bool RemoveObjectLink(ObjectLink link)
+        {
+            int indexOfObjectLink = GetIndexOfObjectLink(link);
+            if (indexOfObjectLink == -1)
+            {
+                return false;
+            }
+            objectLinkRefs.RemoveAt(indexOfObjectLink);
+            OnObjectLinkChanged(ObjectLinkChangeType.Removal, link);
+            return true;
+        }
 
         public bool ContainObjectLink(ObjectLink link)
         {

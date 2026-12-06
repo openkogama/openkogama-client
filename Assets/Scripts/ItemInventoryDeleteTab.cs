@@ -30,5 +30,22 @@ public class ItemInventoryDeleteTab : ManageItemPage
         });
     }
 
-    public void OnConfirmation(bool affirmative, ConfirmationPopup popup) { }
+    public void OnConfirmation(bool affirmative, ConfirmationPopup popup)
+    {
+        popup.Pop();
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Pop();
+        });
+        if (affirmative)
+        {
+            MVGameControllerBase.OperationRequests.RemoveItemFromInventory(previewedItem.itemID);
+            MVGameControllerBase.EditModeUI.PlayerShopInventoryRepository.RemoveInventoryItem(previewedItem);
+            string text = itemName.text;
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IModalPopupCreator x, BaseEventData y) =>
+            {
+                x.Create(text + TM._(" was removed from inventory."), string.Empty);
+            });
+        }
+    }
 }

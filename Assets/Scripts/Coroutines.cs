@@ -18,5 +18,8 @@ public class Coroutines : MonoBehaviour
         instance.StartCoroutine(coroutine);
     }
 
-    public static void Stop(IEnumerator coroutine) { }
+    public static void Stop(IEnumerator coroutine)
+    {
+        instance.StopCoroutine(coroutine);
+    }
 }

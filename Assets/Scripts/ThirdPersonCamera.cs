@@ -13,8 +13,15 @@ public class ThirdPersonCamera : PlaymodeCamera, ICameraSettings
 
     public ThirdPersonCamera() { }
 
-    public override void Activate() { }
-    public override void Deactivate() { }
+    public override void Activate()
+    {
+        MainCameraManager.RegisterCameraWithSettings(this);
+    }
+
+    public override void Deactivate()
+    {
+        MainCameraManager.UnRegisterCameraWithSettings();
+    }
 
     public override void UpdateCamera(MVCameraController camController, ProtectedTransform targetTransform)
     {

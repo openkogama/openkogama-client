@@ -105,7 +105,26 @@ public class MVAvatarSpawnRoleCreator : MVBlueprintBase, ISpawnRolePreviewObject
         TryShowBody();
     }
 
-    public void UpdateAvatarBody(SpawnRoleBodySwitchData spawnRoleBodySwitchData, bool removedObjectLinks) { }
+    public void UpdateAvatarBody(SpawnRoleBodySwitchData spawnRoleBodySwitchData, bool removedObjectLinks)
+    {
+        childIdMap["bodyId"] = spawnRoleBodySwitchData.addedBodyWoId;
+        if (OnBodyUpdate != null)
+        {
+            OnBodyUpdate();
+        }
+        transform.SetLayerRecursively(LayerMask.NameToLayer("Logic"));
+        if (MVGameControllerBase.MainCameraManager.BlueModeEnabled)
+        {
+            SharedCubeFunctions.SetLayerRecursively(AvatarPrototype.Transform, select: true);
+            SharedCubeFunctions.SetLayerRecursively(spawnRoleCreatorObject.SpawnPlate.transform, select: true);
+        }
+        HideBody();
+        AvatarPrototype.SpawnRoleCreatorId = Id;
+        if (removedObjectLinks && OnRedoObjectLinks != null)
+        {
+            OnRedoObjectLinks();
+        }
+    }
 
     public GameObject GetSpawnRolePreviewObject()
     {

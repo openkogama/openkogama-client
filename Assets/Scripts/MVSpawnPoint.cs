@@ -10,7 +10,18 @@ public abstract class MVSpawnPoint : MVLogicObject
     private bool? spawnPointOnlyFirstDeath;
 
     protected override bool HasVisualsInPlaymode => false;
-    public bool SpawnPointOnlyFirstDeath { get => default; }
+
+    public bool SpawnPointOnlyFirstDeath
+    {
+        get
+        {
+            if (!spawnPointOnlyFirstDeath.HasValue)
+            {
+                spawnPointOnlyFirstDeath = data.ContainsKey("onlyFirstSpawn") && (bool)data["onlyFirstSpawn"];
+            }
+            return spawnPointOnlyFirstDeath.Value;
+        }
+    }
 
     public MVSpawnPoint(Dictionary<object, object> data, ObjectPrefab prefabObject, Dictionary<int, MVWorldObjectClient> worldObjects)
         : base(data, prefabObject, worldObjects)

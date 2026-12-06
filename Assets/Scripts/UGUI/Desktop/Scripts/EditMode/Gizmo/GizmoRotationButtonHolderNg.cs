@@ -14,6 +14,13 @@ namespace UGUI.Desktop.Scripts.EditMode.Gizmo
 
         public GizmoRotationButtonHolderNg() { }
 
-        public void Setup(bool canRotate, bool memberRequired) { }
+        public void Setup(bool canRotate, bool memberRequired)
+        {
+            gameObject.SetActive(canRotate);
+            leftButton.Setup(memberRequired);
+            rightButton.Setup(memberRequired);
+            flipButton.gameObject.SetActive(canRotate);
+            flipButton.Setup(memberRequired);
+        }
     }
 }

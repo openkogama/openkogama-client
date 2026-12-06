@@ -49,5 +49,22 @@ public class InventoryItemCubeModelHandler : InventoryItemPreview
         MVInputWrapper.SuppressAllInput();
     }
 
-    public void OnDeleteConfirmation(bool affirmative, ConfirmationPopup popup) { }
+    public void OnDeleteConfirmation(bool affirmative, ConfirmationPopup popup)
+    {
+        popup.Pop();
+        if (affirmative)
+        {
+            MVGameControllerBase.OperationRequests.RemoveItemFromInventory(previewedItem.itemID);
+            MVGameControllerBase.EditModeUI.PlayerShopInventoryRepository.RemoveInventoryItem(previewedItem);
+            string text = previewedItem.name;
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+            {
+                x.Pop();
+            });
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IModalPopupCreator x, BaseEventData y) =>
+            {
+                x.Create(text + TM._(" was removed from inventory."), string.Empty);
+            });
+        }
+    }
 }

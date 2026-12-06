@@ -26,7 +26,12 @@ public class VehicleCamera : PlaymodeCamera, IVehicleCamera
 
     public VehicleCamera() { }
 
-    public override void Initialize(MVAvatarLocal avatarLocal) { }
+    public override void Initialize(MVAvatarLocal avatarLocal)
+    {
+        base.avatarLocal = avatarLocal;
+        avatarCameraDistTransparency = new AvatarCameraDistTransparency(avatarHeadOffset, 4f, 1f);
+        distanceToAvatar = MainCameraManager.DistanceToAvatarBase;
+    }
 
     public override void Reset()
     {

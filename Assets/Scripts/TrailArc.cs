@@ -137,7 +137,16 @@ public class TrailArc : MonoBehaviour
         }
     }
 
-    public void SetTrailColor(Color baseColor) { }
+    public void SetTrailColor(Color baseColor)
+    {
+        Color to = new Color(1f, 1f, 1f, 0f);
+        colors = new Color[3]
+        {
+            Color.Lerp(baseColor, to, 0.75f),
+            Color.Lerp(baseColor, to, 0.5f),
+            baseColor
+        };
+    }
 
     private void Update()
     {

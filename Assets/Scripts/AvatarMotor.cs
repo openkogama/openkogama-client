@@ -30,7 +30,20 @@ public class AvatarMotor : MVRigidBody
 
     private MvCharacterController Controller => smoothCharacterController.Controller;
     public SizeState GetSizeState { get; private set; }
-    public float WalkSpeedBase { get => default; set { } }
+
+    public float WalkSpeedBase
+    {
+        get
+        {
+            return walkSpeedBase;
+        }
+        set
+        {
+            walkSpeedBase = value;
+            HandleMovementBoost();
+        }
+    }
+
     private float FrictionCoefficient => MathFunctions.Pow2(interactableLocal.HandleModifierEffect(AvatarModifierEffect.Friction, groundState.GroundMaterial.PhysicalProperties.friction * frictionMultiplier));
     public override Vector3 Velocity => Controller.Velocity / Time.fixedDeltaTime;
     public override bool Grounded => groundState.Grounded;
@@ -164,7 +177,14 @@ public class AvatarMotor : MVRigidBody
         }
     }
 
-    private void HandleMovementBoost() { }
+    private void HandleMovementBoost()
+    {
+        walkSpeed = walkSpeedBase;
+        if (MVGameControllerBase.Game.LocalPlayer.BoostController.TryGetActiveBoost(BoostType.MovementSpeedFloatMultiplier, out var boost))
+        {
+            walkSpeed = walkSpeedBase * (1f + (float)(int)boost.Value / 100f);
+        }
+    }
 
     private void OnDestroy()
     {

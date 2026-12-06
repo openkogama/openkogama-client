@@ -217,8 +217,18 @@ public class MainCameraManager : MonoBehaviour
 
     protected void OnDestroy() { }
     public static void TemporaryMute(bool muteTemporarily) { }
-    public static void RegisterCameraWithSettings(ICameraSettings camSettings) { }
-    public static void UnRegisterCameraWithSettings() { }
+
+    public static void RegisterCameraWithSettings(ICameraSettings camSettings)
+    {
+        cameraSettings = camSettings;
+        OnCameraSettingAdded?.Invoke();
+    }
+
+    public static void UnRegisterCameraWithSettings()
+    {
+        cameraSettings = null;
+    }
+
     public static ICameraSettings GetSettings() { return default; }
     public static bool HasSetting() { return default; }
 }
