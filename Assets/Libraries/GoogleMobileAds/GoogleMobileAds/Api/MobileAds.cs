@@ -48,26 +48,12 @@ namespace GoogleMobileAds.Api
         static MobileAds() { }
         public MobileAds() { }
 
-        public static void Initialize(Action<InitializationStatus> initCompleteAction)
-        {
-            client.Initialize(initCompleteAction);
-            MobileAdsEventExecutor.Initialize();
-        }
-
+        public static void Initialize(Action<InitializationStatus> initCompleteAction) { }
         public static void SetRequestConfiguration(RequestConfiguration requestConfiguration) { }
-
-        public static void SetiOSAppPauseOnBackground(bool pause)
-        {
-            client.SetiOSAppPauseOnBackground(pause);
-        }
-
+        public static void SetiOSAppPauseOnBackground(bool pause) { }
         internal static IClientFactory GetClientFactory() { return default; }
         internal static void RaiseAction(Action action) { }
         internal static void SetUnityMainThreadSynchronizationContext() { }
-
-        private static IMobileAdsClient GetMobileAdsClient()
-        {
-            return GoogleMobileAdsClientFactory.MobileAdsInstance();
-        }
+        private static IMobileAdsClient GetMobileAdsClient() { return default; }
     }
 }
