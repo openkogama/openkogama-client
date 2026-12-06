@@ -10,7 +10,7 @@ public class SelectionController : ISelectionController
 
     private MVWorldObjectClientManager WOCM => MVGameControllerBase.WOCM;
     public int ParentGroupID => parentGroups.Peek();
-    public bool ParentGroupIsRoot { get => default; }
+    public bool ParentGroupIsRoot => parentGroups.Peek() == MVGameControllerBase.WOCM.RootGroup.Id;
     public MVGroup ParentGroup => (MVGroup)WOCM.GetWorldObjectClient(ParentGroupID);
     public HashSet<int> SelectedIDs => selectedIDs;
 

@@ -28,25 +28,25 @@ namespace UnityStandardAssets.CrossPlatformInput
             public float GetValueRaw => m_Value;
 
             public VirtualAxis(string name)
-            : this(name, matchToInputSettings: true)
-        {
-        }
+                : this(name, matchToInputSettings: true)
+            {
+            }
 
             public VirtualAxis(string name, bool matchToInputSettings)
-        {
-            this.name = name;
-            matchWithInputManager = matchToInputSettings;
-        }
+            {
+                this.name = name;
+                matchWithInputManager = matchToInputSettings;
+            }
 
             public void Remove()
-        {
-            UnRegisterVirtualAxis(name);
-        }
+            {
+                UnRegisterVirtualAxis(name);
+            }
 
             public void Update(float value)
-        {
-            m_Value = value;
-        }
+            {
+                m_Value = value;
+            }
         }
 
         public class VirtualButton
@@ -62,164 +62,164 @@ namespace UnityStandardAssets.CrossPlatformInput
             public bool GetButtonUp => m_ReleasedFrame == Time.frameCount - 1;
 
             public VirtualButton(string name)
-            : this(name, matchToInputSettings: true)
-        {
-        }
+                : this(name, matchToInputSettings: true)
+            {
+            }
 
             public VirtualButton(string name, bool matchToInputSettings)
-        {
-            this.name = name;
-            matchWithInputManager = matchToInputSettings;
-        }
+            {
+                this.name = name;
+                matchWithInputManager = matchToInputSettings;
+            }
 
             public void Pressed()
-        {
-            if (!m_Pressed)
             {
-                m_Pressed = true;
-                m_LastPressedFrame = Time.frameCount;
+                if (!m_Pressed)
+                {
+                    m_Pressed = true;
+                    m_LastPressedFrame = Time.frameCount;
+                }
             }
-        }
 
             public void Released()
-        {
-            m_Pressed = false;
-            m_ReleasedFrame = Time.frameCount;
-        }
+            {
+                m_Pressed = false;
+                m_ReleasedFrame = Time.frameCount;
+            }
 
             public void Remove()
-        {
-            UnRegisterVirtualButton(name);
-        }
+            {
+                UnRegisterVirtualButton(name);
+            }
         }
 
         static CrossPlatformInputManager() { }
 
         public static void SwitchActiveInputMethod(ActiveInputMethod activeInputMethod)
-    {
-        switch (activeInputMethod)
         {
-        case ActiveInputMethod.Hardware:
-            activeInput = s_HardwareInput;
-            break;
-        case ActiveInputMethod.Touch:
-            activeInput = s_TouchInput;
-            break;
+            switch (activeInputMethod)
+            {
+            case ActiveInputMethod.Hardware:
+                activeInput = s_HardwareInput;
+                break;
+            case ActiveInputMethod.Touch:
+                activeInput = s_TouchInput;
+                break;
+            }
         }
-    }
 
         public static bool AxisExists(string name)
-    {
-        return activeInput.AxisExists(name);
-    }
+        {
+            return activeInput.AxisExists(name);
+        }
 
         public static bool ButtonExists(string name)
-    {
-        return activeInput.ButtonExists(name);
-    }
+        {
+            return activeInput.ButtonExists(name);
+        }
 
         public static void RegisterVirtualAxis(VirtualAxis axis)
-    {
-        activeInput.RegisterVirtualAxis(axis);
-    }
+        {
+            activeInput.RegisterVirtualAxis(axis);
+        }
 
         public static void RegisterVirtualButton(VirtualButton button)
-    {
-        activeInput.RegisterVirtualButton(button);
-    }
+        {
+            activeInput.RegisterVirtualButton(button);
+        }
 
         public static void UnRegisterVirtualAxis(string name)
-    {
-        if (name == null)
         {
-            throw new ArgumentNullException("name");
+            if (name == null)
+            {
+                throw new ArgumentNullException("name");
+            }
+            activeInput.UnRegisterVirtualAxis(name);
         }
-        activeInput.UnRegisterVirtualAxis(name);
-    }
 
         public static void UnRegisterVirtualButton(string name)
-    {
-        activeInput.UnRegisterVirtualButton(name);
-    }
+        {
+            activeInput.UnRegisterVirtualButton(name);
+        }
 
         public static VirtualAxis VirtualAxisReference(string name)
-    {
-        return activeInput.VirtualAxisReference(name);
-    }
+        {
+            return activeInput.VirtualAxisReference(name);
+        }
 
         public static float GetAxis(string name)
-    {
-        return GetAxis(name, raw: false);
-    }
+        {
+            return GetAxis(name, raw: false);
+        }
 
         public static float GetAxisRaw(string name)
-    {
-        return GetAxis(name, raw: true);
-    }
+        {
+            return GetAxis(name, raw: true);
+        }
 
         private static float GetAxis(string name, bool raw)
-    {
-        return activeInput.GetAxis(name, raw);
-    }
+        {
+            return activeInput.GetAxis(name, raw);
+        }
 
         public static bool GetButton(string name)
-    {
-        return activeInput.GetButton(name);
-    }
+        {
+            return activeInput.GetButton(name);
+        }
 
         public static bool GetButtonDown(string name)
-    {
-        return activeInput.GetButtonDown(name);
-    }
+        {
+            return activeInput.GetButtonDown(name);
+        }
 
         public static bool GetButtonUp(string name)
-    {
-        return activeInput.GetButtonUp(name);
-    }
+        {
+            return activeInput.GetButtonUp(name);
+        }
 
         public static void SetButtonDown(string name)
-    {
-        activeInput.SetButtonDown(name);
-    }
+        {
+            activeInput.SetButtonDown(name);
+        }
 
         public static void SetButtonUp(string name)
-    {
-        activeInput.SetButtonUp(name);
-    }
+        {
+            activeInput.SetButtonUp(name);
+        }
 
         public static void SetAxisPositive(string name)
-    {
-        activeInput.SetAxisPositive(name);
-    }
+        {
+            activeInput.SetAxisPositive(name);
+        }
 
         public static void SetAxisNegative(string name)
-    {
-        activeInput.SetAxisNegative(name);
-    }
+        {
+            activeInput.SetAxisNegative(name);
+        }
 
         public static void SetAxisZero(string name)
-    {
-        activeInput.SetAxisZero(name);
-    }
+        {
+            activeInput.SetAxisZero(name);
+        }
 
         public static void SetAxis(string name, float value)
-    {
-        activeInput.SetAxis(name, value);
-    }
+        {
+            activeInput.SetAxis(name, value);
+        }
 
         public static void SetVirtualMousePositionX(float f)
-    {
-        activeInput.SetVirtualMousePositionX(f);
-    }
+        {
+            activeInput.SetVirtualMousePositionX(f);
+        }
 
         public static void SetVirtualMousePositionY(float f)
-    {
-        activeInput.SetVirtualMousePositionY(f);
-    }
+        {
+            activeInput.SetVirtualMousePositionY(f);
+        }
 
         public static void SetVirtualMousePositionZ(float f)
-    {
-        activeInput.SetVirtualMousePositionZ(f);
-    }
+        {
+            activeInput.SetVirtualMousePositionZ(f);
+        }
     }
 }

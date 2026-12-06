@@ -5,5 +5,11 @@ public class IdleModeUpdate : MonoBehaviour
 {
     public IdleModeUpdate() { }
 
-    public void Update() { }
+    public void Update()
+    {
+        if (Input.touchCount > 0)
+        {
+            AwayMonitor.UpdateIdleAction();
+        }
+    }
 }

@@ -30,7 +30,11 @@ public class ScaleAnimationBase : MonoBehaviour
         state = State.Stopped;
     }
 
-    public virtual void Stop() { }
+    public virtual void Stop()
+    {
+        target.localScale = originalScale;
+        state = State.Stopped;
+    }
 
     protected void Test()
     {
@@ -58,5 +62,8 @@ public class ScaleAnimationBase : MonoBehaviour
         }
     }
 
-    public bool IsPlaying() { return default; }
+    public bool IsPlaying()
+    {
+        return state == State.Playing;
+    }
 }

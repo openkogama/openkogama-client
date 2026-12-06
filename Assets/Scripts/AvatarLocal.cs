@@ -56,5 +56,8 @@ public class AvatarLocal : Avatar
         CreateXPParticlesWithLayer(xp, mvAvatar.Body.GameObject.layer);
     }
 
-    public void SetLocalAvatarEarsState(bool activeState) { }
+    public void SetLocalAvatarEarsState(bool activeState)
+    {
+        earsGameObject.SetActive(activeState);
+    }
 }

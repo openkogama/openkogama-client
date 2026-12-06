@@ -107,5 +107,11 @@ public class CellCursor : ICursor
         return info.iLocalPos + intVector;
     }
 
-    public void ChangeMaterial(Material material) { }
+    public void ChangeMaterial(Material material)
+    {
+        foreach (CellCursorCubeLineMesh cursorCube in cursorCubes)
+        {
+            cursorCube.ChangeMaterial(material);
+        }
+    }
 }

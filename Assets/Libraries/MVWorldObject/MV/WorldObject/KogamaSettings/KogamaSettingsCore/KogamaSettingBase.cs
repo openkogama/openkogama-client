@@ -10,20 +10,20 @@ namespace MV.WorldObject.KogamaSettings.KogamaSettingsCore
         private object value;
 
         public object Value
-    {
-        get
         {
-            return value;
-        }
-        set
-        {
-            this.value = value;
-            if (OnValueChange != null)
+            get
             {
-                OnValueChange(this);
+                return value;
+            }
+            set
+            {
+                this.value = value;
+                if (OnValueChange != null)
+                {
+                    OnValueChange(this);
+                }
             }
         }
-    }
 
         public abstract KogamaSettingValueType KogamaSettingValueType { get; }
 

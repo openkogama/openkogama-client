@@ -1,4 +1,5 @@
 using System;
+using BuildSystem;
 using UnityEngine.Networking;
 
 public class CachedTextureRequest : CachedGetRequest
@@ -11,5 +12,9 @@ public class CachedTextureRequest : CachedGetRequest
         ReadableTextureData = readable;
     }
 
-    protected override UnityWebRequest Create() { return default; }
+    protected override UnityWebRequest Create()
+    {
+        string uri = path + GameBuildSettings.UrlCacheAssetVersionArgument;
+        return UnityWebRequestTexture.GetTexture(uri, !ReadableTextureData);
+    }
 }

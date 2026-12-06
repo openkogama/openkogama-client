@@ -15,170 +15,170 @@ namespace CodeStage.AntiCheat.ObscuredTypes
         private bool inited;
 
         private ObscuredSByte(sbyte value)
-    {
-        currentCryptoKey = cryptoKey;
-        hiddenValue = value;
-        fakeValue = 0;
-        inited = true;
-    }
+        {
+            currentCryptoKey = cryptoKey;
+            hiddenValue = value;
+            fakeValue = 0;
+            inited = true;
+        }
 
         static ObscuredSByte() { }
 
         public static void SetNewCryptoKey(sbyte newKey)
-    {
-        cryptoKey = newKey;
-    }
+        {
+            cryptoKey = newKey;
+        }
 
         public static sbyte EncryptDecrypt(sbyte value)
-    {
-        return EncryptDecrypt(value, 0);
-    }
+        {
+            return EncryptDecrypt(value, 0);
+        }
 
         public static sbyte EncryptDecrypt(sbyte value, sbyte key)
-    {
-        if (key == 0)
         {
-            return (sbyte)(value ^ cryptoKey);
+            if (key == 0)
+            {
+                return (sbyte)(value ^ cryptoKey);
+            }
+            return (sbyte)(value ^ key);
         }
-        return (sbyte)(value ^ key);
-    }
 
         public void ApplyNewCryptoKey()
-    {
-        if (currentCryptoKey != cryptoKey)
         {
-            hiddenValue = EncryptDecrypt(InternalDecrypt(), cryptoKey);
-            currentCryptoKey = cryptoKey;
+            if (currentCryptoKey != cryptoKey)
+            {
+                hiddenValue = EncryptDecrypt(InternalDecrypt(), cryptoKey);
+                currentCryptoKey = cryptoKey;
+            }
         }
-    }
 
         public void RandomizeCryptoKey()
-    {
-        sbyte value = InternalDecrypt();
-        do
         {
-            currentCryptoKey = (sbyte)UnityEngine.Random.Range(-128, 127);
+            sbyte value = InternalDecrypt();
+            do
+            {
+                currentCryptoKey = (sbyte)UnityEngine.Random.Range(-128, 127);
+            }
+            while (currentCryptoKey == 0);
+            hiddenValue = EncryptDecrypt(value, currentCryptoKey);
         }
-        while (currentCryptoKey == 0);
-        hiddenValue = EncryptDecrypt(value, currentCryptoKey);
-    }
 
         public sbyte GetEncrypted()
-    {
-        ApplyNewCryptoKey();
-        return hiddenValue;
-    }
+        {
+            ApplyNewCryptoKey();
+            return hiddenValue;
+        }
 
         public void SetEncrypted(sbyte encrypted)
-    {
-        inited = true;
-        hiddenValue = encrypted;
-        if (ObscuredCheatingDetector.IsRunning)
         {
-            fakeValue = InternalDecrypt();
+            inited = true;
+            hiddenValue = encrypted;
+            if (ObscuredCheatingDetector.IsRunning)
+            {
+                fakeValue = InternalDecrypt();
+            }
         }
-    }
 
         public sbyte GetDecrypted()
-    {
-        return InternalDecrypt();
-    }
+        {
+            return InternalDecrypt();
+        }
 
         private sbyte InternalDecrypt()
-    {
-        if (!inited)
         {
-            currentCryptoKey = cryptoKey;
-            hiddenValue = EncryptDecrypt(0);
-            fakeValue = 0;
-            inited = true;
+            if (!inited)
+            {
+                currentCryptoKey = cryptoKey;
+                hiddenValue = EncryptDecrypt(0);
+                fakeValue = 0;
+                inited = true;
+            }
+            sbyte b = EncryptDecrypt(hiddenValue, currentCryptoKey);
+            if (ObscuredCheatingDetector.IsRunning && fakeValue != 0 && b != fakeValue)
+            {
+                ObscuredCheatingDetector.Instance.OnCheatingDetected();
+            }
+            return b;
         }
-        sbyte b = EncryptDecrypt(hiddenValue, currentCryptoKey);
-        if (ObscuredCheatingDetector.IsRunning && fakeValue != 0 && b != fakeValue)
-        {
-            ObscuredCheatingDetector.Instance.OnCheatingDetected();
-        }
-        return b;
-    }
 
         public static implicit operator ObscuredSByte(sbyte value)
-    {
-        ObscuredSByte result = new ObscuredSByte(EncryptDecrypt(value));
-        if (ObscuredCheatingDetector.IsRunning)
         {
-            result.fakeValue = value;
+            ObscuredSByte result = new ObscuredSByte(EncryptDecrypt(value));
+            if (ObscuredCheatingDetector.IsRunning)
+            {
+                result.fakeValue = value;
+            }
+            return result;
         }
-        return result;
-    }
 
         public static implicit operator sbyte(ObscuredSByte value)
-    {
-        return value.InternalDecrypt();
-    }
+        {
+            return value.InternalDecrypt();
+        }
 
         public static ObscuredSByte operator ++(ObscuredSByte input)
-    {
-        sbyte value = (sbyte)(input.InternalDecrypt() + 1);
-        input.hiddenValue = EncryptDecrypt(value, input.currentCryptoKey);
-        if (ObscuredCheatingDetector.IsRunning)
         {
-            input.fakeValue = value;
+            sbyte value = (sbyte)(input.InternalDecrypt() + 1);
+            input.hiddenValue = EncryptDecrypt(value, input.currentCryptoKey);
+            if (ObscuredCheatingDetector.IsRunning)
+            {
+                input.fakeValue = value;
+            }
+            return input;
         }
-        return input;
-    }
 
         public static ObscuredSByte operator --(ObscuredSByte input)
-    {
-        sbyte value = (sbyte)(input.InternalDecrypt() - 1);
-        input.hiddenValue = EncryptDecrypt(value, input.currentCryptoKey);
-        if (ObscuredCheatingDetector.IsRunning)
         {
-            input.fakeValue = value;
+            sbyte value = (sbyte)(input.InternalDecrypt() - 1);
+            input.hiddenValue = EncryptDecrypt(value, input.currentCryptoKey);
+            if (ObscuredCheatingDetector.IsRunning)
+            {
+                input.fakeValue = value;
+            }
+            return input;
         }
-        return input;
-    }
 
         public override bool Equals(object obj)
-    {
-        if (!(obj is ObscuredSByte))
         {
-            return false;
+            if (!(obj is ObscuredSByte))
+            {
+                return false;
+            }
+            return Equals((ObscuredSByte)obj);
         }
-        return Equals((ObscuredSByte)obj);
-    }
 
         public bool Equals(ObscuredSByte obj)
-    {
-        if (currentCryptoKey == obj.currentCryptoKey)
         {
-            return hiddenValue == obj.hiddenValue;
+            if (currentCryptoKey == obj.currentCryptoKey)
+            {
+                return hiddenValue == obj.hiddenValue;
+            }
+            return EncryptDecrypt(hiddenValue, currentCryptoKey) == EncryptDecrypt(obj.hiddenValue, obj.currentCryptoKey);
         }
-        return EncryptDecrypt(hiddenValue, currentCryptoKey) == EncryptDecrypt(obj.hiddenValue, obj.currentCryptoKey);
-    }
 
         public override string ToString()
-    {
-        return InternalDecrypt().ToString();
-    }
+        {
+            return InternalDecrypt().ToString();
+        }
 
         public string ToString(string format)
-    {
-        return InternalDecrypt().ToString(format);
-    }
+        {
+            return InternalDecrypt().ToString(format);
+        }
 
         public override int GetHashCode()
-    {
-        return InternalDecrypt().GetHashCode();
-    }
+        {
+            return InternalDecrypt().GetHashCode();
+        }
 
         public string ToString(IFormatProvider provider)
-    {
-        return InternalDecrypt().ToString(provider);
-    }
+        {
+            return InternalDecrypt().ToString(provider);
+        }
 
         public string ToString(string format, IFormatProvider provider)
-    {
-        return InternalDecrypt().ToString(format, provider);
-    }
+        {
+            return InternalDecrypt().ToString(format, provider);
+        }
     }
 }

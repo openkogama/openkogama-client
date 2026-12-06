@@ -13,7 +13,10 @@ public class MVEquipableProxy : MVEquipable
         this.equipable = equipable;
     }
 
-    public override bool Equip(AvatarItemType type, AvatarEquipableType equipType, Dictionary<object, object> itemData, int variantID = 0) { return default; }
+    public override bool Equip(AvatarItemType type, AvatarEquipableType equipType, Dictionary<object, object> itemData, int variantID = 0)
+    {
+        return equipable.Equip(type, equipType, itemData, variantID);
+    }
 
     public override void Unequip()
     {

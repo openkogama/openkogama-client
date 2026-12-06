@@ -11,8 +11,8 @@ namespace MV.WorldObject.Subscription.SubscriptionRules
         private bool Enabled { get; set; }
 
         public SubscriptionRuleBoolean(bool enabled)
-    {
-        Enabled = enabled;
-    }
+        {
+            Enabled = enabled;
+        }
     }
 }

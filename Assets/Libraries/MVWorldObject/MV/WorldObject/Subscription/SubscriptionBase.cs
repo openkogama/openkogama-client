@@ -13,19 +13,19 @@ namespace MV.WorldObject.Subscription
         protected SubscriptionBase() { }
 
         public bool HasBenefit(SubscriptionBenefit subscriptionBenefit)
-    {
-        return benefits.ContainsKey(subscriptionBenefit);
-    }
+        {
+            return benefits.ContainsKey(subscriptionBenefit);
+        }
 
         public bool TryGetRule<T>(SubscriptionBenefit subscriptionBenefit, out T rule) where T : SubscriptionRule
-    {
-        if (benefits.TryGetValue(subscriptionBenefit, out var value))
         {
-            rule = (T)value;
-            return true;
+            if (benefits.TryGetValue(subscriptionBenefit, out var value))
+            {
+                rule = (T)value;
+                return true;
+            }
+            rule = null;
+            return false;
         }
-        rule = null;
-        return false;
-    }
     }
 }

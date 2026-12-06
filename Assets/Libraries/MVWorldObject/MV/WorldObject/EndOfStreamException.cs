@@ -10,17 +10,17 @@ namespace MV.WorldObject
     public class EndOfStreamException : Exception
     {
         public EndOfStreamException()
-    {
-    }
+        {
+        }
 
         public EndOfStreamException(string message)
-        : base(message)
-    {
-    }
+            : base(message)
+        {
+        }
 
         protected EndOfStreamException(SerializationInfo info, StreamingContext context)
-        : base(info, context)
-    {
-    }
+            : base(info, context)
+        {
+        }
     }
 }

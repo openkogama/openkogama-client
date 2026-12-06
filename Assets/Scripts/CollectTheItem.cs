@@ -12,7 +12,7 @@ public class CollectTheItem : MVBlueprintBase
     public override MVWorldObjectDocumentationType DocumentationType => MVWorldObjectDocumentationType.CollectTheItem;
     public int WoKeyInstance { get; set; }
     public int DropOffId => dropOff.Id;
-    public bool HasDropOff { get => default; }
+    public bool HasDropOff => dropOff != null;
 
     private enum LinePositionIndex
     {

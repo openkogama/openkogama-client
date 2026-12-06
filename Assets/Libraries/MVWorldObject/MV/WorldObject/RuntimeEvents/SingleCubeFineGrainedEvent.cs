@@ -14,53 +14,53 @@ namespace MV.WorldObject.RuntimeEvents
         public byte Material => material;
 
         public override byte[] Data
-    {
-        get
         {
-            BytePacker bytePacker = new BytePacker();
-            bytePacker.Write((byte)RuntimeEventType);
-            if (RuntimeEventType == RuntimeEventType.FineGrainedSingleCubeAdd)
+            get
             {
-                bytePacker.Write(material);
+                BytePacker bytePacker = new BytePacker();
+                bytePacker.Write((byte)RuntimeEventType);
+                if (RuntimeEventType == RuntimeEventType.FineGrainedSingleCubeAdd)
+                {
+                    bytePacker.Write(material);
+                }
+                bytePacker.Write(position.x);
+                bytePacker.Write(position.y);
+                bytePacker.Write(position.z);
+                return bytePacker.ToArray();
             }
-            bytePacker.Write(position.x);
-            bytePacker.Write(position.y);
-            bytePacker.Write(position.z);
-            return bytePacker.ToArray();
         }
-    }
 
         public SingleCubeFineGrainedEvent(IntVector position, byte material)
-    {
-        RuntimeEventType = RuntimeEventType.FineGrainedSingleCubeAdd;
-        base.position = position;
-        this.material = material;
-    }
+        {
+            RuntimeEventType = RuntimeEventType.FineGrainedSingleCubeAdd;
+            base.position = position;
+            this.material = material;
+        }
 
         public SingleCubeFineGrainedEvent(IntVector position)
-    {
-        RuntimeEventType = RuntimeEventType.FineGrainedSingleCubeRemove;
-        base.position = position;
-    }
+        {
+            RuntimeEventType = RuntimeEventType.FineGrainedSingleCubeRemove;
+            base.position = position;
+        }
 
         public SingleCubeFineGrainedEvent(RuntimeEventType runtimeEventType, BytePacker bp)
-    {
-        RuntimeEventType = runtimeEventType;
-        if (runtimeEventType == RuntimeEventType.FineGrainedSingleCubeAdd)
         {
-            material = bp.ReadByte();
+            RuntimeEventType = runtimeEventType;
+            if (runtimeEventType == RuntimeEventType.FineGrainedSingleCubeAdd)
+            {
+                material = bp.ReadByte();
+            }
+            position = new IntVector(bp.ReadInt16(), bp.ReadInt16(), bp.ReadInt16());
         }
-        position = new IntVector(bp.ReadInt16(), bp.ReadInt16(), bp.ReadInt16());
-    }
 
         public void OverrideRuntimeType(RuntimeEventType runtimeEventType)
-    {
-        RuntimeEventType = runtimeEventType;
-    }
+        {
+            RuntimeEventType = runtimeEventType;
+        }
 
         public override string ToString()
-    {
-        return $"RuntimeEventType: {RuntimeEventType}, Position: {position}, Material {material}";
-    }
+        {
+            return $"RuntimeEventType: {RuntimeEventType}, Position: {position}, Material {material}";
+        }
     }
 }

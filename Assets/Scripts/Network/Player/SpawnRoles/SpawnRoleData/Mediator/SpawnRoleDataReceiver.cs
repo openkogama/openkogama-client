@@ -34,19 +34,19 @@ namespace Assets.Scripts.Network.Player.SpawnRoles.SpawnRoleData.Mediator
         public SpawnRoleDataReceiver() { }
 
         public void NotifyKilled(int localPlayerActorNr, int dmgDealerActorNr, PlayerKilledByType damageType)
-    {
-        if (OnKilled != null)
         {
-            OnKilled(localPlayerActorNr, dmgDealerActorNr, damageType);
+            if (OnKilled != null)
+            {
+                OnKilled(localPlayerActorNr, dmgDealerActorNr, damageType);
+            }
         }
-    }
 
         public void NotifySuicide()
-    {
-        if (OnSuicide != null)
         {
-            OnSuicide();
+            if (OnSuicide != null)
+            {
+                OnSuicide();
+            }
         }
-    }
     }
 }

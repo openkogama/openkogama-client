@@ -86,7 +86,13 @@ public class MVObjectEnabler : MVLogicObject, ILogicWorldObject
         goObjectEnabler.IsDrawingEnabled = currentlyIsHot;
     }
 
-    public override void OnObjectLinkChanged(ObjectLinkChangeType changeType, ObjectLink objectLink) { }
+    public override void OnObjectLinkChanged(ObjectLinkChangeType changeType, ObjectLink objectLink)
+    {
+        if (isInitialized)
+        {
+            UpdateShowObjects();
+        }
+    }
 
     public override void OnDataUpdate()
     {

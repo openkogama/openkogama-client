@@ -15,8 +15,8 @@ namespace MV.WorldObject.HighlightSystem
         public AvailableHighlightData() { }
 
         public override string ToString()
-    {
-        return $"id {id}. slot {slot}. highlightType {highlightType}. payload {payload}.";
-    }
+        {
+            return $"id {id}. slot {slot}. highlightType {highlightType}. payload {payload}.";
+        }
     }
 }

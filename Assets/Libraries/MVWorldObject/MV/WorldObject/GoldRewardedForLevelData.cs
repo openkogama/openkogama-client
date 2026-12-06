@@ -11,18 +11,18 @@ namespace MV.WorldObject
         public int goldReward;
 
         public GoldRewardedForLevelData()
-    {
-    }
+        {
+        }
 
         public GoldRewardedForLevelData(int level, int goldReward)
-    {
-        this.level = level;
-        this.goldReward = goldReward;
-    }
+        {
+            this.level = level;
+            this.goldReward = goldReward;
+        }
 
         public override string ToString()
-    {
-        return $"Level {level}. GoldReward {goldReward}.";
-    }
+        {
+            return $"Level {level}. GoldReward {goldReward}.";
+        }
     }
 }

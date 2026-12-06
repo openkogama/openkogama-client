@@ -125,7 +125,11 @@ public class MaterialsController : MonoBehaviour, IMaterialClicked, IHandleMater
         }
     }
 
-    private void InitializeMaterialInventoryData() { }
+    private void InitializeMaterialInventoryData()
+    {
+        tab = new TabState(1, TM._("Materials"), numberOfSlotsPrPage);
+        tab.highestSlotIndex = MVGameControllerBase.Game.MaterialRepository.MaterialCount - 1;
+    }
 
     private void OnPop()
     {

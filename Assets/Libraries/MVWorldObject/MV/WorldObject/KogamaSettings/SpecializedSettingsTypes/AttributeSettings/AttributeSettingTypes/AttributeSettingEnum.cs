@@ -15,25 +15,25 @@ namespace MV.WorldObject.KogamaSettings.SpecializedSettingsTypes.AttributeSettin
         public int AttributeValue => valueAttributeValueMap[EnumValue];
 
         private AttributeSettingEnum(string key, int value, Dictionary<int, int> valueAttributeValueMap, int min, int max, KogamaSettingsCollectionBase parent)
-        : base(key, value, min, max, parent)
-    {
-        this.valueAttributeValueMap = valueAttributeValueMap;
-    }
+            : base(key, value, min, max, parent)
+        {
+            this.valueAttributeValueMap = valueAttributeValueMap;
+        }
 
         public AttributeSettingEnum(string key, int value, Dictionary<int, int> valueAttributeValueMap, int min, int max, AttributeSettingsExclusivityFlag attributeSettingsExclusivityFlag, KogamaSettingsCollectionBase parent)
-        : this(key, value, valueAttributeValueMap, min, max, parent)
-    {
-        ExclusivityFlag = attributeSettingsExclusivityFlag;
-    }
+            : this(key, value, valueAttributeValueMap, min, max, parent)
+        {
+            ExclusivityFlag = attributeSettingsExclusivityFlag;
+        }
 
         public override string ToString()
-    {
-        string text = "";
-        foreach (KeyValuePair<int, int> item in valueAttributeValueMap)
         {
-            text += $"[{item.Key}. {item.Value}]";
+            string text = "";
+            foreach (KeyValuePair<int, int> item in valueAttributeValueMap)
+            {
+                text += $"[{item.Key}. {item.Value}]";
+            }
+            return $"AttributeValue {AttributeValue}. AttributePointExchangeRate {text}. ExclusivityFlag {ExclusivityFlag}. {KogamaSettingEnum}";
         }
-        return $"AttributeValue {AttributeValue}. AttributePointExchangeRate {text}. ExclusivityFlag {ExclusivityFlag}. {KogamaSettingEnum}";
-    }
     }
 }

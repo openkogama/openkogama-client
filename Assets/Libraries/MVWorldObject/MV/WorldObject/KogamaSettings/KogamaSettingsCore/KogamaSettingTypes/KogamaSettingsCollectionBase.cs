@@ -13,23 +13,23 @@ namespace MV.WorldObject.KogamaSettings.KogamaSettingsCore.KogamaSettingTypes
         public Dictionary<string, KogamaSettingWrapperBase> Children => children;
 
         public KogamaSettingsCollectionBase(string key, KogamaSettingsCollectionBase kogamaSettingsCollection)
-        : base(key, kogamaSettingsCollection)
-    {
-    }
+            : base(key, kogamaSettingsCollection)
+        {
+        }
 
         public virtual void AddChild(KogamaSettingWrapperBase kogamaSetting)
-    {
-        children.Add(kogamaSetting.Key, kogamaSetting);
-    }
+        {
+            children.Add(kogamaSetting.Key, kogamaSetting);
+        }
 
         public virtual KogamaSettingsCollectionBase CopyWithOutChildren(KogamaSettingsCollectionBase parent)
-    {
-        return new KogamaSettingsCollectionBase(Key, parent);
-    }
+        {
+            return new KogamaSettingsCollectionBase(Key, parent);
+        }
 
         public override string ToString()
-    {
-        return string.Format(Key);
-    }
+        {
+            return string.Format(Key);
+        }
     }
 }

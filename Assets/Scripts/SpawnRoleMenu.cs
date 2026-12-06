@@ -255,7 +255,10 @@ public class SpawnRoleMenu : LobbyFlowMenu, IDragInputReciever
         }
     }
 
-    private void LateUpdate() { }
+    private void LateUpdate()
+    {
+        MVInputWrapper.SuppressShortcutKeys();
+    }
 
     private void CreateSpawnRoleSelectionElement(int startIndex, int index, List<ISpawnRolePreviewObject> sortedSpawnRoles, List<MVWorldObjectClient> sortedWorldObjects)
     {

@@ -21,16 +21,16 @@ namespace Sentry
         public Dictionary<string, object> extra;
 
         public SentryEvent(string message, Dictionary<string, string> tags, Dictionary<string, object> extra, List<Breadcrumb> breadcrumbs = null)
-    {
-        event_id = Guid.NewGuid().ToString("N");
-        this.message = message;
-        timestamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH\\:mm\\:ss");
-        level = "error";
-        this.breadcrumbs = breadcrumbs;
-        contexts = new Context();
-        release = Application.version;
-        this.tags = tags;
-        this.extra = extra;
-    }
+        {
+            event_id = Guid.NewGuid().ToString("N");
+            this.message = message;
+            timestamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH\\:mm\\:ss");
+            level = "error";
+            this.breadcrumbs = breadcrumbs;
+            contexts = new Context();
+            release = Application.version;
+            this.tags = tags;
+            this.extra = extra;
+        }
     }
 }

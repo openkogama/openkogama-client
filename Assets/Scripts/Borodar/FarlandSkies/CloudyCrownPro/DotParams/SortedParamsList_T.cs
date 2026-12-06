@@ -12,30 +12,30 @@ namespace Borodar.FarlandSkies.CloudyCrownPro.DotParams
         protected SortedParamsList() { }
 
         public void Init()
-    {
-        SortedParams = new DotParamsList<T>(Params.Length);
-        T[] array = Params;
-        foreach (T val in array)
-        {
-            SortedParams[val.Time] = val;
-        }
-    }
-
-        public void Update()
-    {
-        if (SortedParams == null)
         {
             SortedParams = new DotParamsList<T>(Params.Length);
+            T[] array = Params;
+            foreach (T val in array)
+            {
+                SortedParams[val.Time] = val;
+            }
         }
-        else
+
+        public void Update()
         {
-            SortedParams.Clear();
+            if (SortedParams == null)
+            {
+                SortedParams = new DotParamsList<T>(Params.Length);
+            }
+            else
+            {
+                SortedParams.Clear();
+            }
+            T[] array = Params;
+            foreach (T val in array)
+            {
+                SortedParams[val.Time] = val;
+            }
         }
-        T[] array = Params;
-        foreach (T val in array)
-        {
-            SortedParams[val.Time] = val;
-        }
-    }
     }
 }

@@ -18,72 +18,72 @@ namespace GNU.Gettext
         public bool HasComment => !string.IsNullOrEmpty(comment);
 
         public string Flags
-    {
-        get
         {
-            if (string.IsNullOrEmpty(flags))
+            get
             {
-                return string.Empty;
+                if (string.IsNullOrEmpty(flags))
+                {
+                    return string.Empty;
+                }
+                if (flags.StartsWith("#,"))
+                {
+                    return flags;
+                }
+                return "#, " + flags;
             }
-            if (flags.StartsWith("#,"))
+            set
             {
-                return flags;
+                flags = value;
             }
-            return "#, " + flags;
         }
-        set
-        {
-            flags = value;
-        }
-    }
 
         public CatalogDeletedEntry(string[] deletedLines)
-    {
-        this.deletedLines = new List<string>(deletedLines);
-        references = new List<string>();
-        autocomments = new List<string>();
-    }
+        {
+            this.deletedLines = new List<string>(deletedLines);
+            references = new List<string>();
+            autocomments = new List<string>();
+        }
 
         public CatalogDeletedEntry(CatalogDeletedEntry dt)
-    {
-        deletedLines = new List<string>(dt.deletedLines);
-        references = new List<string>(dt.references);
-        autocomments = new List<string>(dt.autocomments);
-        flags = dt.flags;
-        comment = dt.comment;
-    }
+        {
+            deletedLines = new List<string>(dt.deletedLines);
+            references = new List<string>(dt.references);
+            autocomments = new List<string>(dt.autocomments);
+            flags = dt.flags;
+            comment = dt.comment;
+        }
 
         public void AddReference(string reference)
-    {
-        if (!references.Contains(reference))
         {
-            references.Add(reference);
+            if (!references.Contains(reference))
+            {
+                references.Add(reference);
+            }
         }
-    }
 
         public void ClearReferences()
-    {
-        references.Clear();
-    }
+        {
+            references.Clear();
+        }
 
         public void SetDeletedLines(string[] lines)
-    {
-        deletedLines = new List<string>(lines);
-    }
+        {
+            deletedLines = new List<string>(lines);
+        }
 
         public void SetComment(string comment)
-    {
-        this.comment = comment;
-    }
+        {
+            this.comment = comment;
+        }
 
         public void AddAutoComments(string comment)
-    {
-        autocomments.Add(comment);
-    }
+        {
+            autocomments.Add(comment);
+        }
 
         public void ClearAutoComments()
-    {
-        autocomments.Clear();
-    }
+        {
+            autocomments.Clear();
+        }
     }
 }

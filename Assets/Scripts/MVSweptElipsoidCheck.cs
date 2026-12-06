@@ -519,7 +519,14 @@ public static class MVSweptElipsoidCheck
         return false;
     }
 
-    private static bool CubeIsWithinSphereRadius(IntVector pos, ref CollisionState collisionState) { return default; }
+    private static bool CubeIsWithinSphereRadius(IntVector pos, ref CollisionState collisionState)
+    {
+        float num = 1.414214f;
+        float num2 = num + collisionState.scaledMaxRadius;
+        Vector3 point = new Vector3(pos.x, pos.y, pos.z);
+        MathFunctions.DistancePointLine(point, collisionState.localOrigin - collisionState.localDirection * 100f, collisionState.localOrigin + collisionState.localDirection * 100f, out var distance);
+        return distance <= num2;
+    }
 
     public static Vector3 GetPlaneNormal(Vector3 localDir)
     {

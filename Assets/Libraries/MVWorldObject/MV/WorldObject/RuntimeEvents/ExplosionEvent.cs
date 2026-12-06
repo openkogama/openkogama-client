@@ -16,17 +16,17 @@ namespace MV.WorldObject.RuntimeEvents
         public ExplosionValues ExplosionValuesStruct => explosionValues[RuntimeEventType];
 
         public override byte[] Data
-    {
-        get
         {
-            BytePacker bytePacker = new BytePacker();
-            bytePacker.Write((byte)RuntimeEventType);
-            bytePacker.Write(position.x);
-            bytePacker.Write(position.y);
-            bytePacker.Write(position.z);
-            return bytePacker.ToArray();
+            get
+            {
+                BytePacker bytePacker = new BytePacker();
+                bytePacker.Write((byte)RuntimeEventType);
+                bytePacker.Write(position.x);
+                bytePacker.Write(position.y);
+                bytePacker.Write(position.z);
+                return bytePacker.ToArray();
+            }
         }
-    }
 
         public struct ExplosionValues
         {
@@ -39,44 +39,44 @@ namespace MV.WorldObject.RuntimeEvents
             public DamageFallOffType DamageFallOffType => damageFallOffType;
 
             public ExplosionValues(float radius, float centerDamage, DamageFallOffType damageFallOffType)
-        {
-            this.radius = radius;
-            this.centerDamage = centerDamage;
-            this.damageFallOffType = damageFallOffType;
-        }
+            {
+                this.radius = radius;
+                this.centerDamage = centerDamage;
+                this.damageFallOffType = damageFallOffType;
+            }
         }
 
         public ExplosionEvent(RuntimeEventType runtimeEventType, BytePacker bytePacker)
-    {
-        RuntimeEventType = runtimeEventType;
-        short x = bytePacker.ReadInt16();
-        short y = bytePacker.ReadInt16();
-        short z = bytePacker.ReadInt16();
-        position = new IntVector(x, y, z);
-    }
+        {
+            RuntimeEventType = runtimeEventType;
+            short x = bytePacker.ReadInt16();
+            short y = bytePacker.ReadInt16();
+            short z = bytePacker.ReadInt16();
+            position = new IntVector(x, y, z);
+        }
 
         public ExplosionEvent(RuntimeEventType runtimeEventType, Vector3 worldPosition, Vector3 normal)
-    {
-        RuntimeEventType = runtimeEventType;
-        position = CubeMathFunctions.WorldPosToFineGrainedLocalPos(worldPosition, normal);
-    }
+        {
+            RuntimeEventType = runtimeEventType;
+            position = CubeMathFunctions.WorldPosToFineGrainedLocalPos(worldPosition, normal);
+        }
 
         public ExplosionEvent(RuntimeEventType runtimeEventType, Vector3 worldPosition)
-    {
-        RuntimeEventType = runtimeEventType;
-        position = CubeMathFunctions.WorldPosToFineGrainedLocalPos(worldPosition);
-    }
+        {
+            RuntimeEventType = runtimeEventType;
+            position = CubeMathFunctions.WorldPosToFineGrainedLocalPos(worldPosition);
+        }
 
         static ExplosionEvent() { }
 
         public static ExplosionValues GetExplosionValuesStruct(RuntimeEventType runtimeEventType)
-    {
-        return explosionValues[runtimeEventType];
-    }
+        {
+            return explosionValues[runtimeEventType];
+        }
 
         public override string ToString()
-    {
-        return $"RuntimeEventType: {RuntimeEventType}, Position: {position}";
-    }
+        {
+            return $"RuntimeEventType: {RuntimeEventType}, Position: {position}";
+        }
     }
 }

@@ -29,7 +29,13 @@ public class MVLocalPlayerBuilder : MVLocalPlayerRegistered
         public int previousSpawnRoleId;
     }
 
-    public MVLocalPlayerBuilder(int actorNumber, int profileID, string regionCode, int planetOwnershipTypeID, List<int> planetPermissionIDs, UserProfileData userProfileData) : base(default(int), default(int), default(string), default(int), default(List<int>), default(UserProfileData)) { }
+    public MVLocalPlayerBuilder(int actorNumber, int profileID, string regionCode, int planetOwnershipTypeID, List<int> planetPermissionIDs, UserProfileData userProfileData)
+        : base(actorNumber, profileID, regionCode, planetOwnershipTypeID, planetPermissionIDs, userProfileData)
+    {
+        enterPlayStateData.selectedTeam = MVTeam.None;
+        enterPlayStateData.selectedSpawnRoleCreator = -1;
+        enterPlayStateData.previousSpawnRoleId = -1;
+    }
 
     public void SetToDefaultPlayModeSpawnRole()
     {

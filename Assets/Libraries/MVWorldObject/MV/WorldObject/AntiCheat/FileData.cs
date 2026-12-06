@@ -13,41 +13,41 @@ namespace MV.WorldObject.AntiCheat
         public uint crc;
 
         public FileData(byte[] name, uint crc)
-    {
-        this.name = new List<byte>(name);
-        this.crc = crc;
-    }
+        {
+            this.name = new List<byte>(name);
+            this.crc = crc;
+        }
 
         public string NameAsString()
-    {
-        return Encoding.UTF8.GetString(name.ToArray());
-    }
+        {
+            return Encoding.UTF8.GetString(name.ToArray());
+        }
 
         public override bool Equals(object obj)
-    {
-        if (obj == null)
         {
+            if (obj == null)
+            {
+                return false;
+            }
+            if (!(obj is FileData fileData))
+            {
+                return false;
+            }
+            if (crc == fileData.crc)
+            {
+                return NameAsString() == fileData.NameAsString();
+            }
             return false;
         }
-        if (!(obj is FileData fileData))
-        {
-            return false;
-        }
-        if (crc == fileData.crc)
-        {
-            return NameAsString() == fileData.NameAsString();
-        }
-        return false;
-    }
 
         public override int GetHashCode()
-    {
-        return base.GetHashCode();
-    }
+        {
+            return base.GetHashCode();
+        }
 
         public override string ToString()
-    {
-        return "Dll: " + NameAsString() + " CRC: " + crc;
-    }
+        {
+            return "Dll: " + NameAsString() + " CRC: " + crc;
+        }
     }
 }

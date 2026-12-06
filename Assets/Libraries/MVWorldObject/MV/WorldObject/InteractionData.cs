@@ -31,171 +31,171 @@ namespace MV.WorldObject
         }
 
         public InteractionData(InteractionPackageType interactionType)
-        : this(interactionType, 0f, Vector3.zero, PlayerKilledByType.None)
-    {
-    }
+            : this(interactionType, 0f, Vector3.zero, PlayerKilledByType.None)
+        {
+        }
 
         public InteractionData(InteractionPackageType interactionType, Vector3 impulse)
-        : this(interactionType, 0f, impulse, PlayerKilledByType.None)
-    {
-    }
+            : this(interactionType, 0f, impulse, PlayerKilledByType.None)
+        {
+        }
 
         public InteractionData(InteractionPackageType interactionType, float damage, Vector3 impulse)
-        : this(interactionType, damage, impulse, PlayerKilledByType.None)
-    {
-    }
+            : this(interactionType, damage, impulse, PlayerKilledByType.None)
+        {
+        }
 
         public InteractionData(InteractionPackageType interactionType, PlayerKilledByType playerKilledByType)
-        : this(interactionType, 0f, Vector3.zero, playerKilledByType)
-    {
-    }
+            : this(interactionType, 0f, Vector3.zero, playerKilledByType)
+        {
+        }
 
         public InteractionData(InteractionPackageType interactionType, Vector3 impulse, PlayerKilledByType playerKilledByType)
-        : this(interactionType, 0f, impulse, playerKilledByType)
-    {
-    }
+            : this(interactionType, 0f, impulse, playerKilledByType)
+        {
+        }
 
         public InteractionData(InteractionPackageType interactionType, float damage, Vector3 impulse, PlayerKilledByType playerKilledByType)
-    {
-        this.interactionType = interactionType;
-        InteractionData sharedData = GetSharedData(interactionType);
-        Validate(sharedData, interactionType, damage, impulse, playerKilledByType);
-        this.damage = (MVMath.ValidateFloat(damage) ? damage : 0f);
-        this.impulse = (ValidateVector3(impulse) ? impulse : Vector3.zero);
-        this.playerKilledByType = playerKilledByType;
-        if (damage == 0f)
         {
-            this.damage = sharedData.damage;
+            this.interactionType = interactionType;
+            InteractionData sharedData = GetSharedData(interactionType);
+            Validate(sharedData, interactionType, damage, impulse, playerKilledByType);
+            this.damage = (MVMath.ValidateFloat(damage) ? damage : 0f);
+            this.impulse = (ValidateVector3(impulse) ? impulse : Vector3.zero);
+            this.playerKilledByType = playerKilledByType;
+            if (damage == 0f)
+            {
+                this.damage = sharedData.damage;
+            }
+            if (impulse.sqrMagnitude <= 1E-05f)
+            {
+                this.impulse = sharedData.impulse;
+            }
+            if (playerKilledByType == PlayerKilledByType.None)
+            {
+                this.playerKilledByType = sharedData.playerKilledByType;
+            }
         }
-        if (impulse.sqrMagnitude <= 1E-05f)
-        {
-            this.impulse = sharedData.impulse;
-        }
-        if (playerKilledByType == PlayerKilledByType.None)
-        {
-            this.playerKilledByType = sharedData.playerKilledByType;
-        }
-    }
 
         private InteractionData(InteractionPackageType interactionType, float damage, Vector3 impulse, PlayerKilledByType playerKilledByType, bool isShared)
-    {
-        this.interactionType = interactionType;
-        this.damage = (MVMath.ValidateFloat(damage) ? damage : 0f);
-        this.impulse = (ValidateVector3(impulse) ? impulse : Vector3.zero);
-        this.playerKilledByType = playerKilledByType;
-    }
+        {
+            this.interactionType = interactionType;
+            this.damage = (MVMath.ValidateFloat(damage) ? damage : 0f);
+            this.impulse = (ValidateVector3(impulse) ? impulse : Vector3.zero);
+            this.playerKilledByType = playerKilledByType;
+        }
 
         public InteractionData(byte[] byteArray)
-    {
-        damage = 0f;
-        interactionType = InteractionPackageType.None;
-        impulse = Vector3.zero;
-        playerKilledByType = PlayerKilledByType.None;
-        BytePacker bytePacker = new BytePacker(byteArray);
-        ByteFlags byteFlags = (ByteFlags)bytePacker.ReadByte();
-        if ((byteFlags & ByteFlags.InteractionType) != 0)
         {
-            interactionType = (InteractionPackageType)bytePacker.ReadByte();
+            damage = 0f;
+            interactionType = InteractionPackageType.None;
+            impulse = Vector3.zero;
+            playerKilledByType = PlayerKilledByType.None;
+            BytePacker bytePacker = new BytePacker(byteArray);
+            ByteFlags byteFlags = (ByteFlags)bytePacker.ReadByte();
+            if ((byteFlags & ByteFlags.InteractionType) != 0)
+            {
+                interactionType = (InteractionPackageType)bytePacker.ReadByte();
+            }
+            InteractionData sharedData = GetSharedData(interactionType);
+            if ((byteFlags & ByteFlags.Damage) != 0)
+            {
+                damage = bytePacker.ReadSingle();
+            }
+            else
+            {
+                damage = sharedData.damage;
+            }
+            if ((byteFlags & ByteFlags.Impulse) != 0)
+            {
+                impulse = new Vector3(bytePacker.ReadSingle(), bytePacker.ReadSingle(), bytePacker.ReadSingle());
+            }
+            else
+            {
+                impulse = sharedData.impulse;
+            }
+            if ((byteFlags & ByteFlags.PlayerKilledByType) != 0)
+            {
+                playerKilledByType = (PlayerKilledByType)bytePacker.ReadByte();
+            }
+            else
+            {
+                playerKilledByType = sharedData.playerKilledByType;
+            }
         }
-        InteractionData sharedData = GetSharedData(interactionType);
-        if ((byteFlags & ByteFlags.Damage) != 0)
-        {
-            damage = bytePacker.ReadSingle();
-        }
-        else
-        {
-            damage = sharedData.damage;
-        }
-        if ((byteFlags & ByteFlags.Impulse) != 0)
-        {
-            impulse = new Vector3(bytePacker.ReadSingle(), bytePacker.ReadSingle(), bytePacker.ReadSingle());
-        }
-        else
-        {
-            impulse = sharedData.impulse;
-        }
-        if ((byteFlags & ByteFlags.PlayerKilledByType) != 0)
-        {
-            playerKilledByType = (PlayerKilledByType)bytePacker.ReadByte();
-        }
-        else
-        {
-            playerKilledByType = sharedData.playerKilledByType;
-        }
-    }
 
         static InteractionData() { }
 
         private static InteractionData GetSharedData(InteractionPackageType interactionType)
-    {
-        if (!sharedStaticValues.ContainsKey(interactionType))
         {
-            return default;
+            if (!sharedStaticValues.ContainsKey(interactionType))
+            {
+                return default;
+            }
+            return sharedStaticValues[interactionType];
         }
-        return sharedStaticValues[interactionType];
-    }
 
         private static void Validate(InteractionData sharedInteractionData, InteractionPackageType interactionType, float damage, Vector3 impulse, PlayerKilledByType playerKilledByType)
-    {
-        if (damage != 0f && sharedInteractionData.damage != 0f)
         {
-            throw new Exception("Both sharedValues.damage and construction argument damage defined for type: " + interactionType);
+            if (damage != 0f && sharedInteractionData.damage != 0f)
+            {
+                throw new Exception("Both sharedValues.damage and construction argument damage defined for type: " + interactionType);
+            }
+            if (impulse.sqrMagnitude > 1E-05f && sharedInteractionData.impulse.sqrMagnitude > 1E-05f)
+            {
+                throw new Exception("Both sharedValues.impulse and construction argument impulse defined for type: " + interactionType);
+            }
+            if (playerKilledByType != PlayerKilledByType.None && sharedInteractionData.playerKilledByType != PlayerKilledByType.None)
+            {
+                throw new Exception("Both sharedValues.playerKilledByType and construction argument playerKilledByType defined for type: " + interactionType);
+            }
         }
-        if (impulse.sqrMagnitude > 1E-05f && sharedInteractionData.impulse.sqrMagnitude > 1E-05f)
-        {
-            throw new Exception("Both sharedValues.impulse and construction argument impulse defined for type: " + interactionType);
-        }
-        if (playerKilledByType != PlayerKilledByType.None && sharedInteractionData.playerKilledByType != PlayerKilledByType.None)
-        {
-            throw new Exception("Both sharedValues.playerKilledByType and construction argument playerKilledByType defined for type: " + interactionType);
-        }
-    }
 
         private static bool ValidateVector3(Vector3 validateVector)
-    {
-        if (!MVMath.ValidateFloat(validateVector.x) || !MVMath.ValidateFloat(validateVector.y) || !MVMath.ValidateFloat(validateVector.z))
         {
-            return false;
+            if (!MVMath.ValidateFloat(validateVector.x) || !MVMath.ValidateFloat(validateVector.y) || !MVMath.ValidateFloat(validateVector.z))
+            {
+                return false;
+            }
+            return true;
         }
-        return true;
-    }
 
         public byte[] ToByteArray()
-    {
-        ByteFlags byteFlags = (ByteFlags)0;
-        BytePacker bytePacker = new BytePacker();
-        InteractionData sharedData = GetSharedData(interactionType);
-        bytePacker.Write((byte)byteFlags);
-        if (interactionType != InteractionPackageType.None)
         {
-            bytePacker.Write((byte)interactionType);
-            byteFlags |= ByteFlags.InteractionType;
+            ByteFlags byteFlags = (ByteFlags)0;
+            BytePacker bytePacker = new BytePacker();
+            InteractionData sharedData = GetSharedData(interactionType);
+            bytePacker.Write((byte)byteFlags);
+            if (interactionType != InteractionPackageType.None)
+            {
+                bytePacker.Write((byte)interactionType);
+                byteFlags |= ByteFlags.InteractionType;
+            }
+            if (damage != 0f && sharedData.damage == 0f)
+            {
+                bytePacker.Write(damage);
+                byteFlags |= ByteFlags.Damage;
+            }
+            if (impulse.sqrMagnitude > 1E-05f && sharedData.impulse.sqrMagnitude <= 1E-05f)
+            {
+                bytePacker.Write(impulse.x);
+                bytePacker.Write(impulse.y);
+                bytePacker.Write(impulse.z);
+                byteFlags |= ByteFlags.Impulse;
+            }
+            if (playerKilledByType != PlayerKilledByType.None && sharedData.playerKilledByType == PlayerKilledByType.None)
+            {
+                bytePacker.Write((byte)playerKilledByType);
+                byteFlags |= ByteFlags.PlayerKilledByType;
+            }
+            byte[] array = bytePacker.ToArray();
+            array[0] = (byte)byteFlags;
+            return array;
         }
-        if (damage != 0f && sharedData.damage == 0f)
-        {
-            bytePacker.Write(damage);
-            byteFlags |= ByteFlags.Damage;
-        }
-        if (impulse.sqrMagnitude > 1E-05f && sharedData.impulse.sqrMagnitude <= 1E-05f)
-        {
-            bytePacker.Write(impulse.x);
-            bytePacker.Write(impulse.y);
-            bytePacker.Write(impulse.z);
-            byteFlags |= ByteFlags.Impulse;
-        }
-        if (playerKilledByType != PlayerKilledByType.None && sharedData.playerKilledByType == PlayerKilledByType.None)
-        {
-            bytePacker.Write((byte)playerKilledByType);
-            byteFlags |= ByteFlags.PlayerKilledByType;
-        }
-        byte[] array = bytePacker.ToArray();
-        array[0] = (byte)byteFlags;
-        return array;
-    }
 
         public override string ToString()
-    {
-        return $"damage: {damage}, AvatarPackageType: {interactionType}, impulse {impulse}, playerKilledByType {playerKilledByType}";
-    }
+        {
+            return $"damage: {damage}, AvatarPackageType: {interactionType}, impulse {impulse}, playerKilledByType {playerKilledByType}";
+        }
     }
 }

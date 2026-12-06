@@ -11,13 +11,13 @@ namespace AntiHack
         public TextureIntegrityChecker() { }
 
         public void Initialize()
-    {
-        materialPlaneRenderer.Initialize();
-    }
+        {
+            materialPlaneRenderer.Initialize();
+        }
 
         public bool VerifyTextureIntegrity()
-    {
-        return materialPlaneRenderer.VerifyTextureIntegrity();
-    }
+        {
+            return materialPlaneRenderer.VerifyTextureIntegrity();
+        }
     }
 }

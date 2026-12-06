@@ -58,8 +58,15 @@ public class AndroidThirdPersonCamera : MVCameraBase, ICameraSettings
         avatarCameraDistTransparency = new AvatarCameraDistTransparency(lookAtOffset, 2f, 1f);
     }
 
-    public override void Activate() { }
-    public override void Deactivate() { }
+    public override void Activate()
+    {
+        MainCameraManager.RegisterCameraWithSettings(this);
+    }
+
+    public override void Deactivate()
+    {
+        MainCameraManager.UnRegisterCameraWithSettings();
+    }
 
     public void SetDefaultSettings()
     {

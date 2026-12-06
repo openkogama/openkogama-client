@@ -28,18 +28,18 @@ namespace GameMeterVisuals
         private void Start() { }
 
         public void SetNewStartPosition(Vector3 newPos)
-    {
-        targetPos = newPos;
-    }
+        {
+            targetPos = newPos;
+        }
 
         public override void ExecuteEffect()
-    {
-        if (gameObject.activeInHierarchy && readyForSlide)
         {
-            readyForSlide = false;
-            StartCoroutine(SlideTowardsPosition());
+            if (gameObject.activeInHierarchy && readyForSlide)
+            {
+                readyForSlide = false;
+                StartCoroutine(SlideTowardsPosition());
+            }
         }
-    }
 
         private IEnumerator SlideTowardsPosition() { return default; }
         private void LerpToPos(Vector2 from, Vector2 to, float i) { }
@@ -47,18 +47,18 @@ namespace GameMeterVisuals
         private void SetToPosition(Vector2 pos) { }
 
         public void OnPointerEnter(PointerEventData eventData)
-    {
-        holding = true;
-        if (readyForSlide)
         {
-            readyForSlide = false;
-            StartCoroutine(SlideTowardsPosition());
+            holding = true;
+            if (readyForSlide)
+            {
+                readyForSlide = false;
+                StartCoroutine(SlideTowardsPosition());
+            }
         }
-    }
 
         public void OnPointerExit(PointerEventData eventData)
-    {
-        holding = false;
-    }
+        {
+            holding = false;
+        }
     }
 }

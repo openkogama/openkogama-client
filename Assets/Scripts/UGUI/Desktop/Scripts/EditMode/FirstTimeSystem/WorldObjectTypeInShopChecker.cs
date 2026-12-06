@@ -10,6 +10,14 @@ namespace UGUI.Desktop.Scripts.EditMode.FirstTimeSystem
 
         public WorldObjectTypeInShopChecker() { }
 
-        public bool IsItemInShop(WorldObjectType worldObjectType) { return default; }
+        public bool IsItemInShop(WorldObjectType worldObjectType)
+        {
+            if (!haveCheckedItemAvailability)
+            {
+                itemAvailable = MVGameControllerBase.EditModeUI.PlayerShopInventoryRepository.HasShopWorldObjectType(worldObjectType);
+                haveCheckedItemAvailability = true;
+            }
+            return itemAvailable;
+        }
     }
 }

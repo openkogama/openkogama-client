@@ -6,8 +6,8 @@ namespace BuildSystem
     [Serializable]
     public class RuntimeBuildData
     {
-        public VersionInfo Version { get; set; }
-        public BuildMetadata Metadata { get; set; }
+        public VersionInfo Version { get; set; } = new VersionInfo();
+        public BuildMetadata Metadata { get; set; } = new BuildMetadata();
 
         [Serializable]
         public class VersionInfo

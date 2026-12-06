@@ -16,48 +16,48 @@ namespace MV.Common
         public static string InitialData => api + "xp_level/init_data/?profile_id=";
 
         public static string StreamingAssets
-    {
-        get
         {
-            ValidateGet(streamingAssets);
-            return streamingAssets;
+            get
+            {
+                ValidateGet(streamingAssets);
+                return streamingAssets;
+            }
         }
-    }
 
         public static string API
-    {
-        get
         {
-            ValidateGet(api);
-            return api;
+            get
+            {
+                ValidateGet(api);
+                return api;
+            }
         }
-    }
 
         public delegate void OnStreamingAssetsUrlAvailable();
 
         static Urls() { }
 
         public static void Init(string apiUrl, string streamingAssetsUrl)
-    {
-        api = apiUrl;
-        streamingAssets = streamingAssetsUrl;
-        if (onStreamingAssetsUrlAvailable != null)
         {
-            onStreamingAssetsUrlAvailable();
+            api = apiUrl;
+            streamingAssets = streamingAssetsUrl;
+            if (onStreamingAssetsUrlAvailable != null)
+            {
+                onStreamingAssetsUrlAvailable();
+            }
         }
-    }
 
         public static bool StreamingAssetUrlReady()
-    {
-        return !string.IsNullOrEmpty(streamingAssets);
-    }
+        {
+            return !string.IsNullOrEmpty(streamingAssets);
+        }
 
         private static void ValidateGet(string value)
-    {
-        if (string.IsNullOrEmpty(value))
         {
-            throw new Exception("Url not set");
+            if (string.IsNullOrEmpty(value))
+            {
+                throw new Exception("Url not set");
+            }
         }
-    }
     }
 }

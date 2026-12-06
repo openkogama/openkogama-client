@@ -10,6 +10,12 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Camera
         public readonly int size;
         public readonly int luminanceContribution;
 
-        public PostProcessingGrainSettings(Dictionary<object, object> data) : this() { }
+        public PostProcessingGrainSettings(Dictionary<object, object> data)
+        {
+            grain = data.TryGetValue("ppGrainOn", out var value) && (bool)value;
+            intensity = data.GetValueOrDefault("ppGrainInt", 0);
+            size = data.GetValueOrDefault("ppGrainSize", 10);
+            luminanceContribution = data.GetValueOrDefault("ppGrainLumCon", 8);
+        }
     }
 }

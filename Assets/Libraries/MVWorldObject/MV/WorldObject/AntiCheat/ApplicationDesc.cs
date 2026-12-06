@@ -12,16 +12,16 @@ namespace MV.WorldObject.AntiCheat
         public RegistryKey[] associatedRegistryKeys;
 
         public string ProgramName
-    {
-        get
         {
-            return programName;
+            get
+            {
+                return programName;
+            }
+            set
+            {
+                programName = value;
+            }
         }
-        set
-        {
-            programName = value;
-        }
-    }
 
         public string ExeCertSubjectName { get; set; }
         public bool StrictComparison => strictComparison;
@@ -34,20 +34,20 @@ namespace MV.WorldObject.AntiCheat
             public string Name { get => default; }
 
             public RegistryKey()
-        {
-        }
+            {
+            }
         }
 
         public ApplicationDesc()
-    {
-    }
+        {
+        }
 
         public ApplicationDesc(string displayName, string exeCertSubjectName, bool strictNameComparison, RegistryKey[] associatedRegKeys)
-    {
-        programName = displayName;
-        ExeCertSubjectName = exeCertSubjectName;
-        strictComparison = strictNameComparison;
-        associatedRegistryKeys = associatedRegKeys;
-    }
+        {
+            programName = displayName;
+            ExeCertSubjectName = exeCertSubjectName;
+            strictComparison = strictNameComparison;
+            associatedRegistryKeys = associatedRegKeys;
+        }
     }
 }

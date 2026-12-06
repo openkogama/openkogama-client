@@ -9,8 +9,8 @@ namespace Sentry
         public List<ExceptionSpec> values;
 
         public ExceptionContainer(List<ExceptionSpec> arg)
-    {
-        values = arg;
-    }
+        {
+            values = arg;
+        }
     }
 }

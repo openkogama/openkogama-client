@@ -10,8 +10,8 @@ namespace MV.WorldObject
         public MVTeam team;
 
         public TeamEventArgs(MVTeam team)
-    {
-        this.team = team;
-    }
+        {
+            this.team = team;
+        }
     }
 }

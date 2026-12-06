@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BuildSystem;
 using MV.Common;
 using UnityEngine;
 
@@ -300,7 +301,22 @@ public class DebugLogHandler : MonoBehaviour
         return dictionary;
     }
 
-    private static Dictionary<string, string> GetTags() { return default; }
+    private static Dictionary<string, string> GetTags()
+    {
+        Dictionary<string, string> dictionary = new Dictionary<string, string>();
+        try
+        {
+            dictionary.Add("Version", GameBuildSettings.VersionString);
+            dictionary.Add("ReleaseName", GameBuildSettings.ReleaseName);
+            dictionary.Add("JoinState", MVGameControllerBase.JoinState.ToString());
+            dictionary.Add("Source", "standalone");
+        }
+        catch
+        {
+            dictionary.Add("TagsN/A", "GetTagsException");
+        }
+        return dictionary;
+    }
 
     private static string GetIsTouristSession()
     {

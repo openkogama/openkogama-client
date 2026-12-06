@@ -9,6 +9,13 @@ public class MeleeWeaponHitPackage : InteractionPackage
 
     public MeleeWeaponHitPackage() { }
 
-    public static InteractionData Create(float damage, Vector3 impulse) { return default; }
-    public override void ParseAndHandlePackage(MVWorldObjectClient worldObjectClient, MVPlayer shooter, InteractionData interactionStruct) { }
+    public static InteractionData Create(float damage, Vector3 impulse)
+    {
+        return new InteractionData(InteractionPackageType.MeleeWeaponHit, damage, impulse, PlayerKilledByType.MeleeWeapon);
+    }
+
+    public override void ParseAndHandlePackage(MVWorldObjectClient worldObjectClient, MVPlayer shooter, InteractionData interactionStruct)
+    {
+        HandlePackage(worldObjectClient, shooter, interactionStruct.Damage, PlayerKilledByType.MeleeWeapon, interactionStruct.Impulse, AvatarModifierPackageType.NoFriction);
+    }
 }

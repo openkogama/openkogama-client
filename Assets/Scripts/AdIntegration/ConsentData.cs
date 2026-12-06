@@ -14,8 +14,8 @@ namespace Assets.Scripts.AdIntegration
         public ConsentData() { }
 
         public override string ToString()
-    {
-        return $"isAmerican {isAmerican}. isEuropean {isEuropean}. isChild {isChild}. hasConSented {hasConsented}.";
-    }
+        {
+            return $"isAmerican {isAmerican}. isEuropean {isEuropean}. isChild {isChild}. hasConSented {hasConsented}.";
+        }
     }
 }

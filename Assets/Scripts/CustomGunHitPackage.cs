@@ -9,6 +9,13 @@ public class CustomGunHitPackage : InteractionPackage
 
     public CustomGunHitPackage() { }
 
-    public static InteractionData Create(float damage, Vector3 impulse) { return default; }
-    public override void ParseAndHandlePackage(MVWorldObjectClient worldObjectClient, MVPlayer shooter, InteractionData interactionStruct) { }
+    public static InteractionData Create(float damage, Vector3 impulse)
+    {
+        return new InteractionData(InteractionPackageType.CustomGunHit, damage, impulse, PlayerKilledByType.CustomGun);
+    }
+
+    public override void ParseAndHandlePackage(MVWorldObjectClient worldObjectClient, MVPlayer shooter, InteractionData interactionStruct)
+    {
+        HandlePackage(worldObjectClient, shooter, interactionStruct.Damage, PlayerKilledByType.CustomGun, interactionStruct.Impulse);
+    }
 }

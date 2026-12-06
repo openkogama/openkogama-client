@@ -10,7 +10,19 @@ public class NotificationsManager : MonoBehaviour
     private static NotificationsManager _activeInstance;
 
     public static bool Initialized { get; private set; }
-    public static NotificationsManager ActiveInstance { get => default; private set { } }
+
+    public static NotificationsManager ActiveInstance
+    {
+        get
+        {
+            return _activeInstance;
+        }
+        private set
+        {
+            _activeInstance = value;
+            Initialized = _activeInstance != null;
+        }
+    }
 
     public NotificationsManager() { }
 

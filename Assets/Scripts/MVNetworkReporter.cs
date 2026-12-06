@@ -53,7 +53,10 @@ public class MVNetworkReporter : MVNetworkObject
         }
     }
 
-    public MVNetworkReporter(MVWorldObjectClient owner) : base(default(MVWorldObjectClient)) { }
+    public MVNetworkReporter(MVWorldObjectClient owner)
+        : base(owner)
+    {
+    }
 
     public override void Update(MVNetworkGame game)
     {

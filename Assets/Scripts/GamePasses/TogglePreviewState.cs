@@ -10,40 +10,40 @@ namespace Assets.Scripts.GamePasses
         private bool freeTry;
 
         public bool FreeTryWithoutAdAvailable
-    {
-        get
         {
-            return freeTry;
+            get
+            {
+                return freeTry;
+            }
+            set
+            {
+                freeTry = value;
+            }
         }
-        set
-        {
-            freeTry = value;
-        }
-    }
 
         public bool IsOn => previewTier != GamePassTier.Tier0;
 
         public bool CanToggle
-    {
-        get
         {
-            if (IsOn)
+            get
             {
+                if (IsOn)
+                {
+                    return true;
+                }
+                if (currentTier == GamePassTier.Tier3)
+                {
+                    return false;
+                }
                 return true;
             }
-            if (currentTier == GamePassTier.Tier3)
-            {
-                return false;
-            }
-            return true;
         }
-    }
 
         public TogglePreviewState(GamePassTier previewTier, GamePassTier currentTier, bool freeFirstTry)
-    {
-        FreeTryWithoutAdAvailable = freeFirstTry;
-        this.previewTier = previewTier;
-        this.currentTier = currentTier;
-    }
+        {
+            FreeTryWithoutAdAvailable = freeFirstTry;
+            this.previewTier = previewTier;
+            this.currentTier = currentTier;
+        }
     }
 }

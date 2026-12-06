@@ -14,17 +14,17 @@ namespace MV.WorldObject
         public readonly bool canBeSoldOnMarketPlace;
 
         public MvAvatarMetaData(BytePacker bp)
-    {
-        avatarID = bp.ReadInt32();
-        name = bp.ReadString();
-        priceGold = bp.ReadInt32();
-        isOnMarketPlace = bp.ReadBoolean();
-        canBeSoldOnMarketPlace = bp.ReadBoolean();
-    }
+        {
+            avatarID = bp.ReadInt32();
+            name = bp.ReadString();
+            priceGold = bp.ReadInt32();
+            isOnMarketPlace = bp.ReadBoolean();
+            canBeSoldOnMarketPlace = bp.ReadBoolean();
+        }
 
         public override string ToString()
-    {
-        return $"avatarID: {avatarID}. name: {name}. priceGold: {priceGold}. isOnMarketPlace: {isOnMarketPlace}. canBeSoldOnMarketPlace: {canBeSoldOnMarketPlace}.";
-    }
+        {
+            return $"avatarID: {avatarID}. name: {name}. priceGold: {priceGold}. isOnMarketPlace: {isOnMarketPlace}. canBeSoldOnMarketPlace: {canBeSoldOnMarketPlace}.";
+        }
     }
 }

@@ -12,23 +12,23 @@ namespace MV.WorldObject.GamePassSystem
         public int topRank;
 
         public HighScoreDatas()
-    {
-    }
+        {
+        }
 
         public HighScoreDatas(int topRank, List<HighScoreEntry> highScores)
-    {
-        this.topRank = topRank;
-        this.highScores = highScores;
-    }
+        {
+            this.topRank = topRank;
+            this.highScores = highScores;
+        }
 
         public override string ToString()
-    {
-        string text = "";
-        for (int i = 0; i < highScores.Count; i++)
         {
-            text += $"{i + topRank}. {highScores[i]}.\n";
+            string text = "";
+            for (int i = 0; i < highScores.Count; i++)
+            {
+                text += $"{i + topRank}. {highScores[i]}.\n";
+            }
+            return text;
         }
-        return text;
-    }
     }
 }

@@ -11,22 +11,22 @@ namespace MV.WorldObject
         public Dictionary<int, int> levelGoldRewards;
 
         public GoldRewardedForLevelCollection()
-    {
-    }
+        {
+        }
 
         public GoldRewardedForLevelCollection(Dictionary<int, int> levelGoldRewards)
-    {
-        this.levelGoldRewards = new Dictionary<int, int>(levelGoldRewards);
-    }
+        {
+            this.levelGoldRewards = new Dictionary<int, int>(levelGoldRewards);
+        }
 
         public override string ToString()
-    {
-        string text = "";
-        foreach (KeyValuePair<int, int> levelGoldReward in levelGoldRewards)
         {
-            text += $"Level {levelGoldReward.Key}. GoldReward {levelGoldReward.Value}.\n";
+            string text = "";
+            foreach (KeyValuePair<int, int> levelGoldReward in levelGoldRewards)
+            {
+                text += $"Level {levelGoldReward.Key}. GoldReward {levelGoldReward.Value}.\n";
+            }
+            return text;
         }
-        return text;
-    }
     }
 }

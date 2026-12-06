@@ -73,7 +73,18 @@ public class AvatarUIHandlerRemote : AvatarUIHandler
         }
     }
 
-    public bool ForceHideUI { get => default; set { } }
+    public bool ForceHideUI
+    {
+        get
+        {
+            return forceHideUI;
+        }
+        set
+        {
+            forceHideUI = value;
+            SetShouldShowUI(!value);
+        }
+    }
 
     public AvatarUIHandlerRemote() { }
 

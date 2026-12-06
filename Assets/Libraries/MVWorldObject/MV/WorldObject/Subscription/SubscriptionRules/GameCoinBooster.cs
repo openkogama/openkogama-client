@@ -11,13 +11,13 @@ namespace MV.WorldObject.Subscription.SubscriptionRules
         public int GameCoinBoost { get; private set; }
 
         public GameCoinBooster(int gameCoinBoost)
-    {
-        GameCoinBoost = gameCoinBoost;
-    }
+        {
+            GameCoinBoost = gameCoinBoost;
+        }
 
         public int GetBoostedGameCoins(int gameCoins)
-    {
-        return gameCoins + gameCoins * (int)((float)GameCoinBoost / 100f);
-    }
+        {
+            return gameCoins + gameCoins * (int)((float)GameCoinBoost / 100f);
+        }
     }
 }

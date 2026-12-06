@@ -19,20 +19,20 @@ namespace Assets.Scripts.WorldObjectTypes.Avatar.Accessories
             public string SubUrl => accessoryLoaderRequest.SubUrl;
 
             public Request(Action<AvatarAccessory> accessoryCreatedCallback, AccessoryLoaderRequest accessoryLoaderRequest)
-        {
-            this.accessoryCreatedCallback = accessoryCreatedCallback;
-            this.accessoryLoaderRequest = accessoryLoaderRequest;
-        }
+            {
+                this.accessoryCreatedCallback = accessoryCreatedCallback;
+                this.accessoryLoaderRequest = accessoryLoaderRequest;
+            }
 
             public void Callback(AvatarAccessory avatarAccessory)
-        {
-            accessoryCreatedCallback(avatarAccessory);
-        }
+            {
+                accessoryCreatedCallback(avatarAccessory);
+            }
 
             public void Destroy()
-        {
-            accessoryLoaderRequest.Remove();
-        }
+            {
+                accessoryLoaderRequest.Remove();
+            }
         }
 
         private class AccessoryLoaderRequest
@@ -44,107 +44,107 @@ namespace Assets.Scripts.WorldObjectTypes.Avatar.Accessories
             public string SubUrl => subUrl;
 
             public AccessoryLoaderRequest(int id, Action<int, AvatarAccessory> accessoryCreatedCallback, string subUrl)
-        {
-            this.id = id;
-            this.accessoryCreatedCallback = accessoryCreatedCallback;
-            this.subUrl = subUrl;
-        }
+            {
+                this.id = id;
+                this.accessoryCreatedCallback = accessoryCreatedCallback;
+                this.subUrl = subUrl;
+            }
 
             public void Remove()
-        {
-            accessoryCreatedCallback = null;
-            AsyncWWWManager.UnsubscribeWWWRequest(Callback);
-        }
+            {
+                accessoryCreatedCallback = null;
+                AsyncWWWManager.UnsubscribeWWWRequest(Callback);
+            }
 
             public void LoadAccessory()
-        {
-            if (Urls.StreamingAssetUrlReady())
             {
-                Urls.onStreamingAssetsUrlAvailable = (Urls.OnStreamingAssetsUrlAvailable)Delegate.Remove(Urls.onStreamingAssetsUrlAvailable, new Urls.OnStreamingAssetsUrlAvailable(LoadAccessory));
-                string path = StreamingAsset.DBUrlToServerUrl(StreamingAsset.AssetBundleUrl + subUrl);
-                GetRequest asyncRequest = new CachedAssetBundleRequest(path, Callback, WWWRequestPriority.WaitUntilSyncronizingIsDone);
-                AsyncWWWManager.WWWRequest(asyncRequest);
+                if (Urls.StreamingAssetUrlReady())
+                {
+                    Urls.onStreamingAssetsUrlAvailable = (Urls.OnStreamingAssetsUrlAvailable)Delegate.Remove(Urls.onStreamingAssetsUrlAvailable, new Urls.OnStreamingAssetsUrlAvailable(LoadAccessory));
+                    string path = StreamingAsset.DBUrlToServerUrl(StreamingAsset.AssetBundleUrl + subUrl);
+                    GetRequest asyncRequest = new CachedAssetBundleRequest(path, Callback, WWWRequestPriority.WaitUntilSyncronizingIsDone);
+                    AsyncWWWManager.WWWRequest(asyncRequest);
+                }
+                else
+                {
+                    Urls.onStreamingAssetsUrlAvailable = (Urls.OnStreamingAssetsUrlAvailable)Delegate.Combine(Urls.onStreamingAssetsUrlAvailable, new Urls.OnStreamingAssetsUrlAvailable(LoadAccessory));
+                }
             }
-            else
-            {
-                Urls.onStreamingAssetsUrlAvailable = (Urls.OnStreamingAssetsUrlAvailable)Delegate.Combine(Urls.onStreamingAssetsUrlAvailable, new Urls.OnStreamingAssetsUrlAvailable(LoadAccessory));
-            }
-        }
 
             private void Callback(UnityWebRequest www)
-        {
-            if (!string.IsNullOrEmpty(www.error))
             {
-                return;
-            }
-            GameObject original = StreamingAsset.UnpackBundle_Cached<GameObject>(www);
-            GameObject gameObject = UnityEngine.Object.Instantiate(original);
-            AccessorySettings component = gameObject.GetComponent<AccessorySettings>();
-            if (component == null)
-            {
-                throw new Exception("AvatarAccessory settings not found");
-            }
-            AvatarAccessory avatarAccessory = null;
-            if (component.GetType() == typeof(AccessoryHatSettings))
-            {
-                avatarAccessory = gameObject.AddComponent<AvatarAccessoryHat>();
-            }
-            else if (component.GetType() == typeof(AccessoryParticlesSettings))
-            {
-                avatarAccessory = gameObject.AddComponent<AvatarAccessoryParticles>();
-            }
-            else
-            {
-                if (component.GetType() != typeof(AccessoryBackAccessoriesSettings))
+                if (!string.IsNullOrEmpty(www.error))
                 {
-                    throw new Exception("Unknown settings");
+                    return;
                 }
-                avatarAccessory = gameObject.AddComponent<AvatarAccessoryBackAccessories>();
+                GameObject original = StreamingAsset.UnpackBundle_Cached<GameObject>(www);
+                GameObject gameObject = UnityEngine.Object.Instantiate(original);
+                AccessorySettings component = gameObject.GetComponent<AccessorySettings>();
+                if (component == null)
+                {
+                    throw new Exception("AvatarAccessory settings not found");
+                }
+                AvatarAccessory avatarAccessory = null;
+                if (component.GetType() == typeof(AccessoryHatSettings))
+                {
+                    avatarAccessory = gameObject.AddComponent<AvatarAccessoryHat>();
+                }
+                else if (component.GetType() == typeof(AccessoryParticlesSettings))
+                {
+                    avatarAccessory = gameObject.AddComponent<AvatarAccessoryParticles>();
+                }
+                else
+                {
+                    if (component.GetType() != typeof(AccessoryBackAccessoriesSettings))
+                    {
+                        throw new Exception("Unknown settings");
+                    }
+                    avatarAccessory = gameObject.AddComponent<AvatarAccessoryBackAccessories>();
+                }
+                avatarAccessory.InitAccessory(subUrl, subUrl);
+                if (accessoryCreatedCallback != null)
+                {
+                    accessoryCreatedCallback(id, avatarAccessory);
+                    accessoryCreatedCallback = null;
+                }
             }
-            avatarAccessory.InitAccessory(subUrl, subUrl);
-            if (accessoryCreatedCallback != null)
-            {
-                accessoryCreatedCallback(id, avatarAccessory);
-                accessoryCreatedCallback = null;
-            }
-        }
         }
 
         public AccessoryLoader() { }
 
         public void LoadAccessory(string url, Action<AvatarAccessory> accessoryCreatedExternalCallback)
-    {
-        foreach (KeyValuePair<int, Request> request in requests)
         {
-            if (request.Value.SubUrl == url)
+            foreach (KeyValuePair<int, Request> request in requests)
             {
-                return;
+                if (request.Value.SubUrl == url)
+                {
+                    return;
+                }
             }
+            AddRequest(new AccessoryLoaderRequest(id, AccessoryCreatedInternalCallback, url), accessoryCreatedExternalCallback);
         }
-        AddRequest(new AccessoryLoaderRequest(id, AccessoryCreatedInternalCallback, url), accessoryCreatedExternalCallback);
-    }
 
         private void AddRequest(AccessoryLoaderRequest accessoryLoaderRequest, Action<AvatarAccessory> accessoryCreatedExternalCallback)
-    {
-        requests.Add(id, new Request(accessoryCreatedExternalCallback, accessoryLoaderRequest));
-        accessoryLoaderRequest.LoadAccessory();
-        id++;
-    }
+        {
+            requests.Add(id, new Request(accessoryCreatedExternalCallback, accessoryLoaderRequest));
+            accessoryLoaderRequest.LoadAccessory();
+            id++;
+        }
 
         private void AccessoryCreatedInternalCallback(int doneId, AvatarAccessory avatarAccessory)
-    {
-        Request request = requests[doneId];
-        requests.Remove(doneId);
-        request.Callback(avatarAccessory);
-    }
+        {
+            Request request = requests[doneId];
+            requests.Remove(doneId);
+            request.Callback(avatarAccessory);
+        }
 
         public void Destroy()
-    {
-        foreach (KeyValuePair<int, Request> request in requests)
         {
-            request.Value.Destroy();
+            foreach (KeyValuePair<int, Request> request in requests)
+            {
+                request.Value.Destroy();
+            }
+            requests.Clear();
         }
-        requests.Clear();
-    }
     }
 }

@@ -16,16 +16,16 @@ namespace ThemeAttributes
         protected ThemeAttribute() { }
 
         public virtual void Initialize(SettingsWrapper settings, string key, int groups, Action<T> onChange)
-    {
-        base.Initialize(settings, key, groups);
-        themeCallback = onChange;
-    }
+        {
+            base.Initialize(settings, key, groups);
+            themeCallback = onChange;
+        }
 
         protected abstract void OnSettingsChanged(T arg);
 
         public override void ApplyValue()
-    {
-        OnSettingsChanged(value);
-    }
+        {
+            OnSettingsChanged(value);
+        }
     }
 }

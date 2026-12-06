@@ -15,77 +15,77 @@ namespace UnityStandardAssets.CrossPlatformInput
         protected VirtualInput() { }
 
         public bool AxisExists(string name)
-    {
-        return m_VirtualAxes.ContainsKey(name);
-    }
+        {
+            return m_VirtualAxes.ContainsKey(name);
+        }
 
         public bool ButtonExists(string name)
-    {
-        return m_VirtualButtons.ContainsKey(name);
-    }
+        {
+            return m_VirtualButtons.ContainsKey(name);
+        }
 
         public void RegisterVirtualAxis(CrossPlatformInputManager.VirtualAxis axis)
-    {
-        if (m_VirtualAxes.ContainsKey(axis.name))
         {
-            m_VirtualAxes.Remove(axis.name);
+            if (m_VirtualAxes.ContainsKey(axis.name))
+            {
+                m_VirtualAxes.Remove(axis.name);
+            }
+            m_VirtualAxes.Add(axis.name, axis);
+            if (!axis.matchWithInputManager)
+            {
+                m_AlwaysUseVirtual.Add(axis.name);
+            }
         }
-        m_VirtualAxes.Add(axis.name, axis);
-        if (!axis.matchWithInputManager)
-        {
-            m_AlwaysUseVirtual.Add(axis.name);
-        }
-    }
 
         public void RegisterVirtualButton(CrossPlatformInputManager.VirtualButton button)
-    {
-        if (m_VirtualButtons.ContainsKey(button.name))
         {
-            Debug.LogError("There is already a virtual button named " + button.name + " registered.");
-            return;
+            if (m_VirtualButtons.ContainsKey(button.name))
+            {
+                Debug.LogError("There is already a virtual button named " + button.name + " registered.");
+                return;
+            }
+            m_VirtualButtons.Add(button.name, button);
+            if (!button.matchWithInputManager)
+            {
+                m_AlwaysUseVirtual.Add(button.name);
+            }
         }
-        m_VirtualButtons.Add(button.name, button);
-        if (!button.matchWithInputManager)
-        {
-            m_AlwaysUseVirtual.Add(button.name);
-        }
-    }
 
         public void UnRegisterVirtualAxis(string name)
-    {
-        if (m_VirtualAxes.ContainsKey(name))
         {
-            m_VirtualAxes.Remove(name);
+            if (m_VirtualAxes.ContainsKey(name))
+            {
+                m_VirtualAxes.Remove(name);
+            }
         }
-    }
 
         public void UnRegisterVirtualButton(string name)
-    {
-        if (m_VirtualButtons.ContainsKey(name))
         {
-            m_VirtualButtons.Remove(name);
+            if (m_VirtualButtons.ContainsKey(name))
+            {
+                m_VirtualButtons.Remove(name);
+            }
         }
-    }
 
         public CrossPlatformInputManager.VirtualAxis VirtualAxisReference(string name)
-    {
-        return (!m_VirtualAxes.ContainsKey(name)) ? null : m_VirtualAxes[name];
-    }
+        {
+            return (!m_VirtualAxes.ContainsKey(name)) ? null : m_VirtualAxes[name];
+        }
 
         public void SetVirtualMousePositionX(float f)
-    {
-        virtualMousePosition = new Vector3(f, virtualMousePosition.y, virtualMousePosition.z);
-    }
+        {
+            virtualMousePosition = new Vector3(f, virtualMousePosition.y, virtualMousePosition.z);
+        }
 
         public void SetVirtualMousePositionY(float f)
-    {
-        virtualMousePosition = new Vector3(virtualMousePosition.x, f, virtualMousePosition.z);
-    }
+        {
+            virtualMousePosition = new Vector3(virtualMousePosition.x, f, virtualMousePosition.z);
+        }
 
         public void SetVirtualMousePositionZ(float f)
-    {
-        virtualMousePosition = new Vector3(virtualMousePosition.x, virtualMousePosition.y, f);
-    }
+        {
+            virtualMousePosition = new Vector3(virtualMousePosition.x, virtualMousePosition.y, f);
+        }
 
         public abstract float GetAxis(string name, bool raw);
         public abstract bool GetButton(string name);

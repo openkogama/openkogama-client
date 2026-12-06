@@ -10,8 +10,8 @@ namespace MV.Common
         public int gold;
 
         public Price(int[] price)
-    {
-        gold = price[0];
-    }
+        {
+            gold = price[0];
+        }
     }
 }

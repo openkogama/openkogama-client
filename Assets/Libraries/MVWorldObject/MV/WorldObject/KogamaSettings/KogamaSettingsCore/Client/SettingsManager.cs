@@ -12,25 +12,25 @@ namespace MV.WorldObject.KogamaSettings.KogamaSettingsCore.Client
         private readonly SettingsReporter settingsReporter;
 
         public SettingsManager(SettingsReporter settingsReporter)
-    {
-        this.settingsReporter = settingsReporter;
-    }
+        {
+            this.settingsReporter = settingsReporter;
+        }
 
         public void UpdateSetting(KogamaSettingWrapperBase obj)
-    {
-        Dictionary<object, object> subTree = KogamaSettingTools.GetSubTree(obj);
-        settingsReporter.OnValueChange(subTree);
-    }
+        {
+            Dictionary<object, object> subTree = KogamaSettingTools.GetSubTree(obj);
+            settingsReporter.OnValueChange(subTree);
+        }
 
         public void RemoveSetting(KogamaSettingWrapperBase obj)
-    {
-        Dictionary<object, object> subTree = KogamaSettingTools.GetSubTree(obj);
-        settingsReporter.OnValueRemoved(subTree);
-    }
+        {
+            Dictionary<object, object> subTree = KogamaSettingTools.GetSubTree(obj);
+            settingsReporter.OnValueRemoved(subTree);
+        }
 
         public void Submit()
-    {
-        settingsReporter.Submit();
-    }
+        {
+            settingsReporter.Submit();
+        }
     }
 }

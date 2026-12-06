@@ -11,49 +11,49 @@ namespace MV.WorldObject
         private Dictionary<int, MvAvatarMetaData> avatarWOIDAvatarMetaData = new Dictionary<int, MvAvatarMetaData>();
 
         public MvAvatarMetaDataWoMap()
-    {
-    }
+        {
+        }
 
         public MvAvatarMetaDataWoMap(BytePacker bp)
-    {
-        int num = bp.ReadInt32();
-        for (int i = 0; i < num; i++)
         {
-            int key = bp.ReadInt32();
-            MvAvatarMetaData value = new MvAvatarMetaData(bp);
-            avatarWOIDAvatarMetaData.Add(key, value);
+            int num = bp.ReadInt32();
+            for (int i = 0; i < num; i++)
+            {
+                int key = bp.ReadInt32();
+                MvAvatarMetaData value = new MvAvatarMetaData(bp);
+                avatarWOIDAvatarMetaData.Add(key, value);
+            }
         }
-    }
 
         public bool TryGetValue(int woID, out MvAvatarMetaData avatarMetaData)
-    {
-        return avatarWOIDAvatarMetaData.TryGetValue(woID, out avatarMetaData);
-    }
+        {
+            return avatarWOIDAvatarMetaData.TryGetValue(woID, out avatarMetaData);
+        }
 
         public void Add(int woID, MvAvatarMetaData avatarMetaData)
-    {
-        avatarWOIDAvatarMetaData[woID] = avatarMetaData;
-    }
+        {
+            avatarWOIDAvatarMetaData[woID] = avatarMetaData;
+        }
 
         public void ResetAvatar(int prevAvatarWoID, int newAvatarWoID)
-    {
-        if (avatarWOIDAvatarMetaData.TryGetValue(prevAvatarWoID, out var value))
         {
-            avatarWOIDAvatarMetaData.Remove(prevAvatarWoID);
-            avatarWOIDAvatarMetaData.Add(newAvatarWoID, value);
-            return;
+            if (avatarWOIDAvatarMetaData.TryGetValue(prevAvatarWoID, out var value))
+            {
+                avatarWOIDAvatarMetaData.Remove(prevAvatarWoID);
+                avatarWOIDAvatarMetaData.Add(newAvatarWoID, value);
+                return;
+            }
+            throw new ArgumentException("AvatarWo not present in avatarWOIDAvatarMetaData");
         }
-        throw new ArgumentException("AvatarWo not present in avatarWOIDAvatarMetaData");
-    }
 
         public override string ToString()
-    {
-        string text = $"Count: {avatarWOIDAvatarMetaData.Count}.\n";
-        foreach (KeyValuePair<int, MvAvatarMetaData> avatarWOIDAvatarMetaDatum in avatarWOIDAvatarMetaData)
         {
-            text += $"WoID {avatarWOIDAvatarMetaDatum.Key}. MetaData {avatarWOIDAvatarMetaDatum.Value}.\n";
+            string text = $"Count: {avatarWOIDAvatarMetaData.Count}.\n";
+            foreach (KeyValuePair<int, MvAvatarMetaData> avatarWOIDAvatarMetaDatum in avatarWOIDAvatarMetaData)
+            {
+                text += $"WoID {avatarWOIDAvatarMetaDatum.Key}. MetaData {avatarWOIDAvatarMetaDatum.Value}.\n";
+            }
+            return text;
         }
-        return text;
-    }
     }
 }

@@ -12,41 +12,41 @@ namespace MV.WorldObject.AntiCheat
         public T max;
 
         public RangeValidator()
-    {
-    }
+        {
+        }
 
         public RangeValidator(T min, T max)
-    {
-        this.min = min;
-        this.max = max;
-    }
+        {
+            this.min = min;
+            this.max = max;
+        }
 
         public T Validate(T value, bool fixIfInValid)
-    {
-        T other = min;
-        if (value.CompareTo(other) < 0)
         {
-            if (fixIfInValid)
+            T other = min;
+            if (value.CompareTo(other) < 0)
             {
-                return min;
+                if (fixIfInValid)
+                {
+                    return min;
+                }
+                throw new Exception("value <minVal");
             }
-            throw new Exception("value <minVal");
-        }
-        T other2 = max;
-        if (value.CompareTo(other2) > 0)
-        {
-            if (fixIfInValid)
+            T other2 = max;
+            if (value.CompareTo(other2) > 0)
             {
-                return max;
+                if (fixIfInValid)
+                {
+                    return max;
+                }
+                throw new Exception("value > maxVal");
             }
-            throw new Exception("value > maxVal");
+            return value;
         }
-        return value;
-    }
 
         public override string ToString()
-    {
-        return $"min {min}. max {max}.";
-    }
+        {
+            return $"min {min}. max {max}.";
+        }
     }
 }

@@ -18,7 +18,12 @@ public class TabState
 
     public int TabID { get; private set; }
 
-    public TabState(int tabId, string name, int slotsPrPage) { }
+    public TabState(int tabId, string name, int slotsPrPage)
+    {
+        TabID = tabId;
+        this.slotsPrPage = slotsPrPage;
+        this.name = name;
+    }
 
     public bool UpdatePage(int pageDir)
     {

@@ -29,161 +29,161 @@ namespace GNU.Gettext
         public int TranslationsCount => translations.Count;
 
         public string Context
-    {
-        get
         {
-            return context;
+            get
+            {
+                return context;
+            }
+            set
+            {
+                context = value.Trim();
+            }
         }
-        set
-        {
-            context = value.Trim();
-        }
-    }
 
         public bool HasContext => !string.IsNullOrEmpty(context);
         public string Key => MakeKey(String, Context);
         public string[] References => references.ToArray();
 
         public string Comment
-    {
-        get
         {
-            return comment;
-        }
-        set
-        {
-            if (comment != value)
+            get
             {
-                comment = value;
-                MarkOwnerDirty();
+                return comment;
+            }
+            set
+            {
+                if (comment != value)
+                {
+                    comment = value;
+                    MarkOwnerDirty();
+                }
             }
         }
-    }
 
         public string[] AutoComments => autocomments.ToArray();
         public bool HasComment => !string.IsNullOrEmpty(comment);
 
         public string Flags
-    {
-        get
         {
-            string text = string.Empty;
-            if (isFuzzy)
+            get
             {
-                text = ", fuzzy";
-            }
-            text += moreFlags;
-            if (!string.IsNullOrEmpty(text))
-            {
-                return "#" + text;
-            }
-            return string.Empty;
-        }
-        set
-        {
-            isFuzzy = false;
-            moreFlags = string.Empty;
-            if (string.IsNullOrEmpty(value))
-            {
-                return;
-            }
-            string[] array = value.TrimStart('#', ',').Split(',');
-            string[] array2 = array;
-            foreach (string text in array2)
-            {
-                if (text.Trim() == "fuzzy")
+                string text = string.Empty;
+                if (isFuzzy)
                 {
-                    isFuzzy = true;
+                    text = ", fuzzy";
                 }
-                else
+                text += moreFlags;
+                if (!string.IsNullOrEmpty(text))
                 {
-                    moreFlags = moreFlags + ", " + text.Trim();
+                    return "#" + text;
                 }
+                return string.Empty;
             }
-        }
-    }
-
-        public bool IsFuzzy
-    {
-        get
-        {
-            return isFuzzy;
-        }
-        set
-        {
-            isFuzzy = value;
-            MarkOwnerDirty();
-        }
-    }
-
-        public bool IsTranslated
-    {
-        get
-        {
-            bool flag = false;
-            flag = translations.Count >= owner.PluralFormsCount || (!HasPlural && !string.IsNullOrEmpty(translations[0]));
-            if (flag && HasPlural)
+            set
             {
-                for (int i = 0; i < owner.PluralFormsCount; i++)
+                isFuzzy = false;
+                moreFlags = string.Empty;
+                if (string.IsNullOrEmpty(value))
                 {
-                    if (string.IsNullOrEmpty(translations[i]))
+                    return;
+                }
+                string[] array = value.TrimStart('#', ',').Split(',');
+                string[] array2 = array;
+                foreach (string text in array2)
+                {
+                    if (text.Trim() == "fuzzy")
                     {
-                        flag = false;
-                        break;
+                        isFuzzy = true;
+                    }
+                    else
+                    {
+                        moreFlags = moreFlags + ", " + text.Trim();
                     }
                 }
             }
-            return flag;
         }
-    }
+
+        public bool IsFuzzy
+        {
+            get
+            {
+                return isFuzzy;
+            }
+            set
+            {
+                isFuzzy = value;
+                MarkOwnerDirty();
+            }
+        }
+
+        public bool IsTranslated
+        {
+            get
+            {
+                bool flag = false;
+                flag = translations.Count >= owner.PluralFormsCount || (!HasPlural && !string.IsNullOrEmpty(translations[0]));
+                if (flag && HasPlural)
+                {
+                    for (int i = 0; i < owner.PluralFormsCount; i++)
+                    {
+                        if (string.IsNullOrEmpty(translations[i]))
+                        {
+                            flag = false;
+                            break;
+                        }
+                    }
+                }
+                return flag;
+            }
+        }
 
         public bool IsModified
-    {
-        get
         {
-            return isModified;
+            get
+            {
+                return isModified;
+            }
+            set
+            {
+                isModified = value;
+            }
         }
-        set
-        {
-            isModified = value;
-        }
-    }
 
         public bool IsAutomatic
-    {
-        get
         {
-            return isAutomatic;
+            get
+            {
+                return isAutomatic;
+            }
+            set
+            {
+                isAutomatic = value;
+            }
         }
-        set
-        {
-            isAutomatic = value;
-        }
-    }
 
         public Validity DataValidity
-    {
-        get
         {
-            return validity;
+            get
+            {
+                return validity;
+            }
+            set
+            {
+                validity = value;
+            }
         }
-        set
-        {
-            validity = value;
-        }
-    }
 
         public string ErrorString
-    {
-        get
         {
-            return errorString;
+            get
+            {
+                return errorString;
+            }
+            set
+            {
+                errorString = value;
+            }
         }
-        set
-        {
-            errorString = value;
-        }
-    }
 
         public string LocaleCode => owner.LocaleCode;
 
@@ -195,170 +195,170 @@ namespace GNU.Gettext
         }
 
         public CatalogEntry(Catalog owner, string str, string plural)
-    {
-        this.owner = owner;
-        this.str = str;
-        this.plural = plural;
-        hasPlural = !string.IsNullOrEmpty(plural);
-        references = new List<string>();
-        autocomments = new List<string>();
-        translations = new List<string>();
-        isFuzzy = false;
-        isModified = false;
-        isAutomatic = false;
-        validity = Validity.Unknown;
-    }
+        {
+            this.owner = owner;
+            this.str = str;
+            this.plural = plural;
+            hasPlural = !string.IsNullOrEmpty(plural);
+            references = new List<string>();
+            autocomments = new List<string>();
+            translations = new List<string>();
+            isFuzzy = false;
+            isModified = false;
+            isAutomatic = false;
+            validity = Validity.Unknown;
+        }
 
         public CatalogEntry(Catalog owner, CatalogEntry dt)
-    {
-        this.owner = owner;
-        str = dt.str;
-        plural = dt.plural;
-        hasPlural = dt.hasPlural;
-        translations = new List<string>(dt.translations);
-        references = new List<string>(dt.references);
-        autocomments = new List<string>(dt.autocomments);
-        isFuzzy = dt.isFuzzy;
-        isModified = dt.isModified;
-        isAutomatic = dt.isAutomatic;
-        hasBadTokens = dt.hasBadTokens;
-        moreFlags = dt.moreFlags;
-        comment = dt.comment;
-        validity = dt.validity;
-        errorString = dt.errorString;
-        context = dt.Context;
-    }
+        {
+            this.owner = owner;
+            str = dt.str;
+            plural = dt.plural;
+            hasPlural = dt.hasPlural;
+            translations = new List<string>(dt.translations);
+            references = new List<string>(dt.references);
+            autocomments = new List<string>(dt.autocomments);
+            isFuzzy = dt.isFuzzy;
+            isModified = dt.isModified;
+            isAutomatic = dt.isAutomatic;
+            hasBadTokens = dt.hasBadTokens;
+            moreFlags = dt.moreFlags;
+            comment = dt.comment;
+            validity = dt.validity;
+            errorString = dt.errorString;
+            context = dt.Context;
+        }
 
         public string GetTranslation(int index)
-    {
-        if (index < 0 || index >= translations.Count)
         {
-            return string.Empty;
+            if (index < 0 || index >= translations.Count)
+            {
+                return string.Empty;
+            }
+            return translations[index];
         }
-        return translations[index];
-    }
 
         public static string MakeKey(string msgid, string context)
-    {
-        if (string.IsNullOrEmpty(msgid))
         {
-            throw new Exception("Msgid cannot be empty");
+            if (string.IsNullOrEmpty(msgid))
+            {
+                throw new Exception("Msgid cannot be empty");
+            }
+            return $"{((!string.IsNullOrEmpty(context)) ? (context.Trim() + '|') : string.Empty)}{msgid}";
         }
-        return $"{((!string.IsNullOrEmpty(context)) ? (context.Trim() + '|') : string.Empty)}{msgid}";
-    }
 
         public void AddReference(string reference)
-    {
-        if (!references.Contains(reference))
         {
-            references.Add(reference);
-        }
-    }
-
-        public void ClearReferences()
-    {
-        references.Clear();
-    }
-
-        public bool RemoveReferenceTo(string fileNamePrefix)
-    {
-        bool result = false;
-        for (int i = 0; i < references.Count; i++)
-        {
-            if (references[i].StartsWith(fileNamePrefix))
+            if (!references.Contains(reference))
             {
-                references.RemoveAt(i);
-                i--;
-                result = true;
+                references.Add(reference);
             }
         }
-        return result;
-    }
+
+        public void ClearReferences()
+        {
+            references.Clear();
+        }
+
+        public bool RemoveReferenceTo(string fileNamePrefix)
+        {
+            bool result = false;
+            for (int i = 0; i < references.Count; i++)
+            {
+                if (references[i].StartsWith(fileNamePrefix))
+                {
+                    references.RemoveAt(i);
+                    i--;
+                    result = true;
+                }
+            }
+            return result;
+        }
 
         public void RemoveReference(string reference)
-    {
-        if (references.Contains(reference))
         {
-            references.Remove(reference);
+            if (references.Contains(reference))
+            {
+                references.Remove(reference);
+            }
         }
-    }
 
         public void SetString(string str)
-    {
-        this.str = str;
-        validity = Validity.Unknown;
-    }
+        {
+            this.str = str;
+            validity = Validity.Unknown;
+        }
 
         public void SetPluralString(string plural)
-    {
-        this.plural = plural;
-        hasPlural = !string.IsNullOrEmpty(plural);
-    }
+        {
+            this.plural = plural;
+            hasPlural = !string.IsNullOrEmpty(plural);
+        }
 
         public void SetTranslation(string translation, int index)
-    {
-        while (index >= translations.Count)
         {
-            translations.Add(string.Empty);
+            while (index >= translations.Count)
+            {
+                translations.Add(string.Empty);
+            }
+            if (translations[index] != translation)
+            {
+                translations[index] = translation;
+                validity = Validity.Unknown;
+                MarkOwnerDirty();
+            }
         }
-        if (translations[index] != translation)
+
+        public void SetTranslations(string[] translations)
         {
-            translations[index] = translation;
+            this.translations = new List<string>(translations);
             validity = Validity.Unknown;
             MarkOwnerDirty();
         }
-    }
-
-        public void SetTranslations(string[] translations)
-    {
-        this.translations = new List<string>(translations);
-        validity = Validity.Unknown;
-        MarkOwnerDirty();
-    }
 
         public bool IsInFormat(string format)
-    {
-        if (string.IsNullOrEmpty(moreFlags))
         {
+            if (string.IsNullOrEmpty(moreFlags))
+            {
+                return false;
+            }
+            string text = $"{format}-format";
+            string[] array = moreFlags.Split(',');
+            string[] array2 = array;
+            foreach (string text2 in array2)
+            {
+                if (text2.Trim() == text)
+                {
+                    return true;
+                }
+            }
             return false;
         }
-        string text = $"{format}-format";
-        string[] array = moreFlags.Split(',');
-        string[] array2 = array;
-        foreach (string text2 in array2)
-        {
-            if (text2.Trim() == text)
-            {
-                return true;
-            }
-        }
-        return false;
-    }
 
         public void AddAutoComment(string comment, bool ifNotExists)
-    {
-        if (!ifNotExists || !autocomments.Contains(comment))
         {
-            autocomments.Add(comment);
+            if (!ifNotExists || !autocomments.Contains(comment))
+            {
+                autocomments.Add(comment);
+            }
         }
-    }
 
         public void AddAutoComment(string comment)
-    {
-        AddAutoComment(comment, ifNotExists: false);
-    }
+        {
+            AddAutoComment(comment, ifNotExists: false);
+        }
 
         public void ClearAutoComments()
-    {
-        autocomments.Clear();
-    }
+        {
+            autocomments.Clear();
+        }
 
         private void MarkOwnerDirty()
-    {
-        if (owner != null)
         {
-            owner.IsDirty = true;
+            if (owner != null)
+            {
+                owner.IsDirty = true;
+            }
         }
-    }
     }
 }

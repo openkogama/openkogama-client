@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text.RegularExpressions;
+using BuildSystem;
 using GNU.Gettext;
 using MV.Common;
 using UnityEngine;
@@ -121,7 +122,12 @@ public class TM
         return languageName;
     }
 
-    private static void TryGetTextAsset(string fileName) { }
+    private static void TryGetTextAsset(string fileName)
+    {
+        Instance.fileName = fileName;
+        string text = "Languages/" + fileName + ".txt?" + GameBuildSettings.VersionGuid;
+        AsyncWWWManager.WWWRequest(new GetRequest(Urls.StreamingAssets + text, StreamingAssetCallback, WWWRequestPriority.ExecuteWhileSyncronizing));
+    }
 
     private static void StreamingAssetCallback(UnityWebRequest www)
     {

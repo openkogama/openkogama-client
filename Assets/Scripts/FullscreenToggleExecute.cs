@@ -15,7 +15,10 @@ public class FullscreenToggleExecute : ToggleHandler
         FullScreenController.OnFullScreenChange = (UnityAction<bool>)Delegate.Combine(FullScreenController.OnFullScreenChange, new UnityAction<bool>(FullscreenChanged));
     }
 
-    private bool StartSetValue() { return default; }
+    private bool StartSetValue()
+    {
+        return FullScreenController.FullScreen;
+    }
 
     public override void ExecuteToggleState(bool toggleState, UnityAction<bool> toggleCallback)
     {

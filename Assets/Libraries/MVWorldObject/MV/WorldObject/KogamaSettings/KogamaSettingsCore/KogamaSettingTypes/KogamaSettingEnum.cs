@@ -14,28 +14,28 @@ namespace MV.WorldObject.KogamaSettings.KogamaSettingsCore.KogamaSettingTypes
         public override KogamaSettingValueType KogamaSettingValueType => KogamaSettingValueType.Enum;
 
         public int EnumValue
-    {
-        get
         {
-            return (int)Value;
+            get
+            {
+                return (int)Value;
+            }
+            set
+            {
+                int num = RangeValidator.Validate(value, fixIfInValid: true);
+                Value = num;
+            }
         }
-        set
-        {
-            int num = RangeValidator.Validate(value, fixIfInValid: true);
-            Value = num;
-        }
-    }
 
         public KogamaSettingEnum(int value, int min, int max)
-    {
-        RangeValidator = new RangeValidator<int>(min, max);
-        RangeValidator.Validate(value, fixIfInValid: false);
-        EnumValue = value;
-    }
+        {
+            RangeValidator = new RangeValidator<int>(min, max);
+            RangeValidator.Validate(value, fixIfInValid: false);
+            EnumValue = value;
+        }
 
         public override string ToString()
-    {
-        return $"Value {Value}. {RangeValidator}";
-    }
+        {
+            return $"Value {Value}. {RangeValidator}";
+        }
     }
 }

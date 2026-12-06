@@ -7,14 +7,14 @@ namespace ThemeSettings
         private WorldObjectClientRef<ThemeWorldObject> worldObjectRef;
 
         public SettingsSerialized(int woid)
-    {
-        worldObjectRef = MVGameControllerBase.WOCM.GetWorldObjectClientRef<ThemeWorldObject>(woid);
-        settingsData = worldObjectRef.WorldObjectClient.SettingsData;
-    }
+        {
+            worldObjectRef = MVGameControllerBase.WOCM.GetWorldObjectClientRef<ThemeWorldObject>(woid);
+            settingsData = worldObjectRef.WorldObjectClient.SettingsData;
+        }
 
         public override void CommitChanges()
-    {
-        worldObjectRef.WorldObjectClient?.CommitSettings();
-    }
+        {
+            worldObjectRef.WorldObjectClient?.CommitSettings();
+        }
     }
 }

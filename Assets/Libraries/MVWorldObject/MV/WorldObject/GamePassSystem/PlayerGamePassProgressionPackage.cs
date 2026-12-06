@@ -13,8 +13,8 @@ namespace MV.WorldObject.GamePassSystem
         public PlayerGamePassProgressionPackage() { }
 
         public override string ToString()
-    {
-        return $"playerPlanetData {playerPlanetData}.\nplayerTierStateCalculator {playerTierStateCalculator}.\n";
-    }
+        {
+            return $"playerPlanetData {playerPlanetData}.\nplayerTierStateCalculator {playerTierStateCalculator}.\n";
+        }
     }
 }

@@ -11,5 +11,8 @@ public class PortalPrefabPool : MonoBehaviour
 
     public PortalPrefabPool() { }
 
-    private void Awake() { }
+    private void Awake()
+    {
+        Instance = this;
+    }
 }

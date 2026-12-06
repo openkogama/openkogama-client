@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using MV.Common;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class NotificationArea : MonoBehaviour
 {
@@ -27,7 +28,14 @@ public class NotificationArea : MonoBehaviour
         panel.Initialize(data);
     }
 
-    private IEnumerator AddNotification(Notification notification, Dictionary<object, object> data) { return default; }
+    private IEnumerator AddNotification(Notification notification, Dictionary<object, object> data)
+    {
+        notification.Initialize(data);
+        yield return null;
+        notification.transform.SetParent(contentHolderTransform, false);
+        notification.transform.SetAsFirstSibling();
+        LayoutRebuilder.ForceRebuildLayoutImmediate(notification.GetComponent<RectTransform>());
+    }
 
     public bool CanInstantiateNotificationType(NotificationType notificationType)
     {

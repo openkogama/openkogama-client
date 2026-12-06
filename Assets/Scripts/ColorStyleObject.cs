@@ -23,7 +23,10 @@ public class ColorStyleObject : MonoBehaviour
         Styles.SetStyle(graphic, imageStyle);
     }
 
-    public void UpdateColorStyle(ColorStyle colorStyle) { }
+    public void UpdateColorStyle(ColorStyle colorStyle)
+    {
+        Styles.SetStyle(graphic, colorStyle);
+    }
 
     private void OnValidate()
     {

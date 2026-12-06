@@ -13,22 +13,22 @@ namespace MV.WorldObject.KogamaSettings.SpecializedSettingsTypes.AttributeSettin
         private readonly float zeroValue;
 
         public APFloatCalcZeroValueLinear(float zeroValue, float exchangeRatePositive, float exchangeRateNegative)
-    {
-        this.exchangeRatePositive = exchangeRatePositive;
-        this.exchangeRateNegative = exchangeRateNegative;
-        this.zeroValue = zeroValue;
-    }
+        {
+            this.exchangeRatePositive = exchangeRatePositive;
+            this.exchangeRateNegative = exchangeRateNegative;
+            this.zeroValue = zeroValue;
+        }
 
         public int Calc(float i)
-    {
-        float num = i - zeroValue;
-        float num2 = ((num >= 0f) ? exchangeRatePositive : exchangeRateNegative);
-        return Mathf.RoundToInt(num * num2);
-    }
+        {
+            float num = i - zeroValue;
+            float num2 = ((num >= 0f) ? exchangeRatePositive : exchangeRateNegative);
+            return Mathf.RoundToInt(num * num2);
+        }
 
         public override string ToString()
-    {
-        return $"APFloatCalcZeroValueLinear. exchangeRatePositive {exchangeRatePositive}. exchangeRateNegative {exchangeRateNegative}. zeroValue {zeroValue}.";
-    }
+        {
+            return $"APFloatCalcZeroValueLinear. exchangeRatePositive {exchangeRatePositive}. exchangeRateNegative {exchangeRateNegative}. zeroValue {zeroValue}.";
+        }
     }
 }

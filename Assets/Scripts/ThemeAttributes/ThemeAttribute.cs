@@ -19,16 +19,16 @@ namespace ThemeAttributes
         public abstract void ApplyValue();
 
         protected virtual void Initialize(SettingsWrapper settings, string key, int groups)
-    {
-        Key = key;
-        Groups = groups;
-        themeSettings = settings;
-        themeSettings.Add(this);
-    }
+        {
+            Key = key;
+            Groups = groups;
+            themeSettings = settings;
+            themeSettings.Add(this);
+        }
 
         protected void UpdateSettings(string key, object value)
-    {
-        themeSettings.UpdateData(key, value);
-    }
+        {
+            themeSettings.UpdateData(key, value);
+        }
     }
 }

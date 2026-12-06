@@ -1,6 +1,7 @@
 using System;
 using MV.Common;
 using UnityEngine;
+using UnityStandardAssets.CrossPlatformInput;
 
 public class AwayMonitor
 {
@@ -84,10 +85,47 @@ public class AwayMonitor
         instance = null;
     }
 
-    public static void UpdateMobile() { }
-    public static void BackgroundUpdate() { }
-    public static void InternalUpdate() { }
-    private void UpdateButtons() { }
+    public static void UpdateMobile()
+    {
+        InternalUpdate();
+        if (instance != null)
+        {
+            instance.CheckAndResolvePendingKick();
+        }
+    }
+
+    public static void BackgroundUpdate()
+    {
+        instance.HandleIdle(fromBackgroundUpdate: true);
+    }
+
+    public static void InternalUpdate()
+    {
+        if (allAxisAvailable)
+        {
+            instance.UpdateMouse();
+        }
+        else if (allPlatformerButtonsAvailable)
+        {
+            instance.UpdateButtons();
+        }
+        else if (CrossPlatformInputManager.AxisExists(mouseX) && CrossPlatformInputManager.AxisExists(mouseY))
+        {
+            allAxisAvailable = true;
+        }
+        else if (CrossPlatformInputManager.ButtonExists(platformerLeft) && CrossPlatformInputManager.ButtonExists(platformerRight))
+        {
+            allPlatformerButtonsAvailable = true;
+        }
+    }
+
+    private void UpdateButtons()
+    {
+        if (CrossPlatformInputManager.GetButton(platformerLeft) || CrossPlatformInputManager.GetButton(platformerRight))
+        {
+            latestMouseMoveTime = DateTime.Now;
+        }
+    }
 
     public static void Update()
     {

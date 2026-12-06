@@ -11,6 +11,13 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Camera
         public readonly int saturation;
         public readonly int contrast;
 
-        public PostProcessingColorSettings(Dictionary<object, object> data) : this() { }
+        public PostProcessingColorSettings(Dictionary<object, object> data)
+        {
+            colors = data.TryGetValue("ppColorsOn", out var value) && (bool)value;
+            postExposure = data.GetValueOrDefault("ppColorsPExp", 0);
+            temperature = data.GetValueOrDefault("ppColorsTemp", 0);
+            saturation = data.GetValueOrDefault("ppColorsSatur", 0);
+            contrast = data.GetValueOrDefault("ppColorContr", 0);
+        }
     }
 }

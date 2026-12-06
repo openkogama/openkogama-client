@@ -1,4 +1,5 @@
 using System;
+using BuildSystem;
 using UnityEngine.Networking;
 
 public class AssetBundleRequest : GetRequest
@@ -8,5 +9,11 @@ public class AssetBundleRequest : GetRequest
     {
     }
 
-    protected override UnityWebRequest Create() { return default; }
+    protected override UnityWebRequest Create()
+    {
+        string uri = path + GameBuildSettings.UrlCacheAssetVersionArgument;
+        uint crc = 0u;
+        uint localDiscCacheAssetVersion = (uint)GameBuildSettings.LocalDiscCacheAssetVersion;
+        return UnityWebRequestAssetBundle.GetAssetBundle(uri, localDiscCacheAssetVersion, crc);
+    }
 }

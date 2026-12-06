@@ -9,17 +9,17 @@ namespace Util
         public Texture tex;
 
         public static TexturePreviewer Instance
-    {
-        get
         {
-            if (_instance == null)
+            get
             {
-                GameObject gameObject = new GameObject("TexturePreviewer");
-                _instance = gameObject.AddComponent<TexturePreviewer>();
+                if (_instance == null)
+                {
+                    GameObject gameObject = new GameObject("TexturePreviewer");
+                    _instance = gameObject.AddComponent<TexturePreviewer>();
+                }
+                return _instance;
             }
-            return _instance;
         }
-    }
 
         public TexturePreviewer() { }
     }

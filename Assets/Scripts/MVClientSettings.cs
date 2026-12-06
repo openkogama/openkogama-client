@@ -32,7 +32,7 @@ public static class MVClientSettings
     public static bool WebAdSDKsEnabled => IsFlagSet(ClientSettingFlags.WebAdSDKSEnabled);
     public static bool GameDistributionAdsEnabled => IsFlagSet(ClientSettingFlags.GameDistributionAdSDKEnabled);
     public static bool PokiAdsEnabled => IsFlagSet(ClientSettingFlags.PokiAdsEnabled);
-    public static bool CrazyAdsEnabled { get => default; }
+    public static bool CrazyAdsEnabled => (flags & ClientSettingFlags.CrazyGamesAdsEnabled) != 0;
     public static bool PlayButtonAdsRegisteredUsers => IsFlagSet(ClientSettingFlags.PlayButtonAdsRegisteredUsers);
     public static bool FirstPreviewTierFreeEnabled => IsFlagSet(ClientSettingFlags.FirstPreviewTierFreeEnabled);
     public static bool ReviveEnabled => IsReviveFlagEnabledForSessionType() && RewardedAdsEnabled && GameSetupOptions.IsReviveEnabled;
@@ -50,7 +50,7 @@ public static class MVClientSettings
         }
     }
 
-    public static bool IsSubscriber { get => default; }
+    public static bool IsSubscriber => MVGameControllerBase.Game.LocalPlayer.SubscriptionRules.SubscriptionType != SubscriptionType.None;
 
     public static bool IsFlagSet(ClientSettingFlags flag)
     {

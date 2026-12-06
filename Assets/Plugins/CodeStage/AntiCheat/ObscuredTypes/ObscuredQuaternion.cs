@@ -29,170 +29,170 @@ namespace CodeStage.AntiCheat.ObscuredTypes
         }
 
         private ObscuredQuaternion(RawEncryptedQuaternion value)
-    {
-        currentCryptoKey = cryptoKey;
-        hiddenValue = value;
-        fakeValue = initialFakeValue;
-        inited = true;
-    }
+        {
+            currentCryptoKey = cryptoKey;
+            hiddenValue = value;
+            fakeValue = initialFakeValue;
+            inited = true;
+        }
 
         public ObscuredQuaternion(float x, float y, float z, float w)
-    {
-        currentCryptoKey = cryptoKey;
-        hiddenValue = Encrypt(x, y, z, w, currentCryptoKey);
-        fakeValue.x = x;
-        fakeValue.y = y;
-        fakeValue.z = z;
-        fakeValue.w = w;
-        inited = true;
-    }
+        {
+            currentCryptoKey = cryptoKey;
+            hiddenValue = Encrypt(x, y, z, w, currentCryptoKey);
+            fakeValue.x = x;
+            fakeValue.y = y;
+            fakeValue.z = z;
+            fakeValue.w = w;
+            inited = true;
+        }
 
         static ObscuredQuaternion() { }
 
         public static void SetNewCryptoKey(int newKey)
-    {
-        cryptoKey = newKey;
-    }
+        {
+            cryptoKey = newKey;
+        }
 
         public static RawEncryptedQuaternion Encrypt(Quaternion value)
-    {
-        return Encrypt(value, 0);
-    }
+        {
+            return Encrypt(value, 0);
+        }
 
         public static RawEncryptedQuaternion Encrypt(Quaternion value, int key)
-    {
-        return Encrypt(value.x, value.y, value.z, value.w, key);
-    }
+        {
+            return Encrypt(value.x, value.y, value.z, value.w, key);
+        }
 
         public static RawEncryptedQuaternion Encrypt(float x, float y, float z, float w, int key)
-    {
-        if (key == 0)
         {
-            key = cryptoKey;
+            if (key == 0)
+            {
+                key = cryptoKey;
+            }
+            RawEncryptedQuaternion result = default;
+            result.x = ObscuredFloat.Encrypt(x, key);
+            result.y = ObscuredFloat.Encrypt(y, key);
+            result.z = ObscuredFloat.Encrypt(z, key);
+            result.w = ObscuredFloat.Encrypt(w, key);
+            return result;
         }
-        RawEncryptedQuaternion result = default;
-        result.x = ObscuredFloat.Encrypt(x, key);
-        result.y = ObscuredFloat.Encrypt(y, key);
-        result.z = ObscuredFloat.Encrypt(z, key);
-        result.w = ObscuredFloat.Encrypt(w, key);
-        return result;
-    }
 
         public static Quaternion Decrypt(RawEncryptedQuaternion value)
-    {
-        return Decrypt(value, 0);
-    }
+        {
+            return Decrypt(value, 0);
+        }
 
         public static Quaternion Decrypt(RawEncryptedQuaternion value, int key)
-    {
-        if (key == 0)
         {
-            key = cryptoKey;
+            if (key == 0)
+            {
+                key = cryptoKey;
+            }
+            Quaternion result = default;
+            result.x = ObscuredFloat.Decrypt(value.x, key);
+            result.y = ObscuredFloat.Decrypt(value.y, key);
+            result.z = ObscuredFloat.Decrypt(value.z, key);
+            result.w = ObscuredFloat.Decrypt(value.w, key);
+            return result;
         }
-        Quaternion result = default;
-        result.x = ObscuredFloat.Decrypt(value.x, key);
-        result.y = ObscuredFloat.Decrypt(value.y, key);
-        result.z = ObscuredFloat.Decrypt(value.z, key);
-        result.w = ObscuredFloat.Decrypt(value.w, key);
-        return result;
-    }
 
         public void ApplyNewCryptoKey()
-    {
-        if (currentCryptoKey != cryptoKey)
         {
-            hiddenValue = Encrypt(InternalDecrypt(), cryptoKey);
-            currentCryptoKey = cryptoKey;
+            if (currentCryptoKey != cryptoKey)
+            {
+                hiddenValue = Encrypt(InternalDecrypt(), cryptoKey);
+                currentCryptoKey = cryptoKey;
+            }
         }
-    }
 
         public void RandomizeCryptoKey()
-    {
-        Quaternion value = InternalDecrypt();
-        do
         {
-            currentCryptoKey = UnityEngine.Random.Range(int.MinValue, int.MaxValue);
+            Quaternion value = InternalDecrypt();
+            do
+            {
+                currentCryptoKey = UnityEngine.Random.Range(int.MinValue, int.MaxValue);
+            }
+            while (currentCryptoKey == 0);
+            hiddenValue = Encrypt(value, currentCryptoKey);
         }
-        while (currentCryptoKey == 0);
-        hiddenValue = Encrypt(value, currentCryptoKey);
-    }
 
         public RawEncryptedQuaternion GetEncrypted()
-    {
-        ApplyNewCryptoKey();
-        return hiddenValue;
-    }
+        {
+            ApplyNewCryptoKey();
+            return hiddenValue;
+        }
 
         public void SetEncrypted(RawEncryptedQuaternion encrypted)
-    {
-        inited = true;
-        hiddenValue = encrypted;
-        if (ObscuredCheatingDetector.IsRunning)
         {
-            fakeValue = InternalDecrypt();
+            inited = true;
+            hiddenValue = encrypted;
+            if (ObscuredCheatingDetector.IsRunning)
+            {
+                fakeValue = InternalDecrypt();
+            }
         }
-    }
 
         public Quaternion GetDecrypted()
-    {
-        return InternalDecrypt();
-    }
+        {
+            return InternalDecrypt();
+        }
 
         private Quaternion InternalDecrypt()
-    {
-        if (!inited)
         {
-            currentCryptoKey = cryptoKey;
-            hiddenValue = Encrypt(initialFakeValue);
-            fakeValue = initialFakeValue;
-            inited = true;
+            if (!inited)
+            {
+                currentCryptoKey = cryptoKey;
+                hiddenValue = Encrypt(initialFakeValue);
+                fakeValue = initialFakeValue;
+                inited = true;
+            }
+            Quaternion quaternion = default;
+            quaternion.x = ObscuredFloat.Decrypt(hiddenValue.x, currentCryptoKey);
+            quaternion.y = ObscuredFloat.Decrypt(hiddenValue.y, currentCryptoKey);
+            quaternion.z = ObscuredFloat.Decrypt(hiddenValue.z, currentCryptoKey);
+            quaternion.w = ObscuredFloat.Decrypt(hiddenValue.w, currentCryptoKey);
+            if (ObscuredCheatingDetector.IsRunning && !fakeValue.Equals(initialFakeValue) && !CompareQuaternionsWithTolerance(quaternion, fakeValue))
+            {
+                ObscuredCheatingDetector.Instance.OnCheatingDetected();
+            }
+            return quaternion;
         }
-        Quaternion quaternion = default;
-        quaternion.x = ObscuredFloat.Decrypt(hiddenValue.x, currentCryptoKey);
-        quaternion.y = ObscuredFloat.Decrypt(hiddenValue.y, currentCryptoKey);
-        quaternion.z = ObscuredFloat.Decrypt(hiddenValue.z, currentCryptoKey);
-        quaternion.w = ObscuredFloat.Decrypt(hiddenValue.w, currentCryptoKey);
-        if (ObscuredCheatingDetector.IsRunning && !fakeValue.Equals(initialFakeValue) && !CompareQuaternionsWithTolerance(quaternion, fakeValue))
-        {
-            ObscuredCheatingDetector.Instance.OnCheatingDetected();
-        }
-        return quaternion;
-    }
 
         private bool CompareQuaternionsWithTolerance(Quaternion q1, Quaternion q2)
-    {
-        float quaternionEpsilon = ObscuredCheatingDetector.Instance.quaternionEpsilon;
-        return Math.Abs(q1.x - q2.x) < quaternionEpsilon && Math.Abs(q1.y - q2.y) < quaternionEpsilon && Math.Abs(q1.z - q2.z) < quaternionEpsilon && Math.Abs(q1.w - q2.w) < quaternionEpsilon;
-    }
+        {
+            float quaternionEpsilon = ObscuredCheatingDetector.Instance.quaternionEpsilon;
+            return Math.Abs(q1.x - q2.x) < quaternionEpsilon && Math.Abs(q1.y - q2.y) < quaternionEpsilon && Math.Abs(q1.z - q2.z) < quaternionEpsilon && Math.Abs(q1.w - q2.w) < quaternionEpsilon;
+        }
 
         public static implicit operator ObscuredQuaternion(Quaternion value)
-    {
-        ObscuredQuaternion result = new ObscuredQuaternion(Encrypt(value));
-        if (ObscuredCheatingDetector.IsRunning)
         {
-            result.fakeValue = value;
+            ObscuredQuaternion result = new ObscuredQuaternion(Encrypt(value));
+            if (ObscuredCheatingDetector.IsRunning)
+            {
+                result.fakeValue = value;
+            }
+            return result;
         }
-        return result;
-    }
 
         public static implicit operator Quaternion(ObscuredQuaternion value)
-    {
-        return value.InternalDecrypt();
-    }
+        {
+            return value.InternalDecrypt();
+        }
 
         public override int GetHashCode()
-    {
-        return InternalDecrypt().GetHashCode();
-    }
+        {
+            return InternalDecrypt().GetHashCode();
+        }
 
         public override string ToString()
-    {
-        return InternalDecrypt().ToString();
-    }
+        {
+            return InternalDecrypt().ToString();
+        }
 
         public string ToString(string format)
-    {
-        return InternalDecrypt().ToString(format);
-    }
+        {
+            return InternalDecrypt().ToString(format);
+        }
     }
 }

@@ -11,7 +11,11 @@ public class DynamicCullingHandler
         this.cullingRadius = cullingRadius;
     }
 
-    public void ActivateCulling(GameObject cullingObject, GameObject[] cullingGroup = null, bool keepRootAlive = false) { }
+    public void ActivateCulling(GameObject cullingObject, GameObject[] cullingGroup = null, bool keepRootAlive = false)
+    {
+        Debug.Log("Activating Culling");
+        cullingSubscriberDynamic = new CullingSubscriberDynamic(cullingRadius, 3, cullingObject, cullingGroup, keepRootAlive);
+    }
 
     public void DeActivateCulling()
     {

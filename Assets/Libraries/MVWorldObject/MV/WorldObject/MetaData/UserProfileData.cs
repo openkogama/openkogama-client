@@ -20,13 +20,13 @@ namespace MV.WorldObject.MetaData
         private static bool CheckUnderAge(bool admin, System.DateTime? age) { return default; }
 
         public static UserProfileData GetTouristProfileData(string userName)
-    {
-        UserProfileData userProfileData = new UserProfileData();
-        userProfileData.IsAdmin = false;
-        userProfileData.UserName = userName;
-        userProfileData.Gold = 0;
-        userProfileData.SubscriptionData = SubscriptionData.GetTouristProfileData();
-        return userProfileData;
-    }
+        {
+            UserProfileData userProfileData = new UserProfileData();
+            userProfileData.IsAdmin = false;
+            userProfileData.UserName = userName;
+            userProfileData.Gold = 0;
+            userProfileData.SubscriptionData = SubscriptionData.GetTouristProfileData();
+            return userProfileData;
+        }
     }
 }

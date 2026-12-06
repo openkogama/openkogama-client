@@ -7,7 +7,7 @@ public abstract class MVCameraBase : MonoBehaviour
     protected IgnoreInputTypes ignoreInputTypes;
     public float cameraRadius = 0.3f;
 
-    protected bool InputActive { get => default; }
+    protected bool InputActive => !MVGameControllerBase.PlayModeUI.IsInLobby && (ignoreInputTypes & IgnoreInputTypes.MouseMovement) == 0;
     public abstract CameraType CameraType { get; }
     public virtual float FieldOfView => 60f;
 

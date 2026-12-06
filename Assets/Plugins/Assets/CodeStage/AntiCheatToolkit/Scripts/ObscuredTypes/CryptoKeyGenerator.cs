@@ -9,8 +9,8 @@ namespace Assets.CodeStage.AntiCheatToolkit.Scripts.ObscuredTypes
         static CryptoKeyGenerator() { }
 
         public static int GenerateKey(int from, int to)
-    {
-        return rand.Next(from, to);
-    }
+        {
+            return rand.Next(from, to);
+        }
     }
 }

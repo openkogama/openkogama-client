@@ -25,59 +25,59 @@ namespace GoogleMobileAds.Common
         static MobileAdsEventExecutor() { }
 
         public static void Initialize()
-    {
-        if (!IsActive())
         {
-            GameObject gameObject = new GameObject("MobileAdsMainThreadExecuter");
-            gameObject.hideFlags = HideFlags.HideAndDontSave;
-            UnityEngine.Object.DontDestroyOnLoad(gameObject);
-            instance = gameObject.AddComponent<MobileAdsEventExecutor>();
+            if (!IsActive())
+            {
+                GameObject gameObject = new GameObject("MobileAdsMainThreadExecuter");
+                gameObject.hideFlags = HideFlags.HideAndDontSave;
+                UnityEngine.Object.DontDestroyOnLoad(gameObject);
+                instance = gameObject.AddComponent<MobileAdsEventExecutor>();
+            }
         }
-    }
 
         public static bool IsActive()
-    {
-        return instance != null;
-    }
+        {
+            return instance != null;
+        }
 
         public void Awake()
-    {
-        UnityEngine.Object.DontDestroyOnLoad(gameObject);
-    }
+        {
+            UnityEngine.Object.DontDestroyOnLoad(gameObject);
+        }
 
         public static void ExecuteInUpdate(Action action)
-    {
-        lock (adEventsQueue)
         {
-            adEventsQueue.Add(action);
-            adEventsQueueEmpty = false;
+            lock (adEventsQueue)
+            {
+                adEventsQueue.Add(action);
+                adEventsQueueEmpty = false;
+            }
         }
-    }
 
         public static void InvokeInUpdate(UnityEvent eventParam) { }
 
         public void Update()
-    {
-        if (adEventsQueueEmpty)
         {
-            return;
+            if (adEventsQueueEmpty)
+            {
+                return;
+            }
+            List<Action> list = new List<Action>();
+            lock (adEventsQueue)
+            {
+                list.AddRange(adEventsQueue);
+                adEventsQueue.Clear();
+                adEventsQueueEmpty = true;
+            }
+            foreach (Action item in list)
+            {
+                item();
+            }
         }
-        List<Action> list = new List<Action>();
-        lock (adEventsQueue)
-        {
-            list.AddRange(adEventsQueue);
-            adEventsQueue.Clear();
-            adEventsQueueEmpty = true;
-        }
-        foreach (Action item in list)
-        {
-            item();
-        }
-    }
 
         public void OnDisable()
-    {
-        instance = null;
-    }
+        {
+            instance = null;
+        }
     }
 }

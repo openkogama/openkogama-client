@@ -8,6 +8,10 @@ namespace WorldObjectInteractionSystem.UseSystem
         public RewardedAdDisplayObject() { }
 
         public void Destroy() { }
-        public void SetScale(Vector3 size) { }
+
+        public void SetScale(Vector3 size)
+        {
+            transform.localScale = size;
+        }
     }
 }

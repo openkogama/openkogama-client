@@ -19,184 +19,184 @@ namespace CodeStage.AntiCheat.ObscuredTypes
         private bool inited;
 
         private ObscuredLong(long value)
-    {
-        currentCryptoKey = cryptoKey;
-        hiddenValue = value;
-        fakeValue = 0L;
-        inited = true;
-    }
+        {
+            currentCryptoKey = cryptoKey;
+            hiddenValue = value;
+            fakeValue = 0L;
+            inited = true;
+        }
 
         static ObscuredLong() { }
 
         public static void SetNewCryptoKey(long newKey)
-    {
-        cryptoKey = newKey;
-    }
+        {
+            cryptoKey = newKey;
+        }
 
         public static long Encrypt(long value)
-    {
-        return Encrypt(value, 0L);
-    }
+        {
+            return Encrypt(value, 0L);
+        }
 
         public static long Decrypt(long value)
-    {
-        return Decrypt(value, 0L);
-    }
+        {
+            return Decrypt(value, 0L);
+        }
 
         public static long Encrypt(long value, long key)
-    {
-        if (key == 0)
         {
-            return value ^ cryptoKey;
+            if (key == 0)
+            {
+                return value ^ cryptoKey;
+            }
+            return value ^ key;
         }
-        return value ^ key;
-    }
 
         public static long Decrypt(long value, long key)
-    {
-        if (key == 0)
         {
-            return value ^ cryptoKey;
+            if (key == 0)
+            {
+                return value ^ cryptoKey;
+            }
+            return value ^ key;
         }
-        return value ^ key;
-    }
 
         public void ApplyNewCryptoKey()
-    {
-        if (currentCryptoKey != cryptoKey)
         {
-            hiddenValue = Encrypt(InternalDecrypt(), cryptoKey);
-            currentCryptoKey = cryptoKey;
+            if (currentCryptoKey != cryptoKey)
+            {
+                hiddenValue = Encrypt(InternalDecrypt(), cryptoKey);
+                currentCryptoKey = cryptoKey;
+            }
         }
-    }
 
         public void RandomizeCryptoKey()
-    {
-        long value = InternalDecrypt();
-        do
         {
-            currentCryptoKey = UnityEngine.Random.Range(int.MinValue, int.MaxValue);
+            long value = InternalDecrypt();
+            do
+            {
+                currentCryptoKey = UnityEngine.Random.Range(int.MinValue, int.MaxValue);
+            }
+            while (currentCryptoKey == 0);
+            hiddenValue = Encrypt(value, currentCryptoKey);
         }
-        while (currentCryptoKey == 0);
-        hiddenValue = Encrypt(value, currentCryptoKey);
-    }
 
         public long GetEncrypted()
-    {
-        ApplyNewCryptoKey();
-        return hiddenValue;
-    }
+        {
+            ApplyNewCryptoKey();
+            return hiddenValue;
+        }
 
         public void SetEncrypted(long encrypted)
-    {
-        inited = true;
-        hiddenValue = encrypted;
-        if (ObscuredCheatingDetector.IsRunning)
         {
-            fakeValue = InternalDecrypt();
+            inited = true;
+            hiddenValue = encrypted;
+            if (ObscuredCheatingDetector.IsRunning)
+            {
+                fakeValue = InternalDecrypt();
+            }
         }
-    }
 
         public long GetDecrypted()
-    {
-        return InternalDecrypt();
-    }
+        {
+            return InternalDecrypt();
+        }
 
         private long InternalDecrypt()
-    {
-        if (!inited)
         {
-            currentCryptoKey = cryptoKey;
-            hiddenValue = Encrypt(0L);
-            fakeValue = 0L;
-            inited = true;
+            if (!inited)
+            {
+                currentCryptoKey = cryptoKey;
+                hiddenValue = Encrypt(0L);
+                fakeValue = 0L;
+                inited = true;
+            }
+            long num = Decrypt(hiddenValue, currentCryptoKey);
+            if (ObscuredCheatingDetector.IsRunning && fakeValue != 0 && num != fakeValue)
+            {
+                ObscuredCheatingDetector.Instance.OnCheatingDetected();
+            }
+            return num;
         }
-        long num = Decrypt(hiddenValue, currentCryptoKey);
-        if (ObscuredCheatingDetector.IsRunning && fakeValue != 0 && num != fakeValue)
-        {
-            ObscuredCheatingDetector.Instance.OnCheatingDetected();
-        }
-        return num;
-    }
 
         public static implicit operator ObscuredLong(long value)
-    {
-        ObscuredLong result = new ObscuredLong(Encrypt(value));
-        if (ObscuredCheatingDetector.IsRunning)
         {
-            result.fakeValue = value;
+            ObscuredLong result = new ObscuredLong(Encrypt(value));
+            if (ObscuredCheatingDetector.IsRunning)
+            {
+                result.fakeValue = value;
+            }
+            return result;
         }
-        return result;
-    }
 
         public static implicit operator long(ObscuredLong value)
-    {
-        return value.InternalDecrypt();
-    }
+        {
+            return value.InternalDecrypt();
+        }
 
         public static ObscuredLong operator ++(ObscuredLong input)
-    {
-        long value = input.InternalDecrypt() + 1;
-        input.hiddenValue = Encrypt(value, input.currentCryptoKey);
-        if (ObscuredCheatingDetector.IsRunning)
         {
-            input.fakeValue = value;
+            long value = input.InternalDecrypt() + 1;
+            input.hiddenValue = Encrypt(value, input.currentCryptoKey);
+            if (ObscuredCheatingDetector.IsRunning)
+            {
+                input.fakeValue = value;
+            }
+            return input;
         }
-        return input;
-    }
 
         public static ObscuredLong operator --(ObscuredLong input)
-    {
-        long value = input.InternalDecrypt() - 1;
-        input.hiddenValue = Encrypt(value, input.currentCryptoKey);
-        if (ObscuredCheatingDetector.IsRunning)
         {
-            input.fakeValue = value;
+            long value = input.InternalDecrypt() - 1;
+            input.hiddenValue = Encrypt(value, input.currentCryptoKey);
+            if (ObscuredCheatingDetector.IsRunning)
+            {
+                input.fakeValue = value;
+            }
+            return input;
         }
-        return input;
-    }
 
         public override bool Equals(object obj)
-    {
-        if (!(obj is ObscuredLong))
         {
-            return false;
+            if (!(obj is ObscuredLong))
+            {
+                return false;
+            }
+            return Equals((ObscuredLong)obj);
         }
-        return Equals((ObscuredLong)obj);
-    }
 
         public bool Equals(ObscuredLong obj)
-    {
-        if (currentCryptoKey == obj.currentCryptoKey)
         {
-            return hiddenValue == obj.hiddenValue;
+            if (currentCryptoKey == obj.currentCryptoKey)
+            {
+                return hiddenValue == obj.hiddenValue;
+            }
+            return Decrypt(hiddenValue, currentCryptoKey) == Decrypt(obj.hiddenValue, obj.currentCryptoKey);
         }
-        return Decrypt(hiddenValue, currentCryptoKey) == Decrypt(obj.hiddenValue, obj.currentCryptoKey);
-    }
 
         public override int GetHashCode()
-    {
-        return InternalDecrypt().GetHashCode();
-    }
+        {
+            return InternalDecrypt().GetHashCode();
+        }
 
         public override string ToString()
-    {
-        return InternalDecrypt().ToString();
-    }
+        {
+            return InternalDecrypt().ToString();
+        }
 
         public string ToString(string format)
-    {
-        return InternalDecrypt().ToString(format);
-    }
+        {
+            return InternalDecrypt().ToString(format);
+        }
 
         public string ToString(IFormatProvider provider)
-    {
-        return InternalDecrypt().ToString(provider);
-    }
+        {
+            return InternalDecrypt().ToString(provider);
+        }
 
         public string ToString(string format, IFormatProvider provider)
-    {
-        return InternalDecrypt().ToString(format, provider);
-    }
+        {
+            return InternalDecrypt().ToString(format, provider);
+        }
     }
 }

@@ -15,7 +15,10 @@ public class StreamedTextureToMeshRenderer : StreamingAsset<Texture, Texture>
 
     public StreamedTextureToMeshRenderer() { }
 
-    public void ReDownload() { }
+    public void ReDownload()
+    {
+        Download_Cached(url, onAssetSetAction, WWWRequestPriority.WaitUntilSyncronizingIsDone);
+    }
 
     protected override void OnAssetSet()
     {

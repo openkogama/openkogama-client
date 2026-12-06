@@ -13,9 +13,9 @@ namespace MV.WorldObject.KogamaSettings.KogamaSettingsCore.KogamaSettingTypes
         public string Key => key;
 
         protected KogamaSettingWrapperBase(string key, KogamaSettingsCollectionBase parent)
-    {
-        Parent = parent;
-        this.key = key;
-    }
+        {
+            Parent = parent;
+            this.key = key;
+        }
     }
 }

@@ -10,12 +10,12 @@ namespace MV.WorldObject
     public static class KogamaDataHandlerWrapper
     {
         public static Dictionary<object, object> GetDataParameters(int serializeVersion, BytePacker bp, KogamaDataType kogamaDataType, bool readRuntimeData)
-    {
-        if (serializeVersion == 11)
         {
-            return BytePackerFunctionsVersion11.GetDataParameters(bp, kogamaDataType, readRuntimeData);
+            if (serializeVersion == 11)
+            {
+                return BytePackerFunctionsVersion11.GetDataParameters(bp, kogamaDataType, readRuntimeData);
+            }
+            return null;
         }
-        return null;
-    }
     }
 }

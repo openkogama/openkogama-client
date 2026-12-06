@@ -16,7 +16,22 @@ public class GizmoController : MonoBehaviour, IGizmoHandler
     private RotationHelper rotationHelper;
     private bool ignoreSelectionOnce;
 
-    public bool IgnoreSelectionOnce { get => default; set { } }
+    public bool IgnoreSelectionOnce
+    {
+        get
+        {
+            if (!ignoreSelectionOnce)
+            {
+                return false;
+            }
+            ignoreSelectionOnce = false;
+            return true;
+        }
+        set
+        {
+            ignoreSelectionOnce = value;
+        }
+    }
 
     public GizmoController() { }
 
@@ -64,6 +79,16 @@ public class GizmoController : MonoBehaviour, IGizmoHandler
         }
     }
 
-    void IGizmoHandler.IgnoreSelectionOnce() { }
-    public void Hide() { }
+    void IGizmoHandler.IgnoreSelectionOnce()
+    {
+        ignoreSelectionOnce = true;
+    }
+
+    public void Hide()
+    {
+        if (gizmoMenuNgInstance != null)
+        {
+            gizmoMenuNgInstance.Pop();
+        }
+    }
 }

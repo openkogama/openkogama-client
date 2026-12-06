@@ -14,6 +14,13 @@ namespace UGUI.Desktop.Scripts.EditMode.FirstTimeSystem
 
         public FirstTimeActivatableTeamNameMessage() { }
 
-        private void Register() { }
+        private void Register()
+        {
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IFirstTimeElementActivator x, BaseEventData y) =>
+            {
+                x.RegisterActivatableElement(this);
+            });
+            isRegistered = true;
+        }
     }
 }

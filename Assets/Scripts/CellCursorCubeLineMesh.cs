@@ -72,5 +72,8 @@ public class CellCursorCubeLineMesh
         Object.Destroy(gameObject);
     }
 
-    public void ChangeMaterial(Material material) { }
+    public void ChangeMaterial(Material material)
+    {
+        meshRenderer.material = material;
+    }
 }

@@ -12,170 +12,170 @@ namespace MV.WorldObject.KogamaSettings.KogamaSettingsCore
     public static class KogamaSettingTools
     {
         public static KogamaSettingWrapperBase CreatePrototypeWithUserValues(Dictionary<object, object> userValuesDict, KogamaSettingWrapperBase prototypeRoot, Func<KeyValuePair<object, object>, KogamaSettingValueWrapperBase, KogamaSettingsCollectionBase, KogamaSettingValueWrapperBase> factoryFunc)
-    {
-        KogamaSettingWrapperBase kogamaSettingWrapperBase = CreateFromValues(userValuesDict, prototypeRoot, factoryFunc);
-        KogamaSettingWrapperBase kogamaSettingWrapperBase2 = CreateDeepCopy(prototypeRoot, factoryFunc);
-        if (kogamaSettingWrapperBase != null)
         {
-            OverrideValues(kogamaSettingWrapperBase2, kogamaSettingWrapperBase);
+            KogamaSettingWrapperBase kogamaSettingWrapperBase = CreateFromValues(userValuesDict, prototypeRoot, factoryFunc);
+            KogamaSettingWrapperBase kogamaSettingWrapperBase2 = CreateDeepCopy(prototypeRoot, factoryFunc);
+            if (kogamaSettingWrapperBase != null)
+            {
+                OverrideValues(kogamaSettingWrapperBase2, kogamaSettingWrapperBase);
+            }
+            return kogamaSettingWrapperBase2;
         }
-        return kogamaSettingWrapperBase2;
-    }
 
         public static KogamaSettingWrapperBase CreateDeepCopy(KogamaSettingWrapperBase source, Func<KeyValuePair<object, object>, KogamaSettingValueWrapperBase, KogamaSettingsCollectionBase, KogamaSettingValueWrapperBase> factoryFunc)
-    {
-        Dictionary<object, object> values = KogamaSettingsToDictionary(source);
-        return CreateFromValues(values, source, factoryFunc);
-    }
+        {
+            Dictionary<object, object> values = KogamaSettingsToDictionary(source);
+            return CreateFromValues(values, source, factoryFunc);
+        }
 
         public static void OverrideValues(KogamaSettingWrapperBase target, KogamaSettingWrapperBase source)
-    {
-        if (target == null)
         {
-            throw new Exception("Entry not found in target");
-        }
-        if (source == null)
-        {
-            throw new Exception("Source is null");
-        }
-        if (source.GetType() != target.GetType())
-        {
-            throw new Exception("Source and target type are not the same");
-        }
-        if (source is KogamaSettingValueWrapperBase)
-        {
-            ((KogamaSettingValueWrapperBase)target).KogamaSetting.Value = ((KogamaSettingValueWrapperBase)source).KogamaSetting.Value;
-            return;
-        }
-        if (source is KogamaSettingsCollectionBase)
-        {
-            KogamaSettingsCollectionBase kogamaSettingsCollectionBase = (KogamaSettingsCollectionBase)source;
-            KogamaSettingsCollectionBase kogamaSettingsCollectionBase2 = (KogamaSettingsCollectionBase)target;
+            if (target == null)
             {
-                foreach (KeyValuePair<string, KogamaSettingWrapperBase> child in kogamaSettingsCollectionBase.Children)
-                {
-                    KogamaSettingWrapperBase target2 = kogamaSettingsCollectionBase2.Children[child.Key];
-                    OverrideValues(target2, child.Value);
-                }
+                throw new Exception("Entry not found in target");
+            }
+            if (source == null)
+            {
+                throw new Exception("Source is null");
+            }
+            if (source.GetType() != target.GetType())
+            {
+                throw new Exception("Source and target type are not the same");
+            }
+            if (source is KogamaSettingValueWrapperBase)
+            {
+                ((KogamaSettingValueWrapperBase)target).KogamaSetting.Value = ((KogamaSettingValueWrapperBase)source).KogamaSetting.Value;
                 return;
             }
+            if (source is KogamaSettingsCollectionBase)
+            {
+                KogamaSettingsCollectionBase kogamaSettingsCollectionBase = (KogamaSettingsCollectionBase)source;
+                KogamaSettingsCollectionBase kogamaSettingsCollectionBase2 = (KogamaSettingsCollectionBase)target;
+                {
+                    foreach (KeyValuePair<string, KogamaSettingWrapperBase> child in kogamaSettingsCollectionBase.Children)
+                    {
+                        KogamaSettingWrapperBase target2 = kogamaSettingsCollectionBase2.Children[child.Key];
+                        OverrideValues(target2, child.Value);
+                    }
+                    return;
+                }
+            }
+            throw new Exception("Unknown base type");
         }
-        throw new Exception("Unknown base type");
-    }
 
         public static KogamaSettingWrapperBase CreateFromValues(Dictionary<object, object> values, KogamaSettingWrapperBase prototypeRoot, Func<KeyValuePair<object, object>, KogamaSettingValueWrapperBase, KogamaSettingsCollectionBase, KogamaSettingValueWrapperBase> factoryFunc)
-    {
-        foreach (KeyValuePair<object, object> value in values)
         {
-            if ((string)value.Key == prototypeRoot.Key)
+            foreach (KeyValuePair<object, object> value in values)
             {
-                return CreateFromValues(value, prototypeRoot, null, factoryFunc);
+                if ((string)value.Key == prototypeRoot.Key)
+                {
+                    return CreateFromValues(value, prototypeRoot, null, factoryFunc);
+                }
             }
+            return null;
         }
-        return null;
-    }
 
         public static void Traverse(KogamaSettingWrapperBase root, Action<KogamaSettingWrapperBase> callback)
-    {
-        if (root == null)
         {
-            return;
-        }
-        callback(root);
-        if (!(root is KogamaSettingsCollectionBase))
-        {
-            return;
-        }
-        KogamaSettingsCollectionBase kogamaSettingsCollectionBase = (KogamaSettingsCollectionBase)root;
-        foreach (KeyValuePair<string, KogamaSettingWrapperBase> child in kogamaSettingsCollectionBase.Children)
-        {
-            Traverse(child.Value, callback);
-        }
-    }
-
-        public static Dictionary<object, object> KogamaSettingsToDictionary(KogamaSettingWrapperBase obj)
-    {
-        Dictionary<object, object> dictionary = new Dictionary<object, object>();
-        KogamaSettingsToDictionary(obj, dictionary);
-        return dictionary;
-    }
-
-        public static Dictionary<object, object> GetSubTree(KogamaSettingWrapperBase obj)
-    {
-        Dictionary<object, object> settingBranch = GetSettingBranch(obj);
-        Dictionary<object, object> dictionary = KogamaSettingsToDictionary(obj);
-        Dictionary<object, object> dictionary2 = settingBranch;
-        while (!dictionary2.ContainsKey(obj.Key))
-        {
-            using Dictionary<object, object>.Enumerator enumerator = dictionary2.GetEnumerator();
-            if (enumerator.MoveNext())
+            if (root == null)
             {
-                dictionary2 = (Dictionary<object, object>)enumerator.Current.Value;
+                return;
+            }
+            callback(root);
+            if (!(root is KogamaSettingsCollectionBase))
+            {
+                return;
+            }
+            KogamaSettingsCollectionBase kogamaSettingsCollectionBase = (KogamaSettingsCollectionBase)root;
+            foreach (KeyValuePair<string, KogamaSettingWrapperBase> child in kogamaSettingsCollectionBase.Children)
+            {
+                Traverse(child.Value, callback);
             }
         }
-        dictionary2[obj.Key] = dictionary[obj.Key];
-        return settingBranch;
-    }
+
+        public static Dictionary<object, object> KogamaSettingsToDictionary(KogamaSettingWrapperBase obj)
+        {
+            Dictionary<object, object> dictionary = new Dictionary<object, object>();
+            KogamaSettingsToDictionary(obj, dictionary);
+            return dictionary;
+        }
+
+        public static Dictionary<object, object> GetSubTree(KogamaSettingWrapperBase obj)
+        {
+            Dictionary<object, object> settingBranch = GetSettingBranch(obj);
+            Dictionary<object, object> dictionary = KogamaSettingsToDictionary(obj);
+            Dictionary<object, object> dictionary2 = settingBranch;
+            while (!dictionary2.ContainsKey(obj.Key))
+            {
+                using Dictionary<object, object>.Enumerator enumerator = dictionary2.GetEnumerator();
+                if (enumerator.MoveNext())
+                {
+                    dictionary2 = (Dictionary<object, object>)enumerator.Current.Value;
+                }
+            }
+            dictionary2[obj.Key] = dictionary[obj.Key];
+            return settingBranch;
+        }
 
         public static Dictionary<object, object> GetSettingBranch(KogamaSettingWrapperBase obj)
-    {
-        Dictionary<object, object> dictionary = new Dictionary<object, object>();
-        while (obj != null)
+        {
+            Dictionary<object, object> dictionary = new Dictionary<object, object>();
+            while (obj != null)
+            {
+                if (obj is KogamaSettingsCollectionBase)
+                {
+                    Dictionary<object, object> dictionary2 = new Dictionary<object, object>();
+                    dictionary2.Add(obj.Key, dictionary);
+                    dictionary = dictionary2;
+                }
+                else
+                {
+                    KogamaSettingValueWrapperBase kogamaSettingValueWrapperBase = (KogamaSettingValueWrapperBase)obj;
+                    dictionary.Add(kogamaSettingValueWrapperBase.Key, kogamaSettingValueWrapperBase.KogamaSetting.Value);
+                }
+                obj = obj.Parent;
+            }
+            return dictionary;
+        }
+
+        private static void KogamaSettingsToDictionary(KogamaSettingWrapperBase obj, Dictionary<object, object> settingsDictionary)
         {
             if (obj is KogamaSettingsCollectionBase)
             {
-                Dictionary<object, object> dictionary2 = new Dictionary<object, object>();
-                dictionary2.Add(obj.Key, dictionary);
-                dictionary = dictionary2;
-            }
-            else
-            {
-                KogamaSettingValueWrapperBase kogamaSettingValueWrapperBase = (KogamaSettingValueWrapperBase)obj;
-                dictionary.Add(kogamaSettingValueWrapperBase.Key, kogamaSettingValueWrapperBase.KogamaSetting.Value);
-            }
-            obj = obj.Parent;
-        }
-        return dictionary;
-    }
-
-        private static void KogamaSettingsToDictionary(KogamaSettingWrapperBase obj, Dictionary<object, object> settingsDictionary)
-    {
-        if (obj is KogamaSettingsCollectionBase)
-        {
-            KogamaSettingsCollectionBase kogamaSettingsCollectionBase = (KogamaSettingsCollectionBase)obj;
-            Dictionary<object, object> dictionary = new Dictionary<object, object>();
-            settingsDictionary.Add(obj.Key, dictionary);
-            {
-                foreach (KeyValuePair<string, KogamaSettingWrapperBase> child in kogamaSettingsCollectionBase.Children)
+                KogamaSettingsCollectionBase kogamaSettingsCollectionBase = (KogamaSettingsCollectionBase)obj;
+                Dictionary<object, object> dictionary = new Dictionary<object, object>();
+                settingsDictionary.Add(obj.Key, dictionary);
                 {
-                    KogamaSettingsToDictionary(child.Value, dictionary);
+                    foreach (KeyValuePair<string, KogamaSettingWrapperBase> child in kogamaSettingsCollectionBase.Children)
+                    {
+                        KogamaSettingsToDictionary(child.Value, dictionary);
+                    }
+                    return;
                 }
-                return;
             }
+            KogamaSettingValueWrapperBase kogamaSettingValueWrapperBase = (KogamaSettingValueWrapperBase)obj;
+            settingsDictionary.Add(kogamaSettingValueWrapperBase.Key, kogamaSettingValueWrapperBase.KogamaSetting.Value);
         }
-        KogamaSettingValueWrapperBase kogamaSettingValueWrapperBase = (KogamaSettingValueWrapperBase)obj;
-        settingsDictionary.Add(kogamaSettingValueWrapperBase.Key, kogamaSettingValueWrapperBase.KogamaSetting.Value);
-    }
 
         private static KogamaSettingWrapperBase CreateFromValues(KeyValuePair<object, object> valuePair, KogamaSettingWrapperBase prototype, KogamaSettingsCollectionBase parent, Func<KeyValuePair<object, object>, KogamaSettingValueWrapperBase, KogamaSettingsCollectionBase, KogamaSettingValueWrapperBase> factoryFunc)
-    {
-        if (prototype is KogamaSettingsCollectionBase)
         {
-            KogamaSettingsCollectionBase kogamaSettingsCollectionBase = ((KogamaSettingsCollectionBase)prototype).CopyWithOutChildren(parent);
-            Dictionary<object, object> dictionary = (Dictionary<object, object>)valuePair.Value;
-            KogamaSettingsCollectionBase kogamaSettingsCollectionBase2 = (KogamaSettingsCollectionBase)prototype;
+            if (prototype is KogamaSettingsCollectionBase)
             {
-                foreach (KeyValuePair<object, object> item in dictionary)
+                KogamaSettingsCollectionBase kogamaSettingsCollectionBase = ((KogamaSettingsCollectionBase)prototype).CopyWithOutChildren(parent);
+                Dictionary<object, object> dictionary = (Dictionary<object, object>)valuePair.Value;
+                KogamaSettingsCollectionBase kogamaSettingsCollectionBase2 = (KogamaSettingsCollectionBase)prototype;
                 {
-                    KogamaSettingWrapperBase prototype2 = kogamaSettingsCollectionBase2.Children[(string)item.Key];
-                    KogamaSettingWrapperBase kogamaSetting = CreateFromValues(item, prototype2, kogamaSettingsCollectionBase, factoryFunc);
-                    kogamaSettingsCollectionBase.AddChild(kogamaSetting);
+                    foreach (KeyValuePair<object, object> item in dictionary)
+                    {
+                        KogamaSettingWrapperBase prototype2 = kogamaSettingsCollectionBase2.Children[(string)item.Key];
+                        KogamaSettingWrapperBase kogamaSetting = CreateFromValues(item, prototype2, kogamaSettingsCollectionBase, factoryFunc);
+                        kogamaSettingsCollectionBase.AddChild(kogamaSetting);
+                    }
+                    return kogamaSettingsCollectionBase;
                 }
-                return kogamaSettingsCollectionBase;
             }
+            KogamaSettingValueWrapperBase arg = (KogamaSettingValueWrapperBase)prototype;
+            return factoryFunc(valuePair, arg, parent);
         }
-        KogamaSettingValueWrapperBase arg = (KogamaSettingValueWrapperBase)prototype;
-        return factoryFunc(valuePair, arg, parent);
-    }
     }
 }

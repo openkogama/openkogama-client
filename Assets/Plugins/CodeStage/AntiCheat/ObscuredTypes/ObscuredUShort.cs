@@ -15,166 +15,166 @@ namespace CodeStage.AntiCheat.ObscuredTypes
         private bool inited;
 
         private ObscuredUShort(ushort value)
-    {
-        currentCryptoKey = cryptoKey;
-        hiddenValue = value;
-        fakeValue = 0;
-        inited = true;
-    }
+        {
+            currentCryptoKey = cryptoKey;
+            hiddenValue = value;
+            fakeValue = 0;
+            inited = true;
+        }
 
         static ObscuredUShort() { }
 
         public static void SetNewCryptoKey(ushort newKey)
-    {
-        cryptoKey = newKey;
-    }
+        {
+            cryptoKey = newKey;
+        }
 
         public static ushort EncryptDecrypt(ushort value)
-    {
-        return EncryptDecrypt(value, 0);
-    }
+        {
+            return EncryptDecrypt(value, 0);
+        }
 
         public static ushort EncryptDecrypt(ushort value, ushort key)
-    {
-        if (key == 0)
         {
-            return (ushort)(value ^ cryptoKey);
+            if (key == 0)
+            {
+                return (ushort)(value ^ cryptoKey);
+            }
+            return (ushort)(value ^ key);
         }
-        return (ushort)(value ^ key);
-    }
 
         public void ApplyNewCryptoKey()
-    {
-        if (currentCryptoKey != cryptoKey)
         {
-            hiddenValue = EncryptDecrypt(InternalDecrypt(), cryptoKey);
-            currentCryptoKey = cryptoKey;
+            if (currentCryptoKey != cryptoKey)
+            {
+                hiddenValue = EncryptDecrypt(InternalDecrypt(), cryptoKey);
+                currentCryptoKey = cryptoKey;
+            }
         }
-    }
 
         public void RandomizeCryptoKey()
-    {
-        ushort value = InternalDecrypt();
-        currentCryptoKey = (ushort)UnityEngine.Random.Range(1, 32767);
-        hiddenValue = EncryptDecrypt(value, currentCryptoKey);
-    }
+        {
+            ushort value = InternalDecrypt();
+            currentCryptoKey = (ushort)UnityEngine.Random.Range(1, 32767);
+            hiddenValue = EncryptDecrypt(value, currentCryptoKey);
+        }
 
         public ushort GetEncrypted()
-    {
-        ApplyNewCryptoKey();
-        return hiddenValue;
-    }
+        {
+            ApplyNewCryptoKey();
+            return hiddenValue;
+        }
 
         public void SetEncrypted(ushort encrypted)
-    {
-        inited = true;
-        hiddenValue = encrypted;
-        if (ObscuredCheatingDetector.IsRunning)
         {
-            fakeValue = InternalDecrypt();
+            inited = true;
+            hiddenValue = encrypted;
+            if (ObscuredCheatingDetector.IsRunning)
+            {
+                fakeValue = InternalDecrypt();
+            }
         }
-    }
 
         public ushort GetDecrypted()
-    {
-        return InternalDecrypt();
-    }
+        {
+            return InternalDecrypt();
+        }
 
         private ushort InternalDecrypt()
-    {
-        if (!inited)
         {
-            currentCryptoKey = cryptoKey;
-            hiddenValue = EncryptDecrypt(0);
-            fakeValue = 0;
-            inited = true;
+            if (!inited)
+            {
+                currentCryptoKey = cryptoKey;
+                hiddenValue = EncryptDecrypt(0);
+                fakeValue = 0;
+                inited = true;
+            }
+            ushort num = EncryptDecrypt(hiddenValue, currentCryptoKey);
+            if (ObscuredCheatingDetector.IsRunning && fakeValue != 0 && num != fakeValue)
+            {
+                ObscuredCheatingDetector.Instance.OnCheatingDetected();
+            }
+            return num;
         }
-        ushort num = EncryptDecrypt(hiddenValue, currentCryptoKey);
-        if (ObscuredCheatingDetector.IsRunning && fakeValue != 0 && num != fakeValue)
-        {
-            ObscuredCheatingDetector.Instance.OnCheatingDetected();
-        }
-        return num;
-    }
 
         public static implicit operator ObscuredUShort(ushort value)
-    {
-        ObscuredUShort result = new ObscuredUShort(EncryptDecrypt(value));
-        if (ObscuredCheatingDetector.IsRunning)
         {
-            result.fakeValue = value;
+            ObscuredUShort result = new ObscuredUShort(EncryptDecrypt(value));
+            if (ObscuredCheatingDetector.IsRunning)
+            {
+                result.fakeValue = value;
+            }
+            return result;
         }
-        return result;
-    }
 
         public static implicit operator ushort(ObscuredUShort value)
-    {
-        return value.InternalDecrypt();
-    }
+        {
+            return value.InternalDecrypt();
+        }
 
         public static ObscuredUShort operator ++(ObscuredUShort input)
-    {
-        ushort value = (ushort)(input.InternalDecrypt() + 1);
-        input.hiddenValue = EncryptDecrypt(value, input.currentCryptoKey);
-        if (ObscuredCheatingDetector.IsRunning)
         {
-            input.fakeValue = value;
+            ushort value = (ushort)(input.InternalDecrypt() + 1);
+            input.hiddenValue = EncryptDecrypt(value, input.currentCryptoKey);
+            if (ObscuredCheatingDetector.IsRunning)
+            {
+                input.fakeValue = value;
+            }
+            return input;
         }
-        return input;
-    }
 
         public static ObscuredUShort operator --(ObscuredUShort input)
-    {
-        ushort value = (ushort)(input.InternalDecrypt() - 1);
-        input.hiddenValue = EncryptDecrypt(value, input.currentCryptoKey);
-        if (ObscuredCheatingDetector.IsRunning)
         {
-            input.fakeValue = value;
+            ushort value = (ushort)(input.InternalDecrypt() - 1);
+            input.hiddenValue = EncryptDecrypt(value, input.currentCryptoKey);
+            if (ObscuredCheatingDetector.IsRunning)
+            {
+                input.fakeValue = value;
+            }
+            return input;
         }
-        return input;
-    }
 
         public override bool Equals(object obj)
-    {
-        if (!(obj is ObscuredUShort))
         {
-            return false;
+            if (!(obj is ObscuredUShort))
+            {
+                return false;
+            }
+            return Equals((ObscuredUShort)obj);
         }
-        return Equals((ObscuredUShort)obj);
-    }
 
         public bool Equals(ObscuredUShort obj)
-    {
-        if (currentCryptoKey == obj.currentCryptoKey)
         {
-            return hiddenValue == obj.hiddenValue;
+            if (currentCryptoKey == obj.currentCryptoKey)
+            {
+                return hiddenValue == obj.hiddenValue;
+            }
+            return EncryptDecrypt(hiddenValue, currentCryptoKey) == EncryptDecrypt(obj.hiddenValue, obj.currentCryptoKey);
         }
-        return EncryptDecrypt(hiddenValue, currentCryptoKey) == EncryptDecrypt(obj.hiddenValue, obj.currentCryptoKey);
-    }
 
         public override string ToString()
-    {
-        return InternalDecrypt().ToString();
-    }
+        {
+            return InternalDecrypt().ToString();
+        }
 
         public string ToString(string format)
-    {
-        return InternalDecrypt().ToString(format);
-    }
+        {
+            return InternalDecrypt().ToString(format);
+        }
 
         public override int GetHashCode()
-    {
-        return InternalDecrypt().GetHashCode();
-    }
+        {
+            return InternalDecrypt().GetHashCode();
+        }
 
         public string ToString(IFormatProvider provider)
-    {
-        return InternalDecrypt().ToString(provider);
-    }
+        {
+            return InternalDecrypt().ToString(provider);
+        }
 
         public string ToString(string format, IFormatProvider provider)
-    {
-        return InternalDecrypt().ToString(format, provider);
-    }
+        {
+            return InternalDecrypt().ToString(format, provider);
+        }
     }
 }

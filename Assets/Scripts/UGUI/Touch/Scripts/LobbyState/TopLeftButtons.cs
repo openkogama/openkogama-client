@@ -12,6 +12,9 @@ namespace UGUI.Touch.Scripts.LobbyState
 
         public TopLeftButtons() { }
 
-        private void Awake() { }
+        private void Awake()
+        {
+            fullscreenButton.SetActive(false);
+        }
     }
 }

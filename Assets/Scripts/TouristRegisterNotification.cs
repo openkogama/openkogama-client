@@ -16,5 +16,10 @@ public class TouristRegisterNotification : Notification
 
     public TouristRegisterNotification() { }
 
-    public override void Initialize(Dictionary<object, object> data) { }
+    public override void Initialize(Dictionary<object, object> data)
+    {
+        base.Initialize(data);
+        label.text = TM._("Unlock chat by signing up here!");
+        tertiaryNotificationUI.Initialize(this, Lifetime, usesIcon: true);
+    }
 }

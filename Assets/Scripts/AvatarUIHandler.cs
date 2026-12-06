@@ -41,7 +41,15 @@ public class AvatarUIHandler : MonoBehaviour
     {
     }
 
-    public void OnSayChatMessageRecieved(int actorNr, Dictionary<object, object> data) { }
+    public void OnSayChatMessageRecieved(int actorNr, Dictionary<object, object> data)
+    {
+        if (ownerActorNr == actorNr && gameObject.activeInHierarchy)
+        {
+            int instanceID = chatBubbleAnchor.GetInstanceID();
+            string text = (string)data[(byte)5];
+            ChatBubbleManager.ShowChatBubble(text, ownerActorName, instanceID, chatBubbleAnchor);
+        }
+    }
 
     private void HandleTeamChange(object sender, TeamEventArgs eventArgs)
     {

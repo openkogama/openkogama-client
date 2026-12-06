@@ -1,4 +1,5 @@
 using System;
+using BuildSystem;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,5 +15,8 @@ public class VersionTextSetter : MonoBehaviour
         SetText();
     }
 
-    private void SetText() { }
+    private void SetText()
+    {
+        textObject.text = GameBuildSettings.ReleaseName + "\nv. " + GameBuildSettings.VersionStringNoBuild;
+    }
 }

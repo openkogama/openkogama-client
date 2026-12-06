@@ -22,6 +22,16 @@ namespace BuildSystem
         private static System.DateTime? _buildDateTime;
         public const string BUILD_INFO_STRING = "Build Info - Version: 3.5.25.0, Release: Maintenance, Branch: release/2026-02-10Maintenance, Time: 2/10/2026 10:41:17 AM";
 
-        public static System.DateTime BuildDateTime { get => default; }
+        public static System.DateTime BuildDateTime
+        {
+            get
+            {
+                if (!_buildDateTime.HasValue)
+                {
+                    _buildDateTime = System.DateTime.Parse(BUILD_TIME_STRING);
+                }
+                return _buildDateTime.Value;
+            }
+        }
     }
 }

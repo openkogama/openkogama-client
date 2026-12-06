@@ -10,6 +10,12 @@ namespace Assets.UGUI.Desktop.Scripts.Shared.CubeModeling
 
         public CubeModelEditResetPosition() { }
 
-        public void ClickResetPosition() { }
+        public void ClickResetPosition()
+        {
+            if (OnResetPosition != null)
+            {
+                OnResetPosition();
+            }
+        }
     }
 }

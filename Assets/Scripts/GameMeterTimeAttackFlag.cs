@@ -35,7 +35,12 @@ public class GameMeterTimeAttackFlag : GameMeterBase
         }
     }
 
-    public override bool SetGameMeterVisibility() { return default; }
+    public override bool SetGameMeterVisibility()
+    {
+        bool flag = MVGameControllerBase.Game.WinningConditionManager.GetSingletonWinnerConditionByType<TimeAttackFlagReachedClient>() != null;
+        gameObject.SetActive(flag);
+        return flag;
+    }
 
     public override void UpdateValue()
     {

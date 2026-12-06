@@ -14,30 +14,30 @@ namespace MV.WorldObject.KogamaSettings.SpecializedSettingsTypes.GameOptions
         private readonly Dictionary<object, object> woData;
 
         public List<KogamaSettingValueWrapperBase> GetOptions
-    {
-        get
         {
-            KogamaSettingWrapperBase root = KogamaSettingTools.CreatePrototypeWithUserValues(woData, GameOptionsPrototypeManager.CreateOptionSettingPrototypes(), KogamaSettingsFactory.KogamaSettingValueFactory);
-            return GetSettingsSettingsList(root);
+            get
+            {
+                KogamaSettingWrapperBase root = KogamaSettingTools.CreatePrototypeWithUserValues(woData, GameOptionsPrototypeManager.CreateOptionSettingPrototypes(), KogamaSettingsFactory.KogamaSettingValueFactory);
+                return GetSettingsSettingsList(root);
+            }
         }
-    }
 
         public GameOptionSettingsManager(Dictionary<object, object> woData)
-    {
-        this.woData = woData;
-    }
+        {
+            this.woData = woData;
+        }
 
         private static List<KogamaSettingValueWrapperBase> GetSettingsSettingsList(KogamaSettingWrapperBase root)
-    {
-        List<KogamaSettingValueWrapperBase> inv = new List<KogamaSettingValueWrapperBase>();
-        KogamaSettingTools.Traverse(root, (KogamaSettingWrapperBase settingNode) =>
         {
-            if (settingNode is KogamaSettingValueWrapperBase)
+            List<KogamaSettingValueWrapperBase> inv = new List<KogamaSettingValueWrapperBase>();
+            KogamaSettingTools.Traverse(root, (KogamaSettingWrapperBase settingNode) =>
             {
-                inv.Add((KogamaSettingValueWrapperBase)settingNode);
-            }
-        });
-        return inv;
-    }
+                if (settingNode is KogamaSettingValueWrapperBase)
+                {
+                    inv.Add((KogamaSettingValueWrapperBase)settingNode);
+                }
+            });
+            return inv;
+        }
     }
 }

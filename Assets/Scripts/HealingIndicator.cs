@@ -20,7 +20,11 @@ public class HealingIndicator : MonoBehaviour
         transform.SetParent(null, worldPositionStays: false);
     }
 
-    public void ShowHealing(float healingAmount, MVPlayer healer) { }
+    public void ShowHealing(float healingAmount, MVPlayer healer)
+    {
+        enabled = true;
+        targetTime = curve.keys[curve.length - 1].time;
+    }
 
     private void Update()
     {

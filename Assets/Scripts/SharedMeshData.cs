@@ -7,7 +7,11 @@ public struct SharedMeshData
     public Mesh mesh;
     public Material material;
 
-    public SharedMeshData(Mesh mesh) : this() { }
+    public SharedMeshData(Mesh mesh)
+    {
+        this.mesh = mesh;
+        material = null;
+    }
 
     public void SetToMesh(ref Mesh mesh, ref Material material)
     {

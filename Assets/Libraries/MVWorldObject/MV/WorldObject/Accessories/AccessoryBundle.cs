@@ -19,36 +19,36 @@ namespace MV.WorldObject.Accessories
         public bool IsEmptyBundle => accessoryBundleItems.Count == 0;
 
         public bool IsTimeLimited
-    {
-        get
         {
-            if (timelimit.IsTimeLimited)
+            get
             {
-                return true;
+                if (timelimit.IsTimeLimited)
+                {
+                    return true;
+                }
+                return false;
             }
-            return false;
         }
-    }
 
         public AccessoryBundle() { }
 
         public bool GetShowInShop()
-    {
-        bool flag = true;
-        if (IsTimeLimited)
         {
-            flag = timelimit.GetHasTimeLeft();
+            bool flag = true;
+            if (IsTimeLimited)
+            {
+                flag = timelimit.GetHasTimeLeft();
+            }
+            if (flag)
+            {
+                return isAvailable;
+            }
+            return false;
         }
-        if (flag)
-        {
-            return isAvailable;
-        }
-        return false;
-    }
 
         public override string ToString()
-    {
-        return $"{name}. IsAvailable: {isAvailable} Discount: {discount} Level: {level} ";
-    }
+        {
+            return $"{name}. IsAvailable: {isAvailable} Discount: {discount} Level: {level} ";
+        }
     }
 }

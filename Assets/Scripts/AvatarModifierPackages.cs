@@ -16,7 +16,11 @@ public class AvatarModifierPackages
 
     public AvatarModifierPackages() { }
 
-    private void OnResume() { }
+    private void OnResume()
+    {
+        InPause = false;
+    }
+
     private void OnPause() { }
 
     public void Update()

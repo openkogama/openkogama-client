@@ -11,8 +11,8 @@ namespace GoogleMobileAds.Api.Mediation
         public abstract string IOSMediationExtraBuilderClassName { get; }
 
         public MediationExtras()
-    {
-        Extras = new Dictionary<string, string>();
-    }
+        {
+            Extras = new Dictionary<string, string>();
+        }
     }
 }

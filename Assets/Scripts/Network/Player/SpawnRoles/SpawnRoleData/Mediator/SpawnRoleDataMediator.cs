@@ -53,9 +53,9 @@ namespace Assets.Scripts.Network.Player.SpawnRoles.SpawnRoleData.Mediator
             public SpawnRoleDataReceiverInternal() { }
 
             public void DeActivate()
-        {
-            isActive = false;
-        }
+            {
+                isActive = false;
+            }
         }
 
         protected class SpawnRoleVariableInternal<T> : SpawnRoleVariable<T>
@@ -63,75 +63,75 @@ namespace Assets.Scripts.Network.Player.SpawnRoles.SpawnRoleData.Mediator
             public SubscribableVariable<T> SubscribableVariable => subscribableVariable;
 
             public SpawnRoleVariableInternal(T value)
-            : base(value)
-        {
-        }
+                : base(value)
+            {
+            }
         }
 
         public SpawnRoleDataMediator()
-    {
-        SpawnRoleModeTypeWrapper = new SpawnRoleModeTypeWrapper(SpawnRoleMode);
-    }
+        {
+            SpawnRoleModeTypeWrapper = new SpawnRoleModeTypeWrapper(SpawnRoleMode);
+        }
 
         public void ActivateSpawnRole(ISpawnRoleLocal currentSpawnRole, ISpawnRoleLocal prevSpawnRole, Vector3 newPosition, Quaternion newRotation)
-    {
-        DeActivatePrevSpawnRoleDataReceiver(prevSpawnRole);
-        SetupNewSpawnRoleDataReceiver();
-        int idFrom = -1;
-        if (prevSpawnRole != null)
         {
-            idFrom = prevSpawnRole.Id;
+            DeActivatePrevSpawnRoleDataReceiver(prevSpawnRole);
+            SetupNewSpawnRoleDataReceiver();
+            int idFrom = -1;
+            if (prevSpawnRole != null)
+            {
+                idFrom = prevSpawnRole.Id;
+            }
+            currentSpawnRole.Activate(idFrom, spawnRoleDataReceiver, newPosition, newRotation);
         }
-        currentSpawnRole.Activate(idFrom, spawnRoleDataReceiver, newPosition, newRotation);
-    }
 
         private void DeActivatePrevSpawnRoleDataReceiver(ISpawnRoleLocal prevSpawnRole)
-    {
-        if (spawnRoleDataReceiver != null)
         {
-            prevSpawnRole.DeActivate(prevSpawnRole.Id, spawnRoleDataReceiver);
-            spawnRoleDataReceiver.DeActivate();
+            if (spawnRoleDataReceiver != null)
+            {
+                prevSpawnRole.DeActivate(prevSpawnRole.Id, spawnRoleDataReceiver);
+                spawnRoleDataReceiver.DeActivate();
+            }
         }
-    }
 
         private void SetupNewSpawnRoleDataReceiver()
-    {
-        spawnRoleDataReceiver = new SpawnRoleDataReceiverInternal();
-        spawnRoleDataReceiver.woId = new SpawnRoleReceiverVariable<int>(woId.SubscribableVariable, spawnRoleDataReceiver);
-        spawnRoleDataReceiver.spawnRoleMode = new SpawnRoleReceiverVariable<SpawnRoleModeType>(spawnRoleMode.SubscribableVariable, spawnRoleDataReceiver);
-        spawnRoleDataReceiver.isSeated = new SpawnRoleReceiverVariable<bool>(isSeated.SubscribableVariable, spawnRoleDataReceiver);
-        spawnRoleDataReceiver.health = new SpawnRoleReceiverVariable<float>(health.SubscribableVariable, spawnRoleDataReceiver);
-        spawnRoleDataReceiver.maxHealth = new SpawnRoleReceiverVariable<int>(maxHealth.SubscribableVariable, spawnRoleDataReceiver);
-        spawnRoleDataReceiver.size = new SpawnRoleReceiverVariable<float>(size.SubscribableVariable, spawnRoleDataReceiver);
-        spawnRoleDataReceiver.lastRespawnType = new SpawnRoleReceiverVariable<LastRespawnType>(lastRespawnType.SubscribableVariable, spawnRoleDataReceiver);
-        spawnRoleDataReceiver.shield = new SpawnRoleReceiverVariable<float>(shield.SubscribableVariable, spawnRoleDataReceiver);
-        spawnRoleDataReceiver.isInGunMode = new SpawnRoleReceiverVariable<bool>(isInGunMode.SubscribableVariable, spawnRoleDataReceiver);
-        spawnRoleDataReceiver.isInVehicle = new SpawnRoleReceiverVariable<bool>(isInVehicle.SubscribableVariable, spawnRoleDataReceiver);
-        spawnRoleDataReceiver.position = new SpawnRoleReceiverVariable<Vector3>(position.SubscribableVariable, spawnRoleDataReceiver);
-        spawnRoleDataReceiver.rotation = new SpawnRoleReceiverVariable<Quaternion>(rotation.SubscribableVariable, spawnRoleDataReceiver);
-        spawnRoleDataReceiver.scale = new SpawnRoleReceiverVariable<Vector3>(scale.SubscribableVariable, spawnRoleDataReceiver);
-        spawnRoleDataReceiver.defaultScale = new SpawnRoleReceiverVariable<Vector3>(defaultScale.SubscribableVariable, spawnRoleDataReceiver);
-        spawnRoleDataReceiver.reviveState = new SpawnRoleReceiverVariable<ReviveState>(reviveState.SubscribableVariable, spawnRoleDataReceiver);
-        spawnRoleDataReceiver.pickupItemIsInHand = new SpawnRoleReceiverVariable<bool>(pickupItemIsInHand.SubscribableVariable, spawnRoleDataReceiver);
-        spawnRoleDataReceiver.tierRequirement = new SpawnRoleReceiverVariable<GamePassTier>(tierRequirement.SubscribableVariable, spawnRoleDataReceiver);
-        spawnRoleDataReceiver.OnKilled += SpawnRoleDataReceiverOnOnKilled;
-        spawnRoleDataReceiver.OnSuicide += SpawnRoleDataReceiverOnOnSuicide;
-    }
+        {
+            spawnRoleDataReceiver = new SpawnRoleDataReceiverInternal();
+            spawnRoleDataReceiver.woId = new SpawnRoleReceiverVariable<int>(woId.SubscribableVariable, spawnRoleDataReceiver);
+            spawnRoleDataReceiver.spawnRoleMode = new SpawnRoleReceiverVariable<SpawnRoleModeType>(spawnRoleMode.SubscribableVariable, spawnRoleDataReceiver);
+            spawnRoleDataReceiver.isSeated = new SpawnRoleReceiverVariable<bool>(isSeated.SubscribableVariable, spawnRoleDataReceiver);
+            spawnRoleDataReceiver.health = new SpawnRoleReceiverVariable<float>(health.SubscribableVariable, spawnRoleDataReceiver);
+            spawnRoleDataReceiver.maxHealth = new SpawnRoleReceiverVariable<int>(maxHealth.SubscribableVariable, spawnRoleDataReceiver);
+            spawnRoleDataReceiver.size = new SpawnRoleReceiverVariable<float>(size.SubscribableVariable, spawnRoleDataReceiver);
+            spawnRoleDataReceiver.lastRespawnType = new SpawnRoleReceiverVariable<LastRespawnType>(lastRespawnType.SubscribableVariable, spawnRoleDataReceiver);
+            spawnRoleDataReceiver.shield = new SpawnRoleReceiverVariable<float>(shield.SubscribableVariable, spawnRoleDataReceiver);
+            spawnRoleDataReceiver.isInGunMode = new SpawnRoleReceiverVariable<bool>(isInGunMode.SubscribableVariable, spawnRoleDataReceiver);
+            spawnRoleDataReceiver.isInVehicle = new SpawnRoleReceiverVariable<bool>(isInVehicle.SubscribableVariable, spawnRoleDataReceiver);
+            spawnRoleDataReceiver.position = new SpawnRoleReceiverVariable<Vector3>(position.SubscribableVariable, spawnRoleDataReceiver);
+            spawnRoleDataReceiver.rotation = new SpawnRoleReceiverVariable<Quaternion>(rotation.SubscribableVariable, spawnRoleDataReceiver);
+            spawnRoleDataReceiver.scale = new SpawnRoleReceiverVariable<Vector3>(scale.SubscribableVariable, spawnRoleDataReceiver);
+            spawnRoleDataReceiver.defaultScale = new SpawnRoleReceiverVariable<Vector3>(defaultScale.SubscribableVariable, spawnRoleDataReceiver);
+            spawnRoleDataReceiver.reviveState = new SpawnRoleReceiverVariable<ReviveState>(reviveState.SubscribableVariable, spawnRoleDataReceiver);
+            spawnRoleDataReceiver.pickupItemIsInHand = new SpawnRoleReceiverVariable<bool>(pickupItemIsInHand.SubscribableVariable, spawnRoleDataReceiver);
+            spawnRoleDataReceiver.tierRequirement = new SpawnRoleReceiverVariable<GamePassTier>(tierRequirement.SubscribableVariable, spawnRoleDataReceiver);
+            spawnRoleDataReceiver.OnKilled += SpawnRoleDataReceiverOnOnKilled;
+            spawnRoleDataReceiver.OnSuicide += SpawnRoleDataReceiverOnOnSuicide;
+        }
 
         protected void SpawnRoleDataReceiverOnOnKilled(int localPlayerActorNr, int dmgDealerActorNr, PlayerKilledByType damageType)
-    {
-        if (OnKilled != null)
         {
-            OnKilled(localPlayerActorNr, dmgDealerActorNr, damageType);
+            if (OnKilled != null)
+            {
+                OnKilled(localPlayerActorNr, dmgDealerActorNr, damageType);
+            }
         }
-    }
 
         protected void SpawnRoleDataReceiverOnOnSuicide()
-    {
-        if (OnSuicide != null)
         {
-            OnSuicide();
+            if (OnSuicide != null)
+            {
+                OnSuicide();
+            }
         }
-    }
     }
 }

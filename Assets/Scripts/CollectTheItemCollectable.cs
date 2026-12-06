@@ -19,7 +19,18 @@ public class CollectTheItemCollectable : MVBlueprintBase
     private ObscuredInt minCubes = 5;
 
     public bool HasArrowIndicator => collectableInstance.HasArrowIndicator;
-    public bool HasDropOff { get => default; }
+
+    public bool HasDropOff
+    {
+        get
+        {
+            if (controller == null)
+            {
+                return false;
+            }
+            return controller.HasDropOff;
+        }
+    }
 
     public int CollectableModelId
     {

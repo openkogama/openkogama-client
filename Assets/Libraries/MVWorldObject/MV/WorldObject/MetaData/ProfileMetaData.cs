@@ -29,41 +29,48 @@ namespace MV.WorldObject.MetaData
         }
 
         public ProfileMetaData()
-    {
-    }
+        {
+        }
 
         protected ProfileMetaData(bool isInitialized)
-    {
-        IsInitialized = isInitialized;
-    }
+        {
+            IsInitialized = isInitialized;
+        }
 
         public bool ShouldSerializeFirstTimeState()
-    {
-        if (!IsInitialized)
         {
-            throw new Exception("Can't serialize meta data. Not initialized.");
+            if (!IsInitialized)
+            {
+                throw new Exception("Can't serialize meta data. Not initialized.");
+            }
+            return (serializeFlags & SerializeFlag.FirstTimeState) != 0;
         }
-        return (serializeFlags & SerializeFlag.FirstTimeState) != 0;
-    }
 
         public bool ShouldSerializeTestData()
-    {
-        if (!IsInitialized)
         {
-            throw new Exception("Can't serialize meta data. Not initialized.");
+            if (!IsInitialized)
+            {
+                throw new Exception("Can't serialize meta data. Not initialized.");
+            }
+            return (serializeFlags & SerializeFlag.TestData) != 0;
         }
-        return (serializeFlags & SerializeFlag.TestData) != 0;
-    }
 
         public bool ShouldSerializeProfileHighlightState()
-    {
-        if (!IsInitialized)
         {
-            throw new Exception("Can't serialize meta data. Not initialized.");
+            if (!IsInitialized)
+            {
+                throw new Exception("Can't serialize meta data. Not initialized.");
+            }
+            return (serializeFlags & SerializeFlag.ProfileHighlightState) != 0;
         }
-        return (serializeFlags & SerializeFlag.ProfileHighlightState) != 0;
-    }
 
-        public bool ShouldSerializeProfileSettingsState() { return default; }
+        public bool ShouldSerializeProfileSettingsState()
+        {
+            if (!IsInitialized)
+            {
+                throw new Exception("Can't serialize meta data. Not initialized.");
+            }
+            return (serializeFlags & SerializeFlag.ProfileSettingsState) != 0;
+        }
     }
 }

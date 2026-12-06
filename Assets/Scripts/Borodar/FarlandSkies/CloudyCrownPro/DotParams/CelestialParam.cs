@@ -9,7 +9,7 @@ namespace Borodar.FarlandSkies.CloudyCrownPro.DotParams
         public Color TintColor = Color.gray;
         public Color LightColor = Color.gray;
         [Range(0f, 8f)]
-    public float LightIntencity = 1f;
+        public float LightIntencity = 1f;
 
         public CelestialParam() { }
     }

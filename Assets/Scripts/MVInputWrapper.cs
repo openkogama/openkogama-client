@@ -155,7 +155,14 @@ internal static class MVInputWrapper
         ((DesktopDefaultKeyboardMapping)inputMap).Reset();
     }
 
-    public static bool GetBooleanControlDeviceDependent(KogamaControls kogamaControls) { return default; }
+    public static bool GetBooleanControlDeviceDependent(KogamaControls kogamaControls)
+    {
+        if (MVGameControllerBase.WebPlayAsTouch)
+        {
+            return GetBooleanControl(kogamaControls, KeyState.Up);
+        }
+        return GetBooleanControl(kogamaControls, KeyState.Down);
+    }
 
     public static bool DebugGetKeyDown(KeyCode key)
     {

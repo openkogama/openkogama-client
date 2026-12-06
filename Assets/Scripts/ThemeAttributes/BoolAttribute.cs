@@ -23,23 +23,23 @@ namespace ThemeAttributes
         public BoolAttribute() { }
 
         public override void Initialize(SettingsWrapper settings, string key, int groups, Action<bool> onChange)
-    {
-        base.Initialize(settings, key, groups, onChange);
-        value = settings.GetValueForAttribute<bool>(this);
-    }
+        {
+            base.Initialize(settings, key, groups, onChange);
+            value = settings.GetValueForAttribute<bool>(this);
+        }
 
         protected override void OnSettingsChanged(bool value)
-    {
-        base.value = value;
-        UpdateSettings(Key, value);
-        themeCallback(base.value);
-    }
+        {
+            base.value = value;
+            UpdateSettings(Key, value);
+            themeCallback(base.value);
+        }
 
         public override RectTransform GetSettingsUIObject()
-    {
-        Setter setter = UnityEngine.Object.Instantiate(togglePrefab);
-        setter.Initialize(this, OnSettingsChanged);
-        return (RectTransform)setter.transform;
-    }
+        {
+            Setter setter = UnityEngine.Object.Instantiate(togglePrefab);
+            setter.Initialize(this, OnSettingsChanged);
+            return (RectTransform)setter.transform;
+        }
     }
 }

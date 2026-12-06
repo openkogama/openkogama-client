@@ -10,13 +10,13 @@ namespace GoogleMobileAds.Api
         private IInitializationStatusClient client;
 
         internal InitializationStatus(IInitializationStatusClient client)
-    {
-        this.client = client;
-    }
+        {
+            this.client = client;
+        }
 
         public Dictionary<string, AdapterStatus> getAdapterStatusMap()
-    {
-        return client.getAdapterStatusMap();
-    }
+        {
+            return client.getAdapterStatusMap();
+        }
     }
 }

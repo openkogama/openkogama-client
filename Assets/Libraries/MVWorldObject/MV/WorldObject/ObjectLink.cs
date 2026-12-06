@@ -13,15 +13,15 @@ namespace MV.WorldObject
         public bool isSet = true;
 
         public ObjectLink(int id, int objectConnectorWOID, int objectWOID, bool isSet)
-    {
-        this.id = id;
-        this.objectConnectorWOID = objectConnectorWOID;
-        this.objectWOID = objectWOID;
-        this.isSet = isSet;
-    }
+        {
+            this.id = id;
+            this.objectConnectorWOID = objectConnectorWOID;
+            this.objectWOID = objectWOID;
+            this.isSet = isSet;
+        }
 
         public ObjectLink()
-    {
-    }
+        {
+        }
     }
 }

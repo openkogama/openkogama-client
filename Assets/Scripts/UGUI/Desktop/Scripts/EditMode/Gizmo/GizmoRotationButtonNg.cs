@@ -12,6 +12,9 @@ namespace UGUI.Desktop.Scripts.EditMode.Gizmo
 
         public GizmoRotationButtonNg() { }
 
-        public void Setup(bool memberRequired) { }
+        public void Setup(bool memberRequired)
+        {
+            memberBadge.gameObject.SetActive(memberRequired);
+        }
     }
 }
