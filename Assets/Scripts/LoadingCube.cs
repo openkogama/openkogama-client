@@ -14,5 +14,17 @@ public class LoadingCube : MonoBehaviour
     public LoadingCube() { }
 
     private void Awake() { }
-    private void Update() { }
+
+    private void Update()
+    {
+        if (MVGameControllerBase.Game != null)
+        {
+            if (MVGameControllerBase.JoinState == MVJoinState.Playing && visible)
+            {
+                visible = false;
+                SelfDestruct();
+            }
+            cube.transform.Rotate(Vector3.forward, -60f * Time.deltaTime);
+        }
+    }
 }

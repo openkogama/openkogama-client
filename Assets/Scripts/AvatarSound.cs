@@ -10,6 +10,13 @@ public class AvatarSound : MonoBehaviour
 
     public AvatarSound() { }
 
-    public void HandleWallJump() { }
-    public void HandleActiveBounce() { }
+    public void HandleWallJump()
+    {
+        MVGameControllerBase.AudioManager.Play("Parkeur jump", soundTouchParkeur, transform.position, 0.3f, SoundRangeDistance.Short);
+    }
+
+    public void HandleActiveBounce()
+    {
+        MVGameControllerBase.AudioManager.Play("Bounchy jump", soundTouchBouncy, transform.position, 0.3f, SoundRangeDistance.Short);
+    }
 }

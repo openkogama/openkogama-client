@@ -52,7 +52,34 @@ public class DesktopCubeModelingController : MonoBehaviour
         }
     }
 
-    public void PublishCallback(bool confirmed, ConfirmationPopup popup) { }
+    public void PublishCallback(bool confirmed, ConfirmationPopup popup)
+    {
+        popup.Pop();
+        if (!confirmed)
+        {
+            return;
+        }
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IModalPopupCreator x, BaseEventData y) =>
+        {
+            x.Create();
+        });
+        MVNetworkGame game = MVGameControllerBase.Game;
+        game.OnPublishedPlanet = (UnityAction<string>)Delegate.Combine(game.OnPublishedPlanet, new UnityAction<string>(OnPublishPlanetFinished));
+        string errorText = string.Empty;
+        if (!MVGameControllerBase.OperationRequests.PublishPlanet(ref errorText))
+        {
+            MVNetworkGame game2 = MVGameControllerBase.Game;
+            game2.OnPublishedPlanet = (UnityAction<string>)Delegate.Remove(game2.OnPublishedPlanet, new UnityAction<string>(OnPublishPlanetFinished));
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+            {
+                x.Pop();
+            });
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IModalPopupCreator x, BaseEventData y) =>
+            {
+                x.Create(errorText, TM._("Error: "));
+            });
+        }
+    }
 
     private void OnPublishPlanetFinished(string completionMessage)
     {

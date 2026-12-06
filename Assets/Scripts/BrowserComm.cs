@@ -152,7 +152,11 @@ public class BrowserComm : MonoBehaviour
         }
     }
 
-    public void PublishPlanetFromWeb() { }
+    public void PublishPlanetFromWeb()
+    {
+        string errorText = string.Empty;
+        MVGameControllerBase.OperationRequests.PublishPlanet(ref errorText);
+    }
 
     public void GiveBrowserInfo(string browserinfo)
     {

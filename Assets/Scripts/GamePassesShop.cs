@@ -111,7 +111,35 @@ public class GamePassesShop : MonoBehaviour
         gamePassTierDisplayed = gamePassTierToDisplay;
     }
 
-    private void DelayedInitialize() { }
+    private void DelayedInitialize()
+    {
+        crystalAmount.text = GamePointAmountManager.GetTotalGamePointAmount().ToString();
+        UpdateProgressBar(gamePassTierDisplayed);
+        AddTierContent(gamePassTierDisplayed);
+        contentCuller.Initialize();
+        purchaseButton.Initialize(gamePassTierDisplayed);
+        HandlePurchaseButtonVisibility(gamePassTierDisplayed);
+        UpdateFreeTryUI();
+        if (MVGameControllerBase.GameSessionData.gameMode == MVGameMode.Edit)
+        {
+            HandleEditModeUI();
+        }
+        if (ShouldShowTierReward(gamePassTierDisplayed))
+        {
+            ShowTierUnlockedPopup(wasPurchased: false, wasTempUnlocked: false);
+            return;
+        }
+        EmbeddedSiteConfigData currentSiteData = embeddedPlayerConfig.GetCurrentSiteData();
+        bool flag = currentSiteData.allowsModals || currentSiteData.allowsOpenInNewTab || currentSiteData.allowsRedirectToWebpage;
+        purchaseButtonObject.SetActive(flag);
+        if (MVGameControllerBase.IsTouristSession && flag)
+        {
+            ShowTouristInformationPopup();
+            return;
+        }
+        buttonAdImage.enabled = !GamePassesManager.TogglePreviewState.FreeTryWithoutAdAvailable;
+        statusFooterObject.SetActive(value: false);
+    }
 
     private void Start()
     {
@@ -149,7 +177,12 @@ public class GamePassesShop : MonoBehaviour
         }
     }
 
-    private void HandleEditModeUI() { }
+    private void HandleEditModeUI()
+    {
+        editModeInformationObject.SetActive(value: true);
+        gameTierProgressObject.SetActive(value: false);
+        statusFooterObject.SetActive(value: false);
+    }
 
     private void Update()
     {

@@ -30,7 +30,14 @@ public class RegisteredPromotionController : MonoBehaviour, IRegisterPromotionAd
 
     public RegisteredPromotionController() { }
 
-    public void Initialize() { }
+    public void Initialize()
+    {
+        enabled = true;
+        joinTheElitePromoInterval = MVGameControllerBase.Game.EliteSettings.ElitePromotionInterval;
+        embedded = MVGameControllerBase.GameSessionData.embedded;
+        subscriber = MVClientSettings.IsSubscriber();
+        timeBeforeShownPromotion = Mathf.Min(playFromKogamaPromoInterval, joinTheElitePromoInterval);
+    }
 
     private void Update()
     {

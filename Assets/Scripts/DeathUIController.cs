@@ -247,7 +247,24 @@ public class DeathUIController : MonoBehaviour
         return false;
     }
 
-    private void ShowDeadmodeUI() { }
+    private void ShowDeadmodeUI()
+    {
+        Debug.Log("ShowDeadmodeUI");
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Pop();
+        });
+        bool canSafelySpawn = MVGameControllerBase.SpawnRoleDataMediatorLocal.ReviveState.Value.CanSafelySpawn;
+        bool flag = ((GamePassesManager.GamePassesActive && tierHandler.IsInTempTier()) || MVGameControllerBase.LocalPlayer.BoostController.GetActiveBoosts().Count > 0) && !canSafelySpawn;
+        if (MVClientSettings.RewardedAdsEnabled && ((MVClientSettings.ReviveEnabled && canSafelySpawn) || flag))
+        {
+            ShowReviveMenu(flag);
+        }
+        else
+        {
+            NotReviving();
+        }
+    }
 
     private bool ShouldShowTierReward(GamePassTier tierToShow)
     {
@@ -271,7 +288,31 @@ public class DeathUIController : MonoBehaviour
     }
 
     private string ExtractWeaponName(int dmgDealerActorNr, PlayerKilledByType damageType) { return default; }
-    private void OnLocalPlayerKilled(int localPlayerActorNr, int dmgDealerActorNr, PlayerKilledByType damageType) { }
+
+    private void OnLocalPlayerKilled(int localPlayerActorNr, int dmgDealerActorNr, PlayerKilledByType damageType)
+    {
+        bool shotSelf = localPlayerActorNr == dmgDealerActorNr;
+        Color color;
+        Color color2;
+        if (MVGameControllerBase.Game.TeamManager.GetTeamList().Count > 1)
+        {
+            color = Styles.GetTeamColor(MVGameControllerBase.Game.MVPlayerContainer[localPlayerActorNr].Team);
+            color2 = Styles.GetTeamColor(MVGameControllerBase.Game.MVPlayerContainer[dmgDealerActorNr].Team);
+        }
+        else
+        {
+            color = Styles.GetColor(ColorStyle.Gray);
+            color2 = Styles.GetColor(ColorStyle.Gray);
+        }
+        string userName = MVGameControllerBase.Game.MVPlayerContainer[localPlayerActorNr].UserProfileData.UserName;
+        string userName2 = MVGameControllerBase.Game.MVPlayerContainer[dmgDealerActorNr].UserProfileData.UserName;
+        string deathText = string.Format(KillNotification.GetKillText(damageType, shotSelf), Styles.ColorToHex(color), userName, Styles.ColorToHex(color2), userName2);
+        if (!MVGameControllerBase.FlagDebriefingControl.IsInFlagDebriefing)
+        {
+            deathMessageBar.SetActive(value: true);
+            StartDeathBriefing(deathText);
+        }
+    }
 
     private void SendCurrentProgressNotification()
     {

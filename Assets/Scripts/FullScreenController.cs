@@ -17,13 +17,36 @@ public static class FullScreenController
 
     public static bool WaitingForFullscreenChange { get; private set; }
     public static bool ShouldHideOrientationWarning { get => default; }
+
     public static bool FullScreen
     {
         get
         {
             return fullScreen;
         }
-        set { }
+        set
+        {
+            if (value == fullScreen || !AllowFullscreenChange())
+            {
+                return;
+            }
+            waitingForFullscreenChange = true;
+            fullScreen = value;
+            if (fullScreen)
+            {
+                Screen.SetResolution(Screen.currentResolution.width, Screen.currentResolution.height, fullscreen: true);
+                if (!fullscreenStatCollected)
+                {
+                    StatHatWrapper.Count("FullscreenActivated", 1);
+                    fullscreenStatCollected = true;
+                }
+            }
+            else
+            {
+                Screen.fullScreen = false;
+                Screen.SetResolution(screenWidthBeforeFullscreen, screenHeightBeforeFullscreen, fullscreen: false);
+            }
+        }
     }
 
     static FullScreenController() { }
@@ -34,7 +57,19 @@ public static class FullScreenController
     public static void InitSupports(bool fsSupport, bool fake) { }
     private static void UpdateFullscreenIfApplicable() { }
     public static ValueTuple<int, int> GetWidthHeight(MVOrientation orientation, int widthInput, int heightInput) { return default; }
-    public static void LateUpdate() { }
+
+    public static void LateUpdate()
+    {
+        if (waitingForFullscreenChange && (!fullScreen || (Screen.currentResolution.width == Screen.width && Screen.currentResolution.height == Screen.height)) && Screen.fullScreen == fullScreen)
+        {
+            Debug.Log("Switched to fullscreen " + fullScreen);
+            if (OnFullScreenChange != null)
+            {
+                OnFullScreenChange(Screen.fullScreen);
+            }
+            waitingForFullscreenChange = false;
+        }
+    }
 
     public static bool AllowFullscreenChange()
     {

@@ -31,7 +31,14 @@ public class AvatarCapture : MonoBehaviour
 
     public AvatarCapture() { }
 
-    public void CaptureAllPlayersInGame() { }
+    public void CaptureAllPlayersInGame()
+    {
+        InitializeCamera();
+        List<List<MVPlayer>> list = new List<List<MVPlayer>>();
+        List<MVPlayer> item = MVGameControllerBase.Game.MVPlayerContainer.ActivePlayers.ToList();
+        list.Add(item);
+        CapturePlayerGroup(list);
+    }
 
     public void CapturePlayersInTeam(List<ScoreTeamEntry> scoreTeamEntries, GameStatCounterType counterType)
     {

@@ -71,8 +71,17 @@ namespace GoogleMobileAds.Api
 
         public static void Load(string adUnitId, AdRequest request, Action<InterstitialAd, LoadAdError> adLoadCallback) { }
         public bool CanShowAd() { return default; }
-        public void Show() { }
-        public void Destroy() { }
+
+        public void Show()
+        {
+            client.ShowInterstitial();
+        }
+
+        public void Destroy()
+        {
+            client.DestroyInterstitial();
+        }
+
         public ResponseInfo GetResponseInfo() { return default; }
         protected internal virtual void RegisterAdEvents() { }
         private void _RegisterAdEvents_m__0() { }

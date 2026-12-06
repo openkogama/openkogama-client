@@ -48,7 +48,16 @@ public abstract class PickupItem : MonoBehaviour
     protected PickupItem() { }
 
     public static GameObject InstantiatePickupItem(AvatarItemType type, int variantId) { return default; }
-    public void HolsterPickup(Transform targetHolsterTransform) { }
+
+    public void HolsterPickup(Transform targetHolsterTransform)
+    {
+        if (!IsHolstered)
+        {
+            AlignThisTo(targetHolsterTransform, holsterTransformOffset);
+            IsHolstered = true;
+            OnHolstered();
+        }
+    }
 
     public void UnholsterPickup()
     {

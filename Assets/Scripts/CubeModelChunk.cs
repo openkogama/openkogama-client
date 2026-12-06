@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using MV.WorldObject;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 public class CubeModelChunk
 {
@@ -154,7 +155,15 @@ public class CubeModelChunk
         }
     }
 
-    public void Destroy() { }
+    public void Destroy()
+    {
+        foreach (ChunkInstances.ChunkInstanceVariables instance in instances)
+        {
+            Object.Destroy(instance.gameObject);
+        }
+        sharedMeshData.Destroy();
+    }
+
     public string Guids() { return default; }
     public void RebuildChunk(float scale) { }
 
@@ -163,11 +172,92 @@ public class CubeModelChunk
         return sharedMeshData;
     }
 
-    private void EvaluateReferenceCount(int oldReferenceCount, int newReferenceCount) { }
-    private void RevokeSharedMeshOnInstances() { }
-    private void RestoreSharedMeshOnInstances() { }
-    private void UpdateInstances() { }
-    public void SetInstanceDataRef(IntVector chunkPos, MVCubeModelBase cubeInstance) { }
+    private void EvaluateReferenceCount(int oldReferenceCount, int newReferenceCount)
+    {
+        if (oldReferenceCount == 0 && newReferenceCount > 0)
+        {
+            RebuildChunk(Vector3.one * 4f);
+            RestoreSharedMeshOnInstances();
+            Debug.Log("Loading mesh");
+        }
+        else if (oldReferenceCount > 0 && newReferenceCount == 0)
+        {
+            RevokeSharedMeshOnInstances();
+            Debug.Log("Unloading mesh");
+        }
+    }
+
+    private void RevokeSharedMeshOnInstances()
+    {
+        foreach (ChunkInstances.ChunkInstanceVariables instance in instances)
+        {
+            instance.filter.sharedMesh = null;
+            instance.renderer.sharedMaterial = null;
+            instance.renderer.enabled = false;
+        }
+    }
+
+    private void RestoreSharedMeshOnInstances()
+    {
+        foreach (ChunkInstances.ChunkInstanceVariables instance in instances)
+        {
+            instance.filter.sharedMesh = sharedMeshData.mesh;
+            instance.renderer.sharedMaterial = sharedMeshData.material;
+        }
+    }
+
+    private void UpdateInstances()
+    {
+        List<int> list = new List<int>();
+        for (int i = 0; i < instances.Count; i++)
+        {
+            if (instances[i].gameObject != null)
+            {
+                instances[i].renderer.sharedMaterial = sharedMeshData.material;
+                MVGameControllerBase.WOCM.UpdateWorldBounds(meshBounds);
+            }
+            else
+            {
+                list.Add(i);
+            }
+        }
+        for (int num = list.Count - 1; num >= 0; num--)
+        {
+            instances.RemoveAt(list[num]);
+        }
+        for (int j = 0; j < instances.Count; j++)
+        {
+            ChunkInstances.ChunkInstanceVariables value = instances[j];
+            value.collider.size = meshBounds.size;
+            value.collider.center = meshBounds.center;
+            instances[j] = value;
+        }
+    }
+
+    public void SetInstanceDataRef(IntVector chunkPos, MVCubeModelBase cubeInstance)
+    {
+        CubeModelChunkPrefab cubeModelChunkPrefab = Object.Instantiate(PrefabPool.Instance.CubeModelChunkPrefab);
+        cubeModelChunkPrefab.gameObject.name = name;
+        cubeModelChunkPrefab.MeshFilter.sharedMesh = sharedMeshData.mesh;
+        cubeModelChunkPrefab.MeshRenderer.sharedMaterial = sharedMeshData.material;
+        cubeModelChunkPrefab.transform.parent = cubeInstance.Transform;
+        cubeModelChunkPrefab.transform.localPosition = Vector3.zero;
+        cubeModelChunkPrefab.transform.localRotation = Quaternion.identity;
+        cubeModelChunkPrefab.transform.localScale = Vector3.one;
+        cubeModelChunkPrefab.BoxCollider.size = meshBounds.size;
+        cubeModelChunkPrefab.BoxCollider.center = meshBounds.center;
+        cubeModelChunkPrefab.gameObject.layer = cubeInstance.GameObject.layer;
+        ChunkInstances.ChunkInstanceVariables chunkInstanceVariables = new ChunkInstances.ChunkInstanceVariables
+        {
+            gameObject = cubeModelChunkPrefab.gameObject,
+            collider = cubeModelChunkPrefab.BoxCollider,
+            filter = cubeModelChunkPrefab.MeshFilter,
+            renderer = cubeModelChunkPrefab.MeshRenderer
+        };
+        instances.Add(chunkInstanceVariables);
+        cubeInstance.ChunkInstances.Add(chunkPos, chunkInstanceVariables);
+    }
+
     private void ChunkInstancesChanged(object sender, ChunkInstancesChanged e) { }
 
     private void SetCubeVisibilityWithNeighbors(IntVector pos)

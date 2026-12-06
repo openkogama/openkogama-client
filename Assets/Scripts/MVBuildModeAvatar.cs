@@ -47,6 +47,13 @@ public abstract class MVBuildModeAvatar : MVGroup, IUpdatecontrollerSubscriberLa
         limbManager.UpdateLimbRotations(GetLookDirection());
     }
 
-    protected LaserPointer InitLaser(bool isLocal) { return default; }
+    protected LaserPointer InitLaser(bool isLocal)
+    {
+        LaserPointer laserPointer = PickupItem.InstantiateAvatarItemType(AvatarItemType.LaserPointer).GetComponent<LaserPointer>();
+        laserPointer.Initialize(isLocal, CurrentItem, Transform);
+        laserPointer.OnEquip();
+        return laserPointer;
+    }
+
     protected abstract Vector3 GetLookDirection();
 }

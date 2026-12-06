@@ -12,15 +12,26 @@ public class AvatarBlobShadowController : MonoBehaviour
 
     public AvatarBlobShadowController() { }
 
-    private void Start() { }
-    private void OnEnable() { }
+    private void Start()
+    {
+        MVQualitySettings.onQualityLevelChanged = (MVQualitySettings.OnQualityLevedChanged)Delegate.Combine(MVQualitySettings.onQualityLevelChanged, new MVQualitySettings.OnQualityLevedChanged(OnQualityLevelChanged));
+        OnQualityLevelChanged(MVQualitySettings.CurrentLevel);
+    }
+
+    private void OnEnable()
+    {
+        OnQualityLevelChanged(MVQualitySettings.CurrentLevel);
+    }
 
     private void OnDisable()
     {
         blobProjector.enabled = false;
     }
 
-    private void OnDestroy() { }
+    private void OnDestroy()
+    {
+        MVQualitySettings.onQualityLevelChanged = (MVQualitySettings.OnQualityLevedChanged)Delegate.Remove(MVQualitySettings.onQualityLevelChanged, new MVQualitySettings.OnQualityLevedChanged(OnQualityLevelChanged));
+    }
 
     public void ScaleShadow(float scale)
     {

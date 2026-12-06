@@ -22,7 +22,34 @@ public class MVPressurePlate : MVLogicObject, IIsLogicObjectFiringEventHandler, 
     public IInputSignalReceiver InputSignalReceiver { get; private set; }
     public override Vector3 WorldPivot => SharedCubeFunctions.GetWorldCenter(transform) + transform.rotation * (0.5f * Vector3.left);
 
-    public MVPressurePlate(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
+    public MVPressurePlate(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects)
+        : base(data, PrefabPool.Instance.MVPressurePlatePrefab, worldObjects)
+    {
+        plateObject = (MVPressurePlateObject)component;
+        interactionFlags |= InteractionFlags.CanResetLogic;
+        interactionFlags |= InteractionFlags.HasSettings;
+        interactionFlags |= InteractionFlags.CanUseGameCoins;
+        interactionFlags |= InteractionFlags.CanUseLevel;
+        interactionFlags |= InteractionFlags.CanUseStars;
+        InteractionFlags |= InteractionFlags.CanUseTeam;
+        InteractionFlags |= InteractionFlags.CanUseGameRank;
+        plateObject.TriggerBoxEvents.TriggerEnter += triggerBoxEvents_TriggerEnter;
+        plateObject.TriggerBoxEvents.TriggerExit += triggerBoxEvents_TriggerExit;
+        SetVisibility();
+        useInteractor = new UseInteractor(this, plateObject.useInteractionRotator, reset: false, plateObject.TriggerBoxEvents.Collider, DoEnter);
+        plateObject.TriggerBoxEvents.TriggerEnter += useInteractor.triggerBoxEvents_TriggerEnter;
+        plateObject.TriggerBoxEvents.TriggerExit += useInteractor.triggerBoxEvents_TriggerExit;
+        GameCoinLogic useRequirement = new GameCoinLogic(plateObject.useInteractionRotator, hasUseButtonWhenFree: false);
+        useInteractor.AddRequirement(useRequirement);
+        LevelBasedUseRequirement useRequirement2 = new LevelBasedUseRequirement(plateObject.useInteractionRotator, hasUseButtonWhenFree: false);
+        useInteractor.AddRequirement(useRequirement2);
+        StarRequirement useRequirement3 = new StarRequirement(plateObject.useInteractionRotator, hasUseButtonWhenFree: false);
+        useInteractor.AddRequirement(useRequirement3);
+        GameRankRequirement useRequirement4 = new GameRankRequirement(plateObject.useInteractionRotator, this, hasUseButtonWhenFree: false);
+        useInteractor.AddRequirement(useRequirement4);
+        TeamRequirement useRequirement5 = new TeamRequirement(plateObject.TintObject, hasUseButtonWhenFree: false);
+        useInteractor.AddRequirement(useRequirement5);
+    }
 
     public override void Initialize()
     {
@@ -141,7 +168,15 @@ public class MVPressurePlate : MVLogicObject, IIsLogicObjectFiringEventHandler, 
         MVGameControllerBase.OperationRequests.TriggerBoxExit(Id, instigatorWOID);
     }
 
-    public override void Destroy() { }
+    public override void Destroy()
+    {
+        plateObject.TriggerBoxEvents.TriggerEnter -= triggerBoxEvents_TriggerEnter;
+        plateObject.TriggerBoxEvents.TriggerExit -= triggerBoxEvents_TriggerExit;
+        plateObject.TriggerBoxEvents.TriggerEnter -= useInteractor.triggerBoxEvents_TriggerEnter;
+        plateObject.TriggerBoxEvents.TriggerExit -= useInteractor.triggerBoxEvents_TriggerExit;
+        useInteractor.OnDestroy(Data);
+        base.Destroy();
+    }
 
     public override Bounds GetLocalBounds(BoundsContext boundsContext)
     {

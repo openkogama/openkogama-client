@@ -45,6 +45,11 @@ public class KillNotification : Notification
         Label.text = string.Format(GetKillText(data, shotSelf), Styles.ColorToHex(color), mVPlayer2.UserProfileData.UserName, Styles.ColorToHex(color2), mVPlayer.UserProfileData.UserName);
     }
 
-    public static string GetKillText(Dictionary<object, object> data, bool shotSelf) { return default; }
+    public static string GetKillText(Dictionary<object, object> data, bool shotSelf)
+    {
+        PlayerKilledByType type = (PlayerKilledByType)data[(byte)8];
+        return GetKillText(type, shotSelf);
+    }
+
     public static string GetKillText(PlayerKilledByType type, bool shotSelf, string weaponName) { return default; }
 }

@@ -88,7 +88,11 @@ public class GamePointGainEffectCountController : MonoBehaviour
         transformToSlide.localPosition = new Vector3(originalXPosition + slideMoveAmount, transformToSlide.localPosition.y, transformToSlide.localPosition.z);
     }
 
-    private void Update() { }
+    private void Update()
+    {
+        UpdateGamePointAmountTextEffect();
+        HandleSlideState();
+    }
 
     private void UpdateGamePointAmountTextEffect()
     {

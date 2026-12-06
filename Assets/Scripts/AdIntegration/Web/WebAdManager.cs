@@ -100,7 +100,36 @@ namespace Assets.Scripts.AdIntegration.Web
         }
 
         private void PrepareForAd(bool rewarded, AdContext context, Action onAdShowing, Action requestAd) { }
-        public void RequestRewardedAd(Action<RewardedAdResult> rewardedAdCallback, AdContext context) { }
+
+        public void RequestRewardedAd(Action<RewardedAdResult> rewardedAdCallback, AdContext context)
+        {
+            if (adUIManager.AdShowing())
+            {
+                Debug.Log("Ad already showing, aborting");
+                rewardedAdCallback(RewardedAdResult.ErrorClient);
+                return;
+            }
+            currentAdType = context;
+            StartedWatchingAd();
+            timeOfRewardedAdStart = Time.time;
+            SendRewardRequestStats(context);
+            adUIManager.ShowRewardedVideo(rewardedAdCallback);
+            if (embeddedSiteSDKAvailable && sdkManager.ReadyForRewardedAdRequest)
+            {
+                Debug.Log("embedded sdk available and initialized");
+                sdkManager.RequestRewardedAd(RewardedAdShownSDKCallback, context);
+                return;
+            }
+            Debug.Log("Embedded sdk not available.");
+            if (siteData.allowsFallbackAds)
+            {
+                RequestNonEmbeddedRewardedAd();
+            }
+            else
+            {
+                adUIManager.PopRewardedVideo(RewardedAdResult.RewardNotUnlocked);
+            }
+        }
 
         private void StartedWatchingAd()
         {
@@ -110,7 +139,36 @@ namespace Assets.Scripts.AdIntegration.Web
         }
 
         private void SendRequestStats(bool rewarded, AdContext context) { }
-        public void RequestInterstitial(Action<InterstitialAdResult> interstitialCB, AdContext context) { }
+
+        public void RequestInterstitial(Action<InterstitialAdResult> interstitialCB, AdContext context)
+        {
+            if (adUIManager.AdShowing())
+            {
+                Debug.Log("Ad already showing, aborting");
+                interstitialCB(InterstitialAdResult.ErrorClient);
+                return;
+            }
+            currentAdType = context;
+            StartedWatchingAd();
+            SendInterstitialAdRequestStats(context);
+            Debug.Log("RequestInterstitial");
+            adUIManager.ShowInterstitial(interstitialCB);
+            if (embeddedSiteSDKAvailable && sdkManager.ReadyForInterstitialAdRequest)
+            {
+                Debug.Log("embedded sdk available and initialized");
+                sdkManager.RequestInterstitial(InterstitialAdShownSDKCallback, context);
+                return;
+            }
+            Debug.Log("Embedded sdk not available.");
+            if (siteData.allowsFallbackAds)
+            {
+                RequestNonEmbeddedInterstitialAd();
+            }
+            else
+            {
+                adUIManager.PopInterstitial(InterstitialAdResult.Done);
+            }
+        }
 
         private void InterstitialAdShownSDKCallback(InterstitialAdResult result)
         {
@@ -183,7 +241,20 @@ namespace Assets.Scripts.AdIntegration.Web
             StatHatWrapper.Count(stat, 1);
         }
 
-        public void UpdateControllerUpdate() { }
+        public void UpdateControllerUpdate()
+        {
+            if (Time.time - updateTime >= refreshTimer)
+            {
+                Debug.Log("Requesting ad");
+                updateTime = Time.time;
+                BrowserComm.ToJavaScript.ExternalCall("requestVideoAd", WebCallbackAdAvailable);
+                BrowserComm.ToJavaScript.ExternalCall("requestRewardedVideoAd", WebCallbackRewardedAdAvailable);
+            }
+            if (showingAd && !probablyWatchingAd && Time.time - probablyWatchingAdStarted >= probablyWatchingAdDelay)
+            {
+                probablyWatchingAd = true;
+            }
+        }
 
         private void OnInterstitialShownCallback(bool ok, string json)
         {

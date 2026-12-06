@@ -9,7 +9,37 @@ public class RegionConfigManager : ScriptableObject
     [SerializeField]
     private List<RegionConfigNamePair> expectedRegionValues;
 
-    public RegionConfig RegionConfig { get => default; }
+    public RegionConfig RegionConfig
+    {
+        get
+        {
+            if (RegionTag == "local")
+            {
+                return local;
+            }
+            if (RegionTag == "dev")
+            {
+                return dev;
+            }
+            if (RegionTag == "test")
+            {
+                return test;
+            }
+            if (RegionTag == "friends")
+            {
+                return friends;
+            }
+            if (RegionTag == "br")
+            {
+                return br;
+            }
+            if (RegionTag == "www")
+            {
+                return www;
+            }
+            throw new Exception("RegionConfig not found");
+        }
+    }
 
     public RegionConfigManager() { }
 

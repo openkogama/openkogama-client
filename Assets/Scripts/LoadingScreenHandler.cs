@@ -58,9 +58,29 @@ public class LoadingScreenHandler : MonoBehaviour
 
     public LoadingScreenHandler() { }
 
-    private void Start() { }
+    private void Start()
+    {
+        uiText.text = string.Empty;
+        loadingBar.Progress = 0f;
+        MVGameControllerBase.OnReceivedGameMsg = (MVGameControllerBase.OnReceivedGameMsgDelegate)Delegate.Combine(MVGameControllerBase.OnReceivedGameMsg, new MVGameControllerBase.OnReceivedGameMsgDelegate(OnGameMessageReceived));
+    }
+
     private void OnJoinStateChanged(MVJoinState joinState) { }
-    private void OnGameMessageReceived(MVGameMsgType gameMsgType, Dictionary<object, object> gameMsgData) { }
+
+    private void OnGameMessageReceived(MVGameMsgType gameMsgType, Dictionary<object, object> gameMsgData)
+    {
+        if (gameMsgType == MVGameMsgType.JoinFlowStatus)
+        {
+            string text = (string)gameMsgData[(byte)5];
+            uiText.text = text;
+            currentEventCount++;
+            currentProgress = 0f;
+            currentProgress = loadingBar.Progress;
+            currentTime = 0f;
+            targetProgress = (float)currentEventCount / (float)eventsCount;
+        }
+    }
+
     private IEnumerator LoadingBarAnimation() { return default; }
     private IEnumerator FadeInAnimation() { return default; }
 

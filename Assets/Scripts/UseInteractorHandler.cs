@@ -18,7 +18,12 @@ public class UseInteractorHandler : MVComponent
 
     public UseInteractorHandler() { }
 
-    public void Init(int ownerWoId, Collider baseCollider) { }
+    public void Init(int ownerWoId, Collider triggingCollider)
+    {
+        this.ownerWoId = ownerWoId;
+        this.triggingCollider = triggingCollider;
+        interactionBase = gameObject.GetComponent<MVInteractableBase>();
+    }
 
     public void AddUseInteractor(UseInteractor useInteractor)
     {
@@ -30,7 +35,33 @@ public class UseInteractorHandler : MVComponent
         useInteractors.Remove(useInteractor.WoOwnerID);
     }
 
-    private void UpdateInteractorsWOID() { }
+    private void UpdateInteractorsWOID()
+    {
+        removeList.Clear();
+        foreach (KeyValuePair<int, UseInteractor> useInteractor in useInteractors)
+        {
+            MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(useInteractor.Key);
+            if (worldObjectClient == null || useInteractor.Value == null)
+            {
+                removeList.Add(useInteractor.Key);
+                continue;
+            }
+            if (useInteractor.Value.TriggerCollider == null)
+            {
+                removeList.Add(useInteractor.Key);
+                continue;
+            }
+            Collider triggerCollider = useInteractor.Value.TriggerCollider;
+            if (!triggerCollider.bounds.Intersects(triggingCollider.bounds))
+            {
+                removeList.Add(useInteractor.Key);
+            }
+        }
+        foreach (int remove in removeList)
+        {
+            useInteractors.Remove(remove);
+        }
+    }
 
     private void Update()
     {
@@ -70,7 +101,12 @@ public class UseInteractorHandler : MVComponent
         }
     }
 
-    private List<UseInteractor> SortByDistance() { return default; }
+    private List<UseInteractor> SortByDistance()
+    {
+        List<UseInteractor> source = useInteractors.Values.ToList();
+        Vector3 triggingColliderPosition = triggingCollider.bounds.center;
+        return source.OrderBy((UseInteractor a) => (a.TriggerCollider.transform.position - triggingColliderPosition).magnitude).ToList();
+    }
 
     public bool Use()
     {

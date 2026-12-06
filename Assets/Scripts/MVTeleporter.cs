@@ -59,7 +59,23 @@ public class MVTeleporter : MVLogicObject
         main.startSizeMultiplier = 0.8f;
     }
 
-    private void SetupUseInteractor() { }
+    private void SetupUseInteractor()
+    {
+        useInteractor = new UseInteractor(this, teleportObject.useInteractionRotator, reset: false, teleportObject.TriggerBoxEvents.Collider, DoTeleport);
+        GameCoinLogic useRequirement = new GameCoinLogic(teleportObject.useInteractionRotator, hasUseButtonWhenFree: false);
+        GameRankRequirement gameRankRequirement = new GameRankRequirement(teleportObject.useInteractionRotator, this, hasUseButtonWhenFree: false);
+        gameRankRequirement.OnDataUpdate(Data, id);
+        LevelBasedUseRequirement useRequirement2 = new LevelBasedUseRequirement(teleportObject.useInteractionRotator, hasUseButtonWhenFree: false);
+        StarRequirement useRequirement3 = new StarRequirement(teleportObject.useInteractionRotator, hasUseButtonWhenFree: false);
+        TeamRequirement useRequirement4 = new TeamRequirement(teleportObject.TintObject, hasUseButtonWhenFree: false);
+        useInteractor.AddRequirement(useRequirement2);
+        useInteractor.AddRequirement(useRequirement);
+        useInteractor.AddRequirement(useRequirement3);
+        useInteractor.AddRequirement(useRequirement4);
+        useInteractor.AddRequirement(gameRankRequirement);
+        teleportObject.TriggerBoxEvents.TriggerEnter += useInteractor.triggerBoxEvents_TriggerEnter;
+        teleportObject.TriggerBoxEvents.TriggerExit += useInteractor.triggerBoxEvents_TriggerExit;
+    }
 
     public override void OnDataUpdate()
     {
@@ -145,5 +161,19 @@ public class MVTeleporter : MVLogicObject
         }
     }
 
-    public override void Destroy() { }
+    public override void Destroy()
+    {
+        if (!isDestroyed)
+        {
+            if (useInteractor != null)
+            {
+                teleportObject.TriggerBoxEvents.TriggerEnter -= useInteractor.triggerBoxEvents_TriggerEnter;
+                teleportObject.TriggerBoxEvents.TriggerExit -= useInteractor.triggerBoxEvents_TriggerExit;
+                useInteractor.OnDestroy(Data);
+                useInteractor = null;
+            }
+            base.Destroy();
+            isDestroyed = true;
+        }
+    }
 }

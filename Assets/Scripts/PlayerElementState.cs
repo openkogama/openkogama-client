@@ -31,8 +31,52 @@ public class PlayerElementState : MonoBehaviour
         SetButtonVisibility(player, friend);
     }
 
-    public void OpenUserManagement() { }
-    private void SetButtonVisibility(MVPlayer player, Friend friend) { }
+    public void OpenUserManagement()
+    {
+        MVLocalPlayer localPlayer = MVGameControllerBase.Game.LocalPlayer;
+        if (localPlayer.ProfileID > 0 && localPlayer.UserProfileData.IsAdmin)
+        {
+            AdminToolController adminTools = UnityEngine.Object.Instantiate(adminToolsPrefab);
+            adminTools.Initialize(playerName.text);
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+            {
+                x.Push(adminTools.gameObject, UIPushOption.Blocking, null, UIGroupFlags.GameObjectUI);
+            });
+        }
+        else if (MVGameControllerBase.GameMode == MVGameMode.Edit && localPlayer.PlanetOwnership == MVLocalPlayer.PlanetOwnershipType.Owner)
+        {
+            OwnerToolController ownerTools = UnityEngine.Object.Instantiate(ownerToolsPrefab);
+            ownerTools.Initialize(playerName.text);
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+            {
+                x.Push(ownerTools.gameObject, UIPushOption.Blocking, null, UIGroupFlags.GameObjectUI);
+            });
+        }
+    }
+
+    private void SetButtonVisibility(MVPlayer player, Friend friend)
+    {
+        pendingFriendship.gameObject.SetActive(value: false);
+        cancel.gameObject.SetActive(value: false);
+        acceptFriendRequest.gameObject.SetActive(value: false);
+        requestFriendship.gameObject.SetActive(value: false);
+        manageUserButton.gameObject.SetActive(value: false);
+        MVLocalPlayer localPlayer = MVGameControllerBase.Game.LocalPlayer;
+        bool flag = player.ActorNr == localPlayer.ActorNr;
+        bool flag2 = MVGameControllerBase.GameMode == MVGameMode.Edit && localPlayer.PlanetOwnership == MVLocalPlayer.PlanetOwnershipType.Owner;
+        manageUserButton.gameObject.SetActive(!localPlayer.IsTourist && (localPlayer.UserProfileData.IsAdmin || flag2) && !flag);
+        if (!player.IsTourist && !localPlayer.IsTourist && !flag)
+        {
+            requestFriendship.gameObject.SetActive(friend == null);
+            if (friend != null && friend.status == FriendStatus.Pending)
+            {
+                bool flag3 = MVGameControllerBase.Game.Friends.Friends.ContainsValue(friend);
+                pendingFriendship.gameObject.SetActive(flag3);
+                cancel.gameObject.SetActive(!flag3);
+                acceptFriendRequest.gameObject.SetActive(!flag3);
+            }
+        }
+    }
 
     private void SetupButtons(MVPlayer player, Friend friend)
     {

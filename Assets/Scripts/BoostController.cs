@@ -136,7 +136,23 @@ public class BoostController
         }
     }
 
-    public bool HasAvailableBoosts() { return default; }
+    public bool HasAvailableBoosts()
+    {
+        MVGameOptionDataObject singletonWorldObject = MVGameControllerBase.WOCM.GetSingletonWorldObject<MVGameOptionDataObject>();
+        Dictionary<BoostType, Boost>.ValueCollection allBoosts = GetAllBoosts();
+        foreach (Boost item in allBoosts)
+        {
+            List<GameBoosterSettingWithGoldSetting> activeSettingsList = singletonWorldObject.GameBoosterSettingsManager.ActiveSettingsList;
+            for (int i = 0; i < activeSettingsList.Count; i++)
+            {
+                if (item.BoostKey == activeSettingsList[i].Key)
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
 
     public void SubscribeToBoostChanged(BoostType type, Action callback)
     {

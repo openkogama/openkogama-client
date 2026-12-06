@@ -80,7 +80,14 @@ public class GreyOutObjectScript : MonoBehaviour
         pickupOriginalMaterial.meshRenderer.enabled = pickupOriginalMaterial.meshRendererEnabled;
     }
 
-    private void GreyOutExec(PickupOriginalMaterials pickupOriginalMaterial) { }
+    private void GreyOutExec(PickupOriginalMaterials pickupOriginalMaterial)
+    {
+        Material[] materials = pickupOriginalMaterial.meshRenderer.materials;
+        foreach (Material material in materials)
+        {
+            material.shader = hiddenShader;
+        }
+    }
 
     private void HideExec(PickupOriginalMaterials pickupOriginalMaterial)
     {

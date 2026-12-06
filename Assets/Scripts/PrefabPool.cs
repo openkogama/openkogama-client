@@ -597,5 +597,102 @@ public class PrefabPool : MonoBehaviour
     }
 
     public static EquipableData GetPickupPrefab(AvatarItemType avatarItemType, int itemId) { return default; }
-    private void BuildLookupTables() { }
+
+    private void BuildLookupTables()
+    {
+        pickupPrefabLUT = new Dictionary<AvatarItemType, EquipableData>
+        {
+            {
+                AvatarItemType.CenterGun,
+                new EquipableData(AvatarCenterGunPrefab, AvatarEquipableType.Weapon)
+            },
+            {
+                AvatarItemType.ImpulseGun,
+                new EquipableData(AvatarImpulseGunPrefab, AvatarEquipableType.Weapon)
+            },
+            {
+                AvatarItemType.Health,
+                new EquipableData(AvatarHealthPrefab, AvatarEquipableType.Modifier)
+            },
+            {
+                AvatarItemType.Bazooka,
+                new EquipableData(AvatarBazookaPrefab, AvatarEquipableType.Weapon)
+            },
+            {
+                AvatarItemType.RailGun,
+                new EquipableData(AvatarRailGunPrefab, AvatarEquipableType.Weapon)
+            },
+            {
+                AvatarItemType.Mutant,
+                new EquipableData(AvatarMutantPrefab, AvatarEquipableType.Modifier)
+            },
+            {
+                AvatarItemType.Sword,
+                new EquipableData(AvatarSwordPrefab, AvatarEquipableType.Weapon)
+            },
+            {
+                AvatarItemType.Shotgun,
+                new EquipableData(AvatarShotgunPrefab, AvatarEquipableType.Weapon)
+            },
+            {
+                AvatarItemType.Flamethrower,
+                new EquipableData(AvatarFlamethrowerPrefab, AvatarEquipableType.Weapon)
+            },
+            {
+                AvatarItemType.CubeGun,
+                new EquipableData(AvatarCubeGunPrefab, AvatarEquipableType.Weapon)
+            },
+            {
+                AvatarItemType.NinjaRun,
+                new EquipableData(AvatarNinjaRunPrefab, AvatarEquipableType.Modifier)
+            },
+            {
+                AvatarItemType.SixShooter,
+                new EquipableData(AvatarSixShooterPrefab, AvatarEquipableType.Weapon)
+            },
+            {
+                AvatarItemType.DoubleSixShooter,
+                new EquipableData(AvatarDoubleSixShooterPrefab, AvatarEquipableType.Weapon)
+            },
+            {
+                AvatarItemType.ThrowingStar,
+                new EquipableData(AvatarThrowingStarPrefab, AvatarEquipableType.Weapon)
+            },
+            {
+                AvatarItemType.MultiThrowingStar,
+                new EquipableData(AvatarMultiThrowingStarPrefab, AvatarEquipableType.Weapon)
+            },
+            {
+                AvatarItemType.MouseGun,
+                new EquipableData(AvatarMouseGunPrefab, AvatarEquipableType.Weapon)
+            },
+            {
+                AvatarItemType.GrowthGun,
+                new EquipableData(AvatarGrowthGunPrefab, AvatarEquipableType.Weapon)
+            },
+            {
+                AvatarItemType.MousePack,
+                new EquipableData(AvatarMousePackPrefab, AvatarEquipableType.Modifier)
+            },
+            {
+                AvatarItemType.GrowthPack,
+                new EquipableData(AvatarGrowthPackPrefab, AvatarEquipableType.Modifier)
+            },
+            {
+                AvatarItemType.HealRay,
+                new EquipableData(AvatarHealRayPrefab, AvatarEquipableType.Weapon)
+            }
+        };
+        jetPackPrefabLUT = new Dictionary<MVJetPack.JetPackType, VehicleBaseObject>
+        {
+            {
+                MVJetPack.JetPackType.JetPack,
+                MVJetPackPrefab
+            },
+            {
+                MVJetPack.JetPackType.JetPackDeluxe,
+                MVJetPackDeluxePrefab
+            }
+        };
+    }
 }

@@ -113,7 +113,15 @@ public class MVPlayer
         spawnRolesManager.OnAvatarCreated(id);
     }
 
-    public bool IsOnSameTeam(MVPlayer other) { return default; }
+    public bool IsOnSameTeam(MVPlayer other)
+    {
+        if (MVGameControllerBase.Game.TeamManager.TeamCount() <= 1)
+        {
+            return false;
+        }
+        return team == other.Team;
+    }
+
     public bool IsOnTeam(MVTeam otherTeam) { return default; }
 
     public bool IsOnSameTeam(MVWorldObjectClient wo)
@@ -167,8 +175,19 @@ public class MVPlayer
         checkpointWOID = -1;
     }
 
-    public int GetGameStat(GameStatCounterType gameStatCounterType) { return default; }
-    public void SetReady() { }
+    public int GetGameStat(GameStatCounterType gameStatCounterType)
+    {
+        return MVGameControllerBase.Game.GameStatCounterManager.GetActorCount(gameStatCounterType, team, ActorNr);
+    }
+
+    public void SetReady()
+    {
+        if (IsReady)
+        {
+            Debug.LogError("Player already ready");
+        }
+        IsReady = true;
+    }
 
     public void SetupSpawnRoleManager(ISpawnRoleChangeHandler spawnRoleChangeHandler, SpawnRolesRuntimeData spawnRolesRuntimeData)
     {

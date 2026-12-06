@@ -20,7 +20,28 @@ public class BoostMenuController : MonoBehaviour, IBoostAdController
 
     public BoostMenuController() { }
 
-    public void Initialize() { }
+    public void Initialize()
+    {
+        BoostController boostController = MVGameControllerBase.Game.LocalPlayer.BoostController;
+        Dictionary<BoostType, Boost>.ValueCollection allBoosts = boostController.GetAllBoosts();
+        MVGameOptionDataObject singletonWorldObject = MVGameControllerBase.WOCM.GetSingletonWorldObject<MVGameOptionDataObject>();
+        List<GameBoosterSettingWithGoldSetting> activeSettingsList = singletonWorldObject.GameBoosterSettingsManager.ActiveSettingsList;
+        List<Boost> sortedBoosts = GetSortedBoosts(allBoosts, boostController);
+        for (int i = 0; i < sortedBoosts.Count; i++)
+        {
+            for (int j = 0; j < activeSettingsList.Count; j++)
+            {
+                if (sortedBoosts[i].AllowedForGame && sortedBoosts[i].BoostKey == activeSettingsList[j].Key)
+                {
+                    BoostMenuItem boostMenuItem = UnityEngine.Object.Instantiate(boostPrefab);
+                    boostMenuItem.transform.SetParent(boostItemsContent, worldPositionStays: false);
+                    boostMenuItem.Initialize(sortedBoosts[i], boostController.IsBoostActive(sortedBoosts[i].Type));
+                }
+            }
+        }
+        LayoutRebuilder.ForceRebuildLayoutImmediate(boostItemsContent);
+        StartCoroutine(FixContentPivot());
+    }
 
     public void TryShowAd(BoostType type, Action<bool> OnUnlockedCallback)
     {

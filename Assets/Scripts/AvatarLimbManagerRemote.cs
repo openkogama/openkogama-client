@@ -90,7 +90,11 @@ public class AvatarLimbManagerRemote : AvatarLimbManager
         }
 
         private void OnPointingWeaponChange(object isPointingWeapon) { }
-        private void UpdatePointRotation() { }
+
+        private void UpdatePointRotation()
+        {
+            limbManager.UpdatePointingRemotely(newPointYawValue, newPointPitchValue);
+        }
 
         private void OnEmoteDataChange(object newEmoteData)
         {
@@ -107,7 +111,16 @@ public class AvatarLimbManagerRemote : AvatarLimbManager
         public AvatarPointingHandlerRemote() { }
 
         public override void Initialize(AvatarLimbManager limbManager, AvatarLimbManager.LimbRotator limbRotator, AvatarEnabledChangeHandler enableChangeHandler) { }
-        public override void UpdatePointing(Vector3 localLookDirection) { }
+
+        public override void UpdatePointing(Vector3 localLookDirection)
+        {
+            if (shouldPoint)
+            {
+                HandlePointing(remoteYawRotation, remotePitchRotation);
+            }
+            base.UpdatePointing(localLookDirection);
+        }
+
         public void SetRotationRemotely(float yaw, float pitch, bool isPointingWeapon) { }
     }
 

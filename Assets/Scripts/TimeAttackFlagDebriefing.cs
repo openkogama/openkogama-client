@@ -273,7 +273,23 @@ public class TimeAttackFlagDebriefing : MonoBehaviour
         }
     }
 
-    private void ExitDebriefing() { }
+    private void ExitDebriefing()
+    {
+        canvasGroup.alpha = 0f;
+        isWaitingForStart = true;
+        isExitingDebriefing = false;
+        waitStartTime = Time.time;
+        MVGameControllerBase.Game.LocalPlayer.ResetCheckpoint();
+        MVGameControllerBase.FlagDebriefingControl.EndFlagDebriefing();
+        if (previousAvatarModeType != SpawnRoleModeType.Hidden)
+        {
+            LockCursor();
+        }
+        if (previousAvatarModeType != SpawnRoleModeType.Playing)
+        {
+            MVGameControllerBase.GameEventManager.AvatarCommandsPlayMode.EnterPlayingState();
+        }
+    }
 
     private void EndDebriefingEarly()
     {

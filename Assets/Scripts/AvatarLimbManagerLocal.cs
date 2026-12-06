@@ -411,15 +411,67 @@ public class AvatarLimbManagerLocal : AvatarLimbManager
         public void StartPointingWeapon() { }
         public void StartPointingWeaponOnlyNetworked() { }
         public void SetHandEquipableItem(bool hasHandEquipableItem) { }
-        public override void UpdatePointing(Vector3 localLookDirection) { }
-        private void UpdateNetworkMessage(Quaternion rotation) { }
+
+        public override void UpdatePointing(Vector3 localLookDirection)
+        {
+            if (elapsedPointingTime > 0f)
+            {
+                UpdateNetworkMessage(yawRotation * pitchRotation);
+                if (shouldPoint)
+                {
+                    HandlePointing(yawRotation, pitchRotation);
+                }
+                else
+                {
+                    StopPointing();
+                }
+            }
+            else
+            {
+                if (OnUpdatePointingValue != null)
+                {
+                    OnUpdatePointingValue(Quaternion.identity);
+                }
+                if (OnIsPointingChange != null)
+                {
+                    OnIsPointingChange(obj: false);
+                }
+            }
+            base.UpdatePointing(localLookDirection);
+        }
+
+        private void UpdateNetworkMessage(Quaternion rotation)
+        {
+            networkMessageCooldown -= Time.deltaTime;
+            if (!(networkMessageCooldown <= 0f))
+            {
+                return;
+            }
+            if (OnUpdatePointingValue != null)
+            {
+                if (shouldPoint)
+                {
+                    OnUpdatePointingValue(rotation);
+                }
+                else
+                {
+                    OnUpdatePointingValue(Quaternion.identity);
+                }
+            }
+            ResetNetworkMessageDelay(pointingDuration);
+        }
 
         public void ResetNetworkMessageDelay(float networkMessageDelay)
         {
             networkMessageCooldown = networkMessageDelay;
         }
 
-        public void HandleResult(PointingRotationCalculationResult result) { }
+        public void HandleResult(PointingRotationCalculationResult result)
+        {
+            yawRotation = ApplyYawOffset(result.YawRotation);
+            pitchRotation = result.PitchRotation;
+            shouldPoint = result.ShouldPoint;
+        }
 
         private Quaternion ApplyYawOffset(Quaternion newYawRotation)
         {
@@ -454,8 +506,25 @@ public class AvatarLimbManagerLocal : AvatarLimbManager
 
         public AvatarPointingRotationCalculator() { }
 
-        public PointingRotationCalculationResult CalculateRotation(Vector3 pointingDirection) { return default; }
-        private Quaternion GetClampedYawRotation(Vector3 localDirection) { return default; }
+        public PointingRotationCalculationResult CalculateRotation(Vector3 pointingDirection)
+        {
+            shouldPoint = true;
+            PointingRotationCalculationResult result = default;
+            Quaternion clampedYawRotation = GetClampedYawRotation(pointingDirection);
+            Quaternion clampedPitchRotation = GetClampedPitchRotation(pointingDirection);
+            result.YawRotation = clampedYawRotation;
+            result.PitchRotation = clampedPitchRotation;
+            result.ShouldPoint = shouldPoint;
+            return result;
+        }
+
+        private Quaternion GetClampedYawRotation(Vector3 localDirection)
+        {
+            float num = MathFunctions.SignedYawFromLocalDirection(localDirection);
+            HandleYawDeadZone(num);
+            float angle = Mathf.Clamp(num, -90f, 90f);
+            return MathFunctions.QuaternionFromAngleAndAxis(angle, Vector3.up);
+        }
 
         private Quaternion GetClampedPitchRotation(Vector3 localDirection)
         {

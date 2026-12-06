@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using MV.Common;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 public class BoostIconActivationEffectManager : MonoBehaviour
 {
@@ -13,7 +14,19 @@ public class BoostIconActivationEffectManager : MonoBehaviour
 
     public BoostIconActivationEffectManager() { }
 
-    private void Start() { }
+    private void Start()
+    {
+        MVGameControllerBase.LocalPlayer.SpawnRoleDataMediator.SpawnRoleMode.OnChange += OnAvatarModeChange;
+        BoostController boostController = MVGameControllerBase.Game.LocalPlayer.BoostController;
+        Dictionary<BoostType, Boost>.ValueCollection allBoosts = boostController.GetAllBoosts();
+        foreach (Boost item in allBoosts)
+        {
+            BoostIconActivationEffectController boostIconActivationEffectController = Object.Instantiate(boostIconEffectPrefab);
+            boostIconActivationEffectController.transform.SetParent(transform, worldPositionStays: false);
+            boostIconActivationEffectController.Initialize(item.Type, StartBoostIconEffect);
+            boostIconEffects.Add(boostIconActivationEffectController);
+        }
+    }
 
     private void OnDestroy()
     {

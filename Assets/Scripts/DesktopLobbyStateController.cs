@@ -39,7 +39,33 @@ public class DesktopLobbyStateController : LobbyFlowMenu
 
     public DesktopLobbyStateController() { }
 
-    public override void Start() { }
+    public override void Start()
+    {
+        base.Start();
+        bool isTouristSession = MVGameControllerBase.IsTouristSession;
+        EmbeddedSiteConfigData currentSiteData = embeddedPlayerConfig.GetCurrentSiteData();
+        bool flag = MVGameControllerBase.IsTouristSession && MVClientSettings.ShowTouristPromotion;
+        bool flag2 = currentSiteData.allowsModals || currentSiteData.allowsOpenInNewTab || currentSiteData.allowsRedirectToWebpage;
+        touristRegisterButton.SetActive(flag && flag2);
+        avatarAccessoriesButton.SetActive(!MVGameControllerBase.IsTouristSession || (MVGameControllerBase.IsTouristSession && flag2));
+        SetCamMaskMode();
+        if (GamePassesManager.GamePassesActive)
+        {
+            gamePassesUI = Object.Instantiate(gamePassesUIPrefab);
+            gamePassesUI.transform.SetParent(transform, worldPositionStays: false);
+            gamePassesUI.Initialize();
+            gamePassesUI.TryShowWelcomeReward();
+            if (!GamePassProgressionController.IsProgressionEnabled || MVGameControllerBase.GameSessionData.gameMode == MVGameMode.Edit)
+            {
+                gamePassesUI.gameObject.SetActive(value: false);
+            }
+        }
+        if (MVGameControllerBase.GoldRewardManager.CanGetGoldReward() && !MVGameControllerBase.GoldRewardManager.IsCountingDownGoldReward)
+        {
+            EnableGoldReward();
+        }
+    }
+
     private void InitializeLobbyMenuButtons(bool isTourist) { }
 
     private void SetCamMaskMode()

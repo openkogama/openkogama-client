@@ -28,7 +28,14 @@ public class GizmoMenu : MonoBehaviour
 
     public GizmoMenu() { }
 
-    public void Initialize(int id, Vector3 wp, EditorStateMachine esm) { }
+    public void Initialize(int woID, Vector3 worldPosition, EditorStateMachine esm)
+    {
+        this.woID = woID;
+        editorStateMachine = esm;
+        this.worldPosition = worldPosition;
+        Setup(woID);
+        SetToScreenPoint();
+    }
 
     private void Update()
     {

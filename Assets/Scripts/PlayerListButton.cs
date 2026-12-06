@@ -51,7 +51,20 @@ public class PlayerListButton : MonoBehaviour
     }
 
     private void OnDestroy() { }
-    private void OnPlayerListReady() { }
+
+    private void OnPlayerListReady()
+    {
+        MVPlayerContainer mVPlayerContainer = MVGameControllerBase.Game.MVPlayerContainer;
+        mVPlayerContainer.OnPlayerListLoaded = (Action)Delegate.Remove(mVPlayerContainer.OnPlayerListLoaded, new Action(OnPlayerListReady));
+        foreach (MVPlayer value in MVGameControllerBase.Game.MVPlayerContainer.ActivePlayers)
+        {
+            if (MVGameControllerBase.Game.Friends.Pending.ContainsKey(value.ProfileID))
+            {
+                notification.gameObject.SetActive(value: true);
+                break;
+            }
+        }
+    }
 
     private void PendingCountChanged(int pending)
     {
@@ -63,8 +76,51 @@ public class PlayerListButton : MonoBehaviour
         notification.gameObject.SetActive(value: true);
     }
 
-    public void CreatePlayerList() { }
-    private void UpdateButton() { }
+    public void CreatePlayerList()
+    {
+        prevPlayerListState = new Dictionary<int, MVPlayer>();
+        foreach (MVPlayer value in MVGameControllerBase.Game.MVPlayerContainer.ActivePlayers)
+        {
+            prevPlayerListState.Add(value.ActorNr, value);
+        }
+        notification.gameObject.SetActive(value: false);
+        if (currPlayerLists != null)
+        {
+            currPlayerLists = null;
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack handler, BaseEventData data) =>
+            {
+                handler.PopGroups(UIGroupFlags.InventoryUI | UIGroupFlags.InventoryUISubMenu);
+            });
+            return;
+        }
+        PlayerListsLayout playerListsLayout = UnityEngine.Object.Instantiate(playerListsPrefab);
+        currPlayerLists = playerListsLayout.gameObject;
+        WinningConditionControl.TryGetPrioritizedStat(out var statType);
+        playerListsLayout.Initialize(playerListsPrefab, statType, UIPushOption.HideAll);
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Push(currPlayerLists.gameObject, UIPushOption.HideAll, null, UIGroupFlags.InventoryUI);
+        });
+    }
+
+    private void UpdateButton()
+    {
+        UpdatePlayersCount();
+        UpdateTeamColor();
+        foreach (MVPlayer value in MVGameControllerBase.Game.MVPlayerContainer.ActivePlayers)
+        {
+            if (MVGameControllerBase.Game.Friends.PendingProfileIds.Contains(value.ProfileID) && !prevPlayerListState.ContainsKey(value.ProfileID))
+            {
+                notification.gameObject.SetActive(value: true);
+                break;
+            }
+        }
+        prevPlayerListState = new Dictionary<int, MVPlayer>();
+        foreach (MVPlayer value2 in MVGameControllerBase.Game.MVPlayerContainer.ActivePlayers)
+        {
+            prevPlayerListState.Add(value2.ActorNr, value2);
+        }
+    }
 
     private void UpdatePlayersCount()
     {

@@ -74,7 +74,15 @@ public class TierBoostStateHandler : MonoBehaviour
         spawnRoleSelectionMenu.HideBackButton();
     }
 
-    private void ShowTeamSelectionMenu() { }
+    private void ShowTeamSelectionMenu()
+    {
+        TeamMenu newTeamMenu = UnityEngine.Object.Instantiate(teamMenuPrefab);
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Push(newTeamMenu.gameObject, UIPushOption.HideAll | UIPushOption.InvisibleBlocker);
+        });
+        newTeamMenu.UpdateBackButtonVisibility();
+    }
 
     private bool IsInTempClass()
     {

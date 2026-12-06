@@ -29,8 +29,20 @@ public class MVTextMsg : MVLogicObject, ILogicWorldObject
         return localBounds;
     }
 
-    public override void Initialize() { }
-    private void ToggleText(bool visible) { }
+    public override void Initialize()
+    {
+        base.Initialize();
+        SetupCulling(msgObject.VisualObject);
+        cullingSubscriberBase.Radius = msgObject.TextMeshRenderer.bounds.extents.magnitude;
+        UpdateText();
+        InputSignalReceiver = LogicClientsideFactory.CreateStateChangeInputSignalReceiver(this, defaultInput: true, null, InputStateUpdateCallback);
+        ToggleText(InputSignalReceiver.CurrentlyIsHot);
+    }
+
+    private void ToggleText(bool visible)
+    {
+        msgObject.TextMeshRenderer.gameObject.SetActive(visible);
+    }
 
     private void InputStateUpdateCallback(LogicInputState logicInputState, LogicObjectManager logicObjectManager)
     {
@@ -58,7 +70,28 @@ public class MVTextMsg : MVLogicObject, ILogicWorldObject
     }
 
     private void UpdateTextMessageSettings() { }
-    private void UpdateText() { }
+
+    private void UpdateText()
+    {
+        if (Data.ContainsKey("text"))
+        {
+            msgObject.TextMesh.text = (string)Data["text"];
+        }
+        if (Data.ContainsKey("textSize"))
+        {
+            float num = (float)Data["textSize"];
+            msgObject.TextMesh.transform.localScale = new Vector3(num, num, num);
+        }
+        else
+        {
+            msgObject.TextMesh.transform.localScale = new Vector3(0.2f, 0.2f, 0.2f);
+        }
+        if (cullingSubscriberBase != null)
+        {
+            cullingSubscriberBase.Radius = msgObject.TextMeshRenderer.bounds.extents.magnitude;
+        }
+    }
+
     private void UpdateFontSettings() { }
     private void UpdateTextMessageBackground() { }
     private void UpdateTextObjectBillboardSettings() { }

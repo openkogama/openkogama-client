@@ -25,7 +25,10 @@ namespace GameMeterVisuals
 
         public SlideOnClick() { }
 
-        private void Start() { }
+        private void Start()
+        {
+            startPos = rectTransform.anchoredPosition;
+        }
 
         public void SetNewStartPosition(Vector3 newPos)
         {
@@ -41,9 +44,40 @@ namespace GameMeterVisuals
             }
         }
 
-        private IEnumerator SlideTowardsPosition() { return default; }
+        private IEnumerator SlideTowardsPosition()
+        {
+            for (float i = 0f; i < 1f; i += Time.deltaTime * lerpSpeed)
+            {
+                rectTransform.anchoredPosition = Vector3.Lerp(startPos, targetPos, i);
+                yield return null;
+            }
+            rectTransform.anchoredPosition = targetPos;
+            for (float i2 = 0f; i2 < waitBeforeMoveBack; i2 += Time.deltaTime)
+            {
+                yield return null;
+            }
+            while (holding)
+            {
+                yield return null;
+            }
+            for (float i3 = 0f; i3 < 1f; i3 += Time.deltaTime * lerpSpeed)
+            {
+                rectTransform.anchoredPosition = Vector3.Lerp(targetPos, startPos, i3);
+                yield return null;
+            }
+            rectTransform.anchoredPosition = startPos;
+            readyForSlide = true;
+        }
+
         private void LerpToPos(Vector2 from, Vector2 to, float i) { }
-        private void OnDisable() { }
+
+        private void OnDisable()
+        {
+            StopAllCoroutines();
+            readyForSlide = true;
+            rectTransform.anchoredPosition = startPos;
+        }
+
         private void SetToPosition(Vector2 pos) { }
 
         public void OnPointerEnter(PointerEventData eventData)

@@ -42,7 +42,16 @@ public class PlayerListsLayout : MonoBehaviour
         this.pushOptions = pushOptions;
     }
 
-    private void Start() { }
+    private void Start()
+    {
+        IEnumerable<MVPlayer> values = MVGameControllerBase.Game.MVPlayerContainer.ActivePlayers;
+        List<MVTeam> teamList = MVGameControllerBase.Game.TeamManager.GetTeamList();
+        StartCoroutine(CreatePlayerLists(values, teamList));
+        MVPlayerContainer mVPlayerContainer = MVGameControllerBase.Game.MVPlayerContainer;
+        mVPlayerContainer.OnPlayerListChanged = (Action)Delegate.Combine(mVPlayerContainer.OnPlayerListChanged, new Action(ReCreate));
+        FriendList friends = MVGameControllerBase.Game.Friends;
+        friends.OnFriendListUpdated = (FriendList.OnFriendListUpdatedDelegate)Delegate.Combine(friends.OnFriendListUpdated, new FriendList.OnFriendListUpdatedDelegate(ReCreate));
+    }
 
     private void OnDestroy()
     {

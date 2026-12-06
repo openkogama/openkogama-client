@@ -49,5 +49,16 @@ public class PressurePlateTintObject : TintObject
         }
     }
 
-    public override void Tint(Color c) { }
+    public override void Tint(Color c)
+    {
+        if (c == OriginalColor)
+        {
+            materialCylinderToTint.mainTexture = defaultTexture;
+        }
+        else
+        {
+            materialCylinderToTint.mainTexture = teamTexture;
+        }
+        materialCylinderToTint.color = c;
+    }
 }

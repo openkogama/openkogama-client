@@ -63,7 +63,33 @@ public class VehicleSeatManager : MonoBehaviour
         UpdateTriggerBoxEventsCollider();
     }
 
-    public void Init(MVVehicleBase wo, MVRuntimeDataVariable isDeadRuntimeVariable) { }
+    public void Init(MVVehicleBase wo, MVRuntimeDataVariable isDeadRuntimeVariable)
+    {
+        isDead = (bool)isDeadRuntimeVariable.Value;
+        isDeadRuntimeVariable.OnChange = (MVRuntimeDataVariable.OnChangeDelegate)Delegate.Combine(isDeadRuntimeVariable.OnChange, new MVRuntimeDataVariable.OnChangeDelegate(OnIsDeadChange));
+        for (int i = 0; i < seats.Count; i++)
+        {
+            seats[i].SeatID = i;
+        }
+        woOwner = wo;
+        useInteractor = new UseInteractor(woOwner, gameObject, reset: true, triggerBoxEvents.Collider, Use, CheckCanUse);
+        triggerBoxEvents.TriggerEnter += useInteractor.triggerBoxEvents_TriggerEnter;
+        triggerBoxEvents.TriggerExit += useInteractor.triggerBoxEvents_TriggerExit;
+        foreach (MVWorldObjectClient child in wo.Children)
+        {
+            if (child is MVAvatar)
+            {
+                int seatID = ((MVAvatar)child).SeatID;
+                if (seatID == -1)
+                {
+                    Debug.LogError("Found avatar child with seatID -1");
+                    continue;
+                }
+                Debug.Log("Found avatar child with seat ID " + seatID);
+                SetToSeatTransform((MVAvatar)child, seatID);
+            }
+        }
+    }
 
     private bool CheckCanUse(int woId, MVInteractableBase avatarInteractable)
     {

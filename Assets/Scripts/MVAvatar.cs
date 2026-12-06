@@ -196,7 +196,22 @@ public abstract class MVAvatar : MVGroup, IHealRayAttachementObject, IUpdatecont
         UpdateController.RemoveLateUpdateObject(this);
     }
 
-    public void SetTeam() { }
+    public void SetTeam()
+    {
+        if (!avatar.IsLocal)
+        {
+            ((AvatarUIHandlerRemote)avatar.AvatarUIHandler).UpdateNameTag();
+            ((AvatarUIHandlerRemote)avatar.AvatarUIHandler).SetHealthBarColor(MVGameControllerBase.Game.LocalPlayer.IsOnSameTeam(this));
+            return;
+        }
+        foreach (MVPlayer value in MVGameControllerBase.Game.MVPlayerContainer.ActivePlayers)
+        {
+            if (value.ActorNr != MVGameControllerBase.Game.LocalPlayer.ActorNr)
+            {
+                Debug.LogWarning("Reimplement with callback function. Spawn role interface should support this.");
+            }
+        }
+    }
 
     public void UpdateControllerLateUpdate()
     {

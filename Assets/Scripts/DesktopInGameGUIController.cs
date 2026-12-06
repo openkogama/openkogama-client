@@ -4,6 +4,7 @@ using MV.Common;
 using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;
+using Object = UnityEngine.Object;
 
 public class DesktopInGameGUIController : MonoBehaviour
 {
@@ -30,7 +31,30 @@ public class DesktopInGameGUIController : MonoBehaviour
 
     public DesktopInGameGUIController() { }
 
-    public void Initialize() { }
+    public void Initialize()
+    {
+        use = Object.Instantiate(use3DPrefab);
+        use.transform.SetParent(transform, worldPositionStays: false);
+        use.transform.SetAsFirstSibling();
+        if (MVGameControllerBase.IsTouristSession)
+        {
+            touristLogo.SetActive(value: true);
+            EmbeddedSite siteEnum = embeddedPlayerConfig.GetCurrentSiteData().siteEnum;
+            if (siteEnum != EmbeddedSite.None && siteEnum != EmbeddedSite.DefaultEmbedded && logoToPathMap.ContainsKey(siteEnum))
+            {
+                logo.gameObject.SetActive(value: true);
+                string path = Urls.StreamingAssets + logoToPathMap[siteEnum];
+                AsyncWWWManager.WWWRequest(new CachedGetRequest(path, StreamingAssetCallback, WWWRequestPriority.WaitUntilSyncronizingIsDone));
+            }
+        }
+        if (MVGameControllerBase.EditModeUI != null)
+        {
+            leaveEditPlayModeButton.SetActive(value: true);
+        }
+        levelBadge = Object.Instantiate(levelBadge);
+        levelBadge.transform.SetParent(winningConditionLayoutGroup.transform, worldPositionStays: false);
+        levelBadge.transform.SetAsFirstSibling();
+    }
 
     private void StreamingAssetCallback(UnityWebRequest www)
     {

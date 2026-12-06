@@ -46,9 +46,106 @@ public class FriendList
         mVPlayerContainer.OnPlayerListLoaded = (Action)Delegate.Combine(mVPlayerContainer.OnPlayerListLoaded, new Action(OnPlayersLoaded));
     }
 
-    private void OnPlayersLoaded() { }
-    public void AddFriend(int friendID, int profileID, int friendProfileID, FriendStatus status) { }
-    public void UpdateFriend(int friendID, int profileID, FriendStatus status) { }
+    private void OnPlayersLoaded()
+    {
+        MVPlayerContainer mVPlayerContainer = MVGameControllerBase.Game.MVPlayerContainer;
+        mVPlayerContainer.OnPlayerListLoaded = (Action)Delegate.Remove(mVPlayerContainer.OnPlayerListLoaded, new Action(OnPlayersLoaded));
+        foreach (MVPlayer value in MVGameControllerBase.Game.MVPlayerContainer.ActivePlayers)
+        {
+            if (pendingNotifications.Contains(value.ProfileID) && OnFriendRequestReceived != null)
+            {
+                OnFriendRequestReceived();
+            }
+        }
+    }
+
+    public void AddFriend(int friendID, int profileID, int friendProfileID, FriendStatus status)
+    {
+        if (profileID == MVGameControllerBase.Game.LocalPlayer.ProfileID)
+        {
+            if (!friends.ContainsKey(friendID))
+            {
+                Friend value = new Friend(friendID, friendProfileID, status);
+                friends.Add(friendID, value);
+            }
+        }
+        else if (friendProfileID == MVGameControllerBase.Game.LocalPlayer.ProfileID && !pending.ContainsKey(friendID))
+        {
+            Friend value2 = new Friend(friendID, profileID, status);
+            pending.Add(friendID, value2);
+            pendingNotifications.Add(profileID);
+            foreach (MVPlayer value3 in MVGameControllerBase.Game.MVPlayerContainer.ActivePlayers)
+            {
+                if (value3.ProfileID == profileID && OnFriendRequestReceived != null)
+                {
+                    OnFriendRequestReceived();
+                }
+            }
+        }
+        if (OnFriendListUpdated != null)
+        {
+            OnFriendListUpdated();
+        }
+    }
+
+    public void UpdateFriend(int friendID, int profileID, FriendStatus status)
+    {
+        if (profileID == MVGameControllerBase.Game.LocalPlayer.ProfileID)
+        {
+            if (friends.ContainsKey(friendID))
+            {
+                if (status == FriendStatus.Deleted)
+                {
+                    friends.Remove(friendID);
+                }
+                else
+                {
+                    if (OnFriendRequestAccepted != null)
+                    {
+                        OnFriendRequestAccepted(friends[friendID]);
+                    }
+                    friends[friendID].status = status;
+                    Dictionary<object, object> dictionary = new Dictionary<object, object>();
+                    dictionary.Add((byte)10, friends[friendID]);
+                    Dictionary<object, object> data = dictionary;
+                    NotificationController.OnNotificationReceived(NotificationType.FriendRequestAccepted, data);
+                }
+            }
+            else
+            {
+                Debug.LogWarning("Tried updating friend that doesnt exist. Player probably left.");
+            }
+        }
+        else
+        {
+            RemoveFromPendingByProfileID(profileID);
+            if (status != FriendStatus.Deleted)
+            {
+                if (OnPendingCountChanged != null)
+                {
+                    OnPendingCountChanged(GetOnlineFriends().Count);
+                }
+                MVPlayer mVPlayer = null;
+                foreach (MVPlayer value in MVGameControllerBase.Game.MVPlayerContainer.ActivePlayers)
+                {
+                    if (profileID == value.ProfileID)
+                    {
+                        mVPlayer = value;
+                        break;
+                    }
+                }
+                if (mVPlayer != null)
+                {
+                    NotificationController.PushNotification(string.Format(TM._("Accepted friend request from {0}."), mVPlayer.UserProfileData.UserName), null, 3);
+                }
+                AddFriend(friendID, MVGameControllerBase.Game.LocalPlayer.ProfileID, profileID, status);
+            }
+        }
+        if (OnFriendListUpdated != null)
+        {
+            OnFriendListUpdated();
+        }
+    }
 
     public bool IsFriend(int profileID)
     {
@@ -69,7 +166,18 @@ public class FriendList
         return null;
     }
 
-    public Dictionary<int, MVPlayer> GetOnlineFriends() { return default; }
+    public Dictionary<int, MVPlayer> GetOnlineFriends()
+    {
+        Dictionary<int, MVPlayer> dictionary = new Dictionary<int, MVPlayer>();
+        foreach (MVPlayer value in MVGameControllerBase.Game.MVPlayerContainer.ActivePlayers)
+        {
+            if (IsFriend(value.ProfileID))
+            {
+                dictionary.Add(value.ActorNr, value);
+            }
+        }
+        return dictionary;
+    }
 
     private void RemoveFromPendingByProfileID(int profileID)
     {

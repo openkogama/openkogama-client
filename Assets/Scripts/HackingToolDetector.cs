@@ -170,8 +170,32 @@ public class HackingToolDetector : MonoBehaviour
         instance.InitiateDetection();
     }
 
-    private void InitiateDetection() { }
-    protected void OnDestroy() { }
+    private void InitiateDetection()
+    {
+        scanThread.Start();
+        DebugLogToChat("Scan thread started.");
+        StartCoroutine(HandleReports());
+    }
+
+    protected void OnDestroy()
+    {
+        QuitRequest = true;
+        if (instance != null)
+        {
+            try
+            {
+                scanThread.Interrupt();
+                scanThread.Join();
+                Debug.Log("Hacking tool scan thread joined successfully.");
+            }
+            catch (Exception)
+            {
+                Debug.LogError("Hacking tool scan thread join failed.");
+            }
+        }
+        instance = null;
+    }
+
     private IEnumerator Scan_Coroutine() { return default; }
 
     private static void ScanForForbiddenProcesses()

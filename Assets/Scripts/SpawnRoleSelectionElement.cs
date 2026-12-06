@@ -77,7 +77,28 @@ public class SpawnRoleSelectionElement : DefaultSpawnRoleSelectionElement
         }
     }
 
-    public override void Initialize(int spawnRoleIndex, int woId, GamePassTier tierRequirement, MVTeam team, UnityAction<int> onSelectedCallback, UnityAction<int> onActivatedCallback) { }
+    public override void Initialize(int spawnRoleIndex, int woId, GamePassTier tierRequirement, MVTeam team, UnityAction<int> onSelectedCallback, UnityAction<int> onActivatedCallback)
+    {
+        base.Initialize(spawnRoleIndex, woId, tierRequirement, team, onSelectedCallback, onActivatedCallback);
+        this.tierRequirement = tierRequirement;
+        teamRequirement = team;
+        int skillCost = CalculateTotalSpawnRoleCost(woId);
+        spawnRoleCostAmount.text = skillCost.ToString();
+        spawnRoleCostAmount.color = SpawnRolesSkillDataManager.GetCostColor(skillCost);
+        spawnRoleCostObject.SetActive(value: false);
+        moreInfoButton.SetActive(value: false);
+        spawnRoleCostFader.ShouldHideWhenDone = false;
+        moreInfoButtonFader.ShouldHideWhenDone = false;
+        ChangeBackground(tierRequirement);
+        HandlePlayButtonVisibility();
+        ContinueButtonHandler continueButtonHandler = this.continueButtonHandler;
+        continueButtonHandler.OnClick = (Action)Delegate.Combine(continueButtonHandler.OnClick, new Action(OnPressPlay));
+        buttonAdImage.enabled = false;
+        if (GamePassesManager.GamePassesActive)
+        {
+            buttonAdImage.enabled = !GamePassesManager.TogglePreviewState.FreeTryWithoutAdAvailable;
+        }
+    }
 
     public void ShowSkillMenu()
     {

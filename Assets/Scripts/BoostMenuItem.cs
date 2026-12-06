@@ -91,7 +91,20 @@ public class BoostMenuItem : MonoBehaviour
         boostActiveIcon.localScale = new Vector3(num, num);
     }
 
-    private void SetBoostUIUnlocked(bool boostUnlocked) { }
+    private void SetBoostUIUnlocked(bool boostUnlocked)
+    {
+        bool flag = false;
+        flag = MVClientSettings.BoostersEnabled || MVGameControllerBase.GameMode == MVGameMode.Edit;
+        timeLeftText.gameObject.SetActive(boostUnlocked);
+        boostUnlockedGlow.SetActive(boostUnlocked);
+        boostActiveUI.SetActive(boostUnlocked);
+        getWithAd.gameObject.SetActive(!boostUnlocked && flag);
+        getWithAdDisabled.gameObject.SetActive(!boostUnlocked && !flag);
+        buttonAdImage.SetActive(MVGameControllerBase.GameMode != MVGameMode.Edit);
+        EmbeddedSiteConfigData currentSiteData = embeddedPlayerConfig.GetCurrentSiteData();
+        bool flag2 = currentSiteData.allowsModals || currentSiteData.allowsOpenInNewTab || currentSiteData.allowsRedirectToWebpage;
+        getWithGold.gameObject.SetActive(!boostUnlocked && MVGameControllerBase.GameMode != MVGameMode.Edit && flag2);
+    }
 
     private void ActivateActiveBoostIconEffect()
     {

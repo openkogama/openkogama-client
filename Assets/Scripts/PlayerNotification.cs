@@ -24,7 +24,32 @@ public class PlayerNotification : Notification
 
     public PlayerNotification() { }
 
-    public override void Initialize(Dictionary<object, object> data) { }
+    public override void Initialize(Dictionary<object, object> data)
+    {
+        base.Initialize(data);
+        player = MVGameControllerBase.Game.MVPlayerContainer[(int)data[(byte)9]];
+        if (player.Level >= 25)
+        {
+            PrestigiousPlayerFrame.gameObject.SetActive(value: true);
+            lifeTime = NotificationLifetime.High;
+        }
+        else
+        {
+            PrestigiousPlayerFrame.gameObject.SetActive(value: false);
+            lifeTime = NotificationLifetime.Low;
+        }
+        Friend friendByProfileID = MVGameControllerBase.Game.Friends.GetFriendByProfileID(player.ProfileID);
+        if (friendByProfileID != null && friendByProfileID.status == FriendStatus.Accepted)
+        {
+            PrestigiousPlayerFrame.gameObject.SetActive(value: false);
+            FriendPlayerFrame.gameObject.SetActive(value: true);
+            lifeTime = NotificationLifetime.High;
+        }
+        if (LevelingManager.IsInitialized)
+        {
+            BadgeManager.GetBadgeTexture(player.Level, BadgeCallback);
+        }
+    }
 
     private void OnDestroy()
     {

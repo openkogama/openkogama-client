@@ -56,11 +56,54 @@ public class ChatAnchor : MonoBehaviour
         }
     }
 
-    private void Update() { }
+    private void Update()
+    {
+        if ((bool)AttachedBubble)
+        {
+            if (isLocal && avatar.mvAvatar.CurrentPickup != null && avatar.mvAvatar.CurrentPickup.IsInFirstPersonMode)
+            {
+                AttachedBubble.SetChatBubbleVisibility(shouldBeVisible: false);
+            }
+            else if (snapTracking)
+            {
+                snapTracking = false;
+            }
+        }
+    }
+
     public bool BindAttachedBubble(ChatBubble value, string ownerName) { return default; }
-    public void UpdateAttachedBubblePosition() { }
+
+    public void UpdateAttachedBubblePosition()
+    {
+        if ((bool)AttachedBubble)
+        {
+            if (!Application.isPlaying)
+            {
+                snapTracking = true;
+            }
+            Camera mainCamera = MVGameControllerBase.MainCameraManager.MainCamera;
+            Vector3 position = transform.position;
+            position = mainCamera.WorldToScreenPoint(position);
+            position.z = AttachedBubble.rectTransform.position.z;
+            position = HandleOfScreenChatBubble(mainCamera, position);
+            InterpolateToNewBubblePosition(position);
+        }
+    }
+
     private Vector3 HandleOffScreenChatBubble(Camera camera, Vector3 adjustedPosition) { return default; }
-    private void InterpolateToNewBubblePosition(Vector3 adjustedPosition) { }
+
+    private void InterpolateToNewBubblePosition(Vector3 adjustedPosition)
+    {
+        previousAdjustedPosition.z = adjustedPosition.z;
+        if (adjustedPosition != previousAdjustedPosition)
+        {
+            currentInterpolationProgress = 0f;
+        }
+        currentInterpolationProgress += Time.deltaTime * TrackingSpeed;
+        AttachedBubble.rectTransform.position = Vector3.Lerp(AttachedBubble.rectTransform.position, adjustedPosition, (!snapTracking) ? currentInterpolationProgress : 1f);
+        AttachedBubble.rectTransform.rotation = AttachedBubble.rectTransform.rotation;
+        previousAdjustedPosition = adjustedPosition;
+    }
 
     public void SkipInterpolation()
     {

@@ -96,7 +96,25 @@ public class InventoryItemPreviewSell : ManageItemPage
         MVGameControllerBase.OperationRequests.RequestRemoveItemFromMarketPlace(previewItem.itemID);
     }
 
-    private void OnRemoveFromMarketplace(bool success) { }
+    private void OnRemoveFromMarketplace(bool success)
+    {
+        MVNetworkGame game = MVGameControllerBase.Game;
+        game.OnMarketPlaceActionComplete = (MVNetworkGame.OnMarketPlaceActionCompleteDelegate)Delegate.Remove(game.OnMarketPlaceActionComplete, new MVNetworkGame.OnMarketPlaceActionCompleteDelegate(OnRemoveFromMarketplace));
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Pop();
+        });
+        string txt = string.Format(TM._("Failed to remove {0} from your shop"), itemName.text);
+        if (success)
+        {
+            txt = string.Format(TM._("Successfully removed {0} from your shop"), itemName.text);
+            MVGameControllerBase.EditModeUI.PlayerInventoryRepository.UpdateShopInventoryID(previewItem.itemID, 0);
+        }
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IModalPopupCreator x, BaseEventData y) =>
+        {
+            x.Create(txt, string.Empty);
+        });
+    }
 
     private void OnAddToMarketplaceReturn(bool success)
     {

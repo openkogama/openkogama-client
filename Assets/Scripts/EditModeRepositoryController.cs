@@ -29,5 +29,27 @@ public class EditModeRepositoryController : MonoBehaviour
 
     private void OnConfirmed(bool confirmed, ConfirmationPopup confirmationPopup) { }
     private void PurchaseClientShopItem() { }
-    public void ProductPurchaseResponseHandler(int returnCode, Dictionary<object, object> data) { }
+
+    public void ProductPurchaseResponseHandler(int returnCode, Dictionary<object, object> data)
+    {
+        MVNetworkGame game = MVGameControllerBase.Game;
+        game.PurchaseProductResponseHandler = (Action<int, Dictionary<object, object>>)Delegate.Remove(game.PurchaseProductResponseHandler, new Action<int, Dictionary<object, object>>(ProductPurchaseResponseHandler));
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Pop();
+        });
+        if (returnCode == 0)
+        {
+            MVGameControllerBase.EditModeUI.PlayerInventoryRepository.AddPurchasedItem(currentlyBuyingItem);
+            MVGameControllerBase.EditModeUI.ClientShopRepository.RemoveItem(currentlyBuyingItem);
+            MVGameControllerBase.EditModeUI.ClientShopRepository.ReorganizeBySlotPositions();
+        }
+        else
+        {
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IModalPopupCreator x, BaseEventData y) =>
+            {
+                x.Create((MVPurchaseReturnCode)returnCode, int.Parse(currentlyBuyingItem.priceGold.ToString()));
+            });
+        }
+    }
 }

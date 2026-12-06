@@ -19,7 +19,22 @@ public class BoostHUDControllerDesktop : MonoBehaviour
         boostController.BoostCountChanged = (Action)Delegate.Combine(boostController.BoostCountChanged, new Action(CreateActiveBoosts));
     }
 
-    private void CreateActiveBoosts() { }
+    private void CreateActiveBoosts()
+    {
+        for (int num = currentBoosts.Count - 1; num >= 0; num--)
+        {
+            UnityEngine.Object.Destroy(currentBoosts[num]);
+        }
+        currentBoosts.Clear();
+        BoostController boostController = MVGameControllerBase.LocalPlayer.BoostController;
+        Dictionary<BoostType, Boost>.ValueCollection activeBoosts = boostController.GetActiveBoosts();
+        foreach (Boost item in activeBoosts)
+        {
+            Image image = UnityEngine.Object.Instantiate(boostImageController.GetBoostVisualization(item.Type));
+            currentBoosts.Add(image.gameObject);
+            image.transform.SetParent(content.transform, worldPositionStays: false);
+        }
+    }
 
     private void OnDestroy()
     {

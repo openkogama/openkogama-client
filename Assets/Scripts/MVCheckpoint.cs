@@ -52,7 +52,16 @@ public class MVCheckpoint : MVLogicObject
         SetupCulling(checkpointObject.VisualObject);
     }
 
-    private void SetupUseInteractor() { }
+    private void SetupUseInteractor()
+    {
+        useInteractor = new UseInteractor(this, checkpointObject.useInteractionRotator, reset: false, checkpointObject.TriggerBoxEvents.Collider, DoReachCheckpoint);
+        checkpointObject.TriggerBoxEvents.TriggerEnter += useInteractor.triggerBoxEvents_TriggerEnter;
+        checkpointObject.TriggerBoxEvents.TriggerExit += useInteractor.triggerBoxEvents_TriggerExit;
+        GameCoinLogic useRequirement = new GameCoinLogic(checkpointObject.useInteractionRotator, hasUseButtonWhenFree: false);
+        useInteractor.AddRequirement(useRequirement);
+        LevelBasedUseRequirement useRequirement2 = new LevelBasedUseRequirement(checkpointObject.useInteractionRotator, hasUseButtonWhenFree: false);
+        useInteractor.AddRequirement(useRequirement2);
+    }
 
     public override void OnDataUpdate()
     {
@@ -68,7 +77,18 @@ public class MVCheckpoint : MVLogicObject
         }
     }
 
-    public override void Destroy() { }
+    public override void Destroy()
+    {
+        checkpointObject.TriggerBoxEvents.TriggerEnter -= triggerBoxEvents_TriggerEnter;
+        if (useInteractor != null)
+        {
+            checkpointObject.TriggerBoxEvents.TriggerEnter -= useInteractor.triggerBoxEvents_TriggerEnter;
+            checkpointObject.TriggerBoxEvents.TriggerExit -= useInteractor.triggerBoxEvents_TriggerExit;
+            useInteractor.OnDestroy(Data);
+            useInteractor = null;
+        }
+        base.Destroy();
+    }
 
     private bool DoReachCheckpoint(int instigatorId)
     {

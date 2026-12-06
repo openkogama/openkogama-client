@@ -88,7 +88,22 @@ public class DesktopPlayModeController : ModeControllerBase, IPlayModeUI, IActiv
     }
 
     private void OnStackChanged() { }
-    private void HandleInput() { }
+
+    private void HandleInput()
+    {
+        if (MVInputWrapper.GetBooleanControlDown(KogamaControls.LobbyMenu))
+        {
+            lockCursorManager.CursorLock = false;
+        }
+        if (MVInputWrapper.GetBooleanControlDown(KogamaControls.ToggleHD) && uiStack.IsStackEmpty())
+        {
+            ToggleHD();
+        }
+        if (MVGameControllerBase.EditModeUI != null && MVInputWrapper.GetBooleanControlDown(KogamaControls.ToggleLogicRendering))
+        {
+            ToggleLogicVisibility();
+        }
+    }
 
     private void RegisterHotkeys()
     {
@@ -103,7 +118,48 @@ public class DesktopPlayModeController : ModeControllerBase, IPlayModeUI, IActiv
         MVGameControllerBase.GameEventManager.AvatarCommandsPlayMode.KillSelf();
     }
 
-    public override void Initialize() { }
+    public override void Initialize()
+    {
+        base.Initialize();
+        if (MVGameControllerBase.EditModeUI == null)
+        {
+            MVGameControllerBase.MainCameraManager.CamMaskMode = MaskMode.AvatarLobbyFocus;
+        }
+        chatBubbleController = UnityEngine.Object.Instantiate(chatBubbleController);
+        chatBubbleController.transform.SetParent(transform, worldPositionStays: false);
+        lobbyStateRect = UnityEngine.Object.Instantiate(lobbyState);
+        lobbyStateRect.SetParent(playModeState.transform, worldPositionStays: false);
+        inGameMenu = UnityEngine.Object.Instantiate(inGameMenuPrefab);
+        inGameMenu.transform.SetParent(playModeState.transform, worldPositionStays: false);
+        inGameMenu.gameObject.SetActive(value: false);
+        inGameMenu.Initialize();
+        timeAttackFlagDebriefing = UnityEngine.Object.Instantiate(timeAttackFlagDebriefing);
+        timeAttackFlagDebriefing.transform.SetParent(playModeState.transform, worldPositionStays: false);
+        FlagDebriefingControl flagDebriefingControl = MVGameControllerBase.FlagDebriefingControl;
+        flagDebriefingControl.OnFlagDebriefing = (Action<int>)Delegate.Combine(flagDebriefingControl.OnFlagDebriefing, new Action<int>(OnShowTimeAttackFlagDebriefing));
+        FlagDebriefingControl flagDebriefingControl2 = MVGameControllerBase.FlagDebriefingControl;
+        flagDebriefingControl2.OnFlagCountDown = (Action)Delegate.Combine(flagDebriefingControl2.OnFlagCountDown, new Action(OnShowTimeAttackFlagCountDown));
+        FlagDebriefingControl flagDebriefingControl3 = MVGameControllerBase.FlagDebriefingControl;
+        flagDebriefingControl3.OnFlagCountDownEnd = (Action)Delegate.Combine(flagDebriefingControl3.OnFlagCountDownEnd, new Action(OnHideTimeAttackFlagCountDown));
+        MVNetworkGame game = MVGameControllerBase.Game;
+        game.OnWinningConditionFulfilled = (Action<IWinningCondition>)Delegate.Combine(game.OnWinningConditionFulfilled, new Action<IWinningCondition>(OnRoundEnd));
+        goldPurchasedTracker.Initialize();
+        deathPromotionController.Initialize();
+        MVInputWrapper.SetInputMap(new DesktopPlayMode());
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack handler, BaseEventData data) =>
+        {
+            handler.PopGroups(UIGroupFlags.InventoryUI | UIGroupFlags.InventoryUISubMenu);
+        });
+        lobbyStatePlayModeController.Initialize(inGameController, lobbyStateRect, inGameMenu, chatController);
+        if (MVGameControllerBase.GameMode == MVGameMode.Play)
+        {
+            InLobbyState = true;
+        }
+        chatController.Initialize();
+        playerListButton.gameObject.SetActive(value: true);
+        ChatCommandManager.UpdateChatCommandCallback(ChatCommand.HideAllUI, (Action)Delegate.Combine(ChatCommandManager.GetChatCommandCallback(ChatCommand.HideAllUI), new Action(HideUI)));
+    }
+
     private void ActivateAdminButton(bool active) { }
 
     private void HideUI()

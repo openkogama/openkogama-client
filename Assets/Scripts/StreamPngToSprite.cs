@@ -17,7 +17,13 @@ public class StreamPngToSprite : MonoBehaviour
     public StreamPngToSprite() { }
 
     public void StartDownloading(string downloadUrl, bool useStreamingAssets = true, WWWRequestPriority priority = WWWRequestPriority.WaitUntilSyncronizingIsDone) { }
-    public void CancelDownload() { }
+
+    public void CancelDownload()
+    {
+        DestroyTexture();
+        currentlyDownloading = false;
+        AsyncWWWManager.UnsubscribeWWWRequest(StreamingTextureLoaded);
+    }
 
     private void StreamingTextureLoaded(UnityWebRequest www)
     {

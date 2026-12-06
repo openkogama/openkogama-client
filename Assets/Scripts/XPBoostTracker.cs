@@ -22,7 +22,17 @@ public class XPBoostTracker : MonoBehaviour
         mVPlayerContainer.OnPlayerListChanged = (Action)Delegate.Combine(mVPlayerContainer.OnPlayerListChanged, new Action(OnPlayerJoinOrLeave));
     }
 
-    private void UpdateMemberCount() { }
+    private void UpdateMemberCount()
+    {
+        memberCount = 0;
+        foreach (MVPlayer value in MVGameControllerBase.Game.MVPlayerContainer.ActivePlayers)
+        {
+            if (value != null && value.ActorNr != localActorNr && MVGameControllerBase.Game.MVPlayerContainer.TryGetValue(value.ActorNr, out var player) && player.SubscriptionRules.HasBenefit(SubscriptionBenefit.XPBoost))
+            {
+                memberCount++;
+            }
+        }
+    }
 
     private void UpdateBoostText()
     {

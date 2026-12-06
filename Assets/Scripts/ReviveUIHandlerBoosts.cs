@@ -32,7 +32,27 @@ public class ReviveUIHandlerBoosts : ReviveUIHandlerBase
 
     public ReviveUIHandlerBoosts() { }
 
-    public override void Initialize(UnityAction onContinueClicked) { }
+    public override void Initialize(UnityAction onContinueClicked)
+    {
+        base.Initialize(onContinueClicked);
+        tier = GamePassesManager.PlayerPlanetData.previewGamePassTier;
+        bool flag = IsInTempClass();
+        bool flag2 = IsInTempTier();
+        defaultUI.SetActive(!flag && flag2);
+        tempClassUI.SetActive(flag || !flag2);
+        BoostController boostController = MVGameControllerBase.LocalPlayer.BoostController;
+        Dictionary<BoostType, Boost>.ValueCollection activeBoosts = boostController.GetActiveBoosts();
+        foreach (Boost item in activeBoosts)
+        {
+            Image image = Object.Instantiate(boostImageSelector.GetBoostVisualization(item.Type));
+            image.transform.SetParent(boostContent.transform, worldPositionStays: false);
+        }
+        if (flag || !flag2)
+        {
+            spawnRolePreviewer.SetupPreviewer((int)targetTexture.rectTransform.rect.width, (int)targetTexture.rectTransform.rect.height);
+            ChangeBackground();
+        }
+    }
 
     private void ChangeBackground()
     {

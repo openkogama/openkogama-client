@@ -78,9 +78,46 @@ public class MessageBoxSettings : MonoBehaviour, IHandleSettingChanged
     public MessageBoxSettings() { }
     static MessageBoxSettings() { }
 
-    public void Initialize(int woID, GameObject root) { }
+    public void Initialize(int woID, GameObject root)
+    {
+        settingsBase.Initialize(woID, root, MVWorldObjectDocumentationType.Text);
+        Dictionary<object, object> dictionary2;
+        if (woID == -1)
+        {
+            Dictionary<object, object> dictionary = new Dictionary<object, object>();
+            dictionary.Add("text", "test");
+            dictionary.Add("textSize", 0.2f);
+            dictionary2 = dictionary;
+        }
+        else
+        {
+            dictionary2 = MVGameControllerBase.WOCM.GetWorldObjectClient(woID).Data;
+            if (!dictionary2.ContainsKey("textSize"))
+            {
+                dictionary2["textSize"] = 0.2f;
+            }
+        }
+        sizeSlider.Initialize("textSize", (float)dictionary2["textSize"], 0.1f, 0.4f);
+        SetTextSize((float)dictionary2["textSize"]);
+        inputField.Initialize("text", (string)dictionary2["text"]);
+    }
+
     private Dictionary<object, object> ReadData(int woID) { return default; }
-    public void OnSettingChanged(string key, object value) { }
+
+    public void OnSettingChanged(string key, object value)
+    {
+        if (key == "textSize")
+        {
+            float num = (float)Math.Round(Convert.ToDecimal(value), 1);
+            SetTextSize(num);
+            settingsBase.OnSettingChanged(key, num);
+        }
+        else
+        {
+            settingsBase.OnSettingChanged(key, value);
+        }
+    }
+
     private void UpdateUI() { }
     private static object RemoveQuadFromText(string key, object val) { return default; }
     public void OnColorPressed(string colorKey) { }

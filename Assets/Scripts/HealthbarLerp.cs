@@ -43,5 +43,21 @@ public class HealthbarLerp : GameMeterVisualEffect
         progressBar.Progress = targetProgressBar.Progress;
     }
 
-    private IEnumerator LerpProgress() { return default; }
+    private IEnumerator LerpProgress()
+    {
+        while (Time.realtimeSinceStartup - lerpStart < lerpDelay)
+        {
+            yield return 0;
+        }
+        for (float progress = 0f; progress < 1f; progress += Time.deltaTime / lerpForSeconds)
+        {
+            progressBar.Progress = Mathf.Lerp(startProgress, targetProgressBar.Progress, progress);
+            if (progressBar.Progress <= targetProgressBar.Progress)
+            {
+                break;
+            }
+            yield return 0;
+        }
+        yield return 0;
+    }
 }

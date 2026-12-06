@@ -214,7 +214,33 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
             mvAvatar.OnSuicide = (Action)Delegate.Combine(mvAvatar.OnSuicide, new Action(HandleResetUIPause));
         }
 
-        public override void Activate(AvatarRuntimeState fromMode) { }
+        public override void Activate(AvatarRuntimeState fromMode)
+        {
+            base.Activate(fromMode);
+            MVGameControllerBase.OperationRequests.IncrementStatRequest(IncrementStatRequestType.Died);
+            deadTime = Time.time;
+            deadInterval = MVGameControllerBase.LocalPlayer.RespawnDuration;
+            MVGameControllerBase.LocalPlayer.RespawnTime = Time.time + deadInterval;
+            mvAvatar.SetAnimation("Dead");
+            mvAvatar.avatarEquipable.Unequip();
+            if (mvAvatar.IsSeated)
+            {
+                mvAvatar.LeaveVehicle(leaveBecauseOfServer: false);
+            }
+            mvAvatar.triggerHandler.enabled = false;
+            MVGameControllerDesktop.LockCursorManager.CursorLock = false;
+            MVGameControllerBase.PlayModeUI.IsInLobby = false;
+            if (!mvAvatar.InGunMode && MVGameControllerBase.MainCameraManager.CurrentCamera.CameraType == CameraType.FirstPersonCamera)
+            {
+                mvAvatar.AvatarLocal.CameraController.SetCamera(CameraType.ThirdPerson);
+                setDeadCamDelayed = true;
+            }
+            else
+            {
+                mvAvatar.AvatarLocal.CameraController.SetCamera(CameraType.DeadCamera);
+            }
+            MVGameControllerBase.Game.GameEventManager.AvatarCommandsBuildMode.OnSetToEditMode += OnEnterEditMode;
+        }
 
         private void HandleDeathBriefingPause(int localPlayerActorNr, int dmgDealerActorNr, PlayerKilledByType damageType)
         {
@@ -448,7 +474,34 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
 
         public ReviveMode(MVAvatarLocal mvAvatar) : base(default(MVAvatarLocal), default(int)) { }
 
-        public override void Activate(AvatarRuntimeState fromMode) { }
+        public override void Activate(AvatarRuntimeState fromMode)
+        {
+            base.Activate(fromMode);
+            reviveElapsed = false;
+            deadTime = Time.time;
+            reviveInterval = MVGameControllerBase.LocalPlayer.ReviveTimeout;
+            mvAvatar.SetAnimation("Dead");
+            mvAvatar.avatarEquipable.Unequip();
+            if (mvAvatar.IsSeated)
+            {
+                mvAvatar.LeaveVehicle(leaveBecauseOfServer: false);
+            }
+            mvAvatar.triggerHandler.enabled = false;
+            MVGameControllerBase.LocalPlayer.RespawnTime = Time.time + reviveInterval;
+            MVGameControllerDesktop.LockCursorManager.CursorLock = false;
+            MVGameControllerBase.PlayModeUI.IsInLobby = false;
+            setDeadCamDelayed = false;
+            if (mvAvatar.InGunMode || MVGameControllerBase.MainCameraManager.CurrentCamera.CameraType == CameraType.FirstPersonCamera)
+            {
+                mvAvatar.AvatarLocal.CameraController.SetCamera(CameraType.ThirdPerson);
+                setDeadCamDelayed = true;
+            }
+            else
+            {
+                mvAvatar.AvatarLocal.CameraController.SetCamera(CameraType.DeadCamera);
+            }
+            MVGameControllerBase.Game.GameEventManager.AvatarCommandsBuildMode.OnSetToEditMode += OnEnterEditMode;
+        }
 
         public override void DeActivate(AvatarRuntimeState toMode)
         {
@@ -600,7 +653,28 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
             }
         }
 
-        public override void FixedUpdate(IInputToPlayerMovement movementMap) { }
+        public override void FixedUpdate(IInputToPlayerMovement movementMap)
+        {
+            if (mvAvatar.gameObject.transform.position.y < MVGameControllerBase.WOCM.WorldBounds.min.y - 200f)
+            {
+                DieByFalling();
+            }
+            if (!mvAvatar.avatarMotor.enabled)
+            {
+                mvAvatar.avatarMotor.UpdateVelocity();
+                return;
+            }
+            mvAvatar.InteractableLocal.AddModifier(AvatarModifierPackageType.TimeAttackFlagDebriefSlow);
+            Vector3 avatarMoveDirection = GetAvatarMoveDirection();
+            avatarInputController.HandleInput(avatarMoveDirection, movementMap.Jump, didShoot: false, Vector3.zero, mvAvatar.InGunMode, mvAvatar.ForceRotateAvatarToFiringDirection);
+            mvAvatar.avatarMotor.FixedUpdateFunction(avatarInputController);
+            if (isInDebriefing && !mvAvatar.Body.Animation.IsPlaying("Jump"))
+            {
+                mvAvatar.SetAnimation("Idle");
+                mvAvatar.SetAnimation("Jump");
+                mvAvatar.Body.Animation.Play("Jump");
+            }
+        }
 
         private IAvatarInputController CreateInputController()
         {
@@ -849,7 +923,46 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
             mvAvatar.LimbManager.SetLimbRotatorActivity(shouldBeActive: false);
         }
 
-        public override void FrameUpdate(InputToInGameAction interactionMap) { }
+        public override void FrameUpdate(InputToInGameAction interactionMap)
+        {
+            HandleFocus();
+            if (mvAvatar.avatarMotor.enabled)
+            {
+                mvAvatar.avatarMotor.UpdateFunction();
+            }
+            if (mvAvatar.gameObject.transform.position.y < MVGameControllerBase.WOCM.WorldBounds.min.y - 200f)
+            {
+                DieByFalling();
+            }
+            if (interactionMap.Use && !mvAvatar.RigidBody.IsMovementLocked)
+            {
+                if (mvAvatar.IsSeated)
+                {
+                    mvAvatar.LeaveVehicle(leaveBecauseOfServer: false);
+                }
+                else
+                {
+                    mvAvatar.useInteractorHandler.Use();
+                }
+            }
+            if (mvAvatar.pickupOwner.CurrentItem != null)
+            {
+                HandlePickupUpdate(interactionMap);
+            }
+            if (!mvAvatar.IsSeated && mvAvatar.avatarMotor.IsStuck())
+            {
+                HandleStuck();
+            }
+            if (mvAvatar.InGunMode && MVGameControllerBase.MainCameraManager.CurrentCamera.CameraType == CameraType.ThirdPerson)
+            {
+                mvAvatar.AvatarLocal.CameraController.SetCamera(CameraType.FirstPersonCamera);
+            }
+            else if (!mvAvatar.InGunMode && MVGameControllerBase.MainCameraManager.CurrentCamera.CameraType == CameraType.FirstPersonCamera)
+            {
+                mvAvatar.AvatarLocal.CameraController.SetCamera(CameraType.ThirdPerson);
+            }
+        }
+
         private void HandleUseInteractionUpdate(InputToInGameAction interactionMap) { }
 
         private void HandlePickupUpdate(InputToInGameAction interactionMap)
@@ -904,7 +1017,27 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
             return true;
         }
 
-        public override void FixedUpdate(IInputToPlayerMovement movementMap) { }
+        public override void FixedUpdate(IInputToPlayerMovement movementMap)
+        {
+            if (!mvAvatar.avatarMotor.enabled)
+            {
+                mvAvatar.avatarMotor.UpdateVelocity();
+                return;
+            }
+            Vector3 moveDirection = movementMap.Direction;
+            if (MVGameControllerBase.FlagDebriefingControl.IsInFlagDebriefing)
+            {
+                avatarInputController.Rotation = mvAvatar.Transform.rotation;
+                moveDirection = Vector3.zero;
+            }
+            HandleWaterplane();
+            avatarInputController.HandleInput(moveDirection, movementMap.Jump, isFiring, mvAvatar.avatarMotor.Velocity, mvAvatar.InGunMode, mvAvatar.ForceRotateAvatarToFiringDirection);
+            mvAvatar.avatarMotor.FixedUpdateFunction(avatarInputController);
+            if (!mvAvatar.IsInMode(SpawnRoleModeType.Dead))
+            {
+                SetAnimationState(avatarInputController.Direction);
+            }
+        }
 
         private void HandleFocus()
         {
@@ -1572,7 +1705,10 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
         }
     }
 
-    private void OnCameraScale(object sender, ScaleArgs args) { }
+    private void OnCameraScale(object sender, ScaleArgs args)
+    {
+        MainCameraManager.GetSettings(MVGameControllerBase.Game.GameType).ScaleCameraValues(args.scale);
+    }
 
     private void InitializeHealth()
     {
@@ -1669,8 +1805,37 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
         avatarRespawnHandler.Respawn();
     }
 
-    private void OnEquipItem(PickupItem equippeditem) { }
-    private Transform GetSpawnTransform() { return default; }
+    private void OnEquipItem(PickupItem equippeditem)
+    {
+        spawnRoleDataReceiver.isInGunMode.Value = pickupOwner.InGunMode;
+        spawnRoleDataReceiver.pickupItemIsInHand.Value = pickupOwner.PickupItemIsInHand;
+    }
+
+    private Transform GetSpawnTransform()
+    {
+        MVCheckpoint checkpoint = MVGameControllerBase.Game.LocalPlayer.GetCheckpoint();
+        if (checkpoint != null)
+        {
+            spawnRoleDataReceiver.lastRespawnType.Value = LastRespawnType.Checkpoint;
+            return checkpoint.Transform;
+        }
+        spawnRoleDataReceiver.lastRespawnType.Value = LastRespawnType.Spawnpoint;
+        if (SpawnId != -1)
+        {
+            if (MVGameControllerBase.WOCM.TryGetWorldObject(SpawnId, out var worldObject))
+            {
+                return ((MVWorldObjectClient)worldObject).Transform;
+            }
+            Debug.LogWarning("Spawn role creator was destroyed. This might be ok.");
+        }
+        MVWorldObjectClient validSpawnPoint = MVGameControllerBase.WOCM.GetValidSpawnPoint();
+        if (validSpawnPoint == null)
+        {
+            Debug.LogError("No spawn-point found on planet!");
+            return null;
+        }
+        return validSpawnPoint.Transform;
+    }
 
     private void OnCheckpointReachedResetRevive()
     {

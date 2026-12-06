@@ -207,7 +207,29 @@ public class GUILoginHandler : MonoBehaviour
     }
 
     public void TouchMode() { }
-    private void StartGame(MVGameMode gameMode) { }
+
+    private void StartGame(MVGameMode gameMode)
+    {
+        this.gameSessionData["gameMode"] = gameMode;
+        this.gameSessionData["language"] = "en_US";
+        this.gameSessionData["referrer"] = "gsm";
+        GameSessionData gameSessionData = new GameSessionData(this.gameSessionData);
+        StringBuilder stringBuilder = new StringBuilder(256);
+        stringBuilder.Append("GameSessionData:\n");
+        foreach (KeyValuePair<string, object> gameSessionDatum in this.gameSessionData)
+        {
+            stringBuilder.AppendFormat("{0} - {1}\n", gameSessionDatum.Key, gameSessionDatum.Value);
+        }
+        Debug.Log(stringBuilder);
+        MVGameControllerBase.SetGameSessionData(gameSessionData);
+        gameObject.SetActive(value: false);
+        SceneManager.LoadScene("DesktopBase");
+        if (disableCacheToggle.isOn)
+        {
+            Debug.LogWarning("Cache disabled.");
+            kogamaSettings.InvalidateStreamingAssetsCache();
+        }
+    }
 
     private void SetValuesToPrefOrDefault()
     {
@@ -217,7 +239,12 @@ public class GUILoginHandler : MonoBehaviour
         gameSessionData["planetID"] = Convert.ToInt32(GetPrefOrDefault("Dev_planetId", "-1"));
     }
 
-    private void UpdatePrefValuesIfChanged() { }
+    private void UpdatePrefValuesIfChanged()
+    {
+        _profileId = UpdateIfChanged(playerPrefKey, _profileId, ((int)gameSessionData["profileID"]/*cast due to constrained. prefix*/).ToString());
+        _serverip = UpdateIfChanged("Dev_serverip", _serverip, (string)gameSessionData["serverIP"]);
+        _planetId = UpdateIfChanged("Dev_planetId", _planetId, ((int)gameSessionData["planetID"]/*cast due to constrained. prefix*/).ToString());
+    }
 
     private string GetPrefOrDefault(string prefName, string target)
     {

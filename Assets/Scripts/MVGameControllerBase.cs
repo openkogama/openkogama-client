@@ -7,6 +7,7 @@ using AntiHack;
 using Assets.Scripts.AdIntegration;
 using Assets.Scripts.Network.Player.SpawnRoles.SpawnRoleData.Mediator;
 using Assets.Scripts.Subscription;
+using BuildSystem;
 using MV.Common;
 using Newtonsoft.Json;
 using UnityEngine;
@@ -116,7 +117,7 @@ public abstract class MVGameControllerBase : MonoBehaviour, IUpdatecontrollerSub
     }
 
     public static int ReAuthTries => instance.reAuthTestTries;
-    public static bool UsingDevSessionData { get => default; }
+    public static bool UsingDevSessionData => instance.koGaMaSettings.ShowDebugLogin || Application.isEditor;
     public static MVNetworkGame.OperationRequests OperationRequests => Game.OperationRequestSender;
     public static LoadStats LoadStats => instance.loadStats;
     public static MVGameMode GameMode => GameSessionData.gameMode;
@@ -223,7 +224,40 @@ public abstract class MVGameControllerBase : MonoBehaviour, IUpdatecontrollerSub
     protected MVGameControllerBase() { }
 
     public static bool IsInCorrectInventory(bool insidePlayerInventory) { return default; }
-    protected virtual void Awake() { }
+
+    protected virtual void Awake()
+    {
+        instance = this;
+        StringBuilder stringBuilder = new StringBuilder(256);
+        stringBuilder.Append("Build info\n");
+        stringBuilder.AppendFormat("Version Number: {0}\n", GameBuildSettings.VersionString);
+        stringBuilder.AppendFormat("Release Name: {0}\n", GameBuildSettings.ReleaseName);
+        stringBuilder.AppendFormat("Branch: {0}\n", GameBuildSettings.BranchName);
+        stringBuilder.AppendFormat("Build time: {0}\n", koGaMaSettings.BuildTime);
+        Debug.Log(stringBuilder);
+        PlayerPrefsManager.EarlyInitialize();
+        StatHatWrapper.Initialize(PlayerPrefsManager.IsFirstTimeSession, RegionConfig.StathatConfig);
+        debugLogHandler.Initialize(RegionConfig.DebuggerLoggerConfig, RegionConfig.sentryConfig);
+        styles = UnityEngine.Object.Instantiate(styles);
+        styles.transform.parent = transform;
+        loadStats = new LoadStats();
+        loadStats.GameStartTime = DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
+        UnityEngine.Object.Instantiate(prefabPool);
+        levelLoader = GetComponent<LevelLoader>();
+        audioManager = GetComponent<AudioManager>();
+        browserComm = GetComponentInChildren<BrowserComm>();
+        overrideMaterials = GetComponentInChildren<OverrideMaterials>();
+        timeReward = new TimeReward();
+        CheatHandling.Init();
+        AudioEventHandler.Init(audioBuild);
+        textureIntegrityChecker.Initialize();
+        themeRepository.Initialize();
+        UpdateController.AddUpdateObject(this, UpdatePriority.UPDATEBUCKET_STANDARD);
+        MeshDataPool.Create();
+        waterPlaneManager = UnityEngine.Object.Instantiate(instance.waterPlaneManagerPrefab);
+        Application.runInBackground = true;
+    }
+
     private IEnumerator InitRegionDependent() { return default; }
     protected virtual void Start() { }
 
@@ -528,7 +562,11 @@ public abstract class MVGameControllerBase : MonoBehaviour, IUpdatecontrollerSub
     {
     }
 
-    protected void Initialize() { }
+    protected void Initialize()
+    {
+        IsInitialized = true;
+        materialLoader.Initialize();
+    }
 
     private void HandleDebugShortCuts()
     {

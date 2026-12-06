@@ -36,7 +36,35 @@ public class PlayerSocialPopup : MonoBehaviour
 
     public PlayerSocialPopup() { }
 
-    public void Initialize(int remotePlayerProfileId, string name, bool isSubscriber) { }
+    public void Initialize(int remotePlayerProfileId, string name, bool isSubscriber)
+    {
+        profileId = remotePlayerProfileId;
+        playerName.text = name;
+        subscriberFrame.SetActive(isSubscriber);
+        MVLocalPlayer localPlayer = MVGameControllerBase.LocalPlayer;
+        bool flag = MVGameControllerBase.GameMode == MVGameMode.Edit && localPlayer.PlanetOwnership == MVLocalPlayer.PlanetOwnershipType.Owner;
+        manageUserButton.gameObject.SetActive(!localPlayer.IsTourist && (localPlayer.UserProfileData.IsAdmin || flag));
+        Color color = Styles.GetColor(ColorStyle.Gray);
+        if (isSubscriber)
+        {
+            color = Styles.GetColor(ColorStyle.OffWhite);
+        }
+        playerName.color = color;
+        if (!MVGameControllerBase.IsTouristSession)
+        {
+            SetupFriendButtons();
+            FriendList friends = MVGameControllerBase.Game.Friends;
+            friends.OnFriendRequestReceived = (UnityAction)Delegate.Combine(friends.OnFriendRequestReceived, new UnityAction(FriendRequestReceived));
+            FriendList friends2 = MVGameControllerBase.Game.Friends;
+            friends2.OnPendingCountChanged = (UnityAction<int>)Delegate.Combine(friends2.OnPendingCountChanged, new UnityAction<int>(PendingCountChanged));
+            FriendList friends3 = MVGameControllerBase.Game.Friends;
+            friends3.OnFriendListUpdated = (FriendList.OnFriendListUpdatedDelegate)Delegate.Combine(friends3.OnFriendListUpdated, new FriendList.OnFriendListUpdatedDelegate(SetupFriendButtons));
+        }
+        else
+        {
+            friendButtonsGameObject.SetActive(value: false);
+        }
+    }
 
     public void OnAcceptFriendClicked()
     {
@@ -77,7 +105,28 @@ public class PlayerSocialPopup : MonoBehaviour
         BrowserCommGotoRequests.GotoPlayerProfile(profileId, newTab: true);
     }
 
-    public void OnOpenAdminController() { }
+    public void OnOpenAdminController()
+    {
+        MVLocalPlayer localPlayer = MVGameControllerBase.Game.LocalPlayer;
+        if (localPlayer.ProfileID > 0 && localPlayer.UserProfileData.IsAdmin)
+        {
+            AdminToolController adminTools = UnityEngine.Object.Instantiate(adminToolsPrefab);
+            adminTools.Initialize(playerName.text);
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+            {
+                x.Push(adminTools.gameObject, UIPushOption.Blocking, null, UIGroupFlags.GameObjectUI);
+            });
+        }
+        else if (MVGameControllerBase.GameMode == MVGameMode.Edit && localPlayer.PlanetOwnership == MVLocalPlayer.PlanetOwnershipType.Owner)
+        {
+            OwnerToolController ownerTools = UnityEngine.Object.Instantiate(ownerToolsPrefab);
+            ownerTools.Initialize(playerName.text);
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+            {
+                x.Push(ownerTools.gameObject, UIPushOption.Blocking, null, UIGroupFlags.GameObjectUI);
+            });
+        }
+    }
 
     private void FriendRequestReceived()
     {

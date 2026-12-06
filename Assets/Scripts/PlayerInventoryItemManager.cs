@@ -39,7 +39,35 @@ public class PlayerInventoryItemManager : MonoBehaviour, ITabSelected
 
     public PlayerInventoryItemManager() { }
 
-    public void Initialize(InventoryItem item, RawImage itemPreview) { }
+    public void Initialize(InventoryItem item, RawImage itemPreview)
+    {
+        previewedItem = item;
+        itemImage = itemPreview;
+        AddTabMenuButton(1, "Info", infoTabPrefab);
+        if (item.resellable && !item.isDefaultInvItem)
+        {
+            if (item.itemCategoryID != 1)
+            {
+                int num = MVGameControllerBase.EditModeUI.PlayerInventoryRepository.CountItemsWithOriginalID(item);
+                if (num > 1)
+                {
+                    AddTabMenuButton(2, "Sell", itemSellTabPrefab);
+                    AddTabMenuButton(3, "Remove", ItemRemovalPrefab);
+                }
+            }
+            else
+            {
+                AddTabMenuButton(2, "Sell", itemSellTabPrefab);
+                AddTabMenuButton(3, "Remove", ItemRemovalPrefab);
+            }
+        }
+        foreach (ItemManagePageDef tab in tabList)
+        {
+            tab.Button.SetAsDeselected();
+        }
+        tabList[currentTab].Button.SetAsSelected();
+        UpdateContent();
+    }
 
     private void AddTabMenuButton(int categoryIndex, string categoryName, ManageItemPage pageItem)
     {

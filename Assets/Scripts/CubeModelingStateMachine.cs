@@ -166,7 +166,24 @@ public class CubeModelingStateMachine : FSMEntity
         }
     }
 
-    public EditCubeChange AddCube() { return default; }
+    public EditCubeChange AddCube()
+    {
+        if (Cube.IsFaceBoxSideAligened(SelectedCube.cube, SelectedCube.pickedFace))
+        {
+            IntVector cubePosAboveFace = Cube.GetCubePosAboveFace(SelectedCube.iLocalPos, SelectedCube.pickedFace);
+            if (CanAddCubeAt(cubePosAboveFace) && TargetCubeModel.GetCube(cubePosAboveFace) == null)
+            {
+                HandleAudio(cubePosAboveFace, AudioActions.CubeAdded);
+                TargetCubeModel.AddCube(cubePosAboveFace, new Cube(CubeDataPacker.CornersToByteArray(Cube.GetCorners(SelectedCube.cube, SelectedCube.pickedFace)), Cube.CreateMaterialArray(CurrentMaterialId)));
+                return EditCubeChange.CubeAdded;
+            }
+            return EditCubeChange.None;
+        }
+        HandleAudio(SelectedCube.iLocalPos, AudioActions.FaceMoved);
+        TargetCubeModel.UnIndentCubeFace(SelectedCube.iLocalPos, SelectedCube.pickedFace, SelectedCube.cube);
+        return EditCubeChange.CubeUnindented;
+    }
+
     public CanPerformCubeActionResult CanAddCubeAt(IntVector requestedCubePos, CubePickingInfo requestedCube) { return default; }
     public CanPerformCubeActionResult CanAddCubeAt(IntVector requestedCubePos) { return default; }
     public CanPerformCubeActionResult CanRemoveCubeAt(CubePickingInfo requestedCube) { return default; }

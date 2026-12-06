@@ -247,7 +247,10 @@ public class MVTeamManager
         return result;
     }
 
-    public List<MVPlayer> GetPlayersInTeam(MVTeam team) { return default; }
+    public List<MVPlayer> GetPlayersInTeam(MVTeam team)
+    {
+        return MVGameControllerBase.Game.MVPlayerContainer.ActivePlayers.Where((MVPlayer player) => player.Team == team).ToList();
+    }
 
     public MVTeam GetTeamFromActorNr(int actorNumber)
     {

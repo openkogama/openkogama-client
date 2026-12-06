@@ -165,8 +165,88 @@ public class SelfElevator
 
     static SelfElevator() { }
 
-    internal bool IsUserInAdminGroup() { return default; }
-    internal bool IsRunAsAdmin() { return default; }
+    internal bool IsUserInAdminGroup()
+    {
+        bool flag = false;
+        SafeTokenHandle hToken = null;
+        SafeTokenHandle DuplicateTokenHandle = null;
+        IntPtr intPtr = IntPtr.Zero;
+        IntPtr intPtr2 = IntPtr.Zero;
+        int num = 0;
+        try
+        {
+            if (!NativeMethods.OpenProcessToken(Process.GetCurrentProcess().Handle, 10u, out hToken))
+            {
+                throw new Win32Exception();
+            }
+            if (Environment.OSVersion.Version.Major >= 6)
+            {
+                num = 4;
+                intPtr = Marshal.AllocHGlobal(num);
+                if (intPtr == IntPtr.Zero)
+                {
+                    throw new Win32Exception();
+                }
+                if (!NativeMethods.GetTokenInformation(hToken, TOKEN_INFORMATION_CLASS.TokenElevationType, intPtr, num, out num))
+                {
+                    throw new Win32Exception();
+                }
+                TOKEN_ELEVATION_TYPE tOKEN_ELEVATION_TYPE = (TOKEN_ELEVATION_TYPE)Marshal.ReadInt32(intPtr);
+                if (tOKEN_ELEVATION_TYPE == TOKEN_ELEVATION_TYPE.TokenElevationTypeLimited)
+                {
+                    num = IntPtr.Size;
+                    intPtr2 = Marshal.AllocHGlobal(num);
+                    if (intPtr2 == IntPtr.Zero)
+                    {
+                        throw new Win32Exception();
+                    }
+                    if (!NativeMethods.GetTokenInformation(hToken, TOKEN_INFORMATION_CLASS.TokenLinkedToken, intPtr2, num, out num))
+                    {
+                        throw new Win32Exception();
+                    }
+                    IntPtr handle = Marshal.ReadIntPtr(intPtr2);
+                    DuplicateTokenHandle = new SafeTokenHandle(handle);
+                }
+            }
+            if (DuplicateTokenHandle == null && !NativeMethods.DuplicateToken(hToken, SECURITY_IMPERSONATION_LEVEL.SecurityIdentification, out DuplicateTokenHandle))
+            {
+                throw new Win32Exception();
+            }
+            WindowsIdentity ntIdentity = new WindowsIdentity(DuplicateTokenHandle.DangerousGetHandle());
+            WindowsPrincipal windowsPrincipal = new WindowsPrincipal(ntIdentity);
+            return windowsPrincipal.IsInRole(WindowsBuiltInRole.Administrator);
+        }
+        finally
+        {
+            if (hToken != null)
+            {
+                hToken.Close();
+                hToken = null;
+            }
+            if (DuplicateTokenHandle != null)
+            {
+                DuplicateTokenHandle.Close();
+                DuplicateTokenHandle = null;
+            }
+            if (intPtr != IntPtr.Zero)
+            {
+                Marshal.FreeHGlobal(intPtr);
+                intPtr = IntPtr.Zero;
+            }
+            if (intPtr2 != IntPtr.Zero)
+            {
+                Marshal.FreeHGlobal(intPtr2);
+                intPtr2 = IntPtr.Zero;
+            }
+        }
+    }
+
+    internal bool IsRunAsAdmin()
+    {
+        WindowsIdentity current = WindowsIdentity.GetCurrent();
+        WindowsPrincipal windowsPrincipal = new WindowsPrincipal(current);
+        return windowsPrincipal.IsInRole(WindowsBuiltInRole.Administrator);
+    }
 
     internal bool IsProcessElevated()
     {

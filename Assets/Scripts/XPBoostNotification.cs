@@ -58,7 +58,30 @@ public class XPBoostNotification : Notification
 
     public XPBoostNotification() { }
 
-    public override void Initialize(Dictionary<object, object> data) { }
+    public override void Initialize(Dictionary<object, object> data)
+    {
+        int actorNr = MVGameControllerBase.Game.LocalPlayer.ActorNr;
+        foreach (MVPlayer value in MVGameControllerBase.Game.MVPlayerContainer.ActivePlayers)
+        {
+            if (value != null && value.ActorNr != actorNr && MVGameControllerBase.Game.MVPlayerContainer.TryGetValue(value.ActorNr, out var player) && player.SubscriptionRules.HasBenefit(SubscriptionBenefit.XPBoost))
+            {
+                memberList.Add(player);
+            }
+        }
+        if (memberList.Count <= 0)
+        {
+            CloseNotification();
+            return;
+        }
+        currentMemberBeingHighlighted = 0;
+        UserNameText1.text = memberList[currentMemberBeingHighlighted].UserProfileData.UserName;
+        timeSinceStart -= 1.5f + 2f * (float)memberList.Count + 0.5f;
+        backgroundOriginalWidth = backGround.rect.width;
+        backgroundOriginalHeigt = backGround.rect.height;
+        backgroundOriginalSizeDelta = backGround.sizeDelta;
+        UpdateBoostAmount();
+        ChangeState(XPBoostStateType.WaitBeforeStartState);
+    }
 
     protected override void Update()
     {

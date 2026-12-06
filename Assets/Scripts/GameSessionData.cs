@@ -62,12 +62,36 @@ public class GameSessionData
     {
     }
 
-    public GameSessionData(Dictionary<string, object> gameSessionData) { }
+    public GameSessionData(Dictionary<string, object> gameSessionData)
+    {
+        serverIP = (string)gameSessionData["serverIP"];
+        profileID = (int)gameSessionData["profileID"];
+        planetID = (int)gameSessionData["planetID"];
+        gameMode = (MVGameMode)gameSessionData["gameMode"];
+        language = (string)gameSessionData["language"];
+        embedded = (bool)gameSessionData["embedded"];
+        token = (string)gameSessionData["token"];
+        if (gameSessionData.ContainsKey("newToken"))
+        {
+            newToken = (string)gameSessionData["newToken"];
+        }
+        if (gameSessionData.ContainsKey("newPlanetName"))
+        {
+            newPlanetName = (string)gameSessionData["newPlanetName"];
+        }
+        if (gameMode == MVGameMode.CharacterEditor)
+        {
+            planetID = -1;
+        }
+    }
 
     public bool GetIsRedirectAllowed()
     {
         return true;
     }
 
-    public override string ToString() { return default; }
+    public override string ToString()
+    {
+        return $"serverIP {serverIP}. profileID {profileID}. planetID {planetID}. gameMode {gameMode}. language {language}. embedded {embedded}. token {token}. newToken {newToken}. newPlanetName {newPlanetName}.";
+    }
 }

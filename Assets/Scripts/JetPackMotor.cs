@@ -155,8 +155,36 @@ public class JetPackMotor : MVRigidBody
         }
     }
 
-    private Vector3 GetVelocity(Vector3 velocity, Vector3 baseVelocity) { return default; }
-    private void ApplyJetImpulse(float jetpackThrust) { }
+    private Vector3 GetVelocity(Vector3 velocity, Vector3 baseVelocity)
+    {
+        velocity -= velocity * MathFunctions.Pow2(HARDCODEDJETPACKAIRFRICTION) * Time.deltaTime;
+        velocity = ApplyInputVelocityChange(velocity, baseVelocity);
+        if (!groundState.Grounded)
+        {
+            velocity = ApplyGravity(velocity, velocityPrevFrame, interactable);
+        }
+        velocity = bounceState.ApplyBounceVelocity(velocity);
+        if (Thrust)
+        {
+            ApplyJetImpulse(thrust);
+        }
+        if (Thrust && LeaveMode)
+        {
+            ApplyJetImpulse(thrustLeaveMode);
+            transform.RotateAround(Controller.Center + transform.position, Vector3.up, UnityEngine.Random.Range(leaveModeRotationRange.Key, leaveModeRotationRange.Value) * Time.deltaTime);
+            velocity += transform.rotation * Vector3.forward * UnityEngine.Random.Range(0f, leaveModeForward);
+        }
+        velocity = GetImpulse(velocity, interactable);
+        velocity = MVRigidBody.VelocityDamping(velocity, 1f, interactable);
+        return velocity;
+    }
+
+    private void ApplyJetImpulse(float jetpackThrust)
+    {
+        float num = Mathf.Clamp(Velocity.y, 0f, velocityConstant);
+        float num2 = (velocityConstant - num) / velocityConstant;
+        AddImpulse(Vector3.up * jetpackThrust * num2 * Time.fixedDeltaTime);
+    }
 
     protected void DealImpactDamage(Vector3 curVelocity, Vector3 prevVelocity)
     {
@@ -175,8 +203,38 @@ public class JetPackMotor : MVRigidBody
         return GroundChange.UnChanged;
     }
 
-    private Vector3 ApplyInputVelocityChange(Vector3 velocity, Vector3 baseVelocity) { return default; }
-    private Vector3 GetDesiredHorizontalVelocity() { return default; }
+    private Vector3 ApplyInputVelocityChange(Vector3 velocity, Vector3 baseVelocity)
+    {
+        Vector3 vector = GetDesiredHorizontalVelocity();
+        if (groundState.Grounded && !Thrust)
+        {
+            vector = MVRigidBody.AdjustGroundVelocityToNormal(vector, groundState.GroundNormal) + baseVelocity;
+        }
+        Vector3 vector2 = (vector - velocity) * (Time.fixedDeltaTime / 0.02f);
+        vector2 *= MathFunctions.Pow2(HARDCODEDJETPACKAIRFRICTION);
+        velocity += vector2;
+        return velocity;
+    }
+
+    private Vector3 GetDesiredHorizontalVelocity()
+    {
+        float baseValue = runSpeed;
+        baseValue = interactable.HandleModifierEffect(AvatarModifierEffect.Speed, baseValue);
+        float b = InputMoveDirection.magnitude * baseValue;
+        float t = speedSmoothing * Time.deltaTime;
+        speed = Mathf.Lerp(speed, b, t);
+        if (InputMoveDirection.magnitude == 0f)
+        {
+            speed = 0f;
+        }
+        if (groundState.Grounded)
+        {
+            float time = Mathf.Asin(velocityPrevFrame.normalized.y) * 57.29578f;
+            speed *= slopeSpeedMultiplier.Evaluate(time);
+        }
+        return InputMoveDirection * speed;
+    }
+
     public void RefillEnergy(VehicleEnergyRefill vehicleEnergyRefill) { }
     public bool UsesEnergy() { return default; }
     public void RollbackRefillEnergyPrediction(int spawnerId) { }

@@ -193,8 +193,24 @@ public class AccessoryShopController : MonoBehaviour, IInventoryChanged, IAttach
         }
     }
 
-    private void CreateAndAddTab(AccessoryCategoryClient category, int highestSlotIndex) { }
-    private void DisplayOwnedItems() { }
+    private void CreateAndAddTab(AccessoryCategoryClient category, int highestSlotIndex)
+    {
+        TabState tabState = new TabState(LocalizedEnums._(category), numberOfSlotsPrPage);
+        tabs.Add((int)category, tabState);
+        tabState.highestSlotIndex = highestSlotIndex;
+    }
+
+    private void DisplayOwnedItems()
+    {
+        Dictionary<AccessoryCategory, List<AccessoryDataClient>> accessoriesCategoryMap = AccessoryDataManager.GetAccessoriesCategoryMap();
+        foreach (KeyValuePair<AccessoryCategory, List<AccessoryDataClient>> item in accessoriesCategoryMap)
+        {
+            TabState tabState = new TabState(LocalizedEnums._((AccessoryCategoryClient)item.Key), numberOfSlotsPrPage);
+            int ownedAmount = GetOwnedAmount(item.Value);
+            tabState.highestSlotIndex = ownedAmount;
+            tabs.Add((int)item.Key, tabState);
+        }
+    }
 
     private int GetOwnedAmount(List<AccessoryDataClient> accessoryList)
     {

@@ -16,8 +16,49 @@ public class MouseModifier : SizeModifier
         }
     }
 
-    protected override void Scale() { }
-    protected override void UnScale() { }
+    protected override void Scale()
+    {
+        owner.mvAvatar.Scale = defaultScale;
+        if (!owner.gameObject.activeInHierarchy)
+        {
+            owner.mvAvatar.Scale = defaultScale * sizeModifier;
+            return;
+        }
+        if (audioSource.gameObject.activeInHierarchy)
+        {
+            audioSource.PlayOneShot(shrinkSound);
+        }
+        StartCoroutine(DoForSeconds(timeToSize, (float t) =>
+        {
+            owner.mvAvatar.Scale = defaultScale * (1f - BlockStep(t, 40f, 0f, 1f - sizeModifier)) + defaultScale * sizeModifier * (1f - Mathf.Sin(t * sineStrength));
+            if (t == timeToSize)
+            {
+                owner.mvAvatar.Scale = defaultScale * sizeModifier;
+            }
+        }));
+    }
+
+    protected override void UnScale()
+    {
+        owner.mvAvatar.Scale = defaultScale * sizeModifier;
+        if (!owner.gameObject.activeInHierarchy)
+        {
+            Destroy();
+            return;
+        }
+        if (audioSource.gameObject.activeInHierarchy)
+        {
+            audioSource.PlayOneShot(growSound);
+        }
+        StartCoroutine(DoForSeconds(timeToSize, (float t) =>
+        {
+            owner.mvAvatar.Scale = defaultScale * BlockStep(t, 40f, sizeModifier, 1f) + defaultScale * sizeModifier * (1f - Mathf.Sin(t * sineStrength));
+            if (t == timeToSize)
+            {
+                Destroy();
+            }
+        }));
+    }
 
     private void OnDisable()
     {

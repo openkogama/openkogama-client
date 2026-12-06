@@ -54,19 +54,115 @@ public class HoverCraftMotor : SimpleVehicleMotorBase
     static HoverCraftMotor() { }
 
     public override void Init(SmoothCharacterController characterController, VehicleInteractable interactableLocalParam, VehicleEnergyContainerConfig vehicleEnergyContainerConfig) { }
-    public override void Reset() { }
+
+    public override void Reset()
+    {
+        base.Reset();
+        impactState.prevVelocityChangeVector = Vector3.zero;
+        velocityPrevFrame = Vector3.zero;
+        Controller.Velocity = Vector3.zero;
+    }
+
     public override void OnLocalVehicleLeave() { }
     public override void OnLocalVehicleEnter() { }
-    public override void VehicleUpdateFunction() { }
-    private Vector3 GetVehicleVelocity(Vector3 velocity, Vector3 baseVelocity) { return default; }
+
+    public override void VehicleUpdateFunction()
+    {
+        Vector3 prevVelocity = velocityPrevFrame;
+        Vector3 velocity = velocityPrevFrame;
+        bool flag = movableMotorState.Move(velocity, Controller, Controller.Radius, groundState, out var movableVelocityVector);
+        velocity = GetVehicleVelocity(velocity, movableVelocityVector);
+        if (flag)
+        {
+            Move(velocity, Vector3.zero);
+        }
+        else
+        {
+            Move(velocity, movableVelocityVector);
+        }
+        velocityPrevFrame = Controller.Velocity / Time.fixedDeltaTime;
+        if (!flag)
+        {
+            velocityPrevFrame -= movableVelocityVector;
+        }
+        DealImpactDamage(velocityPrevFrame, prevVelocity);
+    }
+
+    private Vector3 GetVehicleVelocity(Vector3 velocity, Vector3 baseVelocity)
+    {
+        velocity = GetVehicleInputVelocity(velocity);
+        float num = WaterProximity();
+        if (num > waterProximityThresshold)
+        {
+            velocity = ApplyWaterGravity(velocity, num);
+        }
+        else if (!groundState.Grounded)
+        {
+            if (isVerticalThrusting)
+            {
+                density = 0.2f;
+            }
+            velocity = ApplyGravity(velocity, velocityPrevFrame, interactableLocal);
+            density = 1.3f;
+        }
+        velocity = bounceState.ApplyBounceVelocity(velocity);
+        velocity = GetImpulse(velocity, interactableLocal);
+        velocity = MVRigidBody.VelocityDamping(velocity, 1f, interactableLocal);
+        return velocity;
+    }
 
     private Vector3 GetVehicleInputVelocity(Vector3 velocity)
     {
         return GetVehicleInputVelocityClassicCam(velocity);
     }
 
-    private Vector3 GetVehicleInputVelocityClassicCam(Vector3 velocity) { return default; }
-    private Vector3 PlatformerDriftCorrection(Vector3 velocity, Vector3 targetDir) { return default; }
+    private Vector3 GetVehicleInputVelocityClassicCam(Vector3 velocity)
+    {
+        velocity = HoverCraftFrictionXZ(velocity);
+        if (HandleInput)
+        {
+            Controller.transform.Rotate(Vector3.up, 57.29578f * Time.fixedDeltaTime * angularSpeed * DirectInputMoveMap.x * Mathf.Abs(MVInputWrapper.GetAxisWithoutSensitivity("Horizontal")), Space.World);
+        }
+        if (Mathf.Abs(DirectInputMoveMap.z) > 0f || (double)Mathf.Abs(DirectInputMoveMap.x) > 0.0)
+        {
+            Quaternion quaternion = Quaternion.Euler(0f, VehicleCamera.RotationAroundY, 0f);
+            Quaternion quaternion2 = Quaternion.Slerp(Controller.transform.rotation, Controller.transform.rotation * quaternion, Time.fixedDeltaTime * recalibrateCameraFactor);
+            float b = Quaternion.Angle(quaternion2, Controller.transform.rotation);
+            Controller.transform.rotation = quaternion2;
+            VehicleCamera.RotationAroundY = Mathf.Lerp(VehicleCamera.RotationAroundY, b, Time.fixedDeltaTime * recalibrateCameraFactor);
+        }
+        Vector3 directInputMoveMap = DirectInputMoveMap;
+        directInputMoveMap.x = 0f;
+        directInputMoveMap = Controller.transform.rotation * directInputMoveMap;
+        if (groundState.Grounded)
+        {
+            directInputMoveMap = MVRigidBody.AdjustGroundVelocityToNormal(directInputMoveMap, groundState.GroundNormal);
+        }
+        Vector3 normalized = velocity.normalized;
+        float sqrMagnitude = velocity.sqrMagnitude;
+        Vector3 vector = VerticalDrag(normalized, sqrMagnitude);
+        Vector3 vector2 = XZDrag(normalized, sqrMagnitude);
+        Vector3 vector3 = HullRotationDrag(normalized, sqrMagnitude, hullRotationFactorClassic);
+        Vector3 vector4 = vector + vector2 + vector3;
+        Vector3 vector5 = directInputMoveMap * interactableLocal.HandleModifierEffect(AvatarModifierEffect.Speed, thrustFactor);
+        Vector3 vector6 = (vector5 + vector4) / mass;
+        velocity += vector6 * Time.fixedDeltaTime;
+        velocity = HandleVerticalThrust(velocity);
+        return velocity;
+    }
+
+    private Vector3 PlatformerDriftCorrection(Vector3 velocity, Vector3 targetDir)
+    {
+        Vector3 vec = velocity;
+        vec.y = 0f;
+        float magnitude = vec.magnitude;
+        vec.Normalize();
+        vec = RotateTowardsAroundY(vec, targetDir, driftCorrectionRotation);
+        vec *= magnitude;
+        velocity.x = vec.x;
+        velocity.z = vec.z;
+        return velocity;
+    }
 
     public static Vector3 RotateTowardsAroundY(Vector3 vec, Vector3 target, float speedInDegrees)
     {
@@ -120,7 +216,41 @@ public class HoverCraftMotor : SimpleVehicleMotorBase
         return velocityNormal * velocitySquareMagnitude;
     }
 
-    private Vector3 HandleVerticalThrust(Vector3 velocity) { return default; }
+    private Vector3 HandleVerticalThrust(Vector3 velocity)
+    {
+        isVerticalThrusting = false;
+        if (!Jump)
+        {
+            if (wasJumping)
+            {
+                stoppedJumpingTime = Time.time;
+                wasJumping = false;
+            }
+            if (availableVerticalThrustTime < 0.6f)
+            {
+                availableVerticalThrustTime = Mathf.Clamp(availableVerticalThrustTime + Time.fixedDeltaTime * regenerationFactor, 0f, 0.6f);
+            }
+            return velocity;
+        }
+        if (Time.time - stoppedJumpingTime < 0.3f)
+        {
+            return velocity;
+        }
+        availableVerticalThrustTime = Mathf.Clamp(availableVerticalThrustTime - Time.fixedDeltaTime, 0f, 0.6f);
+        if (availableVerticalThrustTime == 0f)
+        {
+            stoppedJumpingTime = Time.time;
+            wasJumping = false;
+            return velocity;
+        }
+        isVerticalThrusting = true;
+        if (!wasJumping)
+        {
+            velocity += Vector3.up * jumpForce;
+        }
+        wasJumping = true;
+        return velocity;
+    }
 
     private float DragCoefficientXZHullRotationFactor(Vector3 velocity, float hullRotationFactor)
     {

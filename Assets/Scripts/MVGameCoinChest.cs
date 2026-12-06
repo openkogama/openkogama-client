@@ -69,7 +69,14 @@ public class MVGameCoinChest : MVLogicObject
         SetupCulling(chestObject.VisualObject);
     }
 
-    private void SetupUseInteractor() { }
+    private void SetupUseInteractor()
+    {
+        useInteractor = new UseInteractor(this, chestObject.useInteractionRotator, reset: false, chestObject.TriggerBoxEvents.Collider, OpenChest, IsUsable);
+        LevelBasedUseRequirement useRequirement = new LevelBasedUseRequirement(chestObject.useInteractionRotator, hasUseButtonWhenFree: false);
+        useInteractor.AddRequirement(useRequirement);
+        chestObject.TriggerBoxEvents.TriggerEnter += useInteractor.triggerBoxEvents_TriggerEnter;
+        chestObject.TriggerBoxEvents.TriggerExit += useInteractor.triggerBoxEvents_TriggerExit;
+    }
 
     public override void OnDataUpdate()
     {
@@ -154,7 +161,18 @@ public class MVGameCoinChest : MVLogicObject
         return base.DeepCopy();
     }
 
-    public override void Destroy() { }
+    public override void Destroy()
+    {
+        MVGameControllerBase.Game.GameCoinManager.ReportPickupChangeInEditor();
+        if (useInteractor != null)
+        {
+            chestObject.TriggerBoxEvents.TriggerEnter -= useInteractor.triggerBoxEvents_TriggerEnter;
+            chestObject.TriggerBoxEvents.TriggerExit -= useInteractor.triggerBoxEvents_TriggerExit;
+            useInteractor.OnDestroy(Data);
+            useInteractor = null;
+        }
+        base.Destroy();
+    }
 
     public override Vector3 GetClosestGridPoint(float gridSize, Vector3 position)
     {

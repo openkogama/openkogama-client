@@ -72,8 +72,113 @@ public class WinningConditionDebriefing : MonoBehaviour, IDebriefing
         ResetScoreWhenDone();
     }
 
-    private void SetupDebriefingPlayer(WinningConditionType winType, List<ScoreActorEntry> scoreActorEntries, GameStatCounterType counterType) { }
-    private void SetupDebriefingTeam(WinningConditionType winType, List<ScoreTeamEntry> scoreTeamEntries, GameStatCounterType counterType) { }
+    private void SetupDebriefingPlayer(WinningConditionType winType, List<ScoreActorEntry> scoreActorEntries, GameStatCounterType counterType)
+    {
+        if (scoreActorEntries.Count == 0)
+        {
+            Debug.Log("No winner");
+            SetupDebriefingNoWinner();
+            return;
+        }
+        Clear();
+        debriefing = UnityEngine.Object.Instantiate(playerWinPrefab);
+        debriefing.transform.SetParent(group.gameObject.transform, worldPositionStays: false);
+        scoreActorEntries = GetWinningActorsFromScoreActorEntries(scoreActorEntries, counterType);
+        List<int> list = new List<int>();
+        for (int i = 0; i < scoreActorEntries.Count; i++)
+        {
+            list.Add(scoreActorEntries[i].actorNumber);
+        }
+        RenderPlayerToRenderTexture(list);
+        int num = scoreActorEntries[0].counter;
+        if (num == 0)
+        {
+            foreach (MVPlayer value in MVGameControllerBase.Game.MVPlayerContainer.ActivePlayers)
+            {
+                if (value.ActorNr == scoreActorEntries[0].actorNumber)
+                {
+                    int gameStat = value.GetGameStat(counterType);
+                    if (gameStat > num)
+                    {
+                        num = gameStat;
+                    }
+                }
+            }
+        }
+        string empty = string.Empty;
+        string winValue = FormatCount(counterType, num);
+        debriefing.SetWinValue(winValue);
+        debriefing.SetAdditionalInformation(empty, winType);
+        debriefing.ActivateScoreImage(winType);
+        StartCoroutine(ShowDebriefingCoroutine());
+    }
+
+    private void SetupDebriefingTeam(WinningConditionType winType, List<ScoreTeamEntry> scoreTeamEntries, GameStatCounterType counterType)
+    {
+        if (scoreTeamEntries.Count == 0)
+        {
+            Debug.Log("No winner");
+            SetupDebriefingNoWinner();
+            return;
+        }
+        Clear();
+        debriefing = UnityEngine.Object.Instantiate(teamWinPrefab);
+        debriefing.transform.SetParent(group.gameObject.transform, worldPositionStays: false);
+        scoreTeamEntries = GetWinningTeamsFromScoreTeamEntries(scoreTeamEntries, counterType);
+        if (scoreTeamEntries.Count == 1)
+        {
+            debriefing.SetWinnerText(TM._("Winner: ") + MVGameControllerBase.Game.TeamManager.GetTeamNames()[scoreTeamEntries[0].team]);
+        }
+        else
+        {
+            string text = "It's a tie";
+            if (scoreTeamEntries.Count <= 2)
+            {
+                text += " between ";
+                for (int i = 0; i < scoreTeamEntries.Count; i++)
+                {
+                    text += MVGameControllerBase.Game.TeamManager.GetTeamNames()[scoreTeamEntries[0].team];
+                    if (i < scoreTeamEntries.Count - 1)
+                    {
+                        text += " and ";
+                    }
+                }
+            }
+            text += "!";
+            debriefing.SetWinnerText(text);
+        }
+        debriefing.ActivateScoreImage(winType);
+        int num = scoreTeamEntries[0].counter;
+        if (num == 0)
+        {
+            foreach (MVPlayer value in MVGameControllerBase.Game.MVPlayerContainer.ActivePlayers)
+            {
+                if (value.Team == scoreTeamEntries[0].team)
+                {
+                    int gameStat = value.GetGameStat(counterType);
+                    if (gameStat > num)
+                    {
+                        num = gameStat;
+                    }
+                }
+            }
+        }
+        string winValue = FormatCount(counterType, num);
+        debriefing.SetWinValue(winValue);
+        if (captureCamera != null)
+        {
+            UnityEngine.Object.Destroy(captureCamera.gameObject);
+        }
+        captureCamera = UnityEngine.Object.Instantiate(captureCameraPrefab);
+        captureCamera.CapturePlayersInTeam(scoreTeamEntries, counterType);
+        MVTeam team = MVTeam.None;
+        if (scoreTeamEntries.Count == 1)
+        {
+            team = scoreTeamEntries[0].team;
+        }
+        debriefing.SetWinnerImage(Styles.GetTeamColor(team), captureCamera.RenderCam.targetTexture);
+        StartCoroutine(ShowDebriefingCoroutine());
+    }
 
     private void OnDisable()
     {
@@ -97,7 +202,23 @@ public class WinningConditionDebriefing : MonoBehaviour, IDebriefing
         StartCoroutine(ShowDebriefingCoroutine());
     }
 
-    private IEnumerator ShowDebriefingCoroutine() { return default; }
+    private IEnumerator ShowDebriefingCoroutine()
+    {
+        debriefing.SetTimerText(string.Empty);
+        yield return StartCoroutine(pTween.To(fadeTime, 0f, 1f, (float t) =>
+        {
+            group.alpha = t;
+        }));
+        yield return StartCoroutine(WaitForFadeOut());
+        yield return StartCoroutine(pTween.To(fadeTime, 1f, 0f, (float t) =>
+        {
+            group.alpha = t;
+            if (t == 0f)
+            {
+                Clear();
+            }
+        }));
+    }
 
     private void Clear()
     {

@@ -48,7 +48,38 @@ public class MVMaterial
     }
 
     public void RegenerateButtonTexture(MaterialButtonTextureGenerator materialButtonTextureGenerator) { }
-    private void GenerateCube(int materialID) { }
+
+    private void GenerateCube(int materialId)
+    {
+        Mesh = new Mesh();
+        MeshDataPool.Reset();
+        Vector2 atlasPoint = TextureAtlas.GetAtlasPoint(materialId);
+        int num = 0;
+        for (int i = 0; i < 6; i++)
+        {
+            num += 4;
+            AddVertices(i);
+            MeshDataPool.AddIndex(num - 4);
+            MeshDataPool.AddIndex(num - 3);
+            MeshDataPool.AddIndex(num - 2);
+            MeshDataPool.AddIndex(num - 3);
+            MeshDataPool.AddIndex(num - 1);
+            MeshDataPool.AddIndex(num - 2);
+            MeshDataPool.AddUv(new Vector2(0f, 0f));
+            MeshDataPool.AddUv(new Vector2(1f, 0f));
+            MeshDataPool.AddUv(new Vector2(0f, 1f));
+            MeshDataPool.AddUv(new Vector2(1f, 1f));
+            for (int j = 0; j < 4; j++)
+            {
+                MeshDataPool.AddColor(new Color(1f, atlasPoint.x, atlasPoint.y));
+            }
+        }
+        Mesh.vertices = MeshDataPool.GetVertices();
+        Mesh.uv = MeshDataPool.GetUvs();
+        Mesh.triangles = MeshDataPool.GetIndices();
+        Mesh.colors = MeshDataPool.GetColors();
+        Mesh.RecalculateNormals();
+    }
 
     private void AddVertices(int direction)
     {

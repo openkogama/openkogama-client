@@ -73,7 +73,20 @@ public abstract class FirstPersonCamera : MVCameraBase
         UpdateCamera(cameraController, MVGameControllerBase.MainCameraManager.ProtectedTransform);
     }
 
-    public override void Resume(MVCameraController cameraController) { }
+    public override void Resume(MVCameraController cameraController)
+    {
+        if (localAvatar.CurrentPickup.FirstPersonCapable)
+        {
+            base.Resume(cameraController);
+            Initialize();
+            ActivateFirstPerson();
+            UpdateCamera(cameraController, MVGameControllerBase.MainCameraManager.ProtectedTransform);
+        }
+        else
+        {
+            ((AvatarLocal)localAvatar.Avatar).CameraController.RemoveCamera(CameraType);
+        }
+    }
 
     public override void Exit(MVCameraController camController)
     {
@@ -87,7 +100,25 @@ public abstract class FirstPersonCamera : MVCameraBase
         DeactivateFirstPerson();
     }
 
-    private void ActivateFirstPerson() { }
+    private void ActivateFirstPerson()
+    {
+        MoveItemToFirstpersonView(localAvatar.CurrentPickup);
+        HideBody(shouldHideBody: true);
+        HideBlinking(shouldHideBlinking: true);
+        if (haveHiddenVehicle)
+        {
+            HideVehicle();
+        }
+        AvatarPickupOwner pickupOwner = localAvatar.PickupOwner;
+        pickupOwner.onEquipItem = (MVPickupOwner.OnEquipItemDelegate)Delegate.Combine(pickupOwner.onEquipItem, new MVPickupOwner.OnEquipItemDelegate(MoveItemToFirstpersonView));
+        MVAvatarLocal mVAvatarLocal = localAvatar;
+        mVAvatarLocal.OnDamageTaken = (Action<float, MVPlayer, PlayerKilledByType>)Delegate.Combine(mVAvatarLocal.OnDamageTaken, new Action<float, MVPlayer, PlayerKilledByType>(healingIndicator.ShowHealing));
+        MVAvatarLocal mVAvatarLocal2 = localAvatar;
+        mVAvatarLocal2.OnDamageTaken = (Action<float, MVPlayer, PlayerKilledByType>)Delegate.Combine(mVAvatarLocal2.OnDamageTaken, new Action<float, MVPlayer, PlayerKilledByType>(damageIndicator.ShowDamage));
+        damageIndicator.enabled = true;
+        modifierIndicator.enabled = true;
+        MVGameControllerBase.MainCameraManager.StartTransitionCam(0.3f);
+    }
 
     private void OnDestroy()
     {
@@ -105,8 +136,38 @@ public abstract class FirstPersonCamera : MVCameraBase
         }
     }
 
-    private void DeactivateFirstPerson() { }
-    private void MoveItemToFirstpersonView(PickupItem item) { }
+    private void DeactivateFirstPerson()
+    {
+        localAvatar.CurrentPickup.LeaveFirstPersonView();
+        HideBody(shouldHideBody: false);
+        HideBlinking(shouldHideBlinking: false);
+        if (haveHiddenVehicle)
+        {
+            ShowVehicle();
+        }
+        AvatarPickupOwner pickupOwner = localAvatar.PickupOwner;
+        pickupOwner.onEquipItem = (MVPickupOwner.OnEquipItemDelegate)Delegate.Remove(pickupOwner.onEquipItem, new MVPickupOwner.OnEquipItemDelegate(MoveItemToFirstpersonView));
+        MVAvatarLocal mVAvatarLocal = localAvatar;
+        mVAvatarLocal.OnDamageTaken = (Action<float, MVPlayer, PlayerKilledByType>)Delegate.Remove(mVAvatarLocal.OnDamageTaken, new Action<float, MVPlayer, PlayerKilledByType>(healingIndicator.ShowHealing));
+        MVAvatarLocal mVAvatarLocal2 = localAvatar;
+        mVAvatarLocal2.OnDamageTaken = (Action<float, MVPlayer, PlayerKilledByType>)Delegate.Remove(mVAvatarLocal2.OnDamageTaken, new Action<float, MVPlayer, PlayerKilledByType>(damageIndicator.ShowDamage));
+        damageIndicator.ResetIndicators();
+        damageIndicator.enabled = false;
+        modifierIndicator.ResetIndicators();
+        modifierIndicator.enabled = false;
+        localAvatar.Avatar.AvatarFader.SetTransparency(0f);
+        localAvatar.Avatar.AvatarFader.enabled = true;
+        MVGameControllerBase.MainCameraManager.StartTransitionCam(0.25f);
+    }
+
+    private void MoveItemToFirstpersonView(PickupItem item)
+    {
+        if (item.FirstPersonCapable)
+        {
+            item.EnterFirstPersonView(this);
+            weaponBob.Initialize(localAvatar.CurrentPickup.transform);
+        }
+    }
 
     private void HideBody(bool shouldHideBody)
     {
