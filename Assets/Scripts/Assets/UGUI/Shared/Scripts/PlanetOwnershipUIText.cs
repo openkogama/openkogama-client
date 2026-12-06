@@ -1,4 +1,5 @@
 using System;
+using MV.Common;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,6 +13,10 @@ namespace Assets.UGUI.Shared.Scripts
 
         public PlanetOwnershipUIText() { }
 
-        private void Awake() { }
+        private void Awake()
+        {
+            text.text = MVGameControllerBase.Game.LocalPlayer.PlanetPermissions.ToTitle();
+            ((RectTransform)transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, (float)text.text.Length * 35f);
+        }
     }
 }

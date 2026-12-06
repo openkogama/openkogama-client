@@ -27,7 +27,12 @@ public class GameMeterGameCoin : GameMeterBase
         gameCoinManager2.OnGameCoinAmountChange = (MVGameCoinManager.OnGameCoinAmountChangeDelegate)Delegate.Combine(gameCoinManager2.OnGameCoinAmountChange, new MVGameCoinManager.OnGameCoinAmountChangeDelegate(OnGameCoinAmountChanged));
     }
 
-    public override bool SetGameMeterVisibility() { return default; }
+    public override bool SetGameMeterVisibility()
+    {
+        bool active = MVGameControllerBase.Game.GameCoinManager.Active;
+        OnActivationChange(active);
+        return active;
+    }
 
     private void OnGameCoinAmountChanged(int amount)
     {
@@ -45,7 +50,11 @@ public class GameMeterGameCoin : GameMeterBase
         }
     }
 
-    public void OnActivationChange(bool wantToShow) { }
+    public void OnActivationChange(bool wantToShow)
+    {
+        base.MeterActive = wantToShow;
+        gameObject.SetActive(wantToShow);
+    }
 
     public override void UpdateValue()
     {
