@@ -1,5 +1,6 @@
 using System;
 using TMPro;
+using UnityEngine;
 
 public class StreamedTextMeshProFont : StreamingAsset<TMP_FontAsset, TMP_FontAsset>
 {
@@ -20,6 +21,6 @@ public class StreamedTextMeshProFont : StreamingAsset<TMP_FontAsset, TMP_FontAss
         {
             Debug.LogError("Reciever is not set for font stream: " + transform.name);
         }
-        receiver.OnFontReceived(asset);
+        receiver.OnFontReceived(base.Asset);
     }
 }
