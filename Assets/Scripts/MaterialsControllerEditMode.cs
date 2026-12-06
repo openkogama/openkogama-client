@@ -15,7 +15,7 @@ public class MaterialsControllerEditMode : MaterialsController, IHandleCubeModel
     private UnityAction closeCallback;
     private byte prevMaterial;
 
-    public Transform CubeModelingControllerTransform { get => default; }
+    public Transform CubeModelingControllerTransform => desktopCubeModelingController.transform;
 
     public MaterialsControllerEditMode() { }
 

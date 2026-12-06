@@ -42,7 +42,19 @@ public abstract class ToggleStatHandlerBase : MonoBehaviour
     protected ToggleStatHandlerBase() { }
 
     protected abstract void UpdateToggleState();
-    protected virtual void Start() { }
+
+    protected virtual void Start()
+    {
+        if (OnStartSetValue == null)
+        {
+            UpdateToggleState();
+        }
+        else
+        {
+            ToggleState = OnStartSetValue();
+        }
+        button.onClick.AddListener(Toggle);
+    }
 
     private void Reset()
     {

@@ -53,7 +53,10 @@ public class GoldRewardCountdownMeter : MonoBehaviour
         }
     }
 
-    private static bool IsGoldRewardCountdownActive() { return default; }
+    private static bool IsGoldRewardCountdownActive()
+    {
+        return MVGameControllerBase.GoldRewardManager.CanGetGoldReward() && MVGameControllerBase.GoldRewardManager.IsCountingDownGoldReward && !MVGameControllerBase.GoldRewardManager.IsGoldRewardDone;
+    }
 
     private void UpdateCountDownProgress()
     {
@@ -77,7 +80,10 @@ public class GoldRewardCountdownMeter : MonoBehaviour
         isDone = true;
     }
 
-    private static string GetClaimText() { return default; }
+    private static string GetClaimText()
+    {
+        return TM._("CLAIM");
+    }
 
     public void TryShowClaimGoldRewardPopup()
     {

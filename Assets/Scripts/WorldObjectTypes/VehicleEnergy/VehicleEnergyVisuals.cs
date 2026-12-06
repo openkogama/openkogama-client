@@ -17,8 +17,31 @@ namespace WorldObjectTypes.VehicleEnergy
 
         public VehicleEnergyVisuals() { }
 
-        private void Awake() { }
-        public void ToggleVisuals(bool val) { }
-        public void Rotate(bool onOff) { }
+        private void Awake()
+        {
+            if (particleSystemOn)
+            {
+                particles.Play(true);
+            }
+            else
+            {
+                particles.Stop(true);
+            }
+            rotateLocal = vehicleEnergyObject.gameObject.AddComponent<RotateLocal>();
+            rotateLocal.rotationSpeed = 68f;
+        }
+
+        public void ToggleVisuals(bool val)
+        {
+            if (particleSystemOn)
+            {
+                particles.gameObject.SetActive(val);
+            }
+        }
+
+        public void Rotate(bool onOff)
+        {
+            rotateLocal.enabled = onOff;
+        }
     }
 }
