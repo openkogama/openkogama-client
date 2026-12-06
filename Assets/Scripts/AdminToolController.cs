@@ -156,5 +156,15 @@ public class AdminToolController : MonoBehaviour
         return true;
     }
 
-    private static MVPlayer GetPlayer(string userName) { return default; }
+    private static MVPlayer GetPlayer(string userName)
+    {
+        foreach (MVPlayer value in MVGameControllerBase.Game.MVPlayerContainer.Values)
+        {
+            if (value.UserProfileData.UserName == userName)
+            {
+                return value;
+            }
+        }
+        return null;
+    }
 }

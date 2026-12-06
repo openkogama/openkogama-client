@@ -6,7 +6,15 @@ public class ScoreBoardTeamBase : ScoreBoardBase
 {
     public ScoreBoardTeamBase() { }
 
-    public override void Initialize(GameStatCounterType statType) { }
+    public override void Initialize(GameStatCounterType statType)
+    {
+        base.Initialize(statType);
+        AddTeamsToScoreBoard();
+        foreach (MVPlayer value in MVGameControllerBase.Game.MVPlayerContainer.ActivePlayers)
+        {
+            OnStatsChange(value.ActorNr, value.GetGameStat(statType));
+        }
+    }
 
     public override void OnStatsChange(int actorNumber, int scoreCount)
     {

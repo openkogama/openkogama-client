@@ -18,7 +18,15 @@ public class ScoreBoardSingleBase : ScoreBoardBase
         }
     }
 
-    public override void Initialize(GameStatCounterType statType) { }
+    public override void Initialize(GameStatCounterType statType)
+    {
+        base.Initialize(statType);
+        HandleParticipantListChanged();
+        foreach (MVPlayer value in MVGameControllerBase.Game.MVPlayerContainer.ActivePlayers)
+        {
+            OnStatsChange(value.ActorNr, value.GetGameStat(statType));
+        }
+    }
 
     public override void ReSortScoreBoard()
     {
