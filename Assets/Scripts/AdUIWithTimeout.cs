@@ -151,26 +151,7 @@ public class AdUIWithTimeout : MonoBehaviour, IAdUIManager
         }
     }
 
-    private void CreatePopup()
-    {
-        bool stackReady = false;
-        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
-        {
-            stackReady = x.StackReady;
-        });
-        Debug.Log("AdUIWithTimeout CreatePopup. Stack is ready: " + stackReady);
-        if (stackReady)
-        {
-            popupShowing = true;
-            ShowingAdsPopup popup = UnityEngine.Object.Instantiate(showingAdPopup);
-            popup.Initialize(timeout, OnSkipClicked);
-            overlayPushedToStack = popup.gameObject;
-            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
-            {
-                x.Push(popup.gameObject, UIPushOption.InvisibleBlocker, null, UIGroupFlags.Popup);
-            });
-        }
-    }
+    private void CreatePopup() { }
 
     private void OnSkipClicked()
     {

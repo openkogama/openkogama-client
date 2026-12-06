@@ -37,18 +37,7 @@ public class CrossHair : MonoBehaviour, IGUICrossHair
 
     public CrossHair() { }
 
-    public void ShowHasHitEffect()
-    {
-        if (!(crossHairHitEnemyIndicator == null))
-        {
-            Color color = crossHair.color;
-            color.a = 0f;
-            crossHairHitEnemyIndicator.color = color;
-            hitEffectActive = true;
-            timer = 0f;
-        }
-    }
-
+    public void ShowHasHitEffect() { }
     private IEnumerator HitIndicatorAnimation() { return default; }
 
     public void UpdateCrossHair(PickupItem pickupItem)

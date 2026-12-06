@@ -38,18 +38,7 @@ public class MVPickupItemBase : MVLogicObject, IPickupStateHandler, IUpdatecontr
     public MVPickupItemBaseObject BaseObject { get; protected set; }
     public override MVWorldObjectDocumentationType DocumentationType => documentationType;
 
-    public MVPickupItemBase(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects)
-        : base(data, GetPickupPrefabName(data), worldObjects)
-    {
-        baseObject = (MVPickupItemBaseObject)component;
-        interactionFlags |= InteractionFlags.CanUseGameCoins;
-        interactionFlags |= InteractionFlags.CanUseLevel;
-        interactionFlags |= InteractionFlags.CanUseGameRank;
-        Dictionary<object, object> dictionary = (Dictionary<object, object>)data[WorldObjectDataParameters.Data];
-        AvatarItemType key = (AvatarItemType)dictionary["itemType"];
-        documentationType = (avatarItemToToinventoryItemDescrip.ContainsKey(key) ? avatarItemToToinventoryItemDescrip[key] : MVWorldObjectDocumentationType.Missing);
-    }
-
+    public MVPickupItemBase(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
     static MVPickupItemBase() { }
 
     private static ObjectPrefab GetPickupPrefabName(Dictionary<object, object> data)
@@ -58,53 +47,10 @@ public class MVPickupItemBase : MVLogicObject, IPickupStateHandler, IUpdatecontr
         return PrefabPool.PickupPrefabLUT[(AvatarItemType)dictionary["itemType"]].prefabObject;
     }
 
-    private void SetupUseInteractor()
-    {
-        useInteractor = new UseInteractor(this, baseObject.useInteractionRotator, reset: false, baseObject.TriggerBoxEvents.Collider, DoPickup, CheckCanUse);
-        GameCoinLogic useRequirement = new GameCoinLogic(baseObject.useInteractionRotator);
-        useInteractor.AddRequirement(useRequirement);
-        LevelBasedUseRequirement useRequirement2 = new LevelBasedUseRequirement(baseObject.useInteractionRotator);
-        useInteractor.AddRequirement(useRequirement2);
-        GameRankRequirement useRequirement3 = new GameRankRequirement(baseObject.useInteractionRotator, this, hasUseButtonWhenFree: false);
-        useInteractor.AddRequirement(useRequirement3);
-        baseObject.TriggerBoxEvents.TriggerEnter += useInteractor.triggerBoxEvents_TriggerEnter;
-        baseObject.TriggerBoxEvents.TriggerExit += useInteractor.triggerBoxEvents_TriggerExit;
-    }
-
+    private void SetupUseInteractor() { }
     protected virtual void AddExtraUseRequirements(GameObject root, UseInteractor ui) { }
-
-    public override void Initialize()
-    {
-        SetupUseInteractor();
-        OnDataUpdate();
-        useInteractor.UpdateData(Data);
-        base.Initialize();
-        baseObject.PickupItem.pickupObject.AddComponent<RotateLocal>().rotationSpeed = 68f;
-        SetupCulling(baseObject.PickupItem.pickupObject);
-        cullingSubscriberBase.DistanceBandIndex = 2;
-        UpdateController.AddUpdateObject(this, UpdatePriority.UPDATEBUCKET_STANDARD);
-        baseObject.TriggerBoxEvents.TriggerEnter += triggerBoxEvents_TriggerEnter;
-        baseObject.TriggerBoxEvents.TriggerExit += triggerBoxEvents_TriggerExit;
-        if (PrefabPool.PickupPrefabLUT[Type].equipableType == AvatarEquipableType.Weapon)
-        {
-            MVGameControllerBase.Game.LocalPlayer.BoostController.AllowBoost(BoostType.AmmoIntMultiplier, allowed: true);
-        }
-    }
-
-    public override void Destroy()
-    {
-        baseObject.TriggerBoxEvents.TriggerEnter -= triggerBoxEvents_TriggerEnter;
-        baseObject.TriggerBoxEvents.TriggerExit -= triggerBoxEvents_TriggerExit;
-        if (useInteractor != null)
-        {
-            baseObject.TriggerBoxEvents.TriggerEnter -= useInteractor.triggerBoxEvents_TriggerEnter;
-            baseObject.TriggerBoxEvents.TriggerExit -= useInteractor.triggerBoxEvents_TriggerExit;
-            useInteractor.OnDestroy(Data);
-            useInteractor = null;
-        }
-        UpdateController.RemoveUpdateObject(this);
-        base.Destroy();
-    }
+    public override void Initialize() { }
+    public override void Destroy() { }
 
     public override Vector3 GetClosestGridPoint(float gridSize, Vector3 position)
     {
@@ -188,26 +134,7 @@ public class MVPickupItemBase : MVLogicObject, IPickupStateHandler, IUpdatecontr
         return false;
     }
 
-    public void HandleStateChange(PickupItemState state)
-    {
-        switch (state)
-        {
-        case PickupItemState.Listening:
-            canPickUp = true;
-            baseObject.PickupItem.GreyIn();
-            baseObject.TriggerBoxEvents.Collider.enabled = true;
-            break;
-        case PickupItemState.Pickup:
-            baseObject.PickupItem.GreyOut();
-            if ((bool)baseObject.AudioSource)
-            {
-                baseObject.AudioSource.Play();
-            }
-            canPickUp = false;
-            baseObject.TriggerBoxEvents.Collider.enabled = false;
-            break;
-        }
-    }
+    public void HandleStateChange(PickupItemState state) { }
 
     private bool ShouldDoAutoPickup(int instigator)
     {

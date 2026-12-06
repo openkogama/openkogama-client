@@ -39,33 +39,7 @@ public abstract class MVSimpleOneSeatVehicle : MVVehicleBase, ICurrentItemOwner
         public override int Id => owner.Id;
         protected override MVVehicleBase Owner => owner;
 
-        public LocalObjectsSimpleVehicle(MVSimpleOneSeatVehicle vehicleBase, SmoothCharacterController smoothController, SimpleVehicleMotorBase motor)
-        {
-            MVRuntimeDataVariableClampedFloat health = vehicleBase.Health;
-            health.OnChange = (MVRuntimeDataVariable.OnChangeDelegate)Delegate.Combine(health.OnChange, new MVRuntimeDataVariable.OnChangeDelegate(OnHealthChange));
-            GameObject gameObject = vehicleBase.GameObject;
-            VehicleInteractable vehicleInteractable = gameObject.AddComponent<VehicleInteractable>();
-            vehicleInteractable.Init(vehicleBase.Modifiers, vehicleBase.Health, null, vehicleBase.Shield, null);
-            motor.Init(smoothController, vehicleInteractable);
-            onLeave = (Action)Delegate.Combine(onLeave, new Action(motor.OnLocalVehicleLeave));
-            VehicleEquipable vehicleEquipable = gameObject.AddComponent<VehicleEquipable>();
-            vehicleEquipable.Init(vehicleInteractable, vehicleBase.CurrentItem);
-            pickupOwner = vehicleBase.GameObject.GetComponent<VehiclePickupOwner>();
-            pickupOwner.IsLocal = true;
-            onDestroy = (Action)Delegate.Combine(onDestroy, new Action(pickupOwner.OnLocalObjectsDestroyed));
-            pickupGUI = gameObject.AddComponent<PickupGUI>();
-            pickupGUI.Initialize(vehicleBase.Id, pickupOwner);
-            onEnter = (Action)Delegate.Combine(onEnter, new Action(pickupGUI.Enter));
-            onLeave = (Action)Delegate.Combine(onLeave, new Action(pickupGUI.Leave));
-            triggerHandler = gameObject.AddComponent<MVTriggerHandler>();
-            localComponents.Add(vehicleInteractable);
-            localComponents.Add(smoothController);
-            localComponents.Add(motor);
-            localComponents.Add(vehicleEquipable);
-            localComponents.Add(triggerHandler);
-            vehicleMotor = motor;
-            owner = vehicleBase;
-        }
+        public LocalObjectsSimpleVehicle(MVSimpleOneSeatVehicle vehicleBase, SmoothCharacterController smoothController, SimpleVehicleMotorBase motor) { }
 
         public override void Destroy()
         {

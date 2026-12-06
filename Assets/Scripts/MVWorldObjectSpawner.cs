@@ -27,25 +27,7 @@ public abstract class MVWorldObjectSpawner : MVBlueprintBase
     {
     }
 
-    public override void Initialize()
-    {
-        base.Initialize();
-        int respawnInterval = (int)Data["RespawnInterval"];
-        int takenTime = (ObscuredInt)RunTimeData.GetObscuredType("UseTime");
-        spawnStateWrapper = new SpawnStateWrapper(respawnInterval, takenTime, OnSpawnStateChange);
-        if (!childIdMap.ContainsKey("spawnWorldObjectID"))
-        {
-            Debug.LogError("No spawnWorldObject");
-            return;
-        }
-        spawnWorldObjectID = (int)childIdMap["spawnWorldObjectID"];
-        triggerBoxEvents = gameObject.GetComponentInChildren<TriggerBoxEvents>();
-        if (triggerBoxEvents == null)
-        {
-            Debug.LogWarning("Did not find triggerBoxEvents");
-        }
-    }
-
+    public override void Initialize() { }
     private SpawnStateWrapper.SpawnStateConfiguration ReadRespawnStateConfiguration() { return default; }
     private int GetDataByKey(string key, int defaultValue) { return default; }
 

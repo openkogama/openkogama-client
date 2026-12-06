@@ -48,42 +48,7 @@ public class MVWorldObjectSpawnerVehicle : MVWorldObjectSpawner
         }
     }
 
-    public override void Initialize()
-    {
-        if (GetChild("spawnWorldObjectID") == null)
-        {
-            Debug.LogError("Could not get spawnPoint child spawnWorldObjectID. This should only happend when creating a spawner with a new vehicle");
-            return;
-        }
-        base.Initialize();
-        MVVehicleBase mVVehicleBase = (MVVehicleBase)GetChild(spawnWorldObjectID);
-        useInteractor = new UseInteractor(this, spawnerObject.UseInteractorRotator, reset: true, triggerBoxEvents.Collider, Use, CheckCanUse, 3.5f);
-        triggerBoxEvents.TriggerEnterOverride += useInteractor.triggerBoxEvents_TriggerEnter;
-        triggerBoxEvents.TriggerExitOverride += useInteractor.triggerBoxEvents_TriggerExit;
-        InitializeCommon();
-        GameCoinLogic useRequirement = new GameCoinLogic(spawnerObject.UseInteractorRotator);
-        useInteractor.AddRequirement(useRequirement);
-        LevelBasedUseRequirement useRequirement2 = new LevelBasedUseRequirement(spawnerObject.UseInteractorRotator);
-        useInteractor.AddRequirement(useRequirement2);
-        GameRankRequirement useRequirement3 = new GameRankRequirement(spawnerObject.UseInteractorRotator, this, hasUseButtonWhenFree: false);
-        useInteractor.AddRequirement(useRequirement3);
-        useInteractor.UpdateData(Data);
-        lodGameObject = mVVehicleBase.Visualization.gameObject;
-        interactionFlags |= mVVehicleBase.InteractionFlags;
-        interactionFlags |= InteractionFlags.DirectlySelectable;
-        interactionFlags |= InteractionFlags.CanUseLevel;
-        interactionFlags |= InteractionFlags.CanUseGameCoins;
-        pickupItemObjectScript = gameObject.AddComponent<GreyOutObjectScript>();
-        pickupItemObjectScript.hiddenShader = MVGameControllerBase.MaterialLoader.PickupItemShader;
-        if (pickupItemObjectScript.hiddenShader == null)
-        {
-            Debug.LogError("hiddenShader not found");
-        }
-        pickupItemObjectScript.pickupObject = MVGameControllerBase.WOCM.GetWorldObjectClient(spawnWorldObjectID).GameObject;
-        pickupItemObjectScript.InitializeOriginalMaterials();
-        initFlag = true;
-        SetupCulling();
-    }
+    public override void Initialize() { }
 
     protected void SetupCulling()
     {

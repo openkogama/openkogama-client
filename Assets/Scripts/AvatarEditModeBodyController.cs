@@ -316,39 +316,7 @@ public class AvatarEditModeBodyController : MonoBehaviour, IAvatarEditAnimationS
         MVGameControllerBase.OperationRequests.UploadScreenshot(ImageType.Avatar);
     }
 
-    private void MVNetworGame_ScreenshotUploadedHandler(object sender, ScreenshotUploadedEventArgs e)
-    {
-        MVGameControllerBase.Game.ScreenshotUploaded -= MVNetworGame_ScreenshotUploadedHandler;
-        NotificationPopup popup = UnityEngine.Object.Instantiate(notificationPopup);
-        if (e.Uploaded)
-        {
-            if (playingPurchaseSoundAfterScreenshot)
-            {
-                playingPurchaseSoundAfterScreenshot = false;
-                ExecuteEvents.ExecuteHierarchy(gameObject, null, (IPurchaseSoundManager x, BaseEventData y) =>
-                {
-                    x.PlayPurchaseSound();
-                });
-            }
-            popup.Initialize(currentActionSuccessMessage, "Success!");
-        }
-        else
-        {
-            popup.Initialize("There was a server communication problem. Try again!", "Action failed!");
-        }
-        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
-        {
-            x.PopToGroup(UIGroupFlags.MainUI);
-        });
-        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
-        {
-            x.Push(popup.gameObject, UIPushOption.Blocking);
-        });
-        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IEditStateCommands x, BaseEventData y) =>
-        {
-            x.SetState(EditorEvent.CERoamUUI);
-        });
-    }
+    private void MVNetworGame_ScreenshotUploadedHandler(object sender, ScreenshotUploadedEventArgs e) { }
 
     public void SetToNextAnimation()
     {

@@ -81,57 +81,7 @@ public class AvatarInteractable : MVInteractable, IMoveHitHandler
         canWallJumpAnySurfaces = skillDataManager.HasSkill("CanWallJumpAnySurface");
     }
 
-    public override void TakeDamage(float amount, MVPlayer damageDealer, PlayerKilledByType damageType)
-    {
-        if (amount > 0f)
-        {
-            if (IgnoreDamage(damageDealer))
-            {
-                return;
-            }
-        }
-        else
-        {
-            if (IgnoreHealing(damageDealer))
-            {
-                return;
-            }
-            if (health.Value >= (float)maxHealth.Value)
-            {
-                float restoredShieldAmount = HandleModifierEffect(AvatarModifierEffect.OverHeal, 0f) * Time.deltaTime;
-                RestoreShield(restoredShieldAmount);
-            }
-        }
-        if (MVGameControllerBase.Game.IsPlaying && !HasModifierEffect(AvatarModifierEffect.Invulnerable))
-        {
-            amount *= HandleModifierEffect(AvatarModifierEffect.DamageMultiplier, 1f);
-            amount *= damageMultiplier;
-            amount = DamageShield(amount);
-            float value = health.Value;
-            if (maxHealth != null)
-            {
-                float value2 = Mathf.Clamp(health.Value - amount, 0f, maxHealth.Value);
-                health.Value = value2;
-            }
-            else
-            {
-                health.Value -= amount;
-            }
-            if (damageDealer != null)
-            {
-                lastDamageSource = new DamageSource(damageDealer, damageType);
-            }
-            if (OnDamageTaken != null)
-            {
-                OnDamageTaken(amount, damageDealer, damageType);
-            }
-            if (health.Value <= 0f && value > 0f)
-            {
-                DoKilledNotification(damageDealer, damageType);
-            }
-        }
-    }
-
+    public override void TakeDamage(float amount, MVPlayer damageDealer, PlayerKilledByType damageType) { }
     public override void TakeDamageOverTime(AvatarModifierPackageType type, MVPlayer damageDealer, PlayerKilledByType damageType) { }
     public override void Heal(float amount, MVPlayer healer) { }
     public override void HealOverTime(AvatarModifierPackageType type, MVPlayer healer) { }

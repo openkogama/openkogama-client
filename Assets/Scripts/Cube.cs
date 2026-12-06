@@ -288,23 +288,7 @@ public class Cube : CubeBase
         cube.Corners = cornersBookkeeping;
     }
 
-    public static Edge GetEdge(GameObject gameObject, Cube cube, Face face, Vector3 pos, IntVector iVector)
-    {
-        float num = 1000f;
-        Edge result = Edge.None;
-        foreach (Edge value in Enum.GetValues(typeof(Edge)))
-        {
-            Vector3[] edgeVerticesWorld = GetEdgeVerticesWorld(gameObject, cube, face, value, iVector);
-            float distance = 1000f;
-            MathFunctions.DistancePointLine(pos, edgeVerticesWorld[0], edgeVerticesWorld[1], ref distance);
-            if (num > distance)
-            {
-                result = value;
-                num = distance;
-            }
-        }
-        return result;
-    }
+    public static Edge GetEdge(GameObject gameObject, Cube cube, Face face, Vector3 pos, IntVector iVector) { return default; }
 
     public static Vector3[] GetEdgeVerticesWorld(GameObject gameObject, Cube cube, Face face, Edge edge, IntVector iVector)
     {

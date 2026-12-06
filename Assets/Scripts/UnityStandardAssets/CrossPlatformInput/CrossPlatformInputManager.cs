@@ -93,12 +93,7 @@ namespace UnityStandardAssets.CrossPlatformInput
             }
         }
 
-        static CrossPlatformInputManager()
-        {
-            s_TouchInput = new MobileInput();
-            s_HardwareInput = new StandaloneInput();
-            activeInput = s_HardwareInput;
-        }
+        static CrossPlatformInputManager() { }
 
         public static void SwitchActiveInputMethod(ActiveInputMethod activeInputMethod)
         {

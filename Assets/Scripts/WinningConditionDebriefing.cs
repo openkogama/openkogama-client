@@ -202,23 +202,7 @@ public class WinningConditionDebriefing : MonoBehaviour, IDebriefing
         StartCoroutine(ShowDebriefingCoroutine());
     }
 
-    private IEnumerator ShowDebriefingCoroutine()
-    {
-        debriefing.SetTimerText(string.Empty);
-        yield return StartCoroutine(pTween.To(fadeTime, 0f, 1f, (float t) =>
-        {
-            group.alpha = t;
-        }));
-        yield return StartCoroutine(WaitForFadeOut());
-        yield return StartCoroutine(pTween.To(fadeTime, 1f, 0f, (float t) =>
-        {
-            group.alpha = t;
-            if (t == 0f)
-            {
-                Clear();
-            }
-        }));
-    }
+    private IEnumerator ShowDebriefingCoroutine() { return default; }
 
     private void Clear()
     {

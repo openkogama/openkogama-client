@@ -1,5 +1,4 @@
 using System;
-using GoogleMobileAds.Mediation;
 using GoogleMobileAds.Mediation.AppLovin.Common;
 
 namespace GoogleMobileAds.Api.Mediation.AppLovin
@@ -9,26 +8,10 @@ namespace GoogleMobileAds.Api.Mediation.AppLovin
     {
         public AppLovin() { }
 
-        public static void Initialize()
-        {
-            client.Initialize();
-        }
-
-        public static void SetHasUserConsent(bool hasUserConsent)
-        {
-            client.SetHasUserConsent(hasUserConsent);
-        }
-
-        public static void SetIsAgeRestrictedUser(bool isAgeRestrictedUser)
-        {
-            client.SetIsAgeRestrictedUser(isAgeRestrictedUser);
-        }
-
+        public static void Initialize() { }
+        public static void SetHasUserConsent(bool hasUserConsent) { }
+        public static void SetIsAgeRestrictedUser(bool isAgeRestrictedUser) { }
         public static void SetDoNotSell(bool doNotSell) { }
-
-        private static IAppLovinClient GetAppLovinClient()
-        {
-            return AppLovinClientFactory.AppLovinInstance();
-        }
+        private static IAppLovinClient GetAppLovinClient() { return default; }
     }
 }

@@ -109,21 +109,7 @@ public class DesktopEditModeController : ModeControllerBase, IEditStateCommands,
 
     private void OnStackChanged() { }
     private void HandleFocusInputSuppress() { }
-
-    private void Update()
-    {
-        HandleFpsShortcut();
-        HandleFocusInputSupress();
-        if (EditModeStateMachine != null)
-        {
-            EditModeStateMachine.Update();
-        }
-        if (MVInputWrapper.GetBooleanControlDown(KogamaControls.ToggleHD) && uiStack.IsStackEmpty())
-        {
-            ToggleHD();
-        }
-    }
-
+    private void Update() { }
     private void HandleInput() { }
 
     private void OnApplicationFocus(bool focus)

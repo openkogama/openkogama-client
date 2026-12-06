@@ -45,58 +45,8 @@ public class LobbyStateButton : MonoBehaviour, IPointerDownHandler, IPointerEnte
 
     public LobbyStateButton() { }
 
-    private void Start()
-    {
-        if (!WinningConditionControl.TryGetPrioritizedWinCondition(out var _))
-        {
-            countdownFill.enabled = true;
-            shouldUpdateFillImage = true;
-        }
-        else
-        {
-            countdownFill.enabled = false;
-        }
-        if (MVClientSettings.PlayButtonAdsEnabled && MVGameControllerBase.EditModeUI == null && embeddedPlayerConfig.GetCurrentSiteData().showPlayButtonAd && MVGameControllerBase.AdManager.ReadyForInterstitialAdRequest)
-        {
-            Debug.Log("Lobby state button interstitial.");
-            countdownFill.enabled = false;
-            shouldUpdateFillImage = false;
-            showingAdSprite = true;
-            playButtonImage.sprite = watchAdPlayButtonImageSprite;
-        }
-    }
-
-    private void Update()
-    {
-        bool flag = MVGameControllerBase.Game.NetworkGameStateListener.CurrentGameState == MVGameStateType.RoundEnded;
-        if (!MVGameControllerBase.AdManager.ReadyForInterstitialAdRequest && showingAdSprite)
-        {
-            playButtonImage.sprite = playButtonImageSprite;
-            showingAdSprite = false;
-        }
-        else if (MVGameControllerBase.AdManager.ReadyForInterstitialAdRequest && !showingAdSprite)
-        {
-            playButtonImage.sprite = watchAdPlayButtonImageSprite;
-            showingAdSprite = true;
-        }
-        if (flag && shouldUpdateFillImage)
-        {
-            countdownFill.fillAmount = MVGameControllerBase.Game.NetworkGameStateListener.CountdownInPercentage;
-            if (!countdownFill.gameObject.activeSelf)
-            {
-                countdownFill.gameObject.SetActive(value: true);
-            }
-        }
-        else if (countdownFill.gameObject.activeSelf)
-        {
-            OnCountDownEnd();
-            countdownFill.gameObject.SetActive(value: false);
-        }
-        if (!flag)
-        {
-            OnCountDownEnd();
-        }
-    }
+    private void Start() { }
+    private void Update() { }
 
     public void OnPointerDown(PointerEventData eventData)
     {
@@ -116,48 +66,7 @@ public class LobbyStateButton : MonoBehaviour, IPointerDownHandler, IPointerEnte
         isMoveOverButton = false;
     }
 
-    public void OnPressPlay()
-    {
-        bool hasGameWinningCondition = WinningConditionControl.TryGetPrioritizedWinCondition(out var winCon);
-        List<MVWorldObjectClient> worldObjectsByType = MVGameControllerBase.Game.WorldObjectClientManager.GetWorldObjectsByType(WorldObjectType.AvatarSpawnRoleCreator);
-        bool flag = worldObjectsByType.Count > 0;
-        if (MVGameControllerBase.Game.TeamManager.TeamCount() > 1)
-        {
-            Action<InterstitialAdResult> callback = (InterstitialAdResult result) =>
-            {
-                if (IsRoundEnded && !hasGameWinningCondition)
-                {
-                    lobbyStateButton.interactable = false;
-                }
-                else if (IsRoundEnded)
-                {
-                    CreateTeamMenu();
-                }
-                else
-                {
-                    CreateTeamMenu();
-                }
-            };
-            RequestAdWithCallback(callback);
-        }
-        else if (hasGameWinningCondition)
-        {
-            Action<InterstitialAdResult> callback2 = (InterstitialAdResult result) =>
-            {
-                CreateBriefing(winCon);
-            };
-            RequestAdWithCallback(callback2);
-        }
-        else if (flag)
-        {
-            RequestAdWithCallback(OnShowAdFinishedSpawnRolesPresent);
-        }
-        else
-        {
-            RequestAdWithCallback(OnShowAdFinishedEnterPlaymode);
-        }
-    }
-
+    public void OnPressPlay() { }
     private void PressPlayWithCallback(Action<InterstitialAdResult> callback) { }
 
     private void OnShowAdFinishedSpawnRolesPresent(InterstitialAdResult result)

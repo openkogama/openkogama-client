@@ -25,12 +25,7 @@ public class InventoryPointerController : MonoBehaviour
 
     public InventoryPointerController() { }
 
-    private void Start()
-    {
-        PlayerInventoryRepository playerInventoryRepository = MVGameControllerBase.EditModeUI.PlayerInventoryRepository;
-        playerInventoryRepository.OnInventoryItemAdded = (Action<int, int>)Delegate.Combine(playerInventoryRepository.OnInventoryItemAdded, new Action<int, int>(CreateBubble));
-    }
-
+    private void Start() { }
     public void CreateBubble(int category, int slot, bool showBubble) { }
 
     private void RemoveBubbles()

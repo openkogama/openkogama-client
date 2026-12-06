@@ -14,24 +14,7 @@ public class CullingSubscriberDynamic : IUpdatecontrollerSubscriberUpdate, ICull
 
     public CullingSubscriberDynamic(float radius, int cullingBandIndex, GameObject root, GameObject[] cullingGroup = null, bool keepRootAlive = false) { }
 
-    public void OnStateChanged(CullingGroupEvent cullingGroupEvent)
-    {
-        bool active = CullingApiWrapper.Visible(cullingGroupEvent, cullingBandIndex);
-        if (overrideDistanceBandIndex != -1 && cullingGroupEvent.currentDistance <= overrideDistanceBandIndex)
-        {
-            active = true;
-        }
-        root.SetActive(active);
-        if (children != null)
-        {
-            GameObject[] array = children;
-            foreach (GameObject gameObject in array)
-            {
-                gameObject.SetActive(active);
-            }
-        }
-    }
-
+    public void OnStateChanged(CullingGroupEvent cullingGroupEvent) { }
     private void SetStateRoot(bool visible) { }
     private void SetStateCullingGroupUpdate(bool visible) { }
 

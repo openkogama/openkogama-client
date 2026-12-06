@@ -554,13 +554,7 @@ public class MVBuildModeAvatarLocal : MVBuildModeAvatar, ILocalObject, ISpawnRol
         avatarScriptObject.AvatarCamerasDesktopBuildMode.SetCamera(cameraType);
     }
 
-    private void SetToSpawn()
-    {
-        MVWorldObjectClient validSpawnPoint = MVGameControllerBase.WOCM.GetValidSpawnPoint();
-        WorldPosition = validSpawnPoint.WorldPosition;
-        WorldRotation = validSpawnPoint.WorldRotation;
-        MVGameControllerBase.MainCameraManager.CurrentCamera.Reset();
-    }
+    private void SetToSpawn() { }
 
     private void HideEditCube()
     {

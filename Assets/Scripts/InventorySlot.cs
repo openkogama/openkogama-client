@@ -36,10 +36,7 @@ public class InventorySlot : MonoBehaviour, IDropHandler
         }
     }
 
-    public void UpdateAbsoluteSlotValue(int slotValue)
-    {
-        absoluteSlotValue = slotValue;
-    }
+    public void UpdateAbsoluteSlotValue(int slotValue) { }
 
     public void HighlightSlot()
     {

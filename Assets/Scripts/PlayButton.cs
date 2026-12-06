@@ -61,39 +61,7 @@ public class PlayButton : PlayButtonBase, IPointerEnterHandler, IPointerExitHand
         isMouseOver = false;
     }
 
-    public void Play()
-    {
-        bool haveBeenPressed = FirstTimePressPlayController.HaveBeenPressed;
-        if (!haveBeenPressed)
-        {
-            FirstTimePressPlayController.OnFirstTimePlayIsPressed();
-        }
-        if (haveBeenPressed && MVGameControllerBase.IsTouristSession && MVClientSettings.ShowTouristPromotion)
-        {
-            SpawnRoleModeType value = MVGameControllerBase.SpawnRoleDataMediatorLocal.SpawnRoleMode.Value;
-            bool flag = MVGameControllerBase.Game.NetworkGameStateListener.CurrentGameState == MVGameStateType.RoundEnded;
-            if ((value == SpawnRoleModeType.Dead || value == SpawnRoleModeType.Hidden) && !flag)
-            {
-                ExecuteEvents.ExecuteHierarchy(gameObject, null, (IDeathPromotionSelector x, BaseEventData y) =>
-                {
-                    x.TryShowPromotion(OnPromotionShown);
-                });
-            }
-            else
-            {
-                HandlePlayPress();
-            }
-        }
-        else
-        {
-            HandlePlayAvailable();
-            if (timedPlayReward != null && timedPlayReward.IsClaimable)
-            {
-                timedPlayReward.ClaimReward();
-            }
-            HandlePlayPress();
-        }
-    }
+    public void Play() { }
 
     private void OnPromotionShown(bool promotionShown, bool withAd)
     {
@@ -142,24 +110,7 @@ public class PlayButton : PlayButtonBase, IPointerEnterHandler, IPointerExitHand
         UpdateButton();
     }
 
-    private void OnEnable()
-    {
-        button.interactable = true;
-        if (MVGameControllerBase.IsTouristSession)
-        {
-            EmbeddedSiteConfigData currentSiteData = embeddedPlayerConfig.GetCurrentSiteData();
-            bool readyForAd = false;
-            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IDeathPromotionSelector x, BaseEventData y) =>
-            {
-                readyForAd = x.ReadyForAd;
-            });
-            SpawnRoleModeType value = MVGameControllerBase.SpawnRoleDataMediatorLocal.SpawnRoleMode.Value;
-            bool flag = MVGameControllerBase.Game.NetworkGameStateListener.CurrentGameState == MVGameStateType.RoundEnded;
-            bool flag2 = !currentSiteData.showTouristPromotion && MVGameControllerBase.AdManager.ReadyForInterstitialAdRequest && readyForAd && (value == SpawnRoleModeType.Dead || value == SpawnRoleModeType.Hidden) && !flag;
-            playIcon.gameObject.SetActive(!flag2);
-            adIcon.gameObject.SetActive(flag2);
-        }
-    }
+    private void OnEnable() { }
 
     protected virtual bool HandlePlayAvailable()
     {

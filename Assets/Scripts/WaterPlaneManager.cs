@@ -78,15 +78,8 @@ public class WaterPlaneManager : MonoBehaviour
         }
     }
 
-    protected void OnEnable()
-    {
-        MVQualitySettings.onQualityLevelChanged = (MVQualitySettings.OnQualityLevedChanged)Delegate.Combine(MVQualitySettings.onQualityLevelChanged, new MVQualitySettings.OnQualityLevedChanged(HandleQualityChanged));
-    }
-
-    protected void OnDisable()
-    {
-        MVQualitySettings.onQualityLevelChanged = (MVQualitySettings.OnQualityLevedChanged)Delegate.Remove(MVQualitySettings.onQualityLevelChanged, new MVQualitySettings.OnQualityLevedChanged(HandleQualityChanged));
-    }
+    protected void OnEnable() { }
+    protected void OnDisable() { }
 
     public void AddWaterPlaneLogicCube(MVWaterPlane logicCube)
     {
@@ -160,10 +153,6 @@ public class WaterPlaneManager : MonoBehaviour
         }
     }
 
-    private void HandleSkyboxColorChanged(Color newColor)
-    {
-        HorizonColor = newColor;
-    }
-
+    private void HandleSkyboxColorChanged(Color newColor) { }
     private void HandleQualityChanged(object value) { }
 }

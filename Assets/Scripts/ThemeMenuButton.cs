@@ -22,18 +22,7 @@ public class ThemeMenuButton : MonoBehaviour
     public ThemeMenuButton() { }
     static ThemeMenuButton() { }
 
-    protected void Awake()
-    {
-        if (ThemeRepository.Instance.ThemesEnabled)
-        {
-            SetButtonAvailability(MVGameControllerBase.Game.LocalPlayer.PlanetOwnership);
-        }
-        else
-        {
-            button.gameObject.SetActive(value: false);
-        }
-    }
-
+    protected void Awake() { }
     private void SetButtonAvailability(List<PlanetPermissionType> planetPermissions) { }
 
     public void OnClick()

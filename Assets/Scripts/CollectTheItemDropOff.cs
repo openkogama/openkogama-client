@@ -44,33 +44,7 @@ public class CollectTheItemDropOff : MVBlueprintBase, ILogicWorldObject
         this.controller = controller;
     }
 
-    public override void Initialize()
-    {
-        base.Initialize();
-        OnPickupCollected = (Action<bool>)Delegate.Combine(OnPickupCollected, new Action<bool>(OnCollected));
-        triggerObject.TriggerBoxEvents.TriggerEnter += triggerBoxEvents_TriggerEnter;
-        outputConnectorObject.transform.localScale = new Vector3(1.5f, 1.5f, 1.5f);
-        MVCubeModelInstance mVCubeModelInstance = (MVCubeModelInstance)GetChild("DropOffModel");
-        mVCubeModelInstance.Visible = true;
-        mVCubeModelInstance.Transform.SetParent(triggerObject.CullingObject.transform);
-        editableCubeModelWrapper = new EditableCubeModelWrapper(mVCubeModelInstance, new IntVector(minBounds.x, minBounds.y, minBounds.z), new IntVector(maxBounds.x, maxBounds.y, maxBounds.z), minCubes);
-        triggerObject.Blinker.MeshFilters = mVCubeModelInstance.GameObject.GetComponentsInChildren<MeshFilter>();
-        triggerObject.Blinker.Visible = true;
-        if (MVGameControllerBase.GameMode == MVGameMode.Edit)
-        {
-            IEditModeUI editModeUI = MVGameControllerBase.EditModeUI;
-            editModeUI.EditModeChange = (Action<EditModeChangeArgs>)Delegate.Combine(editModeUI.EditModeChange, new Action<EditModeChangeArgs>(OnEditModeChange));
-            triggerObject.GreyOutScript.InitializeOriginalMaterials();
-            editableCubeModelWrapper.CubeModel.BeingEditedChanged += OnChunkEditReset;
-        }
-        if (DoOnce)
-        {
-            OnPickupCollected(IsActive);
-        }
-        SetupCulling();
-        InputSignalReceiver = LogicClientsideFactory.CreateInputSignalReceiver(this, defaultInput: false, SignalCallback);
-        outputSignalTransmitter = new OutputSignalTransmitter(Id);
-    }
+    public override void Initialize() { }
 
     private void SignalCallback(bool b, bool wasHot, LogicObjectManager logicObjectManager)
     {

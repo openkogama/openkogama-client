@@ -28,66 +28,7 @@ public class SoundInventoryController : MonoBehaviour, IHandleSettingChanged
 
     public SoundInventoryController() { }
 
-    public void Initialize(int woID, GameObject root)
-    {
-        settingsBase.Initialize(woID, root, MVWorldObjectDocumentationType.SoundEmitter);
-        selectedTab = 1;
-        Dictionary<object, object> data = MVGameControllerBase.WOCM.GetWorldObjectClient(woID).Data;
-        if (!data.ContainsKey("url"))
-        {
-            data.Add("url", string.Empty);
-        }
-        Debug.Log("Data sound: url: " + data["url"].ToString() + " Volume: " + data["volume"].ToString() + " Pitch: " + data["pitch"].ToString());
-        originalURL = (string)data["url"];
-        urls = audioUrls.URLS;
-        this.inventoryController = UnityEngine.Object.Instantiate(inventoryControllerPrefab);
-        InventoryController inventoryController = this.inventoryController;
-        inventoryController.OnPageTurned = (UnityAction<int>)Delegate.Combine(inventoryController.OnPageTurned, new UnityAction<int>(PageTurned));
-        InventoryController inventoryController2 = this.inventoryController;
-        inventoryController2.OnTabSelected = (UnityAction<int>)Delegate.Combine(inventoryController2.OnTabSelected, new UnityAction<int>(TabSelected));
-        this.inventoryController.Initialize(numberOfSlotsPrPage);
-        this.inventoryController.transform.SetParent(transform, worldPositionStays: false);
-        for (int i = 0; i < urls.Count; i++)
-        {
-            string category = urls[i].category;
-            string soundName = urls[i].name;
-            if (!categoryToNameCombinations.ContainsKey(category))
-            {
-                categoryToNameCombinations.Add(category, categoryToNameCombinations.Count + 1);
-            }
-            int num = categoryToNameCombinations[category];
-            if (!tabs.ContainsKey(categoryToNameCombinations[category]))
-            {
-                TabState tabState = new TabState(category, numberOfSlotsPrPage);
-                tabs.Add(num, tabState);
-                this.inventoryController.AddTab(num, tabState.name);
-            }
-            if (!soundTabInfos.ContainsKey(num))
-            {
-                soundTabInfos.Add(num, new List<SoundTabInfo>());
-            }
-            if (soundTabInfos[num].All((SoundTabInfo soundTabInfo) => soundTabInfo.name != soundName))
-            {
-                soundTabInfos[num].Add(new SoundTabInfo
-                {
-                    name = soundName,
-                    categoryName = category,
-                    url = urls[i].url
-                });
-            }
-            if (!categorysAmount.ContainsKey(num))
-            {
-                categorysAmount.Add(num, 1);
-            }
-            else
-            {
-                categorysAmount[num]++;
-            }
-            tabs[categoryToNameCombinations[category]].highestSlotIndex++;
-        }
-        UpdateContent();
-    }
-
+    public void Initialize(int woID, GameObject root) { }
     private static void DebugPrintSound(Dictionary<object, object> data) { }
 
     public void UpdateContent()

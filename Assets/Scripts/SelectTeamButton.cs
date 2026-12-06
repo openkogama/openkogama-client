@@ -1,7 +1,6 @@
 using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using Object = UnityEngine.Object;
 
 public class SelectTeamButton : MonoBehaviour
 {
@@ -20,12 +19,5 @@ public class SelectTeamButton : MonoBehaviour
         }
     }
 
-    public void ShowTeamMenu()
-    {
-        TeamMenu newTeamMenu = Object.Instantiate(teamMenuPrefab);
-        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
-        {
-            x.Push(newTeamMenu.gameObject, UIPushOption.HideAll | UIPushOption.InvisibleBlocker);
-        });
-    }
+    public void ShowTeamMenu() { }
 }

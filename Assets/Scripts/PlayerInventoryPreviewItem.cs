@@ -88,38 +88,7 @@ public class PlayerInventoryPreviewItem : MonoBehaviour
         return item;
     }
 
-    public void AdditionalItemSettingsPressed()
-    {
-        InventoryItemPreview itemPreviewer = null;
-        if (item.resellable && !item.isDefaultInvItem)
-        {
-            if (item.itemCategoryID != 1)
-            {
-                int num = MVGameControllerBase.EditModeUI.PlayerInventoryRepository.CountItemsWithOriginalID(item);
-                if (num > 1)
-                {
-                    itemPreviewer = Object.Instantiate(itemPreviewerCubeModelPrefab);
-                }
-            }
-            else
-            {
-                itemPreviewer = Object.Instantiate(itemPreviewerCubeModelPrefab);
-            }
-        }
-        if (itemPreviewer == null)
-        {
-            itemPreviewer = Object.Instantiate(itemPreviewerPrefab);
-        }
-        itemPreviewer.Initialize(item, previewImage);
-        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack handler, BaseEventData data) =>
-        {
-            handler.PopGroups(UIGroupFlags.InventoryUISubMenu);
-        });
-        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
-        {
-            x.Push(itemPreviewer.gameObject, UIPushOption.Blocking, null, UIGroupFlags.InventoryUISubMenu);
-        });
-    }
+    public void AdditionalItemSettingsPressed() { }
 
     public void SlotPressed()
     {

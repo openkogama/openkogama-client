@@ -67,20 +67,7 @@ public class PickupItemImpulseGun : PickupItem
         chargeObject.localScale = Vector3.one * (num + num2 * 0.5f);
     }
 
-    public override void TriggerBegin(int instigatorActorNr)
-    {
-        if ((bool)chargeSound)
-        {
-            audioSource.clip = chargeSound;
-            audioSource.loop = true;
-            if (audioSource.isPlaying)
-            {
-                audioSource.Play();
-            }
-        }
-        isCharging = true;
-        chargeBeginTime = Time.time;
-    }
+    public override void TriggerBegin(int instigatorActorNr) { }
 
     private void Update()
     {
@@ -103,24 +90,7 @@ public class PickupItemImpulseGun : PickupItem
         }
     }
 
-    public override void TriggerEnd()
-    {
-        if (isCharging)
-        {
-            if ((bool)releaseSound && audioSource.gameObject.activeInHierarchy)
-            {
-                audioSource.Stop();
-                audioSource.loop = false;
-                audioSource.PlayOneShot(releaseSound);
-            }
-            float num = chargeCurve.Evaluate(Time.time - chargeBeginTime);
-            missColor.a = num;
-            hitColor.a = missColor.a;
-            Fire(owner.WorldObjectOwner.Id, num * hitImpulse, num * recoilImpulse);
-            isCharging = false;
-        }
-    }
-
+    public override void TriggerEnd() { }
     private void Fire(float impulseMagnitude, float recoilMagnitude) { }
 
     private List<MVWorldObjectClient> SphereCastAgainstWorldObjects(Ray lineOfFire)

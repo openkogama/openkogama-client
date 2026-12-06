@@ -80,58 +80,11 @@ namespace Assets.Scripts.AdIntegration.Mobile
 
             public InternalStateInterstitial() { }
 
-            public void RequestInterstitialAd(Action<InterstitialAdResult> interstitialAdCallback)
-            {
-                this.interstitialAdCallback = interstitialAdCallback;
-                isHandlingRequest = true;
-                if (interstitial.IsLoaded())
-                {
-                    interstitial.Show();
-                }
-                else if (!adLoadState.loadingAd)
-                {
-                    CreateAndLoadInterstitialAd();
-                }
-            }
-
-            public void CreateAndLoadInterstitialAd()
-            {
-                Debug.Log("InitializeInterstitialAd");
-                SendStat("Ad.InterstitialLoad");
-                DestroyInterstitial();
-                interstitial = new InterstitialAd(MobileAdManagerCredentials.GetAdMobCredentials().InterstitialAdUnitId);
-                SetupCallbacks();
-                LoadInterstitialAd();
-            }
-
-            private void LoadInterstitialAd()
-            {
-                if (adLoadState.loadingAd)
-                {
-                    Debug.LogError("Already loading ad");
-                    return;
-                }
-                adLoadState.loadingAd = true;
-                interstitial.LoadAd(CreateAdRequest());
-            }
-
-            private void SetupCallbacks()
-            {
-                interstitial.OnAdLoaded += HandleInterstitialLoaded;
-                interstitial.OnAdFailedToLoad += HandleInterstitialFailedToLoad;
-                interstitial.OnAdOpening += HandleInterstitialOpened;
-                interstitial.OnAdClosed += HandleInterstitialClosed;
-                interstitial.OnAdLeavingApplication += HandleInterstitialLeftApplication;
-            }
-
-            private void RemoveCallbacks()
-            {
-                interstitial.OnAdLoaded -= HandleInterstitialLoaded;
-                interstitial.OnAdFailedToLoad -= HandleInterstitialFailedToLoad;
-                interstitial.OnAdOpening -= HandleInterstitialOpened;
-                interstitial.OnAdClosed -= HandleInterstitialClosed;
-                interstitial.OnAdLeavingApplication -= HandleInterstitialLeftApplication;
-            }
+            public void RequestInterstitialAd(Action<InterstitialAdResult> interstitialAdCallback) { }
+            public void CreateAndLoadInterstitialAd() { }
+            private void LoadInterstitialAd() { }
+            private void SetupCallbacks() { }
+            private void RemoveCallbacks() { }
 
             private void DestroyInterstitial()
             {
@@ -184,17 +137,7 @@ namespace Assets.Scripts.AdIntegration.Mobile
                 }
             }
 
-            public override string ToString()
-            {
-                bool flag = interstitial != null;
-                bool flag2 = false;
-                if (flag)
-                {
-                    flag2 = interstitial.IsLoaded();
-                }
-                return $"interstitialAdCreated {flag}\n isHandlingRequest {isHandlingRequest}\n adLoadState {adLoadState}\n isLoaded {flag2}\n";
-            }
-
+            public override string ToString() { return default; }
             private void ADLoadCallback(InterstitialAd ad, LoadAdError error) { }
             private void InterstitialOnOnAdFullScreenContentOpened() { }
             private void InterstitialOnOnAdFullScreenContentClosed() { }
@@ -219,64 +162,11 @@ namespace Assets.Scripts.AdIntegration.Mobile
 
             public InternalStateRewardedAd() { }
 
-            public void RequestRewardedAd(Action<RewardedAdResult> rewardedAdCallback)
-            {
-                this.rewardedAdCallback = rewardedAdCallback;
-                isHandlingRequest = true;
-                if (rewardedAd.IsLoaded())
-                {
-                    rewardedAd.Show();
-                }
-                else if (!adLoadState.loadingAd)
-                {
-                    CreateAndLoadRewardedAd();
-                }
-            }
-
-            public void CreateAndLoadRewardedAd()
-            {
-                Debug.Log("InitializeRewardedAd");
-                SendStat("Ad.RewardedLoad");
-                if (rewardedAd != null)
-                {
-                    DestroyRewardedAd();
-                }
-                rewardedAd = new RewardedAd(MobileAdManagerCredentials.GetAdMobCredentials().RewardedAdUnitId);
-                SetupCallbacks();
-                LoadRewardedAd();
-            }
-
-            private void LoadRewardedAd()
-            {
-                if (adLoadState.loadingAd)
-                {
-                    Debug.LogError("Already loading ad");
-                    return;
-                }
-                Debug.LogWarning("########################Load ad");
-                adLoadState.loadingAd = true;
-                rewardedAd.LoadAd(CreateAdRequest());
-            }
-
-            private void SetupCallbacks()
-            {
-                rewardedAd.OnAdLoaded += HandleRewardedAdLoaded;
-                rewardedAd.OnAdFailedToLoad += HandleRewardedAdFailedToLoad;
-                rewardedAd.OnAdOpening += HandleRewardedAdOpening;
-                rewardedAd.OnAdFailedToShow += HandleRewardedAdFailedToShow;
-                rewardedAd.OnUserEarnedReward += HandleUserEarnedReward;
-                rewardedAd.OnAdClosed += HandleRewardedAdClosed;
-            }
-
-            private void RemoveCallbacks()
-            {
-                rewardedAd.OnAdLoaded -= HandleRewardedAdLoaded;
-                rewardedAd.OnAdFailedToLoad -= HandleRewardedAdFailedToLoad;
-                rewardedAd.OnAdOpening -= HandleRewardedAdOpening;
-                rewardedAd.OnAdFailedToShow -= HandleRewardedAdFailedToShow;
-                rewardedAd.OnUserEarnedReward -= HandleUserEarnedReward;
-                rewardedAd.OnAdClosed -= HandleRewardedAdClosed;
-            }
+            public void RequestRewardedAd(Action<RewardedAdResult> rewardedAdCallback) { }
+            public void CreateAndLoadRewardedAd() { }
+            private void LoadRewardedAd() { }
+            private void SetupCallbacks() { }
+            private void RemoveCallbacks() { }
 
             private void DestroyRewardedAd()
             {
@@ -334,16 +224,7 @@ namespace Assets.Scripts.AdIntegration.Mobile
                 }
             }
 
-            public override string ToString()
-            {
-                bool flag = rewardedAd != null;
-                bool flag2 = false;
-                if (flag)
-                {
-                    flag2 = rewardedAd.IsLoaded();
-                }
-                return $"rewardedAdCreated {flag}\n isHandlingRequest {isHandlingRequest}\n adLoadState {adLoadState}\n isLoaded {flag2}\n";
-            }
+            public override string ToString() { return default; }
         }
 
         private class InterstitialAdResultHandler
@@ -549,53 +430,14 @@ namespace Assets.Scripts.AdIntegration.Mobile
         }
 
         public bool HideFullscreen() { return default; }
-
-        public void Initialize()
-        {
-            if (isInitialized)
-            {
-                throw new Exception("AdManager already initialized");
-            }
-            string empty = string.Empty;
-            Debug.Log("AdConsent: " + empty);
-            ConsentData consentData = null;
-            if (!string.IsNullOrEmpty(empty))
-            {
-                consentData = JsonConvert.DeserializeObject<ConsentData>(empty);
-            }
-            else
-            {
-                Debug.LogError("consent data string is null or empty");
-            }
-            SetupConsentAndCompliance(consentData);
-            internalAdManagerState = new InternalAdManagerState();
-            MobileAds.SetiOSAppPauseOnBackground(pause: true);
-            MobileAds.Initialize(InitCompleteAction);
-            MobileAds.Initialize(MobileAdManagerCredentials.GetAdMobCredentials().AppId);
-            UpdateController.AddUpdateObject(this, UpdatePriority.UPDATEBUCKET_STANDARD);
-            isInitialized = true;
-            internalAdManagerState.Initialize();
-        }
+        public void Initialize() { }
 
         public void InitializeCallbackManager(IAdUIManager adUIManager)
         {
             this.adUIManager = adUIManager;
         }
 
-        private void SetupConsentAndCompliance(ConsentData consentData)
-        {
-            if (consentData == null)
-            {
-                Debug.LogError("Consent data not set. Using default consent");
-                consentAndCompliance = new ConsentAndCompliance();
-            }
-            else
-            {
-                consentAndCompliance = new ConsentAndCompliance(consentData);
-            }
-            Debug.Log("consentAndCompliance: " + consentAndCompliance.ToString());
-            SetConsent(consentAndCompliance.HasConsented, consentAndCompliance.IsGDPRConsentRequired);
-        }
+        private void SetupConsentAndCompliance(ConsentData consentData) { }
 
         public void RequestRewardedAd(Action<RewardedAdResult> rewardedAdCallback, AdContext context)
         {
@@ -710,34 +552,14 @@ namespace Assets.Scripts.AdIntegration.Mobile
         private void SetConsentVungle(ConsentAndCompliance cac) { }
         private void SetConsentAdColony(ConsentAndCompliance cac) { }
         private void SetConsentAppLovin(ConsentAndCompliance cac) { }
-
-        private void SetConsentUnityAds(bool hasConsented)
-        {
-            UnityAds.SetGDPRConsentMetaData(hasConsented);
-        }
+        private void SetConsentUnityAds(bool hasConsented) { }
 
         private void SetConsentIronSource(bool hasConsented)
         {
             IronSource.SetConsent(hasConsented);
         }
 
-        private static AdRequest CreateAdRequest()
-        {
-            if (consentAndCompliance.DoTagForChildDirectedTreatment && consentAndCompliance.TagForUnderAgeOfConsent)
-            {
-                return new AdRequest.Builder().AddTestDevice("2F722B7F88436E816B98A0245E195219").TagForChildDirectedTreatment(tagForChildDirectedTreatment: true).AddExtra("tag_for_under_age_of_consent", "true")
-                    .Build();
-            }
-            if (consentAndCompliance.DoTagForChildDirectedTreatment)
-            {
-                return new AdRequest.Builder().AddTestDevice("2F722B7F88436E816B98A0245E195219").TagForChildDirectedTreatment(tagForChildDirectedTreatment: true).Build();
-            }
-            if (consentAndCompliance.TagForUnderAgeOfConsent)
-            {
-                return new AdRequest.Builder().AddTestDevice("2F722B7F88436E816B98A0245E195219").AddExtra("tag_for_under_age_of_consent", "true").Build();
-            }
-            return new AdRequest.Builder().AddTestDevice("2F722B7F88436E816B98A0245E195219").Build();
-        }
+        private static AdRequest CreateAdRequest() { return default; }
 
         private static void SendStat(string stat)
         {

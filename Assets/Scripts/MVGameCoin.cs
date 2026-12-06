@@ -56,14 +56,7 @@ public class MVGameCoin : MVLogicObject
         game.OnWinningConditionFulfilled = (Action<IWinningCondition>)Delegate.Combine(game.OnWinningConditionFulfilled, new Action<IWinningCondition>(OnWinningConditionFulfilled));
     }
 
-    private void SetupUserInteractor()
-    {
-        useInteractor = new UseInteractor(this, pickupObject.useInteractionRotator, reset: false, pickupObject.TriggerBoxEvents.Collider, OnPickup, IsCoinTakeable);
-        LevelBasedUseRequirement useRequirement = new LevelBasedUseRequirement(pickupObject.useInteractionRotator, hasUseButtonWhenFree: false);
-        useInteractor.AddRequirement(useRequirement);
-        pickupObject.TriggerBoxEvents.TriggerEnter += useInteractor.triggerBoxEvents_TriggerEnter;
-        pickupObject.TriggerBoxEvents.TriggerExit += useInteractor.triggerBoxEvents_TriggerExit;
-    }
+    private void SetupUserInteractor() { }
 
     public override void OnDataUpdate()
     {
@@ -83,23 +76,7 @@ public class MVGameCoin : MVLogicObject
         return base.DeepCopy();
     }
 
-    public override void Destroy()
-    {
-        MVGameControllerBase.Game.GameCoinManager.ReportPickupChangeInEditor();
-        if (useInteractor != null)
-        {
-            pickupObject.TriggerBoxEvents.TriggerEnter -= useInteractor.triggerBoxEvents_TriggerEnter;
-            pickupObject.TriggerBoxEvents.TriggerExit -= useInteractor.triggerBoxEvents_TriggerExit;
-            useInteractor.OnDestroy(Data);
-            useInteractor = null;
-        }
-        if (MVGameControllerBase.Game != null)
-        {
-            MVNetworkGame game = MVGameControllerBase.Game;
-            game.OnWinningConditionFulfilled = (Action<IWinningCondition>)Delegate.Remove(game.OnWinningConditionFulfilled, new Action<IWinningCondition>(OnWinningConditionFulfilled));
-        }
-        base.Destroy();
-    }
+    public override void Destroy() { }
 
     private void SetVisible()
     {

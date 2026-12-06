@@ -61,20 +61,8 @@ public class MaterialLoader : MonoBehaviour
 
     public MaterialLoader() { }
 
-    protected void Awake()
-    {
-        cubeModelMaterialHigh = UnityEngine.Object.Instantiate(cubeModelMaterialHigh);
-        cubeModelMaterialLow = UnityEngine.Object.Instantiate(cubeModelMaterialLow);
-        cubeModelMaterialMobile = UnityEngine.Object.Instantiate(cubeModelMaterialMobile);
-        SetMainTexture(lowResMaterials);
-    }
-
-    protected void OnDestroy()
-    {
-        UnityEngine.Object.Destroy(cubeModelMaterialLow);
-        UnityEngine.Object.Destroy(cubeModelMaterialHigh);
-        AsyncWWWManager.UnsubscribeWWWRequest(Callback);
-    }
+    protected void Awake() { }
+    protected void OnDestroy() { }
 
     public bool CheckAtlasIntegrity()
     {

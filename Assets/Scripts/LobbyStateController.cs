@@ -29,28 +29,7 @@ public class LobbyStateController : LobbyFlowMenu
 
     public LobbyStateController() { }
 
-    public override void Start()
-    {
-        base.Start();
-        touristRegisterButton.SetActive(MVGameControllerBase.IsTouristSession);
-        accessoryShop.SetActive(value: true);
-        if (GamePassesManager.GamePassesActive)
-        {
-            gamePassesUI = Object.Instantiate(gamePassesUIPrefab);
-            gamePassesUI.transform.SetParent(transform, worldPositionStays: false);
-            gamePassesUI.Initialize();
-            gamePassesUI.TryShowWelcomeReward();
-            if (!GamePassProgressionController.IsProgressionEnabled || !GamePassesManager.GamePassesActive)
-            {
-                gamePassesUI.gameObject.SetActive(value: false);
-            }
-        }
-        if (MVGameControllerBase.GoldRewardManager.CanGetGoldReward() && !MVGameControllerBase.GoldRewardManager.IsCountingDownGoldReward)
-        {
-            EnableGoldReward();
-        }
-    }
-
+    public override void Start() { }
     private void InitializeLobbyMenuButtons(bool isTourist) { }
     private void InitializeGamePassesUI() { }
     private void InitializeGoldReward(bool isTourist) { }

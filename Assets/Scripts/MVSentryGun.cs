@@ -48,21 +48,7 @@ public class MVSentryGun : MVLogicObject, ILogicWorldObject
 
     static MVSentryGun() { }
 
-    public override void Initialize()
-    {
-        base.Initialize();
-        InputSignalReceiver = LogicClientsideFactory.CreateStateChangeInputSignalReceiver(this, defaultInput: true, null, null);
-        interactable = GameObject.AddComponent<ClientSideNPCInteractable>();
-        interactable.Init(ReceiveDamage);
-        InitializeCommon();
-        GameObject.GetComponent<ClientSideNPCInteractionHandler>().FindWorldObjectParent();
-        wasDead = interactable.IsDead();
-        UpdateSentryState();
-        PositionChanged = (UnityAction<MVWorldObjectClient, PositionChangedEventArgs>)Delegate.Combine(PositionChanged, new UnityAction<MVWorldObjectClient, PositionChangedEventArgs>(OnPositionChanged));
-        cullingSubscriberBase = new CullingSubscriberBase(2f, WorldPosition, OnStateChange);
-        cullingSubscriberBase.DistanceBandIndex = 3;
-        gunObject.SentryGunScript.SetLaserRange(laserRange);
-    }
+    public override void Initialize() { }
 
     private void OnPositionChanged(MVWorldObjectClient wo, PositionChangedEventArgs positionChangedEventArgs)
     {

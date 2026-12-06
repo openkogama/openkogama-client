@@ -60,21 +60,7 @@ public class ContinueTierBoostPopup : MonoBehaviour
         StopPreviewTier();
     }
 
-    public void Initialize(int tier)
-    {
-        tierNumber.text = tier.ToString();
-        continueRewardDescriptionText.text = string.Format(TM._("Keep playing as Tier {0}?"), tier);
-        tempClassContinueRewardDescriptionText.text = string.Format(TM._("Keep playing as Tier {0}?"), tier);
-        bool flag = IsInTempClass();
-        defaultUI.SetActive(!flag);
-        tempClassUI.SetActive(flag);
-        if (flag)
-        {
-            spawnRolePreviewer.SetupPreviewer(307, 614);
-            ChangeBackground((GamePassTier)tier);
-        }
-        buttonAdImage.enabled = !GamePassesManager.TogglePreviewState.FreeTryWithoutAdAvailable;
-    }
+    public void Initialize(int tier) { }
 
     private void Start()
     {
@@ -124,15 +110,7 @@ public class ContinueTierBoostPopup : MonoBehaviour
         spawnRoleSelectionMenu.HideBackButton();
     }
 
-    private void ShowTeamSelectionMenu()
-    {
-        TeamMenu newTeamMenu = UnityEngine.Object.Instantiate(teamMenuPrefab);
-        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
-        {
-            x.Push(newTeamMenu.gameObject, UIPushOption.HideAll | UIPushOption.InvisibleBlocker);
-        });
-        newTeamMenu.UpdateBackButtonVisibility();
-    }
+    private void ShowTeamSelectionMenu() { }
 
     private void ShowAd()
     {

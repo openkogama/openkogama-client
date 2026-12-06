@@ -16,13 +16,7 @@ public class SayChatBubbleHandler : MonoBehaviour
 
     public SayChatBubbleHandler() { }
 
-    public void Initialize(int actorNr, ChatAnchor chatAnchor)
-    {
-        ownerActorNr = actorNr;
-        this.chatAnchor = chatAnchor;
-        SayChatBubbleVisibilityManager.OnSayChatIndicatorVisibilityChange = (Action<int, bool>)Delegate.Combine(SayChatBubbleVisibilityManager.OnSayChatIndicatorVisibilityChange, new Action<int, bool>(SetSayBubbleIndicatorVisibility));
-        SayChatBubbleVisibilityManager.OnSayChatMessageRecieved = (Action<int, Dictionary<object, object>>)Delegate.Combine(SayChatBubbleVisibilityManager.OnSayChatMessageRecieved, new Action<int, Dictionary<object, object>>(OnSayChatMessageRecieved));
-    }
+    public void Initialize(int actorNr, ChatAnchor chatAnchor) { }
 
     public void Activate()
     {
@@ -76,9 +70,5 @@ public class SayChatBubbleHandler : MonoBehaviour
         }
     }
 
-    private void OnDestroy()
-    {
-        SayChatBubbleVisibilityManager.OnSayChatIndicatorVisibilityChange = (Action<int, bool>)Delegate.Remove(SayChatBubbleVisibilityManager.OnSayChatIndicatorVisibilityChange, new Action<int, bool>(SetSayBubbleIndicatorVisibility));
-        SayChatBubbleVisibilityManager.OnSayChatMessageRecieved = (Action<int, Dictionary<object, object>>)Delegate.Remove(SayChatBubbleVisibilityManager.OnSayChatMessageRecieved, new Action<int, Dictionary<object, object>>(OnSayChatMessageRecieved));
-    }
+    private void OnDestroy() { }
 }

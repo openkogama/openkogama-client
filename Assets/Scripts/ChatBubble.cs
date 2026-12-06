@@ -92,73 +92,13 @@ public class ChatBubble : MonoBehaviour
         HideBubble();
     }
 
-    private void Update()
-    {
-        PerformExtenderPosition();
-        if (anchor != null)
-        {
-            anchor.UpdateAttachedBubblePosition();
-        }
-        UpdateFading();
-    }
-
+    private void Update() { }
     public void SetSenderName(string name) { }
-
-    public bool BindMessageValue(string value)
-    {
-        if (isActive)
-        {
-            if (value.Length > 130)
-            {
-                value = value.Substring(0, 130) + "...";
-            }
-            MessageValue = value;
-            if (!MessageComponent)
-            {
-                return false;
-            }
-            if ((MessageComponent.text != value || timeUntilFade < Time.time) && PopUpSound.isActiveAndEnabled)
-            {
-                PopUpSound.Play();
-            }
-            MessageComponent.text = value;
-            if (AutoSize)
-            {
-                PerformAutoSize();
-            }
-            SetChatBubbleVisibility(shouldBeVisible: true);
-            if (anchor != null)
-            {
-                anchor.SkipInterpolation();
-                anchor.UpdateAttachedBubblePosition();
-            }
-            return true;
-        }
-        return false;
-    }
-
+    public bool BindMessageValue(string value) { return default; }
     private void SetupMessageComponent(string value) { }
     private void SetupActivationAnimation(bool activationValue) { }
-
-    public bool BindExtenderDock(ExtenderBorderEnum value)
-    {
-        if (ExtenderDock == value)
-        {
-            return false;
-        }
-        ExtenderDock = value;
-        PerformExtenderSnap();
-        PerformExtenderPosition();
-        return true;
-    }
-
-    public void HideBubble()
-    {
-        timeUntilFade = 0f;
-        currentFade = 0f;
-        CanvasGroup.alpha = currentFade;
-    }
-
+    public bool BindExtenderDock(ExtenderBorderEnum value) { return default; }
+    public void HideBubble() { }
     private void SetAlpha(float alpha) { }
     private float GetDistanceAlpha() { return default; }
     private IEnumerator UpdateAnimationCoroutine() { return default; }
@@ -190,29 +130,8 @@ public class ChatBubble : MonoBehaviour
         }
     }
 
-    private bool PerformAutoHeight()
-    {
-        float height = MessageComponent.rectTransform.rect.height;
-        float num = Mathf.Max(MessageMinimumSize.y, LayoutUtility.GetPreferredHeight(MessageComponent.rectTransform));
-        if (height == num)
-        {
-            return false;
-        }
-        rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, rectTransform.rect.height + (num - height));
-        return true;
-    }
-
-    private bool PerformAutoWidth()
-    {
-        float width = MessageComponent.rectTransform.rect.width;
-        float num = Mathf.Max(MessageMinimumSize.x, Mathf.Min(MessageWrapWidth, LayoutUtility.GetPreferredWidth(MessageComponent.rectTransform)));
-        if (width == num)
-        {
-            return false;
-        }
-        rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, rectTransform.rect.width + (num - width));
-        return true;
-    }
+    private bool PerformAutoHeight() { return default; }
+    private bool PerformAutoWidth() { return default; }
 
     public void PerformExtenderSnap()
     {
@@ -331,32 +250,5 @@ public class ChatBubble : MonoBehaviour
         }
     }
 
-    public void CalculateExtenderBorderVertices(ExtenderBorderInfo info, ref Vector3 v1, ref Vector3 v2)
-    {
-        v1.z = (v2.z = rectTransform.localPosition.z);
-        Vector2 vector = rectTransform.sizeDelta / 2f;
-        switch (info.Border)
-        {
-        case ExtenderBorderEnum.Bottom:
-            v1.x = 0f - vector.x + info.CutoffNear;
-            v2.x = vector.x - info.CutoffFar;
-            v1.y = (v2.y = 0f - vector.y + info.Margin);
-            break;
-        case ExtenderBorderEnum.Left:
-            v1.y = 0f - vector.y + info.CutoffNear;
-            v2.y = vector.y - info.CutoffFar;
-            v1.x = (v2.x = 0f - vector.x + info.Margin);
-            break;
-        case ExtenderBorderEnum.Right:
-            v1.y = 0f - vector.y + info.CutoffNear;
-            v2.y = vector.y - info.CutoffFar;
-            v1.x = (v2.x = vector.x - info.Margin);
-            break;
-        case ExtenderBorderEnum.Top:
-            v1.x = 0f - vector.x + info.CutoffNear;
-            v2.x = vector.x - info.CutoffFar;
-            v1.y = (v2.y = vector.y - info.Margin);
-            break;
-        }
-    }
+    public void CalculateExtenderBorderVertices(ExtenderBorderInfo info, ref Vector3 v1, ref Vector3 v2) { }
 }

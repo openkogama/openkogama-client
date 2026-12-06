@@ -78,27 +78,7 @@ public class ItemDataController : MonoBehaviour
         }
     }
 
-    private void InitializeTestData()
-    {
-        for (int i = 0; i < 20; i++)
-        {
-            int num = i % 3;
-            InventoryItemData item = new InventoryItemData(i, i, num, $"ItemId: {i}. SlotIndex: {i}. Category: {num}.");
-            inventoryItemDatas.Add(item);
-            if (!categories.ContainsKey(num))
-            {
-                categories.Add(num, new TabState("Category " + num, numberOfSlots));
-            }
-            if (categories[num].highestSlotIndex < i)
-            {
-                categories[num].highestSlotIndex = i;
-            }
-        }
-        foreach (KeyValuePair<int, TabState> category in categories)
-        {
-            inventoryController.AddTab(category.Key, category.Value.name);
-        }
-    }
+    private void InitializeTestData() { }
 
     private InventoryItemData GetItemData(int slot)
     {

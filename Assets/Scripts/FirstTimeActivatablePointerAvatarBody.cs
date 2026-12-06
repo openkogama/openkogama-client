@@ -36,20 +36,7 @@ public class FirstTimeActivatablePointerAvatarBody : FirstTimeActivatableElement
 
     public FirstTimeActivatablePointerAvatarBody() { }
 
-    private void Update()
-    {
-        if (showing && !(bodyController.CurrentBody.GameObject == null))
-        {
-            ExecuteEvents.ExecuteHierarchy(gameObject, null, (TextBubbleController x, BaseEventData y) =>
-            {
-                x.UpdatePosition3D(bubbleId, bodyController.CurrentBody.WorldPosition + bubbleWorldSpaceOffset, offset);
-            });
-            if (bodyController.CurrentBody.Animation.IsPlaying("TPose"))
-            {
-                Coroutines.Start(WaitForFrames.Frames(1, OnShown));
-            }
-        }
-    }
+    private void Update() { }
 
     public override void OnShow()
     {

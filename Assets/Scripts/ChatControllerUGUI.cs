@@ -50,28 +50,7 @@ public class ChatControllerUGUI : ChatControllerBase
         }
     }
 
-    private void InitializeReady()
-    {
-        waitForLocalPlayerReady = false;
-        transform.SetAsLastSibling();
-        ChatFocusChanged(MVGameControllerBase.GameMode != MVGameMode.Edit);
-        if (MVGameControllerBase.GameMode == MVGameMode.Play)
-        {
-            shouldUpdateFade = false;
-            inputField.ActivateInputField();
-        }
-        enterChatButton.gameObject.SetActive(!MVGameControllerBase.IsTouristSession);
-        inputAreaRoot.gameObject.SetActive(!MVGameControllerBase.IsTouristSession);
-        inputAreaDeactivated.gameObject.SetActive(MVGameControllerBase.IsTouristSession);
-        currentlyInLobbyState = true;
-        if (MVGameControllerBase.GameMode == MVGameMode.Edit)
-        {
-            inputField.DeactivateInputField();
-            messageController.OnInputFocusChange(isFocused: false);
-        }
-        SayChatBubbleVisibilityManager.OnSayChatMessageHeard = (Action<Dictionary<object, object>>)Delegate.Combine(SayChatBubbleVisibilityManager.OnSayChatMessageHeard, new Action<Dictionary<object, object>>(OnSayChatMessageHeard));
-    }
-
+    private void InitializeReady() { }
     protected override void UpdateLockedState() { }
 
     private void Update()
@@ -100,46 +79,8 @@ public class ChatControllerUGUI : ChatControllerBase
         }
     }
 
-    private void ChatHotkeyPressed()
-    {
-        if (!inputField.isFocused)
-        {
-            if (promptRegisterForChat && MVGameControllerBase.IsTouristSession)
-            {
-                promptRegisterForChat = false;
-                NotificationController.PushNotification(NotificationType.RegisterToChat);
-            }
-            ChatFocusChanged(enterChatMode: true);
-        }
-    }
-
-    public void ChatFocusChanged(bool enterChatMode)
-    {
-        if (enterChatMode)
-        {
-            inputAreaRoot.gameObject.SetActive(!MVGameControllerBase.IsTouristSession);
-            inputAreaDeactivated.gameObject.SetActive(MVGameControllerBase.IsTouristSession);
-            inputField.ActivateInputField();
-            messageController.OnInputFocusChange(isFocused: true);
-        }
-        else
-        {
-            bool flag = MVGameControllerBase.EditModeUI != null && !MVGameControllerBase.EditModeUI.IsInPlayInEditMode;
-            messageController.OnInputFocusChange(isFocused: false);
-            if (!currentlyInLobbyState || flag)
-            {
-                inputField.DeactivateInputField();
-                inputAreaDeactivated.gameObject.SetActive(!flag);
-                inputAreaRoot.gameObject.SetActive(flag);
-            }
-        }
-        shouldUpdateFade = true;
-        UpdateFadeTime();
-        if (MVGameControllerBase.GameMode == MVGameMode.Play)
-        {
-            shouldUpdateFade = !currentlyInLobbyState;
-        }
-    }
+    private void ChatHotkeyPressed() { }
+    public void ChatFocusChanged(bool enterChatMode) { }
 
     public void UpdateFadeTime()
     {

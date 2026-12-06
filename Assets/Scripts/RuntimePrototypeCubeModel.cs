@@ -137,21 +137,7 @@ public class RuntimePrototypeCubeModel
         }
     }
 
-    public RuntimePrototypeCubeModel CloneGeometry(bool withDeltaCubes = false)
-    {
-        RuntimePrototypeCubeModel runtimePrototypeCubeModel = new RuntimePrototypeCubeModel();
-        runtimePrototypeCubeModel.Scale = Scale;
-        runtimePrototypeCubeModel.AuthorProfileID = AuthorProfileID;
-        foreach (KeyValuePair<IntVector, CubeModelChunk> chunk in chunks)
-        {
-            runtimePrototypeCubeModel.chunks.Add(chunk.Key, chunk.Value.CloneGeometry(Vector3.one * Scale));
-        }
-        if (withDeltaCubes)
-        {
-            runtimePrototypeCubeModel.deltaCubes = new DeltaCubes(deltaCubes.CubeChange);
-        }
-        return runtimePrototypeCubeModel;
-    }
+    public RuntimePrototypeCubeModel CloneGeometry(bool withDeltaCubes = false) { return default; }
 
     public void RemoveAllCubesLocal()
     {
@@ -164,38 +150,8 @@ public class RuntimePrototypeCubeModel
         }
     }
 
-    public bool MeshGenerateDirtyChunksAll(ref int meshUpdates)
-    {
-        HashSet<IntVector> hashSet = new HashSet<IntVector>();
-        foreach (IntVector dirtyChunk in dirtyChunks)
-        {
-            hashSet.Add(dirtyChunk);
-            RebuildChunk(dirtyChunk, Scale * Vector3.one);
-            meshUpdates--;
-        }
-        dirtyChunks.Clear();
-        return MeshGenerateStatus(hashSet);
-    }
-
-    public bool MeshGenerateDirtyChunks(ref int meshUpdates)
-    {
-        HashSet<IntVector> hashSet = new HashSet<IntVector>();
-        foreach (IntVector dirtyChunk in dirtyChunks)
-        {
-            RebuildChunk(dirtyChunk, Scale * Vector3.one);
-            hashSet.Add(dirtyChunk);
-            meshUpdates--;
-            if (meshUpdates <= 0)
-            {
-                break;
-            }
-        }
-        foreach (IntVector item in hashSet)
-        {
-            dirtyChunks.Remove(item);
-        }
-        return MeshGenerateStatus(hashSet);
-    }
+    public bool MeshGenerateDirtyChunksAll(ref int meshUpdates) { return default; }
+    public bool MeshGenerateDirtyChunks(ref int meshUpdates) { return default; }
 
     private bool MeshGenerateStatus(HashSet<IntVector> generatedChunks)
     {
@@ -425,14 +381,7 @@ public class RuntimePrototypeCubeModel
     }
 
     private void RebuildChunk(IntVector chunkPos, float scale) { }
-
-    private void RebuildPrototypeMesh()
-    {
-        foreach (KeyValuePair<IntVector, CubeModelChunk> chunk in chunks)
-        {
-            chunk.Value.RebuildChunk(Vector3.one * Scale);
-        }
-    }
+    private void RebuildPrototypeMesh() { }
 
     private void AddChunk(IntVector chunkPos)
     {

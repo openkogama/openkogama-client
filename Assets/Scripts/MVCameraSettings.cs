@@ -30,48 +30,14 @@ public class MVCameraSettings : MVLogicObject
         isPreview = true;
     }
 
-    public override void OnDataUpdate()
-    {
-        if (MainCameraManager.HasSetting(MVGameControllerBase.Game.GameType))
-        {
-            ICameraSettings settings = MainCameraManager.GetSettings(MVGameControllerBase.Game.GameType);
-            settings.UpdateFromCameraSettings(Data);
-        }
-        else
-        {
-            MainCameraManager.OnCameraSettingAdded = (Action)Delegate.Combine(MainCameraManager.OnCameraSettingAdded, new Action(OnCameraSettingAdded));
-            needToUnsubscribeToSettingsCallback = true;
-        }
-    }
+    public override void OnDataUpdate() { }
 
     public override bool IsSingletonObject()
     {
         return true;
     }
 
-    public override void Destroy()
-    {
-        if (!isPreview && MainCameraManager.HasSetting(MVGameControllerBase.Game.GameType))
-        {
-            ICameraSettings settings = MainCameraManager.GetSettings(MVGameControllerBase.Game.GameType);
-            settings.SetDefaultSettings();
-        }
-        if (needToUnsubscribeToSettingsCallback)
-        {
-            MainCameraManager.OnCameraSettingAdded = (Action)Delegate.Remove(MainCameraManager.OnCameraSettingAdded, new Action(OnCameraSettingAdded));
-        }
-        base.Destroy();
-    }
-
-    private void OnCameraSettingAdded()
-    {
-        if (MainCameraManager.HasSetting(MVGameControllerBase.Game.GameType))
-        {
-            ICameraSettings settings = MainCameraManager.GetSettings(MVGameControllerBase.Game.GameType);
-            settings.UpdateFromCameraSettings(Data);
-            needToUnsubscribeToSettingsCallback = false;
-        }
-    }
-
+    public override void Destroy() { }
+    private void OnCameraSettingAdded() { }
     private void UpdateStaticValues() { }
 }

@@ -39,15 +39,7 @@ public abstract class ReviveUIHandlerBase : MonoBehaviour
 
     protected abstract void OnRewardedAdWatched(RewardedAdResult result);
     protected abstract void OnAdFinishedContinue();
-
-    public virtual void Initialize(UnityAction onContinueClicked)
-    {
-        continueButton.onClick.AddListener(onContinueClicked);
-        MVGameControllerBase.GameEventManager.AvatarCommandsPlayMode.OnReviveTimeElapsed += ReviveTimeElapsed;
-        duration = MVGameControllerBase.LocalPlayer.ReviveTimeout;
-        started = Time.time;
-        adIcon.SetActive(MVGameControllerBase.GameMode != MVGameMode.Edit);
-    }
+    public virtual void Initialize(UnityAction onContinueClicked) { }
 
     private void ReviveTimeElapsed()
     {

@@ -25,20 +25,7 @@ public class EditModeClientShopController : MonoBehaviour, IPurchaseClientShopIt
 
     public EditModeClientShopController() { }
 
-    public void Initialize(EditModeRepositoryController repositoryController)
-    {
-        this.repositoryController = repositoryController;
-        repository = MVGameControllerBase.EditModeUI.ClientShopRepository;
-        selectedTab = 1;
-        int num = 1;
-        foreach (InventoryCategoryType key in repository.categories.Keys)
-        {
-            tabsNonLocalized[num] = repository.categories[key];
-            tabs[num] = new TabState(TM._(repository.categories[key]), numberOfSlotsPrPage);
-            tabs[num].highestSlotIndex = Math.Max(repository.CategoryItemCount(key), 1);
-            num++;
-        }
-    }
+    public void Initialize(EditModeRepositoryController repositoryController) { }
 
     public void Activate(UIPushOption pushOption)
     {
@@ -98,33 +85,7 @@ public class EditModeClientShopController : MonoBehaviour, IPurchaseClientShopIt
         }
     }
 
-    private void UpdateContent()
-    {
-        if (previewRootTransform != null)
-        {
-            UnityEngine.Object.Destroy(previewRootTransform.gameObject);
-        }
-        previewRootTransform = new GameObject("Preview Root - ClientShopInventory").transform;
-        for (int i = 0; i < previewedObjects.Count; i++)
-        {
-            MVWorldObjectClient.DestroyRecursive(previewedObjects[i]);
-        }
-        previewedObjects.Clear();
-        inventoryController.Clear();
-        inventoryController.SelectTab(selectedTab, tabs[selectedTab].currentPage, tabs[selectedTab].MaxPages);
-        List<ShopItem> itemsInCategorySlow = repository.GetItemsInCategorySlow(tabsNonLocalized[selectedTab]);
-        for (int j = 0; j < itemsInCategorySlow.Count; j++)
-        {
-            if (tabs[selectedTab].SlotIndexIsInRange(itemsInCategorySlow[j].slotPosition))
-            {
-                EditModeClientShopItem editModeClientShopItem = UnityEngine.Object.Instantiate(previewItemPrefab);
-                MVWorldObjectClient worldObjectFromItemData = GetWorldObjectFromItemData(itemsInCategorySlow[j]);
-                previewedObjects.Add(worldObjectFromItemData);
-                editModeClientShopItem.Initialize(previewRootTransform, itemsInCategorySlow[j], worldObjectFromItemData);
-                inventoryController.AddObject(editModeClientShopItem.gameObject, itemsInCategorySlow[j].slotPosition % numberOfSlotsPrPage);
-            }
-        }
-    }
+    private void UpdateContent() { }
 
     private static MVWorldObjectClient GetWorldObjectFromItemData(ShopItem item)
     {
@@ -140,53 +101,7 @@ public class EditModeClientShopController : MonoBehaviour, IPurchaseClientShopIt
         repositoryController.PurchaseClientShopItem(item, UpdateContent);
     }
 
-    public void HighlightAtCategoryWithSlot(UIPushOption options, int categoryId, int slotPosition)
-    {
-        Activate(options);
-        string text = MVGameControllerBase.EditModeUI.PlayerInventoryRepository.categories[(InventoryCategoryType)categoryId];
-        foreach (KeyValuePair<int, string> item in tabsNonLocalized)
-        {
-            if (text == item.Value)
-            {
-                selectedTab = item.Key;
-                break;
-            }
-        }
-        inventoryController.HighlightSlot(slotPosition % numberOfSlotsPrPage);
-        UpdateContent();
-    }
-
-    public void OpenTab(UIPushOption options, int categoryId)
-    {
-        Activate(options);
-        string text = MVGameControllerBase.EditModeUI.PlayerInventoryRepository.categories[(InventoryCategoryType)categoryId];
-        foreach (KeyValuePair<int, string> item in tabsNonLocalized)
-        {
-            if (text == item.Value)
-            {
-                selectedTab = item.Key;
-                break;
-            }
-        }
-        int page = Mathf.CeilToInt(1f / (float)numberOfSlotsPrPage);
-        tabs[selectedTab].SetPage(page);
-        UpdateContent();
-    }
-
-    public void OpenPage(UIPushOption options, int categoryId, int slotPosition)
-    {
-        Activate(options);
-        string text = MVGameControllerBase.EditModeUI.PlayerInventoryRepository.categories[(InventoryCategoryType)categoryId];
-        foreach (KeyValuePair<int, string> item in tabsNonLocalized)
-        {
-            if (text == item.Value)
-            {
-                selectedTab = item.Key;
-                break;
-            }
-        }
-        int page = Mathf.CeilToInt(((float)slotPosition + 1f) / (float)numberOfSlotsPrPage);
-        tabs[selectedTab].SetPage(page);
-        UpdateContent();
-    }
+    public void HighlightAtCategoryWithSlot(UIPushOption options, int categoryId, int slotPosition) { }
+    public void OpenTab(UIPushOption options, int categoryId) { }
+    public void OpenPage(UIPushOption options, int categoryId, int slotPosition) { }
 }

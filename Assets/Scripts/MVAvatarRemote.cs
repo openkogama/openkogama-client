@@ -155,42 +155,7 @@ public class MVAvatarRemote : MVAvatar, IBulletImpactVisualizer, ISpawnRoleRemot
         }
     }
 
-    private void triggerBoxEvents_TriggerEnter(object sender, TriggerEventArgs e)
-    {
-        if (Time.time - prevHitTime < 2f)
-        {
-            return;
-        }
-        MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(e.instigatorWOID);
-        if (!(worldObjectClient is MVVehicleBase))
-        {
-            return;
-        }
-        MVRigidBody mVRigidBody = worldObjectClient.GameObject.GetComponent<MVRigidBody>();
-        if (!(mVRigidBody != null))
-        {
-            return;
-        }
-        Vector3 velocity = mVRigidBody.Velocity;
-        velocity /= Time.deltaTime;
-        if (!(velocity.magnitude < minVelocity))
-        {
-            float num = Mathf.Clamp(velocity.magnitude, velocityMinMagnitude, velocityMaxMagnitude);
-            num *= impulseMagnitudeFactor;
-            velocity.y = 0f;
-            velocity.Normalize();
-            velocity.y = 1f;
-            velocity.Normalize();
-            velocity *= num;
-            InteractionDataHandlerBase interactionDataHandlerBase = gameObject.GetComponent<InteractionDataHandlerBase>();
-            if (interactionDataHandlerBase != null)
-            {
-                Debug.Log("Applying impulse " + velocity);
-                interactionDataHandlerBase.HandleInteraction(ImpulseHitPackage.Create(velocity), interactionIsLocal: false);
-                prevHitTime = Time.time;
-            }
-        }
-    }
+    private void triggerBoxEvents_TriggerEnter(object sender, TriggerEventArgs e) { }
 
     protected override void AvatarStateChangedHandler(object a)
     {

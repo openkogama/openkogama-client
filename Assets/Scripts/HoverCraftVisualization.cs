@@ -64,44 +64,9 @@ public class HoverCraftVisualization : VehicleVisualizationBase
     }
 
     public void Init(Transform hoverCraftHull, VehicleSeatManager vsm, float maxHealthVal, MVRuntimeDataVariableClampedFloat health, bool inSpawner, HoverCraftVisualizationSettings hoverCraftVisualizationSettings) { }
-
-    private void OnEnable()
-    {
-        vehicleBlinker.enabled = true;
-        foreach (ParticleSystem thruster in thrusters)
-        {
-            ParticleSystem.EmissionModule emission = thruster.emission;
-            emission.enabled = true;
-            thruster.gameObject.SetActive(value: true);
-        }
-        smoothMoveSpeed = 0f;
-        smoothPitchFactor = 0f;
-        prevWorldPosition = transform.position;
-    }
-
+    private void OnEnable() { }
     private void ActivateThrusters() { }
-
-    private void OnDisable()
-    {
-        if (vehicleBlinker != null)
-        {
-            vehicleBlinker.enabled = false;
-        }
-        foreach (ParticleSystem thruster in thrusters)
-        {
-            if (!(thruster == null))
-            {
-                ParticleSystem.EmissionModule emission = thruster.emission;
-                emission.enabled = false;
-                thruster.Clear();
-                thruster.gameObject.SetActive(value: false);
-            }
-        }
-        if (fire != null)
-        {
-            fire.Clear();
-        }
-    }
+    private void OnDisable() { }
 
     private void OnHealthChange(float newHealth)
     {
@@ -147,27 +112,8 @@ public class HoverCraftVisualization : VehicleVisualizationBase
         HandleSound();
     }
 
-    private void HandleUnoccupiedVehicle()
-    {
-        if (!vehicleIsUnoccupied && vehicleSeatManager.OccupiedSeatsCount == 0)
-        {
-            unoccupiedTime = Time.time;
-            vehicleIsUnoccupied = true;
-        }
-        if (vehicleIsUnoccupied && vehicleSeatManager.OccupiedSeatsCount > 0)
-        {
-            vehicleIsUnoccupied = false;
-        }
-        if (vehicleIsUnoccupied && 30f - (Time.time - unoccupiedTime) < vehicleAboutToBeRemovedTime)
-        {
-            vehicleBlinker.StartBlinking(BlinkType.AboutToExpire, 0.3f);
-        }
-    }
-
-    private void PassiveAnim()
-    {
-        hoverCraftHullRoot.transform.localPosition = HoverOffset + Vector3.up * Mathf.Sin(Time.realtimeSinceStartup / HoverPeriod) * HoverAmplitude + localHoverCraftHullRootBasePosition;
-    }
+    private void HandleUnoccupiedVehicle() { }
+    private void PassiveAnim() { }
 
     private void AnimateHullInertia()
     {
@@ -182,33 +128,9 @@ public class HoverCraftVisualization : VehicleVisualizationBase
         hoverCraftHullRoot.localRotation = Quaternion.AngleAxis(Mathf.Clamp(0f - angleDiff, 0f - rollMax, rollMax), Vector3.forward);
     }
 
-    private void CalculateMovementValues()
-    {
-        Vector3 position = transform.position;
-        position.y = 0f;
-        Vector3 b = (position - prevWorldPosition) / Time.deltaTime;
-        moveSpeed = b.magnitude;
-        float num = smoothMoveSpeed;
-        smoothMoveSpeed = Mathf.SmoothStep(smoothMoveSpeed, moveSpeed, Time.deltaTime * smoothMoveSpeedTime);
-        smoothVelocity = Vector3.Lerp(smoothVelocity, b, Time.deltaTime * smoothMoveSpeedTime);
-        signedAcceleration = (smoothMoveSpeed - num) / Time.deltaTime;
-        prevWorldPosition = position;
-    }
-
-    private void AnimateHullSpeed()
-    {
-        float num = Vector3.Dot((transform.rotation * Vector3.forward).normalized, smoothVelocity);
-        num = ((!((double)num > 0.0)) ? (-1f) : 1f);
-        smoothAcceleration = Mathf.SmoothStep(smoothAcceleration, signedAcceleration * num, Time.deltaTime * smoothMoveSpeedTime);
-        smoothPitchFactor = Mathf.SmoothStep(smoothPitchFactor, smoothAcceleration * pitchFactor, Time.deltaTime * pitchSpeedTime);
-        hoverCraftHullRoot.localRotation *= Quaternion.AngleAxis(Mathf.Clamp(smoothPitchFactor, 0f - pitchMax, pitchMax), Vector3.right);
-    }
-
-    private void HandleSound()
-    {
-        moving.volume = Mathf.Clamp(smoothMoveSpeed / 70f, minVolume, 1f);
-    }
-
+    private void CalculateMovementValues() { }
+    private void AnimateHullSpeed() { }
+    private void HandleSound() { }
     public void UpdateSettings(HoverCraftVisualizationSettings hoverCraftVisualizationSettings) { }
     private static Gradient CreateGradient(ThrustersColor thrustersColor) { return default; }
 }

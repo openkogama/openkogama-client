@@ -1,5 +1,4 @@
 using System;
-using GoogleMobileAds.Mediation;
 
 namespace GoogleMobileAds.Api.Mediation.IronSource
 {
@@ -8,11 +7,7 @@ namespace GoogleMobileAds.Api.Mediation.IronSource
     {
         public IronSource() { }
 
-        public static void SetConsent(bool consent)
-        {
-            client.SetConsent(consent);
-        }
-
+        public static void SetConsent(bool consent) { }
         public static void SetMetaData(string key, string metaDataValue) { }
     }
 }

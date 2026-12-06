@@ -24,24 +24,7 @@ public class PickupGUI : MonoBehaviour
         pickupOwner.OnHolsteredChanged = (Action<bool>)Delegate.Combine(pickupOwner.OnHolsteredChanged, new Action<bool>(OnHolstered));
     }
 
-    public void OnHolstered(bool isHolstered)
-    {
-        if (!MVGameControllerBase.SpawnRoleDataMediatorLocal.IsSeated || IsInJetpack())
-        {
-            HolsterTip.Show();
-        }
-        if (isHolstered)
-        {
-            ShowEquipableUI |= PickupGUIFlags.IsHolstered;
-            crossHair.Visible = false;
-            return;
-        }
-        ShowEquipableUI &= ~PickupGUIFlags.IsHolstered;
-        if (pickupOwner.CurrentItem.ActivateGunModeOnEquip)
-        {
-            crossHair.Visible = true;
-        }
-    }
+    public void OnHolstered(bool isHolstered) { }
 
     private bool IsInJetpack()
     {
@@ -54,14 +37,7 @@ public class PickupGUI : MonoBehaviour
         return false;
     }
 
-    private void LateUpdate()
-    {
-        if (pickupOwner.InGunMode)
-        {
-            crossHair.UpdateCrossHair(pickupOwner.CurrentItem);
-            UpdateCrossHairVisibility();
-        }
-    }
+    private void LateUpdate() { }
 
     private void OnDestroy()
     {
@@ -118,38 +94,7 @@ public class PickupGUI : MonoBehaviour
         }
     }
 
-    private void OnEquipItem(PickupItem item)
-    {
-        ShowEquipableUI = PickupGUIFlags.None;
-        if (item.CanHolster)
-        {
-            if (!MVGameControllerBase.SpawnRoleDataMediatorLocal.IsSeated || IsInJetpack())
-            {
-                HolsterTip.Show();
-            }
-            if (item.IsHolstered)
-            {
-                ShowEquipableUI |= PickupGUIFlags.IsHolstered;
-            }
-            ShowEquipableUI |= PickupGUIFlags.CanHolster;
-        }
-        canBeVisible = false;
-        if (item.ActivateGunModeOnEquip)
-        {
-            canBeVisible = true;
-            ShowEquipableUI |= PickupGUIFlags.ShowCrosshair;
-        }
-        UpdateCrossHairVisibility();
-        crossHair.UpdateCrossHair(item);
-        if (item.CanFire())
-        {
-            ShowEquipableUI |= PickupGUIFlags.CanFire;
-        }
-        if (item.CanUnequip)
-        {
-            ShowEquipableUI |= PickupGUIFlags.CanUnequip;
-        }
-    }
+    private void OnEquipItem(PickupItem item) { }
 
     private void OnUnequipItem(PickupItem item)
     {

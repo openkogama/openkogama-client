@@ -249,58 +249,7 @@ public class MVNetworkGame : IPhotonPeerListener
         private void HandleEvent(MVEventCodes eventCode, ExitGames.Client.Photon.EventData photonEvent) { }
         public void SubscribeToEvent(MVEventCodes eventCode, Action<ExitGames.Client.Photon.EventData> callback) { }
         public void UnSubscribeToEvent(MVEventCodes eventCode, Action<ExitGames.Client.Photon.EventData> callback) { }
-
-        private void HandleActorReadyMetric()
-        {
-            StatHatWrapper.Count(MVJoinState.Playing.ToString(), 1);
-            double totalMilliseconds = DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
-            if (MVGameControllerBase.LoadStats.DOMReady > 0.0)
-            {
-                float num = (float)(totalMilliseconds - MVGameControllerBase.LoadStats.DOMReady);
-                Debug.Log("CompleteJoinTime " + num);
-                if (num > 0f && num < 250000f)
-                {
-                    StatHatWrapper.Value("CompleteJoinTime", num);
-                    StatHatWrapper.Value("CompleteJoinTime." + MVGameControllerBase.GameMode, num);
-                }
-            }
-            if (MVGameControllerBase.LoadStats.PluginInit > 0.0)
-            {
-                float num2 = (float)(totalMilliseconds - MVGameControllerBase.LoadStats.PluginInit);
-                Debug.Log("JoinAndInitializationTime " + num2);
-                if (num2 > 0f && num2 < 250000f)
-                {
-                    StatHatWrapper.Value("JoinAndInitializationTime", num2);
-                    StatHatWrapper.Value("JoinAndInitializationTime." + MVGameControllerBase.GameMode, num2);
-                }
-            }
-            if (MVGameControllerBase.LoadStats.GameStartTime > 0.0)
-            {
-                float num3 = (float)(totalMilliseconds - MVGameControllerBase.LoadStats.GameStartTime);
-                if (num3 > 0f && num3 < 250000f)
-                {
-                    StatHatWrapper.Value("JoinTime", num3);
-                    StatHatWrapper.Value("JoinTime." + MVGameControllerBase.GameMode, num3);
-                }
-            }
-            if (MVGameControllerBase.IsTouristSession)
-            {
-                StatHatWrapper.Count("SessionType.Tourist" + networkGame.GameType, 1);
-                if (MVGameControllerBase.GameSessionData.embedded)
-                {
-                    StatHatWrapper.Count("SessionType.TouristEmbedded" + networkGame.GameType, 1);
-                }
-            }
-            else
-            {
-                StatHatWrapper.Count("SessionType." + networkGame.GameType, 1);
-                if (MVGameControllerBase.GameSessionData.embedded)
-                {
-                    StatHatWrapper.Count("SessionType.Embedded" + networkGame.GameType, 1);
-                }
-            }
-            MVGameControllerBase.OperationRequests.IncrementStatRequest(IncrementStatRequestType.JoinCompleted);
-        }
+        private void HandleActorReadyMetric() { }
     }
 
     private class GameDataQueryManager
@@ -754,35 +703,7 @@ public class MVNetworkGame : IPhotonPeerListener
 
         public void Handshake() { }
         public void JoinGame(string encrypt) { }
-
-        public bool AddLink(Link link)
-        {
-            LogicObjectManager.ValidateLinkStatus validateLinkStatus = global::LogicObjectManager.ValidateLink(link.outputWOID, link.inputWOID, MVGameControllerBase.WOCM, out var reportSeverity);
-            switch (validateLinkStatus)
-            {
-            case global::LogicObjectManager.ValidateLinkStatus.LoopDetected:
-                Debug.LogWarning("Link invalid and rejected. Reason: " + validateLinkStatus);
-                return false;
-            default:
-                if (reportSeverity == global::LogicObjectManager.ReportSeverity.Error)
-                {
-                    Debug.LogError("Link invalid and rejected. Reason: " + validateLinkStatus);
-                }
-                if (reportSeverity == global::LogicObjectManager.ReportSeverity.Info || reportSeverity == global::LogicObjectManager.ReportSeverity.Warning)
-                {
-                    Debug.LogWarning("Link invalid and rejected. Reason: " + validateLinkStatus);
-                }
-                return false;
-            case global::LogicObjectManager.ValidateLinkStatus.Ok:
-            {
-                Dictionary<byte, object> dictionary = new Dictionary<byte, object>();
-                dictionary.Add(57, link.outputWOID);
-                dictionary.Add(56, link.inputWOID);
-                peer.SendOperation(9, dictionary, SendOptions.SendReliable);
-                return true;
-            }
-            }
-        }
+        public bool AddLink(Link link) { return default; }
 
         public void UpdateWorldObject(int id, Vector3 position, byte[] rotation, TransformPackageType packageType)
         {
@@ -1643,255 +1564,7 @@ public class MVNetworkGame : IPhotonPeerListener
             }
         }
 
-        private void ExecuteOperationResponse(MVOperationCodes opCode, Dictionary<byte, object> returnValues, short returnCode)
-        {
-            switch (opCode)
-            {
-            case MVOperationCodes.Join:
-                networkGame.ConnState = MVConnState.Joined;
-                switch (returnCode)
-                {
-                case 0:
-                    networkGame.OnJoinResponse(returnValues);
-                    break;
-                case -12:
-                    if (MVGameControllerBase.TryReauth())
-                    {
-                        break;
-                    }
-                    goto default;
-                default:
-                    Debug.Log("Quiting from join because of of ping not ok and out of reauth");
-                    MVGameControllerBase.ApplicationQuit(new QuitConnectionError());
-                    break;
-                }
-                break;
-            case MVOperationCodes.PublishPlanet:
-            {
-                string empty = string.Empty;
-                switch (returnCode)
-                {
-                case 0:
-                    empty = TM._("Successfully published planet");
-                    networkGame.isPublished = true;
-                    break;
-                case -1:
-                    empty = TM._("Undefined fail!");
-                    break;
-                case -2:
-                    empty = TM._("You are not authorized to publish this planet");
-                    break;
-                default:
-                    empty = TM._("Unhandled returnCode");
-                    break;
-                }
-                if (networkGame.OnPublishedPlanet != null)
-                {
-                    networkGame.OnPublishedPlanet(empty);
-                }
-                if (!string.IsNullOrEmpty(MVGameControllerBase.GameSessionData.gamePublishedURL))
-                {
-                    WWWForm wWWForm = new WWWForm();
-                    wWWForm.AddField("token", MVGameControllerBase.GameSessionData.token);
-                    wWWForm.AddField("profile_id", MVGameControllerBase.GameSessionData.profileID);
-                    wWWForm.AddField("planet_id", MVGameControllerBase.GameSessionData.planetID);
-                    AsyncWWWManager.WWWRequest(new PostRequest(MVGameControllerBase.GameSessionData.gamePublishedURL, wWWForm, null, WWWRequestPriority.ExecuteWhileSyncronizing));
-                }
-                else
-                {
-                    Debug.LogWarning("s.gamePublishedURL is null or empty string");
-                }
-                break;
-            }
-            case MVOperationCodes.UnregisterWorldObject:
-                if (returnCode != 0)
-                {
-                    Debug.LogWarning("Failed to unregister worldObject");
-                }
-                else
-                {
-                    networkGame.OnUnregisterWorldObjectResponse((int)returnValues[22]);
-                }
-                break;
-            case MVOperationCodes.UpdateWorldObjectData:
-                if (returnCode != 0)
-                {
-                    Debug.LogError("UpdateWorldObjectData FAILED on server!");
-                }
-                break;
-            case MVOperationCodes.TransferOwnership:
-                networkGame.OnTransferOwnershipResponse(returnValues, returnCode);
-                break;
-            case MVOperationCodes.AddWorldObjectToInventory:
-                networkGame.OnAddItemToInventory(returnValues, returnCode);
-                break;
-            case MVOperationCodes.AddWorldObjectToInventoryDev:
-                networkGame.OnAddItemToInventory(returnValues, returnCode);
-                networkGame.OnAddWorldObjectToInventoryResponseDev(returnCode, (int)returnValues[22], (int)returnValues[40]);
-                break;
-            case MVOperationCodes.RequestFriendshipByProfileID:
-                networkGame.OnRequestFriendshipResponse(returnCode);
-                break;
-            case MVOperationCodes.LockHierarchy:
-                networkGame.OnLockHierarchyResponse(returnValues, returnCode);
-                break;
-            case MVOperationCodes.RequestWoUniquePrototype:
-                if (returnCode != 0)
-                {
-                    networkGame.OnRequestWoUniquePrototypeFailed(returnValues);
-                }
-                break;
-            case MVOperationCodes.TransferWorldObjectsToGroup:
-                networkGame.worldNetwork.WorldObjectClientManagerNetwork.HandleTransferWorldObjectsToGroup(returnCode == 0);
-                break;
-            case MVOperationCodes.PurchaseProduct:
-            {
-                Dictionary<object, object> purchaseResponseData = null;
-                if (returnValues.ContainsKey(95))
-                {
-                    purchaseResponseData = (Dictionary<object, object>)returnValues[95];
-                }
-                networkGame.OnPurchaseProductResponse(returnCode, purchaseResponseData);
-                if (returnCode == 0)
-                {
-                    MVGameControllerBase.Game.LocalPlayer.UserProfileData.Gold = (int)returnValues[130];
-                    if (MVGameControllerBase.Game.LocalPlayer.OnGoldAmountChange != null)
-                    {
-                        MVGameControllerBase.Game.LocalPlayer.OnGoldAmountChange();
-                    }
-                }
-                break;
-            }
-            case MVOperationCodes.UpdateGold:
-                if (returnValues.ContainsKey(130))
-                {
-                    MVGameControllerBase.Game.LocalPlayer.UserProfileData.Gold = (int)returnValues[130];
-                    if (MVGameControllerBase.Game.LocalPlayer.OnGoldAmountChange != null)
-                    {
-                        MVGameControllerBase.Game.LocalPlayer.OnGoldAmountChange();
-                    }
-                }
-                break;
-            case MVOperationCodes.CloneWorldObjectTree:
-            case MVOperationCodes.CloneWorldObjectTreeWithPosition:
-            {
-                int rootId = (int)returnValues[22];
-                networkGame.worldNetwork.WorldObjectClientManagerNetwork.OnCloneWorldObjectTreeResponse(returnCode == 0, rootId);
-                break;
-            }
-            case MVOperationCodes.UploadScreenshot:
-                if (networkGame.ScreenshotUploaded != null)
-                {
-                    networkGame.ScreenshotUploaded(this, new ScreenshotUploadedEventArgs(returnCode == 0));
-                }
-                break;
-            case MVOperationCodes.AddItemToMarketPlace:
-                if (returnCode == 0)
-                {
-                    int itemID = (int)returnValues[40];
-                    int shopInventoryID = (int)returnValues[135];
-                    MVGameControllerBase.EditModeUI.PlayerInventoryRepository.UpdateShopInventoryID(itemID, shopInventoryID);
-                }
-                else
-                {
-                    Debug.LogWarning("Failed to add item to shop");
-                }
-                if (networkGame.OnMarketPlaceActionComplete != null)
-                {
-                    networkGame.OnMarketPlaceActionComplete(returnCode == 0);
-                }
-                break;
-            case MVOperationCodes.RemoveItemFromMarketPlace:
-                if (networkGame.OnMarketPlaceActionComplete != null)
-                {
-                    networkGame.OnMarketPlaceActionComplete(returnCode == 0);
-                }
-                break;
-            case MVOperationCodes.SetAvatarAccessorySlot:
-                if (networkGame.OnSetAvatarAccessoryResponse != null)
-                {
-                    networkGame.OnSetAvatarAccessoryResponse(returnCode == 0);
-                }
-                if (returnCode != 0)
-                {
-                    Debug.LogError("SetAvatarAccessorySlot operation failed");
-                }
-                break;
-            case MVOperationCodes.AttachWorldObjectToSeat:
-                networkGame.PlayerController.HandleAttachWorldObjectToSeat(returnCode == 0);
-                break;
-            case MVOperationCodes.DetachWorldObjectFromVehicle:
-                networkGame.PlayerController.HandleDetachWorldObjectFromVehicle(returnCode == 0);
-                break;
-            case MVOperationCodes.SpawnVehicleWithDriver:
-                networkGame.PlayerController.HandleAttachWorldObjectToSeat(returnCode == 0);
-                break;
-            case MVOperationCodes.AddItemToWorld:
-                if (networkGame.OnItemAddedToWorld != null)
-                {
-                    networkGame.OnItemAddedToWorld(returnCode == -1);
-                }
-                break;
-            case MVOperationCodes.AddAvatarToAvatarShopInventory:
-                if (networkGame.OnMarketPlaceActionComplete != null)
-                {
-                    networkGame.OnMarketPlaceActionComplete(returnCode == 0);
-                }
-                break;
-            case MVOperationCodes.DeleteAvatarFromShopInventory:
-                if (networkGame.OnMarketPlaceActionComplete != null)
-                {
-                    networkGame.OnMarketPlaceActionComplete(returnCode == 0);
-                }
-                break;
-            case MVOperationCodes.UploadBytes:
-                DataUploadManager.OnUploadBytes();
-                break;
-            case MVOperationCodes.SetActiveAvatar:
-                if (MVGameControllerBase.Game.OnActiveAvatarSet != null)
-                {
-                    MVGameControllerBase.Game.OnActiveAvatarSet();
-                }
-                break;
-            case MVOperationCodes.SetFirstTimeEvent:
-                FirstTimeEventManager.OnFirstTimeEventResponse((FirstTimeEvent)(int)returnValues[191], (XPRewardType)(byte)returnValues[219]);
-                break;
-            case MVOperationCodes.GetThemesData:
-            {
-                List<ThemeData> list = JsonConvert.DeserializeObject<List<ThemeData>>((string)returnValues[207]);
-                if (ThemeSelection.CallbackHandler.OnThemeDataReceived != null)
-                {
-                    ThemeSelection.CallbackHandler.OnThemeDataReceived(list.ToArray());
-                }
-                break;
-            }
-            case MVOperationCodes.UnEquipAccessory:
-                if (networkGame.OnAccessoryUnequipped != null)
-                {
-                    networkGame.OnAccessoryUnequipped();
-                }
-                break;
-            case MVOperationCodes.CreateSpawnRole:
-                if (returnCode == -1)
-                {
-                    MVGameControllerBase.LocalPlayer.CreateSpawnRoleFailed();
-                }
-                break;
-            case MVOperationCodes.ClaimPlayingNewGameRewardedGold:
-                if (returnCode == -1)
-                {
-                    Debug.LogError("Failed to claim gold");
-                }
-                else
-                {
-                    Debug.Log("Gold claimed. Marcus: Handle this.");
-                }
-                break;
-            default:
-                Debug.LogWarning("Unhandled operation code " + opCode);
-                break;
-            }
-        }
+        private void ExecuteOperationResponse(MVOperationCodes opCode, Dictionary<byte, object> returnValues, short returnCode) { }
     }
 
     private class ReconnectWithAlternatePortHandler
@@ -1964,53 +1637,7 @@ public class MVNetworkGame : IPhotonPeerListener
             }
         }
 
-        public void OnStatusChanged(StatusCode returnCode)
-        {
-            Debug.Log("PeerStatusCallback():" + returnCode);
-            if (reconnectWithAlternatePortHandler.IsHandling(returnCode))
-            {
-                return;
-            }
-            HandleDisconnectMetric(returnCode);
-            switch (returnCode)
-            {
-            case StatusCode.Connect:
-                DebugLogHandler.DidConnectToGameServer = true;
-                networkGame.Peer.DebugOut = networkGame.photonLoggingConfig.defaultDebugLevel;
-                MVGameControllerBase.OperationRequests.JoinGame();
-                break;
-            case StatusCode.Disconnect:
-                if (networkGame.ConnState != MVConnState.Disconnected)
-                {
-                    networkGame.ConnState = MVConnState.DisconnectedByUser;
-                    Debug.LogWarning("Expecting that this disconnect is done by quiting");
-                }
-                break;
-            case StatusCode.SecurityExceptionOnConnect:
-            case StatusCode.ExceptionOnConnect:
-            case StatusCode.Exception:
-            case StatusCode.SendError:
-            case StatusCode.ExceptionOnReceive:
-            case StatusCode.TimeoutDisconnect:
-            case StatusCode.DisconnectByServerTimeout:
-            case StatusCode.DisconnectByServerUserLimit:
-            case StatusCode.DisconnectByServerLogic:
-            case StatusCode.DisconnectByServerReasonUnknown:
-                Debug.Log("Disconnected because: " + returnCode);
-                if (networkGame.ConnState != MVConnState.DisconnectedByUser)
-                {
-                    networkGame.ConnState = MVConnState.Disconnected;
-                    Coroutines.Start(WaitForFrames.Frames(5, () =>
-                    {
-                        MVGameControllerBase.ApplicationQuit(new QuitConnectionError());
-                    }));
-                }
-                break;
-            default:
-                Debug.LogWarning("Unhandled PeerStatusCallback, returnCode: " + returnCode);
-                break;
-            }
-        }
+        public void OnStatusChanged(StatusCode returnCode) { }
     }
 
     public MVNetworkGame(PhotonLoggingConfig photonLoggingConfig, EmbeddedSiteConfigData embeddedSiteConfigData)
@@ -2254,75 +1881,7 @@ public class MVNetworkGame : IPhotonPeerListener
         return dictionary;
     }
 
-    private void OnJoinResponse(Dictionary<byte, object> returnValues)
-    {
-        AntiCheatData antiCheatData = JsonConvert.DeserializeObject<AntiCheatData>((string)returnValues[211]);
-        HackingToolDetector.Initialize(antiCheatData.applicationDescFactoryBase.ApplicationDescs.ToArray());
-        Dictionary<object, object> prices = (Dictionary<object, object>)returnValues[182];
-        PricesManager.Init(prices);
-        GameCoinManager = new MVGameCoinManager();
-        MarketPlaceLevel = (int)returnValues[181];
-        PublishLevel = (int)returnValues[184];
-        XpKey = SecurityHelper.Decrypt((string)returnValues[177]);
-        if (!MVGameControllerBase.UsingDevSessionData)
-        {
-            new SessionLocatorPing();
-        }
-        GameType = (MVGameType)returnValues[170];
-        if (GameType == MVGameType.Platformer)
-        {
-            Debug.LogWarning("Deprecated platformer mode");
-            GameType = MVGameType.Classic;
-        }
-        Region = (Region)(byte)returnValues[16];
-        InitializeManagers();
-        int actorNumber = (int)returnValues[254];
-        int num = (int)returnValues[14];
-        UserProfileData userProfileData = JsonConvert.DeserializeObject<UserProfileData>((string)returnValues[224]);
-        MVLocalPlayer mVLocalPlayer;
-        if (MVGameControllerBase.IsTouristSession)
-        {
-            mVLocalPlayer = new MVLocalPlayerTourist(actorNumber, MVGameControllerBase.GameSessionData.profileID, MVGameControllerBase.GameSessionData.language, num, userProfileData);
-        }
-        else if (MVGameControllerBase.GameMode == MVGameMode.Edit || MVGameControllerBase.GameMode == MVGameMode.CharacterEditor)
-        {
-            mVLocalPlayer = new MVLocalPlayerBuilder(actorNumber, MVGameControllerBase.GameSessionData.profileID, MVGameControllerBase.GameSessionData.language, num, userProfileData);
-        }
-        else
-        {
-            if (MVGameControllerBase.GameMode != MVGameMode.Play)
-            {
-                throw new Exception("Unknown game mode");
-            }
-            mVLocalPlayer = new MVLocalPlayerRegistered(actorNumber, MVGameControllerBase.GameSessionData.profileID, MVGameControllerBase.GameSessionData.language, num, userProfileData);
-        }
-        ThemeRepository.Instance.ThemesEnabled = (bool)returnValues[212];
-        mVLocalPlayer.Team = (MVTeam)returnValues[89];
-        playerContainer.Add(mVLocalPlayer);
-        playerContainer.SetLocalPlayer(mVLocalPlayer.ActorNr);
-        MVClientSettings.ClientSettingFlags = (ClientSettingFlags)returnValues[168];
-        MVClientSettings.PostGameInterstitialIntervalInSeconds = (int)returnValues[215];
-        MVClientSettings.ReviveFlags = (int)returnValues[233];
-        AdConsentEndpointURL = (string)returnValues[225];
-        KogamaMainpageURL = (string)returnValues[226];
-        CreySettings = new CreySettings((int)returnValues[228], (string)returnValues[229], (bool)returnValues[230]);
-        CustomTouristPromotionSettings = new CustomTouristPromotionSettings((int)returnValues[243], (string)returnValues[241], (string)returnValues[242], (bool)returnValues[240]);
-        EliteSettings = new ElitePromotionSettings((bool)returnValues[231], (int)returnValues[232]);
-        AdConfigSettings config = new AdConfigSettings(embeddedSiteConfigData, (bool)returnValues[237], (int)returnValues[235], (int)returnValues[238]);
-        MVGameControllerBase.AdManager.InitializeAdConfigSettings(config);
-        isPublished = (bool)returnValues[82];
-        MVGameControllerBase.JoinState = MVJoinState.LoadGUI;
-        LoadModeGui();
-        string apiUrl = (string)returnValues[174];
-        string streamingAssetsUrl = (string)returnValues[104];
-        if (Application.isEditor)
-        {
-            streamingAssetsUrl = (string)returnValues[186];
-        }
-        Urls.Init(apiUrl, streamingAssetsUrl);
-        TM.LoadLanguage(MVGameControllerBase.GameSessionData.language);
-    }
-
+    private void OnJoinResponse(Dictionary<byte, object> returnValues) { }
     private MVLocalPlayer CreateLocalPlayer(int actorNr, int planetOwnershipTypeID, List<int> planetPermissionIDs, UserProfileData userProfileData) { return default; }
 
     private void InitializeManagers()
@@ -2366,39 +1925,7 @@ public class MVNetworkGame : IPhotonPeerListener
         MVGameControllerBase.RegisterOverrideMaterials();
     }
 
-    private void CreatePlayersFromUserList(Dictionary<object, object> userList)
-    {
-        if (userList != null)
-        {
-            List<MVPlayer> list = new List<MVPlayer>();
-            foreach (int key in userList.Keys)
-            {
-                Dictionary<byte, object> dictionary = (Dictionary<byte, object>)userList[key];
-                if (key != playerContainer.LocalPlayer.ActorNr)
-                {
-                    int profileID = (int)dictionary[11];
-                    int team = (int)dictionary[89];
-                    int level = (int)dictionary[169];
-                    string regionCode = (string)dictionary[154];
-                    bool isReady = (bool)dictionary[210];
-                    PlayerPlanetDataRemote playerPlanetDataRemote = JsonConvert.DeserializeObject<PlayerPlanetDataRemote>((string)dictionary[223]);
-                    UserProfileData userProfileData = JsonConvert.DeserializeObject<UserProfileData>((string)dictionary[224]);
-                    BuildTarget buildTarget = (BuildTarget)dictionary[188];
-                    MVPlayer mVPlayer = new MVPlayer(key, profileID, level, regionCode, buildTarget, userProfileData, isReady, playerPlanetDataRemote);
-                    mVPlayer.Team = (MVTeam)team;
-                    SpawnRolesRuntimeData spawnRolesRuntimeData = JsonConvert.DeserializeObject<SpawnRolesRuntimeData>((string)dictionary[245]);
-                    SpawnRoleChangeHandlerRemote spawnRoleChangeHandler = new SpawnRoleChangeHandlerRemote();
-                    mVPlayer.SetupSpawnRoleManager(spawnRoleChangeHandler, spawnRolesRuntimeData);
-                    list.Add(mVPlayer);
-                }
-            }
-            playerContainer.Add(list);
-        }
-        else
-        {
-            Debug.LogError("UserList is null");
-        }
-    }
+    private void CreatePlayersFromUserList(Dictionary<object, object> userList) { }
 
     private void OnGetBuiltInItemBusinessData(Dictionary<object, object> builtInItemBusinessData)
     {
@@ -2620,10 +2147,7 @@ public class MVNetworkGame : IPhotonPeerListener
         }
     }
 
-    private void OnRemoveItemFromInventory(int itemID)
-    {
-        MVGameControllerBase.EditModeUI.PlayerInventoryRepository.RemoveItem(itemID);
-    }
+    private void OnRemoveItemFromInventory(int itemID) { }
 
     private void OnWoUniquePrototypeEvent(int woId, int worldInventoryId)
     {
@@ -2733,41 +2257,8 @@ public class MVNetworkGame : IPhotonPeerListener
         }
     }
 
-    private void OnInventoryResultSetResponse(Dictionary<object, object> outData)
-    {
-        if (MVGameControllerBase.EditModeUI.PlayerInventoryRepository == null)
-        {
-            MVGameControllerBase.EditModeUI.PlayerInventoryRepository = new PlayerInventoryRepository();
-        }
-        foreach (int key in outData.Keys)
-        {
-            Dictionary<object, object> dictionary = (Dictionary<object, object>)outData[key];
-            InventoryItem inventoryItem = new InventoryItem(key, dictionary);
-            if (!inventoryItem.isDeleted)
-            {
-                inventoryItem.slotPosition = (int)dictionary[(byte)22];
-                MVGameControllerBase.EditModeUI.PlayerInventoryRepository.AddItem(inventoryItem);
-            }
-            itemBusinessLogic.AddItemWithNoData(key, inventoryItem.resellable, inventoryItem.itemCategoryID, inventoryItem.itemTypeID, inventoryItem.name);
-        }
-    }
-
-    private void OnShopInventoryResultSetResponse(Dictionary<object, object> outData, bool isDone)
-    {
-        if (MVGameControllerBase.EditModeUI.ClientShopRepository == null)
-        {
-            MVGameControllerBase.EditModeUI.ClientShopRepository = new ClientShopRepository();
-        }
-        foreach (int key in outData.Keys)
-        {
-            ShopItem item = new ShopItem(key, outData);
-            MVGameControllerBase.EditModeUI.ClientShopRepository.AddItem(item);
-        }
-        if (isDone)
-        {
-            MVGameControllerBase.EditModeUI.ClientShopRepository.ReorganizeBySlotPositions();
-        }
-    }
+    private void OnInventoryResultSetResponse(Dictionary<object, object> outData) { }
+    private void OnShopInventoryResultSetResponse(Dictionary<object, object> outData, bool isDone) { }
 
     private void OnAvatarShopInventoryResultSetResponse(Dictionary<object, object> outData)
     {
@@ -2778,25 +2269,7 @@ public class MVNetworkGame : IPhotonPeerListener
         }
     }
 
-    public void OnAddItemToInventory(Dictionary<byte, object> returnValues, short returnCode)
-    {
-        if (returnCode == -1)
-        {
-            Debug.LogWarning("Failed to add to inventory. This is probably because world object was deleted before operation req reached server.");
-            MVGameControllerBase.EditModeUI.PlayerInventoryRepository.OnFailedToAddItem();
-            return;
-        }
-        int id = (int)returnValues[22];
-        InventoryItem inventoryItem = new InventoryItem(returnValues);
-        MVGameControllerBase.EditModeUI.PlayerInventoryRepository.AddItem(inventoryItem);
-        itemBusinessLogic.AddItemWithNoData(inventoryItem.itemID, inventoryItem.resellable, inventoryItem.itemCategoryID, inventoryItem.itemTypeID, inventoryItem.name);
-        MVWorldObjectClient.CallBackDelegate callBack = (MVWorldObjectClient wo) =>
-        {
-            wo.ItemId = (int)returnValues[40];
-        };
-        MVWorldObjectClient worldObjectClient = WorldObjectClientManager.GetWorldObjectClient(id);
-        worldObjectClient.TraverseRecursiveTail(callBack);
-    }
+    public void OnAddItemToInventory(Dictionary<byte, object> returnValues, short returnCode) { }
 
     public void OnAddWorldObjectToInventoryResponseDev(int returnCode, int worldObjectID, int itemID)
     {
@@ -2820,24 +2293,7 @@ public class MVNetworkGame : IPhotonPeerListener
     }
 
     public void OnEvent(ExitGames.Client.Photon.EventData eventData) { }
-
-    private void HandleGameSnapshotData(BytePacker bytePacker, QueryType queryType, bool dataLeft)
-    {
-        if (gameDataQuery == null)
-        {
-            gameDataQuery = new GameDataQueryManager.GameDataQuery(bytePacker, playerContainer.LocalPlayer.ActorNr, queryType);
-        }
-        else
-        {
-            gameDataQuery.AddGameDataQuery(new GameDataQueryManager.GameDataQuery(bytePacker, playerContainer.LocalPlayer.ActorNr, queryType));
-        }
-        if (!dataLeft)
-        {
-            eventHandling.CacheEvents = true;
-            StatHatWrapper.Count("GameSnapshotDataReceived", 1);
-            Coroutines.Start(WaitForFrames.Frames(3, CreateGame));
-        }
-    }
+    private void HandleGameSnapshotData(BytePacker bytePacker, QueryType queryType, bool dataLeft) { }
 
     private void CreateGame()
     {
@@ -2847,12 +2303,7 @@ public class MVNetworkGame : IPhotonPeerListener
         gameDataQuery = null;
     }
 
-    private void OnGameCreated(object sender, InitializedGameQueryDataEventArgs initializedGameQueryDataEventArgs)
-    {
-        WorldNetwork worldNetwork = this.worldNetwork;
-        worldNetwork.InitializedGameQueryData = (EventHandler<InitializedGameQueryDataEventArgs>)Delegate.Remove(worldNetwork.InitializedGameQueryData, new EventHandler<InitializedGameQueryDataEventArgs>(OnGameCreated));
-        Coroutines.Start(WaitForFrames.Frames(1, eventHandling.UncacheEventsFromJoin));
-    }
+    private void OnGameCreated(object sender, InitializedGameQueryDataEventArgs initializedGameQueryDataEventArgs) { }
 
     private void OnLevelChanged(int actorNr, int level)
     {
@@ -2868,10 +2319,7 @@ public class MVNetworkGame : IPhotonPeerListener
         }
     }
 
-    private void LoadModeGui()
-    {
-        MVGameControllerBase.LevelLoader.LoadScenes(MVGameControllerBase.GameMode, MVGameControllerBase.IsTouristSession, operationRequests.Syncronize);
-    }
+    private void LoadModeGui() { }
 
     public void DebugReturn(DebugLevel level, string debug)
     {

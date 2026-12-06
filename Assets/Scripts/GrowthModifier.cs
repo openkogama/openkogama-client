@@ -16,50 +16,8 @@ public class GrowthModifier : SizeModifier
         }
     }
 
-    protected override void Scale()
-    {
-        owner.mvAvatar.Scale = defaultScale;
-        if (!owner.gameObject.activeInHierarchy)
-        {
-            owner.mvAvatar.Scale = defaultScale * sizeModifier;
-            return;
-        }
-        if (audioSource.gameObject.activeInHierarchy)
-        {
-            audioSource.PlayOneShot(growSound);
-        }
-        StartCoroutine(DoForSeconds(timeToSize, (float t) =>
-        {
-            owner.mvAvatar.Scale = defaultScale * (1f + BlockStep(t, 40f, 0f, sizeModifier)) + defaultScale * 0.25f * (1f - Mathf.Sin(t * sineStrength));
-            if (t == timeToSize)
-            {
-                owner.mvAvatar.Scale = defaultScale * sizeModifier;
-            }
-        }));
-    }
-
-    protected override void UnScale()
-    {
-        owner.mvAvatar.Scale = defaultScale * sizeModifier;
-        if (!owner.gameObject.activeInHierarchy)
-        {
-            Destroy();
-            return;
-        }
-        if (audioSource.gameObject.activeInHierarchy)
-        {
-            audioSource.PlayOneShot(shrinkSound);
-        }
-        StartCoroutine(DoForSeconds(timeToSize, (float t) =>
-        {
-            owner.mvAvatar.Scale = defaultScale * (sizeModifier - BlockStep(t, 40f, 0f, sizeModifier - 1f)) + defaultScale * 0.25f * (1f - Mathf.Sin(t * sineStrength));
-            owner.mvAvatar.SetTransparency = 1f;
-            if (t == timeToSize)
-            {
-                Destroy();
-            }
-        }));
-    }
+    protected override void Scale() { }
+    protected override void UnScale() { }
 
     private void OnDisable()
     {

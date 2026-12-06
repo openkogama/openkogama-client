@@ -36,28 +36,7 @@ public class UseLever : MVLogicObject, IIsLogicObjectFiringEventHandler, ILogicW
         }
     }
 
-    public UseLever(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects)
-        : base(data, PrefabPool.Instance.UseLeverPrefab, worldObjects)
-    {
-        interactionFlags |= InteractionFlags.HasSettings;
-        interactionFlags |= InteractionFlags.CanUseGameCoins;
-        interactionFlags |= InteractionFlags.CanUseLevel;
-        interactionFlags |= InteractionFlags.CanUseStars;
-        interactionFlags |= InteractionFlags.CanUseGameRank;
-        interactionFlags |= InteractionFlags.CanResetLogic;
-        useLeverObject = (UseLeverObject)component;
-        useLeverObject.UseInteractor = new UseInteractor(this, useLeverObject.useInteractionRotator, reset: false, useLeverObject.LeverCollider, Use);
-        useLeverObject.TriggerBoxEvents.TriggerEnter += useLeverObject.UseInteractor.triggerBoxEvents_TriggerEnter;
-        useLeverObject.TriggerBoxEvents.TriggerExit += useLeverObject.UseInteractor.triggerBoxEvents_TriggerExit;
-        GameCoinLogic useRequirement = new GameCoinLogic(useLeverObject.useInteractionRotator, new Vector3(0.5f, 1f, 0f));
-        useLeverObject.UseInteractor.AddRequirement(useRequirement);
-        LevelBasedUseRequirement useRequirement2 = new LevelBasedUseRequirement(useLeverObject.useInteractionRotator);
-        useLeverObject.UseInteractor.AddRequirement(useRequirement2);
-        StarRequirement useRequirement3 = new StarRequirement(useLeverObject.useInteractionRotator);
-        useLeverObject.UseInteractor.AddRequirement(useRequirement3);
-        GameRankRequirement useRequirement4 = new GameRankRequirement(useLeverObject.useInteractionRotator, this);
-        useLeverObject.UseInteractor.AddRequirement(useRequirement4);
-    }
+    public UseLever(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
     public override Vector3 GetClosestGridPoint(float gridSize, Vector3 position)
     {
@@ -156,18 +135,7 @@ public class UseLever : MVLogicObject, IIsLogicObjectFiringEventHandler, ILogicW
         LogicObjectManager.ResetChunk(Id, MVGameControllerBase.WOCM);
     }
 
-    public override void Destroy()
-    {
-        if (MVGameControllerBase.EditModeUI != null)
-        {
-            IEditModeUI editModeUI = MVGameControllerBase.EditModeUI;
-            editModeUI.EditModeChange = (Action<EditModeChangeArgs>)Delegate.Remove(editModeUI.EditModeChange, new Action<EditModeChangeArgs>(OnEditModeChange));
-        }
-        useLeverObject.TriggerBoxEvents.TriggerEnter -= useLeverObject.UseInteractor.triggerBoxEvents_TriggerEnter;
-        useLeverObject.TriggerBoxEvents.TriggerExit -= useLeverObject.UseInteractor.triggerBoxEvents_TriggerExit;
-        useLeverObject.UseInteractor.OnDestroy(Data);
-        base.Destroy();
-    }
+    public override void Destroy() { }
 
     public void OnEditModeChange(EditModeChangeArgs arg)
     {

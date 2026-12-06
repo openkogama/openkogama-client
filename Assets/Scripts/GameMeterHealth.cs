@@ -25,19 +25,8 @@ public class GameMeterHealth : GameMeterBase
     {
     }
 
-    public override void SetShowGameMeter(bool show)
-    {
-        HealthMeter.SetActive(show);
-    }
-
-    public override void Initialize()
-    {
-        MVGameControllerBase.SpawnRoleDataMediatorLocal.Health.OnChange += OnProgressUpdate;
-        MVGameControllerBase.SpawnRoleDataMediatorLocal.MaxHealth.OnChange += OnMaxValueUpdate;
-        enabled = true;
-        OnProgressUpdate(MVGameControllerBase.SpawnRoleDataMediatorLocal.Health.Value);
-    }
-
+    public override void SetShowGameMeter(bool show) { }
+    public override void Initialize() { }
     private void OnMaxHealthChange(int maxHealthValue) { }
     private void OnHealthChange(float newHealthValue) { }
 }

@@ -81,39 +81,5 @@ public class InGameButtons : MonoBehaviour
         }
     }
 
-    private void HandleNotInPlayMode()
-    {
-        if (use.gameObject.activeSelf)
-        {
-            use.gameObject.SetActive(value: false);
-        }
-        if (fire.gameObject.activeSelf)
-        {
-            fire.gameObject.SetActive(value: false);
-        }
-        if (point.gameObject.activeSelf)
-        {
-            point.gameObject.SetActive(value: false);
-        }
-        if (dropWeapon.gameObject.activeSelf)
-        {
-            dropWeapon.gameObject.SetActive(value: false);
-        }
-        if (leaveVehicle.gameObject.activeSelf)
-        {
-            leaveVehicle.gameObject.SetActive(value: false);
-        }
-        if (respawnButton.gameObject.activeSelf)
-        {
-            respawnButton.gameObject.SetActive(value: false);
-        }
-        if (holsterButton.gameObject.activeSelf)
-        {
-            holsterButton.gameObject.SetActive(value: false);
-        }
-        if (jumpButton.gameObject.activeSelf)
-        {
-            jumpButton.gameObject.SetActive(value: false);
-        }
-    }
+    private void HandleNotInPlayMode() { }
 }

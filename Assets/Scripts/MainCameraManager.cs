@@ -199,13 +199,7 @@ public class MainCameraManager : MonoBehaviour
         return cameraController != null;
     }
 
-    public void IgnoreInputTypes(IgnoreInputTypes inputTypes)
-    {
-        if (onIgnoreInputTypes != null)
-        {
-            onIgnoreInputTypes(this, new OnIgnoreInputTypesArgs(inputTypes));
-        }
-    }
+    public void IgnoreInputTypes(IgnoreInputTypes inputTypes) { }
 
     public void UpdateCamera()
     {
@@ -236,10 +230,7 @@ public class MainCameraManager : MonoBehaviour
         isLogicRendered = renderLogic;
     }
 
-    protected void OnDestroy()
-    {
-        cameraSettings.Clear();
-    }
+    protected void OnDestroy() { }
 
     public static void TemporaryMute(bool muteTemporarily)
     {

@@ -50,28 +50,7 @@ public class GamePassesHighScoreList : MonoBehaviour
 
     public GamePassesHighScoreList() { }
 
-    private void Start()
-    {
-        GamePassesHighScoreUpdateManager.OnHighScoreUpdate = (Action<HighScoreDatas>)Delegate.Combine(GamePassesHighScoreUpdateManager.OnHighScoreUpdate, new Action<HighScoreDatas>(OnHighScoreUpdate));
-        if (MVGameControllerBase.GameSessionData.gameMode == MVGameMode.Edit)
-        {
-            SetToTopPlayerHighScore();
-        }
-        else
-        {
-            SetToLocalPlayerHighScore();
-        }
-        EmbeddedSiteConfigData currentSiteData = embeddedPlayerConfig.GetCurrentSiteData();
-        bool flag = currentSiteData.allowsModals || currentSiteData.allowsOpenInNewTab || currentSiteData.allowsRedirectToWebpage;
-        if (MVGameControllerBase.IsTouristSession && flag)
-        {
-            GameObject informationPopup = UnityEngine.Object.Instantiate(touristInformationPopup);
-            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
-            {
-                x.Push(informationPopup.gameObject, UIPushOption.InvisibleBlocker, null, UIGroupFlags.Popup);
-            });
-        }
-    }
+    private void Start() { }
 
     private void OnDestroy()
     {

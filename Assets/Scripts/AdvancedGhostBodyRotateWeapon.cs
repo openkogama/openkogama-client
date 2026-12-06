@@ -79,28 +79,5 @@ public class AdvancedGhostBodyRotateWeapon : MonoBehaviour
         }
     }
 
-    private void Attack(int woid)
-    {
-        MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(woid);
-        if (worldObjectClient == null || timeoutMap.Contains(worldObjectClient.Id))
-        {
-            return;
-        }
-        InteractionDataHandlerBase interactionDataHandlerBase = worldObjectClient.InteractionDataHandlerBase;
-        if (interactionDataHandlerBase != null)
-        {
-            float num = ((MVGameControllerBase.Game.TeamManager.GetTeamFromActorNr(worldObjectClient.OwnerActorNr) != AlliedTeam || MVGameControllerBase.Game.TeamManager.TeamCount() <= 1) ? (damage * factor) : 0f);
-            Vector3 vector = (worldObjectClient.GetTargetPosition() - gameObject.transform.position).normalized * impulseStrength;
-            InteractionData interaction = AdvancedGhostBodyRotateWeaponPackage.Create(num, vector * factor);
-            if (interactionDataHandlerBase.HandleInteraction(interaction, interactionIsLocal: true))
-            {
-                timeoutMap.Add(worldObjectClient.Id);
-                weaponHitSound.Play();
-            }
-        }
-        else
-        {
-            Debug.LogError("WorldObject does not have interactionHandler");
-        }
-    }
+    private void Attack(int woid) { }
 }

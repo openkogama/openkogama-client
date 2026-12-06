@@ -44,32 +44,8 @@ public class PlayerInventoryRepository
         }
     }
 
-    public void AddItem(InventoryItem item)
-    {
-        if (!repository.ContainsKey(item.itemCategoryID))
-        {
-            Debug.LogError("Item in inventory with category which isn't valid.");
-            return;
-        }
-        repository[item.itemCategoryID].Add(item);
-        if (OnInventoryChanged != null)
-        {
-            OnInventoryChanged();
-        }
-        if (OnInventoryItemAdded != null)
-        {
-            OnInventoryItemAdded(item.itemCategoryID, item.slotPosition);
-        }
-    }
-
-    public void RemoveItem(InventoryItem item)
-    {
-        repository[item.itemCategoryID].Remove(item);
-        if (OnInventoryChanged != null)
-        {
-            OnInventoryChanged();
-        }
-    }
+    public void AddItem(InventoryItem item) { }
+    public void RemoveItem(InventoryItem item) { }
 
     public int CountItemsWithOriginalID(InventoryItem item)
     {
@@ -80,21 +56,7 @@ public class PlayerInventoryRepository
         return repository[item.itemCategoryID].Count((InventoryItem p) => p.originalItemID == item.originalItemID);
     }
 
-    public void RemoveItem(int itemID)
-    {
-        List<InventoryItem> list = repository[1];
-        for (int i = 0; i < list.Count; i++)
-        {
-            if (list[i].itemID == itemID)
-            {
-                repository[1].RemoveAt(i);
-            }
-        }
-        if (OnInventoryChanged != null)
-        {
-            OnInventoryChanged();
-        }
-    }
+    public void RemoveItem(int itemID) { }
 
     public void SwapItemSlotPositions(InventoryItem from, InventoryItem to)
     {

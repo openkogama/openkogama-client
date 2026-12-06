@@ -21,12 +21,7 @@ public class ContextMenuController : MonoBehaviour, IHandlePointerDownOnContextM
 
     public ContextMenuController() { }
 
-    public void Initialize(EditorStateMachine editorStateMachine)
-    {
-        this.editorStateMachine = editorStateMachine;
-        PlayerInventoryRepository playerInventoryRepository = MVGameControllerBase.EditModeUI.PlayerInventoryRepository;
-        playerInventoryRepository.OnFailedToAddItem = (Action)Delegate.Combine(playerInventoryRepository.OnFailedToAddItem, new Action(OnFailedToAddItem));
-    }
+    public void Initialize(EditorStateMachine editorStateMachine) { }
 
     public void ShowContextMenu(int woID, Vector3 worldPos)
     {

@@ -141,28 +141,7 @@ public class PickupItemCollectTheItem : PickupItem
         arrow.gameObject.SetActive(value: true);
     }
 
-    private void SetupPickupWo(MVWorldObjectClient wo)
-    {
-        pickup = CreateMeshClone((MVCubeModelInstance)wo);
-        pickup.transform.SetParent(cubeModelAttachPoint);
-        MVAvatar mVAvatar = owner.WorldObjectOwner as MVAvatar;
-        pickup.transform.localRotation = default;
-        if (mVAvatar != null)
-        {
-            Transform parent = mVAvatar.Body.BodyData.GetPartBone(BodyData.PartIndex.Torso).parent;
-            pickup.transform.localRotation = parent.transform.localRotation;
-        }
-        pickup.transform.localPosition = new Vector3(0f, 0f, 0f);
-        pickup.transform.localScale = new Vector3(pickupScale, pickupScale, pickupScale);
-        if (!(MVGameControllerBase.WOCM.GetWorldObjectClient(spawnerId) is CollectTheItemCollectable collectTheItemCollectable))
-        {
-            ForceUnequipPickup();
-        }
-        else
-        {
-            collectTheItemCollectable.OnCollectTheItemDestroyed = (Action)Delegate.Combine(collectTheItemCollectable.OnCollectTheItemDestroyed, new Action(OnWorldObjectSpawnerDestroyed));
-        }
-    }
+    private void SetupPickupWo(MVWorldObjectClient wo) { }
 
     private void OnWorldObjectSpawnerDestroyed()
     {

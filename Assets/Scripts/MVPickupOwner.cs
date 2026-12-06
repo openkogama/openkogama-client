@@ -114,51 +114,7 @@ public abstract class MVPickupOwner : MVComponent
 
     private void ChangeCurrentItem(Dictionary<object, object> newState) { }
     private bool IsNewItem(Dictionary<object, object> newState) { return default; }
-
-    private void UpdateCurrentItem(Dictionary<object, object> newState)
-    {
-        if (!newState.ContainsKey("type"))
-        {
-            Unequip();
-            return;
-        }
-        AvatarItemType avatarItemType = (AvatarItemType)newState["type"];
-        int num = (newState.ContainsKey("variantId") ? ((int)newState["variantId"]) : 0);
-        UpdateItemState updateItemState = (newState.ContainsKey("updateItemState") ? ((UpdateItemState)(int)newState["updateItemState"]) : UpdateItemState.None);
-        if (currentItem == null || avatarItemType != currentItem.Type || num != currentItem.VariantID)
-        {
-            Equip(avatarItemType, num);
-        }
-        else if ((updateItemState & UpdateItemState.ResetAmmo) != 0)
-        {
-            currentItem.ResetAmmo();
-        }
-        if (currentItem.CanHolster)
-        {
-            if ((updateItemState & UpdateItemState.Holster) != 0 && !currentItem.IsHolstered)
-            {
-                Transform targetHolsterTransform = GetTargetHolsterTransform();
-                if (targetHolsterTransform != null)
-                {
-                    currentItem.HolsterPickup(targetHolsterTransform);
-                    if (OnHolsteredChanged != null)
-                    {
-                        OnHolsteredChanged(obj: true);
-                    }
-                }
-            }
-            if ((updateItemState & UpdateItemState.Unholster) != 0 && currentItem.IsHolstered)
-            {
-                currentItem.UnholsterPickup();
-                if (OnHolsteredChanged != null)
-                {
-                    OnHolsteredChanged(obj: false);
-                }
-            }
-        }
-        currentItem.OnStateChanged(newState);
-    }
-
+    private void UpdateCurrentItem(Dictionary<object, object> newState) { }
     private void CheckItemHolstering(UpdateItemState state) { }
     private void CheckResetAmmo(UpdateItemState state) { }
 
@@ -192,22 +148,5 @@ public abstract class MVPickupOwner : MVComponent
     }
 
     protected void CreateAndEquipNewItem(Dictionary<object, object> newState) { }
-
-    protected PickupItem CreateAvatarItem(AvatarItemType type, int variantId)
-    {
-        GameObject gameObject = PickupItem.InstantiateAvatarItemType(type);
-        if (gameObject == null)
-        {
-            Debug.LogWarning(string.Concat("Cannot equip avatarItemType: ", type, ", since prefab was not found"));
-            return null;
-        }
-        PickupItem component = gameObject.GetComponent<PickupItem>();
-        if (component == null)
-        {
-            Debug.LogWarning("Item to equip is missing the AvatarItem script");
-            return component;
-        }
-        component.VariantID = variantId;
-        return component;
-    }
+    protected PickupItem CreateAvatarItem(AvatarItemType type, int variantId) { return default; }
 }
