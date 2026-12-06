@@ -85,7 +85,22 @@ public class MainCameraManager : MonoBehaviour
         }
     }
 
-    public static bool Mute { get => default; set { } }
+    public static bool Mute
+    {
+        get
+        {
+            return isMuted;
+        }
+        set
+        {
+            isMuted = value;
+            AudioListener.volume = (isMuted ? 0f : baseVolume);
+            if (OnMuteChange != null)
+            {
+                OnMuteChange(isMuted);
+            }
+        }
+    }
 
     public MaskMode CamMaskMode
     {
@@ -216,7 +231,21 @@ public class MainCameraManager : MonoBehaviour
     }
 
     protected void OnDestroy() { }
-    public static void TemporaryMute(bool muteTemporarily) { }
+
+    public static void TemporaryMute(bool muteTemporarily)
+    {
+        if (!isTemporarilyMuted && muteTemporarily)
+        {
+            isTemporarilyMuted = true;
+            storedMuteValue = isMuted;
+            Mute = true;
+        }
+        else if (isTemporarilyMuted && !muteTemporarily)
+        {
+            isTemporarilyMuted = false;
+            Mute = storedMuteValue;
+        }
+    }
 
     public static void RegisterCameraWithSettings(ICameraSettings camSettings)
     {

@@ -80,5 +80,12 @@ public class SessionLocatorPing : IUpdatecontrollerSubscriberUpdate
         connectionLost = true;
     }
 
-    private void CloseApplication() { }
+    private void CloseApplication()
+    {
+        Debug.Log("Quiting due to connection error, attempting to ping session locator.");
+        Coroutines.Start(WaitForFrames.WithCallback(5, () =>
+        {
+            MVGameControllerBase.ApplicationQuit(new QuitConnectionError());
+        }));
+    }
 }

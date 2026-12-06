@@ -19,8 +19,17 @@ public class ShowingAdsPopup : MonoBehaviour
         this.timeoutTime = timeoutTime;
     }
 
-    private void OnEnable() { }
-    private void OnDestroy() { }
+    private void OnEnable()
+    {
+        Debug.Log("Muting audio");
+        MainCameraManager.TemporaryMute(muteTemporarily: true);
+    }
+
+    private void OnDestroy()
+    {
+        Debug.Log("Resuming audio");
+        MainCameraManager.TemporaryMute(muteTemporarily: false);
+    }
 
     private void Update()
     {

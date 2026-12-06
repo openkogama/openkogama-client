@@ -35,5 +35,11 @@ public class PaintCursor
         paintCursor.Remove();
     }
 
-    public void UnlockMaterialToRemove() { }
+    public void UnlockMaterialToRemove()
+    {
+        flashingTime = 1f;
+        flashing = true;
+        paintCursor.ChangeMaterial(PrefabPool.Instance.CellCursorErrorMaterial);
+        ModelCursor.ShowUnlockMaterialNotification();
+    }
 }

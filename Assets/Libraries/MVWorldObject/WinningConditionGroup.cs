@@ -11,7 +11,10 @@ public abstract class WinningConditionGroup : WinningCondition
     public int Length => winnerConditions.Count;
     public override bool IsSingleton => false;
 
-    protected WinningConditionGroup(WinningCondition parent, int id, GameStatCounterManager gameCounterManager, int limit, bool isBriefingNode, GameStatCounterType gameStatCounterType, WinningConditionPresentStyle winningConditionPresentStyle) : base(default(WinningCondition), default(int), default(GameStatCounterManager), default(int), default(bool), default(GameStatCounterType), default(WinningConditionPresentStyle)) { }
+    protected WinningConditionGroup(WinningCondition parent, int id, GameStatCounterManager gameCounterManager, int limit, bool isBriefingNode, GameStatCounterType gameStatCounterType, WinningConditionPresentStyle winningConditionPresentStyle)
+        : base(parent, id, gameCounterManager, limit, isBriefingNode, gameStatCounterType, winningConditionPresentStyle)
+    {
+    }
 
     public void AddWinnerCondition(WinningCondition winnerCondition)
     {

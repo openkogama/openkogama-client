@@ -36,7 +36,24 @@ public class GameMeterRoundTime : GameMeterBase
         }
     }
 
-    public override bool SetGameMeterVisibility() { return default; }
+    public override bool SetGameMeterVisibility()
+    {
+        roundCube = MVGameControllerBase.WOCM.GetSingletonWorldObject<MVRoundCube>();
+        if (roundCube != null)
+        {
+            mainGameObject.SetActive(true);
+            int timeLeft = GetTimeLeft(roundCube);
+            if (timeLeft > 0)
+            {
+                int num = (int)((float)timeLeft / 1000f) + 1;
+                roundTime.text = $"{num / 60:00}:{num % 60:00}";
+            }
+            return true;
+        }
+        mainGameObject.SetActive(false);
+        roundTime.text = "";
+        return false;
+    }
 
     public override void UpdateValue()
     {

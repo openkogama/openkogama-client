@@ -10,7 +10,20 @@ namespace UGUI.Desktop.Scripts.EditMode.FirstTimeSystem
         private bool inventoryButton;
         private readonly WorldObjectTypeInShopChecker inShopChecker;
 
-        public override bool CanShow { get => default; }
+        public override bool CanShow
+        {
+            get
+            {
+                bool flag = inShopChecker.IsItemInShop(WorldObjectType.TriggerCube);
+                if (!flag)
+                {
+                    Register();
+                }
+                bool isBlocked = IsBlocked;
+                bool activeInHierarchy = gameObject.activeInHierarchy;
+                return !isBlocked && activeInHierarchy && inventoryButton && flag;
+            }
+        }
 
         public FirstTimeActivatableTriggerAreaMessage() { }
 

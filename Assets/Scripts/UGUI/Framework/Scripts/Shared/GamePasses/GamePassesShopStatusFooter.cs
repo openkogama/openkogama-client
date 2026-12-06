@@ -14,6 +14,17 @@ namespace UGUI.Framework.Scripts.Shared.GamePasses
 
         public GamePassesShopStatusFooter() { }
 
-        private void Awake() { }
+        private void Awake()
+        {
+            EmbeddedSiteConfigData currentSiteData = embeddedPlayerConfig.GetCurrentSiteData();
+            if (currentSiteData.hideSignUp)
+            {
+                levelBar.SetActive(false);
+            }
+            if (currentSiteData.hideGoldShop)
+            {
+                goldAmount.SetActive(false);
+            }
+        }
     }
 }

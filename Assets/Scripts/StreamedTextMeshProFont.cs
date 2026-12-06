@@ -13,5 +13,13 @@ public class StreamedTextMeshProFont : StreamingAsset<TMP_FontAsset, TMP_FontAss
     public StreamedTextMeshProFont() { }
 
     public virtual void Initialize(IReceiver receiver) { }
-    protected override void OnAssetSet() { }
+
+    protected override void OnAssetSet()
+    {
+        if (receiver == null)
+        {
+            Debug.LogError("Reciever is not set for font stream: " + transform.name);
+        }
+        receiver.OnFontReceived(asset);
+    }
 }

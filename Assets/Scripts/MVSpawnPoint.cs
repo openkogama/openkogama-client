@@ -17,7 +17,7 @@ public abstract class MVSpawnPoint : MVLogicObject
         {
             if (!spawnPointOnlyFirstDeath.HasValue)
             {
-                spawnPointOnlyFirstDeath = data.ContainsKey("onlyFirstSpawn") && (bool)data["onlyFirstSpawn"];
+                spawnPointOnlyFirstDeath = Data.ContainsKey("onlyFirstSpawn") && (bool)Data["onlyFirstSpawn"];
             }
             return spawnPointOnlyFirstDeath.Value;
         }

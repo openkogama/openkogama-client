@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using MV.WorldObject;
 using UnityEngine;
 
@@ -84,8 +85,26 @@ public class ModelCursor
         }
     }
 
-    public void SetErrorCursor(IntVector iPos, GameObject targetGameObject, bool showUnlockNotification) { }
-    public static void ShowUnlockMaterialNotification(bool useIt = false, NotificationLifetime lifetime = NotificationLifetime.Low) { }
+    public void SetErrorCursor(IntVector iPos, GameObject targetGameObject, bool showUnlockNotification)
+    {
+        errorCursor.SetCursor(iPos, targetGameObject);
+        if (showUnlockNotification)
+        {
+            ShowUnlockMaterialNotification();
+        }
+    }
+
+    public static void ShowUnlockMaterialNotification(bool useIt = false, NotificationLifetime lifetime = NotificationLifetime.Low)
+    {
+        string value = TM._(useIt ? "Unlock this material in order to use it" : "Unlock this material in order to edit it");
+        Dictionary<object, object> dictionary = new Dictionary<object, object>();
+        dictionary.Add((byte)1, value);
+        dictionary.Add((byte)2, lifetime);
+        if (NotificationsManager.Initialized)
+        {
+            NotificationsManager.ActiveInstance.InstantiateNotification(NotificationType.ModalNotification, dictionary);
+        }
+    }
 
     public virtual void Remove()
     {
