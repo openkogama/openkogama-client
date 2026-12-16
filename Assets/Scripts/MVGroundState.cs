@@ -19,7 +19,9 @@ public class MVGroundState
     public bool Grounded => grounded;
     public Vector3 GroundNormal => groundNormal;
 
-    public MVGroundState() { }
+    public MVGroundState()
+    {
+    }
 
     public Vector3 ApplySlidingVelocity(Vector3 velocity, float density, MVInteractableBase interactableLocal)
     {

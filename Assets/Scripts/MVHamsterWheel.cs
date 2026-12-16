@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using MV.Common;
 using MV.WorldObject;
 using MV.WorldObject.RuntimeEvents;
+using UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Vehicles;
 using UnityEngine;
 using WorldObjectTypes.VehicleEnergy;
 using WorldObjectTypes.VehiclesBase.Shared;
@@ -80,7 +81,19 @@ public class MVHamsterWheel : MVSimpleOneSeatVehicle
         documentationType = MVWorldObjectDocumentationType.HamsterBall;
     }
 
-    protected override VehicleEnergyContainerConfig SetupVehicleEnergyContainerConfig() { return default; }
+    protected override VehicleEnergyContainerConfig SetupVehicleEnergyContainerConfig()
+    {
+        VehicleEnergyContainerConfig result = default(VehicleEnergyContainerConfig);
+        if (blueprintData != null)
+        {
+            result.usingEnergy = blueprintData.GetBool("vehicleEnergyUse", defaultValue: false);
+            result.storage = blueprintData.GetClampedInt("vehicleEnergyStorage", HamsterWheelSettings.VehicleEnergyForVehicleSettingsConfig.storageMinValue, HamsterWheelSettings.VehicleEnergyForVehicleSettingsConfig.storageMaxValue, 35);
+            result.consumption = blueprintData.GetClampedInt("vehicleEnergyConsumption", HamsterWheelSettings.VehicleEnergyForVehicleSettingsConfig.consumptionMinValue, HamsterWheelSettings.VehicleEnergyForVehicleSettingsConfig.consumptionMaxValue, 4);
+            return result;
+        }
+        result.storage = -1;
+        return result;
+    }
 
     public override void Initialize()
     {

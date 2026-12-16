@@ -1,6 +1,15 @@
 using System;
+using MV.WorldObject.AntiCheat;
+using Newtonsoft.Json.Utilities;
 
 public static class GenericStrippingPreventionManager
 {
-    public static void Initialize() { }
+    public static void Initialize()
+    {
+        RangeValidator<int> rangeValidator = new RangeValidator<int>();
+        rangeValidator.GetType();
+        rangeValidator = null;
+        AotHelper.EnsureList<int>();
+        new ApplicationDesc.RegistryKey();
+    }
 }

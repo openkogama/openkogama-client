@@ -29,7 +29,28 @@ public class MVAdvancedGhost : MVBlueprintBase, IGameStateControllerSubscriber, 
         advGhostObject = (AdvancedGhostObject)component;
     }
 
-    public override void Initialize() { }
+    public override void Initialize()
+    {
+        base.Initialize();
+        MVCubeModelInstance mVCubeModelInstance = (MVCubeModelInstance)GetChild("BodyCubeModel");
+        interactionHandler = GameObject.GetComponent<ClientSideNPCInteractionHandler>();
+        interactionHandler.FindWorldObjectParent();
+        attachmentObject = interactionHandler.GetHealRayAttachmentObject();
+        interactable = GameObject.AddComponent<ClientSideNPCInteractable>();
+        interactable.Init(ReceiveDamage, RecieveHealing);
+        AdvancedGhostMotor advancedGhostMotor = GameObject.AddComponent<AdvancedGhostMotor>();
+        advancedGhostBehaviour = GameObject.GetComponentInChildren<AdvancedGhostBehaviour>();
+        advancedGhostBehaviour.Init(mVCubeModelInstance, advancedGhostMotor, interactable.IsDead, id);
+        editableCubeModelWrapper = new AdvancedGhostCubeModelWrapper(mVCubeModelInstance, advancedGhostBehaviour.GhostVisualization.transform);
+        advancedGhostMotor.Init(advancedGhostBehaviour.gameObject, interactable, advancedGhostBehaviour.CullingSubscriberBase);
+        if (MVGameControllerBase.GameMode == MVGameMode.Edit || MVGameControllerBase.GameMode == MVGameMode.SpaceEdit)
+        {
+            SetupEditorIcon(mVCubeModelInstance, enableCulling: true);
+            PositionChanged = (UnityAction<MVWorldObjectClient, PositionChangedEventArgs>)Delegate.Combine(PositionChanged, new UnityAction<MVWorldObjectClient, PositionChangedEventArgs>(OnPositionChanged));
+        }
+        MVGameControllerBase.Game.GameStateController.AddUpdateObject(this);
+        OnDataUpdate();
+    }
 
     private void OnPositionChanged(MVWorldObjectClient arg0, PositionChangedEventArgs positionChangedEventArgs)
     {
@@ -127,7 +148,13 @@ public class MVAdvancedGhost : MVBlueprintBase, IGameStateControllerSubscriber, 
         }
     }
 
-    private void RecieveHealing(float amount, MVPlayer damageDealer) { }
+    private void RecieveHealing(float amount, MVPlayer damageDealer)
+    {
+        if (amount > 0f)
+        {
+            advancedGhostBehaviour.ReceivedHealing();
+        }
+    }
 
     public override void Reset()
     {

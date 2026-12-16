@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using MV.Common;
 using MV.WorldObject;
 using MV.WorldObject.RuntimeEvents;
+using UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Vehicles;
 using UnityEngine;
 using WorldObjectTypes.JetPack;
 using WorldObjectTypes.VehicleEnergy;
@@ -75,7 +76,51 @@ public class MVJetPack : MVVehicleBase
         public override int Id => owner.Id;
         protected override MVVehicleBase Owner => owner;
 
-        public LocalObjectsJetPack(MVJetPack vehicleBase, MVAvatarLocal vehicleUser, JetPackParameters jetPackTypeParameters, VehicleSeatBase seat) { }
+        public LocalObjectsJetPack(MVJetPack vehicleBase, MVAvatarLocal vehicleUser, JetPackParameters jetPackTypeParameters, VehicleSeatBase seat)
+        {
+            avatarController = vehicleUser.GameObject.GetComponent<SmoothCharacterController>();
+            AvatarInteractable component = vehicleUser.GameObject.GetComponent<AvatarInteractable>();
+            MVEquipable component2 = vehicleUser.GameObject.GetComponent<MVEquipable>();
+            avatarPickupOwner = vehicleUser.GameObject.GetComponent<MVPickupOwner>();
+            if (avatarController == null || component == null || component2 == null || avatarPickupOwner == null)
+            {
+                Debug.LogError("Failed to get component. Cant create LocalObjects for JetPack");
+                return;
+            }
+            SmoothCharacterController smoothCharacterController = avatarController.Clone(vehicleBase.GameObject, seat.gameObject, null, vehicleBase);
+            vehicleUser.SetCharacterController(smoothCharacterController);
+            thrustTimeOverheatThreshold = jetPackTypeParameters.thrustTimeOverheatThreshold;
+            coolDownFactor = jetPackTypeParameters.coolDownFactor;
+            MVRuntimeDataVariableClampedFloat health = vehicleBase.Health;
+            health.OnChange = (MVRuntimeDataVariable.OnChangeDelegate)Delegate.Combine(health.OnChange, new MVRuntimeDataVariable.OnChangeDelegate(OnHealthChange));
+            GameObject gameObject = vehicleBase.GameObject;
+            jetPackVisualization = gameObject.GetComponentInChildren<JetPackVisualization>();
+            VehicleInteractable vehicleInteractable = gameObject.AddComponent<VehicleInteractable>();
+            vehicleInteractable.Init(vehicleBase.Modifiers, vehicleBase.Health, null, vehicleBase.Shield, null);
+            JetPackMotor jetPackMotor = gameObject.AddComponent<JetPackMotor>();
+            JetPackMotor.JetPackMotorConfig jetPackMotorConfig = default(JetPackMotor.JetPackMotorConfig);
+            jetPackMotorConfig.interactableLocal = component;
+            jetPackMotorConfig.vehicleInteractable = vehicleInteractable;
+            jetPackMotorConfig.avatarController = smoothCharacterController;
+            jetPackMotorConfig.thrustStrength = jetPackTypeParameters.thrustStrength;
+            jetPackMotorConfig.density = jetPackTypeParameters.density;
+            jetPackMotorConfig.vehicleEnergyContainerConfig = vehicleBase.VehicleEnergyContainerConfig;
+            jetPackMotorConfig.outOfEnergyThrustMax = jetPackTypeParameters.outOfEnergyThrustMax;
+            jetPackMotor.Init(vehicleBase.JetMode, jetPackMotorConfig);
+            MVEquipableProxy mVEquipableProxy = gameObject.AddComponent<MVEquipableProxy>();
+            mVEquipableProxy.Init(component2);
+            triggerHandler = gameObject.AddComponent<MVTriggerHandler>();
+            localComponents.Add(triggerHandler);
+            localComponents.Add(vehicleInteractable);
+            localComponents.Add(jetPackMotor);
+            localComponents.Add(smoothCharacterController);
+            localComponents.Add(mVEquipableProxy);
+            vehicleMotor = jetPackMotor;
+            owner = vehicleBase;
+            this.vehicleUser = vehicleUser;
+            mainCamera = Camera.main;
+            owner.interactionDataHandlerBase = vehicleUser.InteractionDataHandlerBase;
+        }
 
         private void OnFiring(bool isFiring)
         {
@@ -173,7 +218,10 @@ public class MVJetPack : MVVehicleBase
             return vehicleMotor.UsesEnergy();
         }
 
-        public override void RollbackVehicleRefillEnergyPrediction(int spawnerId) { }
+        public override void RollbackVehicleRefillEnergyPrediction(int spawnerId)
+        {
+            vehicleMotor.RollbackRefillEnergyPrediction(spawnerId);
+        }
 
         private bool WalkMode(bool thrust)
         {
@@ -216,7 +264,41 @@ public class MVJetPack : MVVehicleBase
             return thrust;
         }
 
-        private void OverheatUpdate(bool thrust) { }
+        private void OverheatUpdate(bool thrust)
+        {
+            JetModeType jetModeType = (JetModeType)owner.JetMode.Value;
+            JetModeType jetModeType2 = JetModeType.Off;
+            if (thrust)
+            {
+                thrustTime += Time.deltaTime;
+                jetModeType2 = JetModeType.On;
+            }
+            else
+            {
+                thrustTime -= Time.deltaTime * coolDownFactor;
+            }
+            thrustTime = Mathf.Clamp(thrustTime, 0f, float.MaxValue);
+            if (thrustTime > thrustTimeOverheatThreshold)
+            {
+                owner.Health.Value -= owner.Health.Value;
+            }
+            else if (thrustTime > thrustTimeOverheatThreshold - thrustTimeWarning)
+            {
+                jetModeType2 = JetModeType.Overheating;
+                if (avatarPickupOwner.CurrentItem != null && (!avatarPickupOwner.CurrentItem.FirstPerson || avatarPickupOwner.CurrentItem.IsHolstered))
+                {
+                    jetPackVisualization.DoOverheatBlinking();
+                }
+                if (!vehicleMotor.LeaveMode && MVGameControllerBase.MainCameraManager.CurrentCamera.CameraType == CameraType.FirstPersonCamera)
+                {
+                    jetPackVisualization.ShowOverHeatWarning();
+                }
+            }
+            if (jetModeType != jetModeType2)
+            {
+                owner.JetMode.Value = (byte)jetModeType2;
+            }
+        }
 
         private Quaternion FiringDirectionRotation()
         {
@@ -260,7 +342,19 @@ public class MVJetPack : MVVehicleBase
         jetPackType = GetJetPackType(data);
     }
 
-    protected override VehicleEnergyContainerConfig SetupVehicleEnergyContainerConfig() { return default; }
+    protected override VehicleEnergyContainerConfig SetupVehicleEnergyContainerConfig()
+    {
+        VehicleEnergyContainerConfig result = default(VehicleEnergyContainerConfig);
+        if (blueprintData != null)
+        {
+            result.usingEnergy = blueprintData.GetBool("vehicleEnergyUse", defaultValue: false);
+            result.storage = blueprintData.GetClampedInt("vehicleEnergyStorage", JetpackSettings.VehicleEnergyForVehicleSettingsConfig.storageMinValue, JetpackSettings.VehicleEnergyForVehicleSettingsConfig.storageMaxValue, 20);
+            result.consumption = blueprintData.GetClampedInt("vehicleEnergyConsumption", JetpackSettings.VehicleEnergyForVehicleSettingsConfig.consumptionMinValue, JetpackSettings.VehicleEnergyForVehicleSettingsConfig.consumptionMaxValue, 3);
+            return result;
+        }
+        result.storage = -1;
+        return result;
+    }
 
     public override void Initialize()
     {

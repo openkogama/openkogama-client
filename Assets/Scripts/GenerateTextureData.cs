@@ -32,24 +32,30 @@ public class GenerateTextureData : MonoBehaviour
         SkyboxManager skyboxManager = MVGameControllerBase.SkyboxManager;
         Color color = ((!(skyboxManager != null)) ? SkyboxManager.defaultColor : skyboxManager.currentColor);
         Camera screenshotCam = screenshotCamObject.AddComponent<Camera>();
-        screenshotCam.clearFlags = Camera.main.clearFlags;
+        MainCameraManager mainCameraManager = MVGameControllerBase.MainCameraManager;
+        Camera main = Camera.main;
+        float aspect = main.aspect;
+        screenshotCam.clearFlags = main.clearFlags;
         screenshotCam.backgroundColor = color;
         Skybox skybox = screenshotCamObject.AddComponent<Skybox>();
         screenshotCamObject.AddComponent<FlareLayer>();
-        skybox.material = MVGameControllerBase.MainCameraManager.Skybox.material;
-        screenshotCam.fieldOfView = Camera.main.fieldOfView;
-        screenshotCam.aspect = Camera.main.aspect;
-        int height = (int)(920f / Camera.main.aspect);
-        screenshotCam.nearClipPlane = Camera.main.nearClipPlane;
+        skybox.material = mainCameraManager.Skybox.material;
+        screenshotCam.fieldOfView = main.fieldOfView;
+        screenshotCam.aspect = aspect;
+        screenshotCam.nearClipPlane = main.nearClipPlane;
         LayerFlags layers = LayerFlags.Default | LayerFlags.Water | LayerFlags.Player;
         screenshotCam.cullingMask = LayerUtil.GetMask(layers);
-        screenshotCamObject.transform.position = Camera.main.gameObject.transform.position;
-        screenshotCamObject.transform.rotation = Camera.main.gameObject.transform.rotation;
-        RenderTexture screenshotRenderTexture = (screenshotCam.targetTexture = new RenderTexture(920, height, 24)
+        GameObject gameObject2 = main.gameObject;
+        screenshotCamObject.transform.position = gameObject2.transform.position;
+        screenshotCamObject.transform.rotation = gameObject2.transform.rotation;
+        AddPostProcessing(screenshotCamObject, mainCameraManager, layers);
+        int height = (int)(920f / aspect);
+        RenderTexture screenshotRenderTexture = new RenderTexture(920, height, 24)
         {
             antiAliasing = 8,
             anisoLevel = 16
-        });
+        };
+        screenshotCam.targetTexture = screenshotRenderTexture;
         yield return 0;
         yield return 0;
         RenderTexture.active = screenshotRenderTexture;
@@ -66,5 +72,11 @@ public class GenerateTextureData : MonoBehaviour
         IsCreatingScreenShot = false;
     }
 
-    public static void AddPostProcessing(GameObject screenshotCamObject, MainCameraManager mainCameraManager, LayerFlags layers) { }
+    public static void AddPostProcessing(GameObject screenshotCamObject, MainCameraManager mainCameraManager, LayerFlags layers)
+    {
+        if (PostProcessingManager.HasGamePostProcessEffects)
+        {
+            screenshotCamObject.AddComponent<PostProcessingManager>().Initialize(PostProcessingManager.CurrentPostProcessingSettings);
+        }
+    }
 }

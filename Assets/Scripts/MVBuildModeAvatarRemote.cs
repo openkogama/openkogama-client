@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MV.Common;
 using UnityEngine;
 
 public class MVBuildModeAvatarRemote : MVBuildModeAvatar, ISpawnRoleRemote
@@ -27,17 +28,68 @@ public class MVBuildModeAvatarRemote : MVBuildModeAvatar, ISpawnRoleRemote
         body.GameObject.SetActive(value: true);
         gameObject.SetActive(value: false);
         MVGameControllerBase.Game.MVPlayerContainer.GetPlayerUnsafe(OwnerActorNr).NotifyAvatarCreated(Id);
-        laserPointer = InitLaser(isLocal: false);
+        InitializeLaserPointerAndEditCube();
     }
 
-    private void InitializeLaserPointerAndEditCube() { }
-    private void ReceivedPlanetPermissionsDataCallback(Dictionary<int, List<int>> planetPermissionsEntries) { }
-    private void HandleLaserActive(bool isLocal, bool isActive) { }
+    private void InitializeLaserPointerAndEditCube()
+    {
+        if (MVGameControllerBase.GameMode == MVGameMode.CharacterEditor)
+        {
+            laserPointer = InitLaser(isLocal: false);
+            laserPointer.OnLaserActive = (Action<bool, bool>)Delegate.Combine(laserPointer.OnLaserActive, new Action<bool, bool>(HandleLaserActive));
+        }
+        else if (!PlanetOwnershipsManager.Instance.RecievedPlanetOwnershipData)
+        {
+            PlanetOwnershipsManager.Instance.OnReceivedPlanetPermissionsData += ReceivedPlanetPermissionsDataCallback;
+        }
+        else
+        {
+            ReceivedPlanetPermissionsDataCallback(PlanetOwnershipsManager.Instance.PlanetPermissionsEntries);
+        }
+    }
+
+    private void ReceivedPlanetPermissionsDataCallback(Dictionary<int, List<int>> planetPermissionsEntries)
+    {
+        MVPlayer playerUnsafe = MVGameControllerBase.Game.MVPlayerContainer.GetPlayerUnsafe(OwnerActorNr);
+        if (!planetPermissionsEntries.ContainsKey(playerUnsafe.ProfileID))
+        {
+            Debug.LogError("Remote Avatar " + playerUnsafe.UserProfileData.UserName + " is not included in planet permissions in database");
+        }
+        else if (planetPermissionsEntries[playerUnsafe.ProfileID].Contains((int)PlanetPermissionType.CanEditWorld))
+        {
+            laserPointer = InitLaser(isLocal: false);
+            laserPointer.OnLaserActive = (Action<bool, bool>)Delegate.Combine(laserPointer.OnLaserActive, new Action<bool, bool>(HandleLaserActive));
+        }
+    }
+
+    private void HandleLaserActive(bool isLocal, bool isActive)
+    {
+        if (!isLocal)
+        {
+            if (isActive)
+            {
+                cullingHandler.DeActivateCulling();
+                gameObject.SetActive(value: true);
+            }
+            else
+            {
+                cullingHandler.ActivateCulling(gameObject, new GameObject[1] { body.GameObject });
+            }
+        }
+    }
 
     public override void Destroy()
     {
         base.Destroy();
         cullingHandler.DeActivateCulling();
+        if (PlanetOwnershipsManager.Instance != null)
+        {
+            PlanetOwnershipsManager.Instance.OnReceivedPlanetPermissionsData -= ReceivedPlanetPermissionsDataCallback;
+        }
+        if (laserPointer != null)
+        {
+            laserPointer.OnLaserActive = (Action<bool, bool>)Delegate.Remove(laserPointer.OnLaserActive, new Action<bool, bool>(HandleLaserActive));
+        }
     }
 
     public void Activate(int idFrom, Vector3 position, Quaternion rotation)
@@ -48,7 +100,7 @@ public class MVBuildModeAvatarRemote : MVBuildModeAvatar, ISpawnRoleRemote
         gameObject.SetActive(value: true);
         SetLaserPointerVisibility(isVisible: true);
         avatarRemoteBuildMode.Activate();
-        cullingHandler.ActivateCulling(gameObject);
+        cullingHandler.ActivateCulling(gameObject, new GameObject[1] { body.GameObject });
     }
 
     public void DeActivate(int idTo)

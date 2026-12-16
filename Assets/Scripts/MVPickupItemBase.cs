@@ -1,8 +1,10 @@
 using System;
+using Assets.Scripts.WorldObjectTypes.MeleeWeapon;
 using System.Collections.Generic;
 using MV.Common;
 using MV.WorldObject;
 using UnityEngine;
+using WorldObjectInteractionSystem.UseSystem;
 
 public class MVPickupItemBase : MVLogicObject, IPickupStateHandler, IUpdatecontrollerSubscriberUpdate
 {
@@ -65,13 +67,53 @@ public class MVPickupItemBase : MVLogicObject, IPickupStateHandler, IUpdatecontr
     private static ObjectPrefab GetPickupPrefabName(Dictionary<object, object> data)
     {
         Dictionary<object, object> dictionary = (Dictionary<object, object>)data[WorldObjectDataParameters.Data];
-        return PrefabPool.PickupPrefabLUT[(AvatarItemType)dictionary["itemType"]].prefabObject;
+        return PrefabPool.GetPickupPrefab((AvatarItemType)dictionary["itemType"], (int)data[WorldObjectDataParameters.ItemId]).prefabObject;
     }
 
-    private void SetupUseInteractor() { }
+    private void SetupUseInteractor()
+    {
+        useInteractor = new UseInteractor(this, BaseObject.useInteractionRotator, reset: false, BaseObject.TriggerBoxEvents.Collider, DoPickup, CheckCanUse);
+        useInteractor.AddRequirement(new GameCoinLogic(BaseObject.useInteractionRotator));
+        useInteractor.AddRequirement(new LevelBasedUseRequirement(BaseObject.useInteractionRotator));
+        useInteractor.AddRequirement(new GameRankRequirement(BaseObject.useInteractionRotator, this, hasUseButtonWhenFree: false));
+        useInteractor.AddRequirement(new RewardedAdRequirement(BaseObject.useInteractionRotator));
+        AddExtraUseRequirements(BaseObject.useInteractionRotator, useInteractor);
+        BaseObject.TriggerBoxEvents.TriggerEnter += useInteractor.TriggerBoxEvents_TriggerEnter;
+        BaseObject.TriggerBoxEvents.TriggerExit += useInteractor.TriggerBoxEvents_TriggerExit;
+    }
     protected virtual void AddExtraUseRequirements(GameObject root, UseInteractor ui) { }
-    public override void Initialize() { }
-    public override void Destroy() { }
+    public override void Initialize()
+    {
+        SetupUseInteractor();
+        OnDataUpdate();
+        useInteractor.UpdateData(Data);
+        base.Initialize();
+        BaseObject.PickupItem.pickupObject.AddComponent<RotateLocal>().rotationSpeed = 68f;
+        SetupCulling(BaseObject.PickupItem.pickupObject);
+        cullingSubscriberBase.DistanceBandIndex = 2;
+        UpdateController.AddUpdateObject(this, UpdatePriority.UPDATEBUCKET_STANDARD);
+        BaseObject.TriggerBoxEvents.TriggerEnter += triggerBoxEvents_TriggerEnter;
+        BaseObject.TriggerBoxEvents.TriggerExit += triggerBoxEvents_TriggerExit;
+        if (PrefabPool.PickupPrefabLUT[Type].equipableType == AvatarEquipableType.Weapon)
+        {
+            MVGameControllerBase.Game.LocalPlayer.BoostController.AllowBoost(BoostType.AmmoIntMultiplier, allowed: true);
+        }
+    }
+
+    public override void Destroy()
+    {
+        BaseObject.TriggerBoxEvents.TriggerEnter -= triggerBoxEvents_TriggerEnter;
+        BaseObject.TriggerBoxEvents.TriggerExit -= triggerBoxEvents_TriggerExit;
+        if (useInteractor != null)
+        {
+            BaseObject.TriggerBoxEvents.TriggerEnter -= useInteractor.TriggerBoxEvents_TriggerEnter;
+            BaseObject.TriggerBoxEvents.TriggerExit -= useInteractor.TriggerBoxEvents_TriggerExit;
+            useInteractor.OnDestroy(Data);
+            useInteractor = null;
+        }
+        UpdateController.RemoveUpdateObject(this);
+        base.Destroy();
+    }
 
     public override Vector3 GetClosestGridPoint(float gridSize, Vector3 position)
     {
@@ -149,50 +191,80 @@ public class MVPickupItemBase : MVLogicObject, IPickupStateHandler, IUpdatecontr
             return false;
         }
         MVEquipable mVEquipable = worldObjectClient.GameObject.GetComponent<MVEquipable>();
-        if (mVEquipable != null && mVEquipable.Equip(Type, PrefabPool.PickupPrefabLUT[Type].equipableType, ItemData, VariantID))
+        if (mVEquipable != null)
         {
-            MVGameControllerBase.OperationRequests.TriggerBoxEnter(Id, instigatorWOID);
-            canPickUp = false;
-            return true;
+            EquipableData pickupPrefab = PrefabPool.GetPickupPrefab(Type, itemId);
+            int variantID = (MeleeWeaponData.IsLegacySword(itemId) ? 1 : VariantID);
+            if (mVEquipable.Equip(Type, pickupPrefab.equipableType, ItemData, variantID))
+            {
+                MVGameControllerBase.OperationRequests.TriggerBoxEnter(Id, instigatorWOID);
+                canPickUp = false;
+                return true;
+            }
         }
         return false;
     }
 
-    public void HandleStateChange(PickupItemState state) { }
+    public void HandleStateChange(PickupItemState state)
+    {
+        switch (state)
+        {
+        case PickupItemState.Listening:
+            canPickUp = true;
+            BaseObject.PickupItem.GreyIn();
+            BaseObject.TriggerBoxEvents.Collider.enabled = true;
+            break;
+        case PickupItemState.Pickup:
+            BaseObject.PickupItem.GreyOut();
+            if ((bool)BaseObject.AudioSource)
+            {
+                BaseObject.AudioSource.Play();
+            }
+            canPickUp = false;
+            BaseObject.TriggerBoxEvents.Collider.enabled = false;
+            break;
+        }
+    }
 
     private bool ShouldDoAutoPickup(int instigator)
     {
-        bool flag = true;
-        bool flag2 = false;
-        if (PrefabPool.PickupPrefabLUT[Type].equipableType == AvatarEquipableType.Weapon)
+        MVPickupOwner pickupOwner = null;
+        bool flag = false;
+        if (TryGetPickupOwner(instigator, out pickupOwner))
         {
-            int woIDWithLocalOwnerHighestInHierarchy = MVGameControllerBase.WOCM.GetWoIDWithLocalOwnerHighestInHierarchy(instigator);
-            MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(woIDWithLocalOwnerHighestInHierarchy);
-            if (worldObjectClient != null)
+            flag = IsSameWeapon(pickupOwner.CurrentItem);
+            if (!flag && pickupOwner.CurrentItem.Type != AvatarItemType.Hand)
             {
-                MVPickupOwner mVPickupOwner = worldObjectClient.GameObject.GetComponent<MVPickupOwner>();
-                if (mVPickupOwner != null && !(mVPickupOwner is VehiclePickupOwner) && mVPickupOwner.CurrentItem != null)
-                {
-                    flag2 = mVPickupOwner.CurrentItem.Type == Type;
-                    if (!flag2)
-                    {
-                        flag = mVPickupOwner.CurrentItem.Type == AvatarItemType.Hand;
-                    }
-                }
+                return false;
             }
         }
-        if ((useInteractor.EvaluateRequirementsUsability() & (UseGUIResult.CanAfford | UseGUIResult.CannotAfford)) == 0 && flag)
+        UseGUIResult useGUIResult = useInteractor.EvaluateRequirementsUsability();
+        if ((useGUIResult & (UseGUIResult.CanAfford | UseGUIResult.CannotAfford)) != 0 && ((useInteractor.GetGUIShowOptions() & ShowUseOption.UsingGameCoins) != 0 || (useGUIResult & UseGUIResult.CannotAfford) != 0 || !flag))
         {
-            return true;
+            return false;
         }
-        if ((useInteractor.GetGUIShowOptions() & ShowUseOption.UsingGameCoins) == 0 && (useInteractor.EvaluateRequirementsUsability() & UseGUIResult.CannotAfford) == 0 && flag2 && flag)
+        return true;
+    }
+
+    private bool TryGetPickupOwner(int instigator, out MVPickupOwner pickupOwner)
+    {
+        pickupOwner = null;
+        if (PrefabPool.PickupPrefabLUT[Type].equipableType != AvatarEquipableType.Weapon)
         {
-            return true;
+            return false;
+        }
+        int woIDWithLocalOwnerHighestInHierarchy = MVGameControllerBase.WOCM.GetWoIDWithLocalOwnerHighestInHierarchy(instigator);
+        MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(woIDWithLocalOwnerHighestInHierarchy);
+        if (worldObjectClient != null)
+        {
+            pickupOwner = worldObjectClient.GameObject.GetComponent<MVPickupOwner>();
+            if (pickupOwner != null && !(pickupOwner is VehiclePickupOwner) && pickupOwner.CurrentItem != null)
+            {
+                return true;
+            }
         }
         return false;
     }
-
-    private bool TryGetPickupOwner(int instigator, out MVPickupOwner pickupOwner) { pickupOwner = default; return default; }
 
     protected virtual bool IsSameWeapon(PickupItem pickupItem)
     {

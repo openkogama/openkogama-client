@@ -72,7 +72,8 @@ public class GamePointGainEffectCountController : MonoBehaviour
 
     public void HideCount()
     {
-        transformToSlide.localPosition = new Vector3(originalXPosition + slideMoveAmount, transformToSlide.localPosition.y, transformToSlide.localPosition.z);
+        Vector3 localPosition = transformToSlide.localPosition;
+        transformToSlide.localPosition = new Vector3(originalXPosition + slideMoveAmount, localPosition.y, localPosition.z);
         currentSlideState = SlideState.InActive;
         slideStartTime = 0f;
         startSlideOutTime = 0f;
@@ -88,13 +89,16 @@ public class GamePointGainEffectCountController : MonoBehaviour
         transformToSlide.localPosition = new Vector3(originalXPosition + slideMoveAmount, transformToSlide.localPosition.y, transformToSlide.localPosition.z);
     }
 
-    private void Update() { }
+    private void Update()
+    {
+        UpdateGamePointAmountTextEffect();
+    }
 
     private void UpdateGamePointAmountTextEffect()
     {
         float time = Time.time - textEffectStartTime;
         float num = textEffectCurve.Evaluate(time);
-        Vector3 localScale = new Vector3(num, num, gamePointAmount.transform.localScale.z);
-        gamePointAmount.transform.localScale = localScale;
+        Transform transform = gamePointAmount.transform;
+        transform.localScale = new Vector3(num, num, transform.localScale.z) * 0.5f;
     }
 }

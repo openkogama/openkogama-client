@@ -28,7 +28,14 @@ public class GizmoMenu : MonoBehaviour
 
     public GizmoMenu() { }
 
-    public void Initialize(int id, Vector3 wp, EditorStateMachine esm) { }
+    public void Initialize(int id, Vector3 wp, EditorStateMachine esm)
+    {
+        woID = id;
+        editorStateMachine = esm;
+        worldPosition = wp;
+        Setup();
+        SetToScreenPoint();
+    }
 
     private void Update()
     {
@@ -36,7 +43,35 @@ public class GizmoMenu : MonoBehaviour
         HandleCloningHotkey();
     }
 
-    private void Setup() { }
+    private void Setup()
+    {
+        MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(woID);
+        worldObjectClient.DrawTransformGizmo();
+        MVGameControllerBase.WOCM.SubscribeWODestroyedEvent(woID, PopWoDestroyed);
+        bool flag = worldObjectClient.HasInteractionFlag(InteractionFlags.CanRotateX);
+        bool flag2 = worldObjectClient.HasInteractionFlag(InteractionFlags.CanRotateY);
+        bool flag3 = worldObjectClient.HasInteractionFlag(InteractionFlags.CanRotateZ);
+        rotate.gameObject.SetActive(flag || flag2 || flag3);
+        xRotation.gameObject.SetActive(flag);
+        yRotation.gameObject.SetActive(flag2);
+        zRotation.gameObject.SetActive(flag3);
+        if (flag2)
+        {
+            ChangeRotationMode(RotationMode.Y, yRotation);
+        }
+        else if (flag)
+        {
+            ChangeRotationMode(RotationMode.X, xRotation);
+        }
+        else if (flag3)
+        {
+            ChangeRotationMode(RotationMode.Z, zRotation);
+        }
+        bool active = !worldObjectClient.HasInteractionFlag(InteractionFlags.NotTranslatbleXZ);
+        xzTranslate.gameObject.SetActive(active);
+        bool active2 = !worldObjectClient.HasInteractionFlag(InteractionFlags.NotTranslatbleY);
+        yTranslate.gameObject.SetActive(active2);
+    }
 
     private void SetToScreenPoint()
     {
@@ -126,8 +161,31 @@ public class GizmoMenu : MonoBehaviour
         return true;
     }
 
-    public void ChangeRotationModeToX() { }
-    public void ChangeRotationModeToY() { }
-    public void ChangeRotationModeToZ() { }
-    private void ChangeRotationMode(RotationMode mode, GizmoRotationModeButton highlight) { }
+    public void ChangeRotationModeToX()
+    {
+        ChangeRotationMode(RotationMode.X, xRotation);
+    }
+
+    public void ChangeRotationModeToY()
+    {
+        ChangeRotationMode(RotationMode.Y, yRotation);
+    }
+
+    public void ChangeRotationModeToZ()
+    {
+        ChangeRotationMode(RotationMode.Z, zRotation);
+    }
+
+    private void ChangeRotationMode(RotationMode mode, GizmoRotationModeButton highlight)
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IGizmoHandler handler, BaseEventData data) =>
+        {
+            handler.IgnoreSelectionOnce();
+        });
+        rotationMode = mode;
+        xRotation.ResetColors();
+        yRotation.ResetColors();
+        zRotation.ResetColors();
+        highlight.Highlight();
+    }
 }

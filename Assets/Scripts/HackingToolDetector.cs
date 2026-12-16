@@ -169,7 +169,12 @@ public class HackingToolDetector : MonoBehaviour
         instance.InitiateDetection();
     }
 
-    private void InitiateDetection() { }
+    private void InitiateDetection()
+    {
+        StartCoroutine(Scan_Coroutine());
+        DebugLogToChat("Scan thread started.");
+        StartCoroutine(HandleReports());
+    }
 
     protected void OnDestroy()
     {
@@ -177,7 +182,16 @@ public class HackingToolDetector : MonoBehaviour
         instance = null;
     }
 
-    private IEnumerator Scan_Coroutine() { return default; }
+    private IEnumerator Scan_Coroutine()
+    {
+        float waitDuration = WaitTime;
+        ProcessScanner.Initialize(Instance.banList);
+        while (!QuitRequest)
+        {
+            ScanForForbiddenProcesses();
+            yield return new WaitForSeconds(waitDuration);
+        }
+    }
 
     private static void ScanForForbiddenProcesses()
     {

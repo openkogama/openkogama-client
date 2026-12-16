@@ -122,7 +122,9 @@ public class MVCubeModelBase : MVWorldObjectClient, ICubeModel, ICubeModelCollid
             text = text + " authorProfileID " + prototypeCubeModel.AuthorProfileID;
             text = text + " prototypeCubeModel.PrototypeId " + prototypeCubeModel.PrototypeId;
         }
-        return text + " can add to inventory " + ((interactionFlags & InteractionFlags.CanAddToInventory) != 0);
+        MVLocalPlayer localPlayer = MVGameControllerBase.Game.LocalPlayer;
+        bool flag = localPlayer != null && prototypeCubeModel != null && localPlayer.ProfileID == prototypeCubeModel.AuthorProfileID && this is MVCubeModelInstance;
+        return text + " can add to inventory " + flag;
     }
 
     public void HandleDelta()
@@ -315,18 +317,21 @@ public class MVCubeModelBase : MVWorldObjectClient, ICubeModel, ICubeModelCollid
 
     public void ObjectLinkChanged(bool visible)
     {
-        bool active = visible || ObjectLinkRefs.Count == 0;
         foreach (ObjectLink objectLinkRef in ObjectLinkRefs)
         {
             if (objectLinkRef.isSet)
             {
-                active = true;
-                break;
+                MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(objectLinkRef.objectConnectorWOID);
+                if (worldObjectClient != null && worldObjectClient.GetType() == typeof(MVObjectEnabler))
+                {
+                    visible = true;
+                    break;
+                }
             }
         }
         foreach (KeyValuePair<IntVector, ChunkInstances.ChunkInstanceVariables> item in (IEnumerable)chunkInstances)
         {
-            item.Value.gameObject.SetActive(active);
+            item.Value.gameObject.SetActive(visible);
         }
     }
 

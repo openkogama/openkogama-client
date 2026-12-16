@@ -28,8 +28,37 @@ public class GameMeterHealth : GameMeterBase
     {
     }
 
-    public override void SetShowGameMeter(bool show) { }
-    public override void Initialize() { }
-    private void OnMaxHealthChange(int maxHealthValue) { }
-    private void OnHealthChange(float newHealthValue) { }
+    public override void SetShowGameMeter(bool show)
+    {
+        healthMeter.SetActive(show);
+    }
+
+    public override void Initialize()
+    {
+        MVGameControllerBase.SpawnRoleDataMediatorLocal.Health.OnChange += OnHealthChange;
+        MVGameControllerBase.SpawnRoleDataMediatorLocal.MaxHealth.OnChange += OnMaxHealthChange;
+        enabled = true;
+        OnHealthChange(MVGameControllerBase.SpawnRoleDataMediatorLocal.Health.Value);
+    }
+
+    private void OnMaxHealthChange(int maxHealthValue)
+    {
+        this.maxHealthValue = maxHealthValue;
+        OnHealthChange(storedHealthValue);
+    }
+
+    private void OnHealthChange(float newHealthValue)
+    {
+        if (newHealthValue < storedHealthValue && shaker.gameObject.activeSelf)
+        {
+            shaker.StartShake();
+        }
+        healthText.text = string.Format("{0} / {1}", Mathf.Floor(newHealthValue).ToString(), maxHealthValue);
+        storedHealthValue = newHealthValue;
+        progressBar.Progress = newHealthValue / (float)maxHealthValue;
+        for (int i = 0; i < gameMeterVisualEffects.Count; i++)
+        {
+            gameMeterVisualEffects[i].ExecuteEffect();
+        }
+    }
 }

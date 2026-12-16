@@ -183,7 +183,12 @@ public class MVBuildModeAvatarLocal : MVBuildModeAvatar, ILocalObject, ISpawnRol
             moveConstraintRadius = radius;
         }
 
-        private void TouchRotationToCamera() { }
+        private void TouchRotationToCamera()
+        {
+            Vector3 eulerAngles = buildModeAvatar.GameObject.transform.eulerAngles;
+            float axisRawWithoutSensitivity = MVInputWrapper.GetAxisRawWithoutSensitivity("Mouse Y");
+            float axisRawWithoutSensitivity2 = MVInputWrapper.GetAxisRawWithoutSensitivity("Mouse X");
+        }
 
         private void UpdateRotationToCamera()
         {
@@ -279,26 +284,39 @@ public class MVBuildModeAvatarLocal : MVBuildModeAvatar, ILocalObject, ISpawnRol
             return result;
         }
 
-        private static Vector3 GetTouchInputDirection() { return default; }
+        private static Vector3 GetTouchInputDirection()
+        {
+            Vector3 zero = Vector3.zero;
+            zero.x = MVInputWrapper.GetAxis("Horizontal");
+            zero.z = MVInputWrapper.GetAxis("Vertical");
+            return zero;
+        }
 
         private static Vector3 GetInputDirection()
         {
             Vector3 zero = Vector3.zero;
-            if (MVInputWrapper.GetBooleanControl(KogamaControls.EditMoveForward))
+            if (!MVGameControllerBase.WebPlayAsTouch)
             {
-                zero += Vector3.forward;
+                if (MVInputWrapper.GetBooleanControl(KogamaControls.EditMoveForward))
+                {
+                    zero += Vector3.forward;
+                }
+                if (MVInputWrapper.GetBooleanControl(KogamaControls.EditMoveBackwards))
+                {
+                    zero += Vector3.back;
+                }
+                if (MVInputWrapper.GetBooleanControl(KogamaControls.EditMoveLeft))
+                {
+                    zero += Vector3.left;
+                }
+                if (MVInputWrapper.GetBooleanControl(KogamaControls.EditMoveRight))
+                {
+                    zero += Vector3.right;
+                }
             }
-            if (MVInputWrapper.GetBooleanControl(KogamaControls.EditMoveBackwards))
+            else
             {
-                zero += Vector3.back;
-            }
-            if (MVInputWrapper.GetBooleanControl(KogamaControls.EditMoveLeft))
-            {
-                zero += Vector3.left;
-            }
-            if (MVInputWrapper.GetBooleanControl(KogamaControls.EditMoveRight))
-            {
-                zero += Vector3.right;
+                zero = GetTouchInputDirection();
             }
             return zero.normalized;
         }

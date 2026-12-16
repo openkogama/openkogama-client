@@ -27,7 +27,15 @@ public class MVMaterial
         ModifierPackageType = modifierPackageType;
     }
 
-    public MVMaterial(string name, string description, PhysicalProperties physicalProperties, MaterialSound materialSound, AvatarModifierPackageType modifierPackageType, int unlockPriceGold, bool isUnlocked) { }
+    public MVMaterial(string name, string description, PhysicalProperties physicalProperties, MaterialSound materialSound, AvatarModifierPackageType modifierPackageType, int unlockPriceGold, bool isUnlocked)
+    {
+        Name = name;
+        Description = description;
+        PhysicalProperties = physicalProperties;
+        ModifierPackageType = modifierPackageType;
+        this.unlockPriceGold = unlockPriceGold;
+        this.isUnlocked = isUnlocked;
+    }
 
     public MVMaterial(int materialId, string name, string description, PhysicalProperties physicalProperties, MaterialSound materialSound, AvatarModifierPackageType modifierPackageType, int priceGold, bool isUnlocked, MaterialButtonTextureGenerator materialButtonTextureGenerator)
         : this(physicalProperties, materialSound, modifierPackageType)

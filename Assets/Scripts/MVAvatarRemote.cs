@@ -170,30 +170,81 @@ public class MVAvatarRemote : MVAvatar, IBulletImpactVisualizer, ISpawnRoleRemot
         }
     }
 
-    private void triggerBoxEvents_TriggerEnter(object sender, TriggerEventArgs e) { }
+    private void triggerBoxEvents_TriggerEnter(object sender, TriggerEventArgs e)
+    {
+        if (Time.time - prevHitTime < 2f)
+        {
+            return;
+        }
+        MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(e.instigatorWOID);
+        if (!(worldObjectClient is MVVehicleBase) || !MVGameControllerBase.LocalPlayer.IsAvatarDriving((MVVehicleBase)worldObjectClient))
+        {
+            return;
+        }
+        MVRigidBody component = worldObjectClient.GameObject.GetComponent<MVRigidBody>();
+        if (!(component != null))
+        {
+            return;
+        }
+        Vector3 velocity = component.Velocity;
+        velocity /= Time.deltaTime;
+        if (!(velocity.magnitude < 700f))
+        {
+            float num = Mathf.Clamp(velocity.magnitude, 1500f, 5000f);
+            num *= 0.6f;
+            velocity.y = 0f;
+            velocity.Normalize();
+            velocity.y = 1f;
+            velocity.Normalize();
+            velocity *= num;
+            InteractionDataHandlerBase component2 = gameObject.GetComponent<InteractionDataHandlerBase>();
+            if (component2 != null)
+            {
+                component2.HandleInteraction(VehicleHitPackage.Create(velocity), interactionIsLocal: false);
+                prevHitTime = Time.time;
+            }
+        }
+    }
 
     protected override void AvatarStateChangedHandler(object a)
     {
         healParticleSpawnTime = Time.time;
         base.AvatarStateChangedHandler(a);
-        int num = (int)a;
-        if ((num & 4) > 0)
+        if (((int)a & 4) > 0)
         {
-            Body.Visible = false;
-            ((AvatarUIHandlerRemote)avatar.AvatarUIHandler).NameTagLabelVisible = false;
-            triggerCollider.enabled = false;
+            HideBody();
+            return;
         }
-        else
+        try
         {
-            Body.Visible = true;
-            ((AvatarUIHandlerRemote)avatar.AvatarUIHandler).SetHealthBarColor(MVGameControllerBase.Game.LocalPlayer.IsOnSameTeam(this));
-            ((AvatarUIHandlerRemote)avatar.AvatarUIHandler).NameTagLabelVisible = true;
-            triggerCollider.enabled = true;
+            MVPlayer playerUnsafe = MVGameControllerBase.Game.MVPlayerContainer.GetPlayerUnsafe(OwnerActorNr);
+            if (playerUnsafe != null && playerUnsafe.PlayerState != PlayerGameState.Observer)
+            {
+                ShowBody();
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError("Could not get avatar remote" + ex);
         }
     }
 
-    private void ShowBody() { }
-    private void HideBody() { }
+    private void ShowBody()
+    {
+        Body.Visible = true;
+        ((AvatarUIHandlerRemote)avatar.AvatarUIHandler).SetHealthBarColor(MVGameControllerBase.Game.LocalPlayer.IsOnSameTeam(this));
+        ((AvatarUIHandlerRemote)avatar.AvatarUIHandler).NameTagLabelVisible = true;
+        avatar.AvatarUIHandler.SetShouldShowUI(shouldShow: true);
+        triggerCollider.enabled = true;
+    }
+
+    private void HideBody()
+    {
+        Body.Visible = false;
+        avatar.AvatarUIHandler.SetShouldShowUI(shouldShow: false);
+        ((AvatarUIHandlerRemote)avatar.AvatarUIHandler).NameTagLabelVisible = false;
+        triggerCollider.enabled = false;
+    }
 
     protected override void AttachBody(MVBody newBody)
     {

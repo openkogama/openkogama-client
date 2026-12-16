@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using MV.Common;
 using UnityEngine;
+using WorldObjectInteractionSystem.UseSystem;
 
 public class MVCheckpoint : MVLogicObject
 {
@@ -52,7 +53,18 @@ public class MVCheckpoint : MVLogicObject
         SetupCulling(checkpointObject.VisualObject);
     }
 
-    private void SetupUseInteractor() { }
+    private void SetupUseInteractor()
+    {
+        useInteractor = new UseInteractor(this, checkpointObject.useInteractionRotator, reset: false, checkpointObject.TriggerBoxEvents.Collider, DoReachCheckpoint);
+        checkpointObject.TriggerBoxEvents.TriggerEnter += useInteractor.TriggerBoxEvents_TriggerEnter;
+        checkpointObject.TriggerBoxEvents.TriggerExit += useInteractor.TriggerBoxEvents_TriggerExit;
+        GameCoinLogic useRequirement = new GameCoinLogic(checkpointObject.useInteractionRotator, hasUseButtonWhenFree: false);
+        useInteractor.AddRequirement(useRequirement);
+        LevelBasedUseRequirement useRequirement2 = new LevelBasedUseRequirement(checkpointObject.useInteractionRotator, hasUseButtonWhenFree: false);
+        useInteractor.AddRequirement(useRequirement2);
+        RewardedAdRequirement useRequirement3 = new RewardedAdRequirement(checkpointObject.useInteractionRotator);
+        useInteractor.AddRequirement(useRequirement3);
+    }
 
     public override void OnDataUpdate()
     {
@@ -68,7 +80,18 @@ public class MVCheckpoint : MVLogicObject
         }
     }
 
-    public override void Destroy() { }
+    public override void Destroy()
+    {
+        checkpointObject.TriggerBoxEvents.TriggerEnter -= triggerBoxEvents_TriggerEnter;
+        if (useInteractor != null)
+        {
+            checkpointObject.TriggerBoxEvents.TriggerEnter -= useInteractor.TriggerBoxEvents_TriggerEnter;
+            checkpointObject.TriggerBoxEvents.TriggerExit -= useInteractor.TriggerBoxEvents_TriggerExit;
+            useInteractor.OnDestroy(Data);
+            useInteractor = null;
+        }
+        base.Destroy();
+    }
 
     private bool DoReachCheckpoint(int instigatorId)
     {

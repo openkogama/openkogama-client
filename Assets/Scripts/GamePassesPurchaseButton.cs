@@ -27,11 +27,45 @@ public class GamePassesPurchaseButton : MonoBehaviour
     private GamePassesTextBubble informationTextBubble;
     private GamePassTier tierDisplayed;
 
-    public bool IsPurchaseDisabled { get => default; }
+    public bool IsPurchaseDisabled
+    {
+        get
+        {
+            return disabledPurchaseButton.activeSelf;
+        }
+    }
 
     public GamePassesPurchaseButton() { }
 
-    public bool Initialize(GamePassTier tierToDisplay) { return default; }
+    public bool Initialize(GamePassTier tierToDisplay)
+    {
+        tierDisplayed = tierToDisplay;
+        int progressionGamePoints = GamePassesManager.PlayerPlanetData.progressionGamePoints;
+        GamePassTier gamePassTier = GamePassesManager.PlayerPlanetData.gamePassTier;
+        Dictionary<GamePassTier, PlayerTierState> tierPricingState = GamePassesManager.playerTierStateCalculator.GetTierPricingState(progressionGamePoints, gamePassTier);
+        TierLockState tierLockState = tierPricingState[tierToDisplay].tierLockState;
+        if (MVGameControllerBase.GameSessionData.gameMode == MVGameMode.Edit || MVGameControllerBase.GameSessionData.gameMode == MVGameMode.SpaceEdit)
+        {
+            SetUpTestButton();
+            return purchaseButton.gameObject.activeSelf;
+        }
+        switch (tierLockState)
+        {
+        case TierLockState.Unlocked:
+            HideButton();
+            break;
+        case TierLockState.PurchaseUnlock:
+            SetUpPurchaseButton(tierToDisplay, tierPricingState);
+            SetupFreeTryButton();
+            break;
+        case TierLockState.Locked:
+            SetUpDisableButton(tierToDisplay, tierPricingState);
+            break;
+        }
+        GamePassesManager.OnPlayerPlanetDataUpdated = (Action)Delegate.Combine(GamePassesManager.OnPlayerPlanetDataUpdated, new Action(UpdatePriceText));
+        GamePassProgressionController.OnGamePassesProgressionUpdate = (Action)Delegate.Combine(GamePassProgressionController.OnGamePassesProgressionUpdate, new Action(UpdatePriceText));
+        return purchaseButton.gameObject.activeSelf;
+    }
 
     public void OnTestButtonPressed()
     {

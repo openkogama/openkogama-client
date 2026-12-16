@@ -184,7 +184,7 @@ public class GameTierProgressBar : MonoBehaviour, HoverInputReceiver
         if (GamePassesManager.GamePassesActive)
         {
             int progressionGamePoints = GamePassesManager.PlayerPlanetData.progressionGamePoints;
-            if (progressionGamePoints != GamePointGainEffectManager.GamePointAmountShown && haveShownTips && !hasShownRankTip && MVGameControllerBase.GameSessionData.gameMode != MVGameMode.Edit && !MVGameControllerBase.IsTouristSession)
+            if (progressionGamePoints != GamePointGainEffectManager.GamePointAmountShown && haveShownTips && !hasShownRankTip && MVGameControllerBase.GameSessionData.gameMode != MVGameMode.Edit && MVGameControllerBase.GameSessionData.gameMode != MVGameMode.SpaceEdit && !MVGameControllerBase.IsTouristSession)
             {
                 hasShownRankTip = true;
                 int rank = GamePassesManager.PlayerPlanetData.rank;
@@ -198,7 +198,7 @@ public class GameTierProgressBar : MonoBehaviour, HoverInputReceiver
 
     private void OnDisable()
     {
-        if (MVGameControllerBase.GameSessionData != null && MVGameControllerBase.GameSessionData.gameMode != MVGameMode.Edit && IsProgressBarEnabled())
+        if (MVGameControllerBase.GameSessionData != null && MVGameControllerBase.GameSessionData.gameMode != MVGameMode.Edit && MVGameControllerBase.GameSessionData.gameMode != MVGameMode.SpaceEdit && IsProgressBarEnabled())
         {
             previousProgressValue = interpolateTowardsProgressValue;
             int progressionGamePoints = GamePassesManager.PlayerPlanetData.progressionGamePoints;
@@ -246,7 +246,7 @@ public class GameTierProgressBar : MonoBehaviour, HoverInputReceiver
     private void OnPlayerPlanetDataUpdated()
     {
         UpdateTempProgressVisibility();
-        if (MVGameControllerBase.GameSessionData.gameMode == MVGameMode.Edit)
+        if (MVGameControllerBase.GameSessionData.gameMode == MVGameMode.Edit || MVGameControllerBase.GameSessionData.gameMode == MVGameMode.SpaceEdit)
         {
             UpdateEditModeDisabledProgressBars();
             return;
@@ -490,24 +490,34 @@ public class GameTierProgressBar : MonoBehaviour, HoverInputReceiver
         bool flag = HasTempTier(GamePassTier.Tier1);
         bool flag2 = HasTempTier(GamePassTier.Tier2);
         bool flag3 = HasTempTier(GamePassTier.Tier3);
-        tierProgressDataList[0].tempProgress.SetActive(flag);
-        tierProgressDataList[0].disabledTempProgress.SetActive(flag);
-        tierProgressDataList[0].tierIconTempUnlock.SetActive(flag);
-        tierProgressDataList[0].tierIconNumber.SetActive(!flag);
-        tierProgressDataList[0].LockedTierIcon.gameObject.SetActive(!flag);
-        tierProgressDataList[1].tempProgress.SetActive(flag2);
-        tierProgressDataList[1].disabledTempProgress.SetActive(flag2);
-        tierProgressDataList[1].tierIconTempUnlock.SetActive(flag2);
-        tierProgressDataList[1].tierIconNumber.SetActive(!flag2);
-        tierProgressDataList[1].LockedTierIcon.gameObject.SetActive(!flag2);
-        tierProgressDataList[2].tempProgress.SetActive(flag3);
-        tierProgressDataList[2].disabledTempProgress.SetActive(flag3);
-        tierProgressDataList[2].tierIconTempUnlock.SetActive(flag3);
-        tierProgressDataList[2].tierIconNumber.SetActive(!flag3);
-        tierProgressDataList[2].LockedTierIcon.gameObject.SetActive(!flag3);
+        UpdateTempProgressVisibilityForTier(0, flag);
+        UpdateTempProgressVisibilityForTier(1, flag2);
+        UpdateTempProgressVisibilityForTier(2, flag3);
     }
 
-    private void UpdateTempProgressVisibilityForTier(int index, bool hasTempTeir) { }
+    private void UpdateTempProgressVisibilityForTier(int index, bool hasTempTeir)
+    {
+        if (tierProgressDataList[index].tempProgress != null)
+        {
+            tierProgressDataList[index].tempProgress.SetActive(hasTempTeir);
+        }
+        if (tierProgressDataList[index].disabledTempProgress != null)
+        {
+            tierProgressDataList[index].disabledTempProgress.SetActive(hasTempTeir);
+        }
+        if (tierProgressDataList[index].tierIconTempUnlock != null)
+        {
+            tierProgressDataList[index].tierIconTempUnlock.SetActive(hasTempTeir);
+        }
+        if (tierProgressDataList[index].tierIconNumber != null)
+        {
+            tierProgressDataList[index].tierIconNumber.SetActive(!hasTempTeir);
+        }
+        if (tierProgressDataList[index].LockedTierIcon != null && tierProgressDataList[index].LockedTierIcon.gameObject != null)
+        {
+            tierProgressDataList[index].LockedTierIcon.gameObject.SetActive(!hasTempTeir);
+        }
+    }
 
     private bool HasTempTier(GamePassTier tier)
     {
@@ -569,7 +579,7 @@ public class GameTierProgressBar : MonoBehaviour, HoverInputReceiver
             return false;
         }
         GamePassTier gamePassTier = GamePassesManager.PlayerPlanetData.gamePassTier;
-        bool flag = MVGameControllerBase.GameMode == MVGameMode.Edit;
+        bool flag = MVGameControllerBase.GameMode == MVGameMode.Edit || MVGameControllerBase.GameMode == MVGameMode.SpaceEdit;
         if (gamePassTier == GamePassTier.Tier3 || HasAnyTempTier() || flag || !MVClientSettings.RewardedAdsEnabled)
         {
             return false;
@@ -679,36 +689,28 @@ public class GameTierProgressBar : MonoBehaviour, HoverInputReceiver
     private void HandleShowTips()
     {
         haveShownTips = true;
-        bool flag = false;
-        flag = true;
-        if (!ShowFreeTryTextBubble())
+        if (ShowFreeTryTextBubble())
         {
-            if (MVGameControllerBase.GameSessionData.gameMode == MVGameMode.Edit)
-            {
-                GamePassTier gamePassTier = GamePassesManager.PlayerPlanetData.gamePassTier;
-                int index = Mathf.Clamp((int)(gamePassTier - 1), 0, tierProgressDataList.Count);
-                tierProgressDataList[index].disabledBarTextBubble.Activate("Progression is disabled in build mode");
-                tierProgressDataList[index].progressBarTextBubble.Activate("Progression is disabled in build mode");
-            }
-            else if (MVGameControllerBase.IsTouristSession)
-            {
-                tierProgressDataList[0].disabledBarTextBubble.Activate("Sign up to be able to save progression");
-                tierProgressDataList[0].progressBarTextBubble.Activate("Sign up to be able to save progression");
-            }
-            else if (flag)
-            {
-                GamePassTier gamePassTier2 = GamePassesManager.PlayerPlanetData.gamePassTier;
-                int index2 = Mathf.Clamp((int)(gamePassTier2 - 1), 0, tierProgressDataList.Count);
-                tierProgressDataList[index2].disabledBarTextBubble.Activate("Progression is disabled in standalone to prevent cheating");
-                tierProgressDataList[index2].progressBarTextBubble.Activate("Progression is disabled in standalone to prevent cheating");
-            }
-            else if (!IsProgressBarEnabled())
-            {
-                GamePassTier gamePassTier3 = GamePassesManager.PlayerPlanetData.gamePassTier;
-                int index3 = Mathf.Clamp((int)(gamePassTier3 - 1), 0, tierProgressDataList.Count);
-                tierProgressDataList[index3].disabledBarTextBubble.Activate("Progression locked while the game is in Beta-Mode");
-                tierProgressDataList[index3].progressBarTextBubble.Activate("Progression locked while the game is in Beta-Mode");
-            }
+            return;
+        }
+        if (MVGameControllerBase.GameSessionData.gameMode == MVGameMode.Edit || MVGameControllerBase.GameSessionData.gameMode == MVGameMode.SpaceEdit)
+        {
+            GamePassTier gamePassTier = GamePassesManager.PlayerPlanetData.gamePassTier;
+            int index = Mathf.Clamp((int)(gamePassTier - 1), 0, tierProgressDataList.Count);
+            tierProgressDataList[index].disabledBarTextBubble.Activate("Progression is disabled in build mode");
+            tierProgressDataList[index].progressBarTextBubble.Activate("Progression is disabled in build mode");
+        }
+        else if (!MVGameControllerBase.IsTouristSession)
+        {
+            GamePassTier gamePassTier2 = GamePassesManager.PlayerPlanetData.gamePassTier;
+            int index2 = Mathf.Clamp((int)(gamePassTier2 - 1), 0, tierProgressDataList.Count);
+            tierProgressDataList[index2].disabledBarTextBubble.Activate("Progression is disabled in standalone to prevent cheating");
+            tierProgressDataList[index2].progressBarTextBubble.Activate("Progression is disabled in standalone to prevent cheating");
+        }
+        else if (!hideSignUp)
+        {
+            tierProgressDataList[0].disabledBarTextBubble.Activate("Sign up to be able to save progression");
+            tierProgressDataList[0].progressBarTextBubble.Activate("Sign up to be able to save progression");
         }
     }
 

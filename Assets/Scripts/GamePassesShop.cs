@@ -111,7 +111,37 @@ public class GamePassesShop : MonoBehaviour
         gamePassTierDisplayed = gamePassTierToDisplay;
     }
 
-    private void DelayedInitialize() { }
+    private void DelayedInitialize()
+    {
+        crystalAmount.text = GamePointAmountManager.GetTotalGamePointAmount().ToString();
+        UpdateProgressBar(gamePassTierDisplayed);
+        AddTierContent(gamePassTierDisplayed);
+        contentCuller.Initialize();
+        bool flag = purchaseButton.Initialize(gamePassTierDisplayed);
+        HandlePurchaseButtonVisibility(gamePassTierDisplayed);
+        UpdateFreeTryUI();
+        if (MVGameControllerBase.GameSessionData.gameMode == MVGameMode.Edit || MVGameControllerBase.GameSessionData.gameMode == MVGameMode.SpaceEdit)
+        {
+            HandleEditModeUI();
+            return;
+        }
+        if (ShouldShowTierReward(gamePassTierDisplayed))
+        {
+            ShowTierUnlockedPopup(wasPurchased: false, wasTempUnlocked: false);
+            return;
+        }
+        EmbeddedSiteConfigData currentSiteData = embeddedPlayerConfig.GetCurrentSiteData();
+        bool flag2 = flag && !currentSiteData.hideGoldShop && !purchaseButton.IsPurchaseDisabled && (currentSiteData.allowsModals || currentSiteData.allowsOpenInNewTab || currentSiteData.allowsRedirectToWebpage);
+        purchaseButtonObject.SetActive(flag2);
+        if (MVGameControllerBase.IsTouristSession && flag2)
+        {
+            ShowTouristInformationPopup();
+            return;
+        }
+        isSubscribed = MVClientSettings.IsSubscriber;
+        buttonIcon.enabled = isSubscribed || !GamePassesManager.TogglePreviewState.FreeTryWithoutAdAvailable;
+        statusFooterObject.gameObject.SetActive(value: false);
+    }
 
     private void Start()
     {
@@ -141,7 +171,7 @@ public class GamePassesShop : MonoBehaviour
 
     private void HandlePurchaseButtonVisibility(GamePassTier gamePassTierToDisplay)
     {
-        if (MVGameControllerBase.GameSessionData.gameMode == MVGameMode.Edit)
+        if (MVGameControllerBase.GameSessionData.gameMode == MVGameMode.Edit || MVGameControllerBase.GameSessionData.gameMode == MVGameMode.SpaceEdit)
         {
             purchaseButtonObject.gameObject.SetActive(value: false);
             freeTryUI.gameObject.SetActive(value: false);
@@ -149,7 +179,12 @@ public class GamePassesShop : MonoBehaviour
         }
     }
 
-    private void HandleEditModeUI() { }
+    private void HandleEditModeUI()
+    {
+        editModeInformationObject.SetActive(value: true);
+        gameTierProgressObject.SetActive(value: false);
+        statusFooterObject.gameObject.SetActive(value: false);
+    }
 
     private void Update()
     {
@@ -194,7 +229,7 @@ public class GamePassesShop : MonoBehaviour
 
     private void UpdateProgressBar(GamePassTier gamePassTierToDisplay)
     {
-        if (MVGameControllerBase.GameSessionData.gameMode == MVGameMode.Edit)
+        if (MVGameControllerBase.GameSessionData.gameMode == MVGameMode.Edit || MVGameControllerBase.GameSessionData.gameMode == MVGameMode.SpaceEdit)
         {
             return;
         }
@@ -246,7 +281,7 @@ public class GamePassesShop : MonoBehaviour
     private void ActivateBar()
     {
         lockedTierIcon.gameObject.SetActive(value: false);
-        if (MVGameControllerBase.GameSessionData.gameMode != MVGameMode.Edit && !unlockedText.activeSelf)
+        if (MVGameControllerBase.GameSessionData.gameMode != MVGameMode.Edit && MVGameControllerBase.GameSessionData.gameMode != MVGameMode.SpaceEdit && !unlockedText.activeSelf)
         {
             unlockedText.SetActive(value: true);
         }
@@ -276,7 +311,7 @@ public class GamePassesShop : MonoBehaviour
             {
                 disabledProgressBar.gameObject.SetActive(value: true);
             }
-            if (MVGameControllerBase.GameSessionData.gameMode != MVGameMode.Edit && unlockedText.activeSelf)
+            if (MVGameControllerBase.GameSessionData.gameMode != MVGameMode.Edit && MVGameControllerBase.GameSessionData.gameMode != MVGameMode.SpaceEdit && unlockedText.activeSelf)
             {
                 unlockedText.SetActive(value: false);
             }
@@ -308,9 +343,9 @@ public class GamePassesShop : MonoBehaviour
         purchaseButton.SetFreeTryActivated(previewGamePassTier == gamePassTierDisplayed);
         GamePassTier gamePassTier = GamePassesManager.PlayerPlanetData.gamePassTier;
         lockedTierIcon.gameObject.SetActive((int)previewGamePassTier < (int)gamePassTierDisplayed && (int)gamePassTier < (int)gamePassTierDisplayed);
-        bool flag = MVGameControllerBase.GameMode == MVGameMode.Edit;
+        bool flag = MVGameControllerBase.GameMode == MVGameMode.Edit || MVGameControllerBase.GameMode == MVGameMode.SpaceEdit;
         bool flag2 = MVGameControllerBase.Game.GameTierShopRepository.GetTierItemData(gamePassTierDisplayed) != null;
-        bool active = (int)gamePassTier < 3 && gamePassTierDisplayed == gamePassTier + 1 && !flag && flag2 && MVClientSettings.RewardedAdsEnabled;
+        bool active = (int)gamePassTier < 3 && gamePassTierDisplayed == gamePassTier + 1 && !flag && flag2 && (MVClientSettings.RewardedAdsEnabled || isSubscribed);
         freeTryUI.SetActive(active);
     }
 
@@ -332,16 +367,14 @@ public class GamePassesShop : MonoBehaviour
 
     private void CreateSpawnPointInfo(MVTeam team)
     {
-        SpawnPointInfo spawnPointInfo = UnityEngine.Object.Instantiate(spawnPointInfoPrefab);
-        spawnPointInfo.transform.SetParent(tierListContainer.transform, worldPositionStays: false);
+        SpawnPointInfo spawnPointInfo = UnityEngine.Object.Instantiate(spawnPointInfoPrefab, tierListContainer.transform, worldPositionStays: false);
         spawnPointInfo.Initialize(team);
         contentCuller.AddContentElement(spawnPointInfo);
     }
 
     private void CreateXPRewardInfo(GamePassTier tier)
     {
-        GamePassesXpRewardInfo gamePassesXpRewardInfo = UnityEngine.Object.Instantiate(xpRewardInfoPrefab);
-        gamePassesXpRewardInfo.transform.SetParent(tierListContainer.transform, worldPositionStays: false);
+        GamePassesXpRewardInfo gamePassesXpRewardInfo = UnityEngine.Object.Instantiate(xpRewardInfoPrefab, tierListContainer.transform, worldPositionStays: false);
         gamePassesXpRewardInfo.Initialize(tier);
         contentCuller.AddContentElement(gamePassesXpRewardInfo);
     }
@@ -351,8 +384,7 @@ public class GamePassesShop : MonoBehaviour
         Dictionary<MVWorldObjectDocumentationType, List<MVWorldObjectClient>> dictionary = SortOutNonLootItemsInShopData(tierShopData);
         if (dictionary.Count > 0)
         {
-            TierUnlockedItemsRewardInfo tierUnlockedItemsRewardInfo = UnityEngine.Object.Instantiate(tierUnlockedItemsRewardInfoPrefab);
-            tierUnlockedItemsRewardInfo.transform.SetParent(tierListContainer.transform, worldPositionStays: false);
+            TierUnlockedItemsRewardInfo tierUnlockedItemsRewardInfo = UnityEngine.Object.Instantiate(tierUnlockedItemsRewardInfoPrefab, tierListContainer.transform, worldPositionStays: false);
             tierUnlockedItemsRewardInfo.Initialize(tier, dictionary);
             contentCuller.AddContentElement(tierUnlockedItemsRewardInfo);
         }
@@ -381,8 +413,7 @@ public class GamePassesShop : MonoBehaviour
         Dictionary<MVWorldObjectDocumentationType, List<MVWorldObjectClient>> dictionary = SortOutNonAccessItemsInShopData(tierShopData);
         if (dictionary.Count > 0)
         {
-            TierUnlockedAccessItemsRewardInfo tierUnlockedAccessItemsRewardInfo = UnityEngine.Object.Instantiate(tierUnlockedAccessItemsRewardInfoPrefab);
-            tierUnlockedAccessItemsRewardInfo.transform.SetParent(tierListContainer.transform, worldPositionStays: false);
+            TierUnlockedAccessItemsRewardInfo tierUnlockedAccessItemsRewardInfo = UnityEngine.Object.Instantiate(tierUnlockedAccessItemsRewardInfoPrefab, tierListContainer.transform, worldPositionStays: false);
             tierUnlockedAccessItemsRewardInfo.Initialize(tier, dictionary);
             contentCuller.AddContentElement(tierUnlockedAccessItemsRewardInfo);
         }
@@ -472,8 +503,7 @@ public class GamePassesShop : MonoBehaviour
 
     private void CreateSpawnRoleInfo(int spawnRoleIndex, MVAvatarSpawnRoleCreator spawnRole, GamePassTier tier)
     {
-        GamePassesSpawnRoleRewardInfo gamePassesSpawnRoleRewardInfo = UnityEngine.Object.Instantiate(spawnRoleRewardInfoPrefab);
-        gamePassesSpawnRoleRewardInfo.transform.SetParent(tierListContainer.transform, worldPositionStays: false);
+        GamePassesSpawnRoleRewardInfo gamePassesSpawnRoleRewardInfo = UnityEngine.Object.Instantiate(spawnRoleRewardInfoPrefab, tierListContainer.transform, worldPositionStays: false);
         gamePassesSpawnRoleRewardInfo.Initialize(spawnRoleIndex, spawnRole.GetSpawnRolePreviewObject(), spawnRole, tier);
         contentCuller.AddContentElement(gamePassesSpawnRoleRewardInfo);
     }
@@ -490,11 +520,14 @@ public class GamePassesShop : MonoBehaviour
 
     private void ShowTouristInformationPopup()
     {
-        GamePassesTouristInformationPopup touristInformationPopup = UnityEngine.Object.Instantiate(touristInformationPopupPrefab);
-        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        if (!embeddedPlayerConfig.GetCurrentSiteData().hideSignUp)
         {
-            x.Push(touristInformationPopup.gameObject, UIPushOption.InvisibleBlocker, null, UIGroupFlags.InventoryUI);
-        });
+            GamePassesTouristInformationPopup touristInformationPopup = UnityEngine.Object.Instantiate(touristInformationPopupPrefab);
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+            {
+                x.Push(touristInformationPopup.gameObject, UIPushOption.InvisibleBlocker, null, UIGroupFlags.InventoryUI);
+            });
+        }
     }
 
     private void ShowPurchaseConfirmPopup(int price)
@@ -530,7 +563,10 @@ public class GamePassesShop : MonoBehaviour
         }
         else if (MVGameControllerBase.IsTouristSession)
         {
-            ShowTouristInformationPopup();
+            if (!embeddedPlayerConfig.GetCurrentSiteData().hideSignUp)
+            {
+                ShowTouristInformationPopup();
+            }
         }
         else
         {
@@ -586,7 +622,7 @@ public class GamePassesShop : MonoBehaviour
 
     private bool ShouldShowTierReward(GamePassTier tierToShow)
     {
-        if (MVGameControllerBase.GameSessionData.gameMode == MVGameMode.Edit)
+        if (MVGameControllerBase.GameSessionData.gameMode == MVGameMode.Edit || MVGameControllerBase.GameSessionData.gameMode == MVGameMode.SpaceEdit)
         {
             return false;
         }

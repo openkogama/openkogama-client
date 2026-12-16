@@ -1120,6 +1120,10 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
             if (MVGameControllerBase.MainCameraManager.CurrentCamera.CameraType == CameraType.LobbyState && !MVGameControllerBase.PlayModeUI.IsInLobby)
             {
                 mvAvatar.AvatarLocal.CameraController.RemoveCamera(CameraType.LobbyState);
+                if (MVGameControllerBase.MainCameraManager.CurrentCamera == null)
+                {
+                    mvAvatar.AvatarLocal.CameraController.PushCamera(mvAvatar.InFirstPersonGunMode ? CameraType.FirstPersonCamera : CameraType.ThirdPerson);
+                }
             }
             else if (MVGameControllerBase.MainCameraManager.CurrentCamera.CameraType != CameraType.LobbyState && MVGameControllerBase.PlayModeUI.IsInLobby)
             {
@@ -1279,7 +1283,13 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
         MVGameControllerBase.Game.MVPlayerContainer.GetPlayerUnsafe(OwnerActorNr).NotifyAvatarCreated(Id);
     }
 
-    private void OnResume() { }
+    private void OnResume()
+    {
+        if (MVGameControllerBase.Game.MVPlayerContainer.OnPlayerListChanged != null)
+        {
+            MVGameControllerBase.Game.MVPlayerContainer.OnPlayerListChanged();
+        }
+    }
 
     private void OnObserve()
     {
@@ -1295,7 +1305,14 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
         SetNetworkObject(local: true);
         SubscribeToExternalEvents();
         this.spawnRoleDataReceiver = spawnRoleDataReceiver;
-        if (MVGameControllerBase.LocalPlayer.IsReady && MVGameControllerDesktop.LockCursorManager.CursorLock)
+        if (!MVGameControllerBase.WebPlayAsTouch)
+        {
+            if (MVGameControllerBase.LocalPlayer.IsReady && MVGameControllerDesktop.IsCursorLock)
+            {
+                MVGameControllerBase.PlayModeUI.IsInLobby = false;
+            }
+        }
+        else if (MVGameControllerBase.LocalPlayer.IsReady && MVGameControllerBase.PlayModeUI.IsInLobby)
         {
             MVGameControllerBase.PlayModeUI.IsInLobby = false;
         }
@@ -1442,6 +1459,7 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
     public void LeaveVehicle(bool leaveBecauseOfServer)
     {
         Vector3 impulse = RigidBody.Velocity;
+        TriggingColliders.RemoveCollider(vehicleRigidBody.GetComponent<Collider>());
         vehicleRigidBody = null;
         int vehicleID = -1;
         if (!MVGameControllerBase.Game.PlayerController.DetachWorldObjectFromVehicle(Id, ref vehicleID, leaveBecauseOfServer))
@@ -1472,7 +1490,7 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
         triggerHandler.enabled = true;
         RigidBody.AddImpulse(impulse);
         OnLeaveVehicle();
-        spawnRoleDataReceiver.isInVehicle.Value = false;
+        SpawnRoleDataReceiverAction(receiver => receiver.isInVehicle.Value = false);
         pickupGUI.AvatarLeftVehicle();
         MVGameControllerBase.Game.TransformNetworkManager.AddReporter(id, new MVNetworkReporter(this));
     }
@@ -1499,10 +1517,14 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
             triggerHandler.enabled = false;
         }
         vehicleRigidBody = MVWorldObjectClientManager.GetEnabledMonoBehaviourHighestInHierarchy<MVRigidBody>(gameObject);
-        spawnRoleDataReceiver.isInVehicle.Value = true;
+        TriggingColliders.SetActiveCollider(vehicleRigidBody.GetComponent<Collider>());
+        SpawnRoleDataReceiverAction(receiver => receiver.isInVehicle.Value = true);
     }
 
-    public override void OnLeaveVehicle() { }
+    public override void OnLeaveVehicle()
+    {
+        base.OnLeaveVehicle();
+    }
 
     public InputToInGameAction Update(InputToInGameAction interactionMap)
     {
@@ -1676,7 +1698,7 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
 
     public bool IsEquipped(AvatarItemType avatarItemType)
     {
-        return avatarItemType == (AvatarItemType)((Dictionary<object, object>)CurrentItem.Value)["type"];
+        return (GameObject.GetComponent<MVEquipable>() as AvatarEquipable).GetIsEquipped(avatarItemType);
     }
 
     private void KillSelf()

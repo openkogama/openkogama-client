@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using MV.Common;
 using MV.WorldObject.KogamaSettings.KogamaSettingsCore.KogamaSettingTypes;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class GameSetupOptions : MonoBehaviour
 {
@@ -50,9 +52,19 @@ public class GameSetupOptions : MonoBehaviour
         {
             reviveToggleButton.ToggleOff();
         }
+        UpdateToggleInteractability();
     }
 
-    private void UpdateToggleInteractability() { }
+    private void UpdateToggleInteractability()
+    {
+        bool flag = MVGameControllerBase.Game.LocalPlayer.PlanetPermissions.Contains(PlanetPermissionType.CanEditSettings);
+        Debug.Log("CanEditSettings: " + flag);
+        if (reviveToggleButton != null)
+        {
+            reviveToggleButton.IsInteractable = flag;
+            reviveToggleButton.GetComponent<Button>().interactable = flag;
+        }
+    }
 
     public void ToggleRevive()
     {

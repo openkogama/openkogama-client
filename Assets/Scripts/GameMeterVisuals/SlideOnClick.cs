@@ -44,10 +44,51 @@ namespace GameMeterVisuals
             }
         }
 
-        private IEnumerator SlideTowardsPosition() { return default; }
-        private void LerpToPos(Vector2 from, Vector2 to, float i) { }
-        private void OnDisable() { }
-        private void SetToPosition(Vector2 pos) { }
+        private IEnumerator SlideTowardsPosition()
+        {
+            for (float i = 0f; i < 1f; i += Time.deltaTime * lerpSpeed)
+            {
+                LerpToPos(StartPos, targetPos, i);
+                yield return null;
+            }
+            SetToPosition(targetPos);
+            for (float i = 0f; i < waitBeforeMoveBack; i += Time.deltaTime)
+            {
+                yield return null;
+            }
+            while (holding)
+            {
+                yield return null;
+            }
+            for (float i = 0f; i < 1f; i += Time.deltaTime * lerpSpeed)
+            {
+                LerpToPos(targetPos, StartPos, i);
+                yield return null;
+            }
+            SetToPosition(StartPos);
+            readyForSlide = true;
+        }
+
+        private void LerpToPos(Vector2 from, Vector2 to, float i)
+        {
+            SetToPosition(Vector2.Lerp(from, to, i));
+        }
+
+        private void OnDisable()
+        {
+            StopAllCoroutines();
+            readyForSlide = true;
+            SetToPosition(StartPos);
+        }
+
+        private void SetToPosition(Vector2 pos)
+        {
+            if (ignoreY)
+            {
+                pos.y = rectTransform.anchoredPosition.y;
+            }
+            rectTransform.anchoredPosition = pos;
+        }
 
         public void OnPointerEnter(PointerEventData eventData)
         {

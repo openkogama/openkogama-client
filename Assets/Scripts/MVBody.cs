@@ -194,7 +194,36 @@ public class MVBody : MVBlueprintBase, IWorldObjectWithModelingConstraint
         return bodyAccessoriesController.IsAccessoryEquipped(streamingAssetId);
     }
 
-    public GameObject CreateClone(bool enableAllRenderers = false, bool hideEquippedItem = false) { return default; }
+    public GameObject CreateClone(bool enableAllRenderers = false, bool hideEquippedItem = false)
+    {
+        GameObject gameObject = Object.Instantiate(GameObject);
+        gameObject.transform.parent = null;
+        gameObject.transform.position = gameObject.transform.position + Vector3.up * 10f;
+        bodyClone = gameObject.AddComponent<BodyClone>();
+        AvatarAccessory[] componentsInChildren = bodyClone.GetComponentsInChildren<AvatarAccessory>();
+        for (int num = componentsInChildren.Length - 1; num >= 0; num--)
+        {
+            Object.Destroy(componentsInChildren[num].gameObject);
+        }
+        bodyClone.Initialize(Id, GetAccessoryData());
+        if (enableAllRenderers)
+        {
+            Renderer[] componentsInChildren2 = gameObject.GetComponentsInChildren<Renderer>();
+            for (int i = 0; i < componentsInChildren2.Length; i++)
+            {
+                componentsInChildren2[i].enabled = true;
+            }
+        }
+        if (hideEquippedItem)
+        {
+            PickupItem[] componentsInChildren3 = gameObject.GetComponentsInChildren<PickupItem>();
+            for (int j = 0; j < componentsInChildren3.Length; j++)
+            {
+                componentsInChildren3[j].gameObject.SetActive(value: false);
+            }
+        }
+        return gameObject;
+    }
 
     public void DestroyClone()
     {

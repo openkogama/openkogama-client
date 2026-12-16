@@ -92,7 +92,21 @@ public abstract class MVAvatar : MVGroup, IHealRayAttachementObject, IUpdatecont
         }
     }
 
-    public bool IsHidden { get => default; set { } }
+    public bool IsHidden
+    {
+        get
+        {
+            return isHidden;
+        }
+        set
+        {
+            isHidden = value;
+            if (avatar != null)
+            {
+                SetTransparency = (value ? 0f : 1f);
+            }
+        }
+    }
 
     public float SetTransparency
     {
@@ -253,12 +267,21 @@ public abstract class MVAvatar : MVGroup, IHealRayAttachementObject, IUpdatecont
             avatar.InteractionDataHandlerBase.enabled = false;
             OnStateChangeToHidden();
             avatar.AvatarUIHandler.SetShouldShowUI(shouldShow: false);
+            return;
         }
-        else
+        try
         {
-            avatar.Collider.enabled = true;
-            avatar.InteractionDataHandlerBase.enabled = true;
-            avatar.AvatarUIHandler.SetShouldShowUI(shouldShow: true);
+            MVPlayer playerUnsafe = MVGameControllerBase.Game.MVPlayerContainer.GetPlayerUnsafe(OwnerActorNr);
+            if (playerUnsafe != null && playerUnsafe.PlayerState != PlayerGameState.Observer)
+            {
+                avatar.Collider.enabled = true;
+                avatar.InteractionDataHandlerBase.enabled = true;
+                avatar.AvatarUIHandler.SetShouldShowUI(shouldShow: true);
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError("Could not get avatar by actor" + ex);
         }
     }
 

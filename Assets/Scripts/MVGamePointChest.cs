@@ -80,7 +80,14 @@ public class MVGamePointChest : MVGamePointRewardLogicObject
         UpdateCanRespawn(Data);
     }
 
-    private void SetupUseInteractor() { }
+    private void SetupUseInteractor()
+    {
+        useInteractor = new UseInteractor(this, chestObject.useInteractionRotator, reset: false, chestObject.TriggerBoxEvents.Collider, OpenChest, IsUsable);
+        LevelBasedUseRequirement useRequirement = new LevelBasedUseRequirement(chestObject.useInteractionRotator, hasUseButtonWhenFree: false);
+        useInteractor.AddRequirement(useRequirement);
+        chestObject.TriggerBoxEvents.TriggerEnter += useInteractor.TriggerBoxEvents_TriggerEnter;
+        chestObject.TriggerBoxEvents.TriggerExit += useInteractor.TriggerBoxEvents_TriggerExit;
+    }
 
     private void UpdateGamePointsRewardedAmount()
     {
@@ -238,7 +245,23 @@ public class MVGamePointChest : MVGamePointRewardLogicObject
         return base.DeepCopy();
     }
 
-    public override void Destroy() { }
+    public override void Destroy()
+    {
+        MVGameControllerBase.Game.GameCoinManager.ReportPickupChangeInEditor();
+        if (useInteractor != null)
+        {
+            chestObject.TriggerBoxEvents.TriggerEnter -= useInteractor.TriggerBoxEvents_TriggerEnter;
+            chestObject.TriggerBoxEvents.TriggerExit -= useInteractor.TriggerBoxEvents_TriggerExit;
+            useInteractor.OnDestroy(Data);
+            useInteractor = null;
+        }
+        if (MVGameControllerBase.Game != null)
+        {
+            MVNetworkGame game = MVGameControllerBase.Game;
+            game.OnWinningConditionFulfilled = (Action<IWinningCondition>)Delegate.Remove(game.OnWinningConditionFulfilled, new Action<IWinningCondition>(OnWinningConditionFulfilled));
+        }
+        base.Destroy();
+    }
 
     public override Vector3 GetClosestGridPoint(float gridSize, Vector3 position)
     {
