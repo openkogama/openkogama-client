@@ -39,7 +39,7 @@ public class ShieldedModifier : AvatarModifier
         transform.SetParent(owner.mvAvatar.Body.BodyData.GetPartBone("Torso"));
         MVRuntimeDataVariable spawnRoleModeTypes = owner.mvAvatar.SpawnRoleModeTypes;
         spawnRoleModeTypes.OnChange = (MVRuntimeDataVariable.OnChangeDelegate)Delegate.Combine(spawnRoleModeTypes.OnChange, new MVRuntimeDataVariable.OnChangeDelegate(AvatarStateChangedHandler));
-        if (MVGameControllerBase.PlayModeUI.IsInLobby)
+        if (MVGameControllerBase.PlayModeUI.IsInPauseMenu)
         {
             gameObject.SetActive(value: false);
             lineRenderer.OnSetHidden();

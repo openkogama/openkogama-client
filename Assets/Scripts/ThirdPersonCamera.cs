@@ -77,7 +77,7 @@ public class ThirdPersonCamera : PlaymodeCamera, ICameraSettings
             Vector3 eulerAngles = targetRot.EulerAngles;
             float num = 0f - eulerAngles.x;
             float num2 = eulerAngles.y;
-            autoRotate = !MVGameControllerBase.PlayModeUI.IsInLobby;
+            autoRotate = !MVGameControllerBase.PlayModeUI.IsInPauseMenu;
             if (autoRotate && (ignoreInputTypes & IgnoreInputTypes.MouseMovement) == 0)
             {
                 num2 += MVInputWrapper.GetAxis("Mouse X") * mouseSensitivity;

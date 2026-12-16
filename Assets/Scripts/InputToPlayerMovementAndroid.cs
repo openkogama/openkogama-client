@@ -16,7 +16,7 @@ public class InputToPlayerMovementAndroid : IInputToPlayerMovement
 
     public void HandleInputState(bool fromFrameUpdate)
     {
-        if (MVGameControllerBase.PlayModeUI.IsInLobby || MVInputWrapper.IsInGameInputSuppressed)
+        if (MVGameControllerBase.PlayModeUI.IsInPauseMenu || MVInputWrapper.IsInGameInputSuppressed)
         {
             return;
         }

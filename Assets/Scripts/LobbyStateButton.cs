@@ -252,7 +252,7 @@ public class LobbyStateButton : MonoBehaviour, IPointerDownHandler, IPointerEnte
         }
         else
         {
-            MVGameControllerBase.PlayModeUI.IsInLobby = false;
+            MVGameControllerBase.PlayModeUI.IsInPauseMenu = false;
         }
     }
 

@@ -48,7 +48,7 @@ public class InputToPlayerMovement : IInputToPlayerMovement
 
     public void HandleInputState(bool fromFrameUpdate)
     {
-        if (MVGameControllerBase.PlayModeUI.IsInLobby)
+        if (MVGameControllerBase.PlayModeUI.IsInPauseMenu)
         {
             return;
         }
@@ -78,7 +78,7 @@ public class InputToPlayerMovement : IInputToPlayerMovement
         {
             movementMapFlags |= MovementMapFlags.Jump;
         }
-        if (!MVGameControllerBase.PlayModeUI.IsInLobby)
+        if (!MVGameControllerBase.PlayModeUI.IsInPauseMenu)
         {
             if (fromFrameUpdate)
             {

@@ -20,7 +20,7 @@ public class EnterPlaySessionRoundCountDown : MonoBehaviour
             {
                 x.Pop();
             });
-            MVGameControllerBase.PlayModeUI.IsInLobby = false;
+            MVGameControllerBase.PlayModeUI.IsInPauseMenu = false;
             if (MVGameControllerBase.SpawnRoleDataMediatorLocal.SpawnRoleModeTypeWrapper.IsInMode(SpawnRoleModeType.Hidden))
             {
                 MVGameControllerBase.GameEventManager.AvatarCommandsPlayMode.EnterPlayingState();

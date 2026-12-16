@@ -89,7 +89,7 @@ public class DeathUIBoostMenuController : MonoBehaviour
             {
                 x.Pop();
             });
-            MVGameControllerBase.PlayModeUI.IsInLobby = true;
+            MVGameControllerBase.PlayModeUI.IsInPauseMenu = true;
         }
     }
 

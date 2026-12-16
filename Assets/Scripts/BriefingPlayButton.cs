@@ -18,7 +18,7 @@ public class BriefingPlayButton : PlayButton
             {
                 handler.Pop();
             });
-            MVGameControllerBase.PlayModeUI.IsInLobby = false;
+            MVGameControllerBase.PlayModeUI.IsInPauseMenu = false;
         }
     }
 

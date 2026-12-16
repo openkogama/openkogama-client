@@ -55,16 +55,18 @@ public class LockCursorManager3DMode : MonoBehaviour, ILockCursorManager
 
     protected void LockCursor()
     {
+        CursorLog("Really trying to lock cursor");
         if (!CursorLock)
         {
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
-            OnCursorLockChanged(CursorLock);
+            MVGameControllerBase.PlayModeUI.IsInPauseMenu = false;
         }
     }
 
     protected void LockCursorWithoutCallback()
     {
+        CursorLog("Really trying to lock cursor2");
         if (!CursorLock)
         {
             Cursor.lockState = CursorLockMode.Locked;
@@ -74,16 +76,18 @@ public class LockCursorManager3DMode : MonoBehaviour, ILockCursorManager
 
     protected void UnlockCursor()
     {
+        CursorLog("Really trying to unlock cursor");
         if (CursorLock)
         {
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
-            OnCursorLockChanged(CursorLock);
+            MVGameControllerBase.PlayModeUI.IsInPauseMenu = true;
         }
     }
 
     protected void UnlockCursorWithoutCallback()
     {
+        CursorLog("Really trying to unlock cursor2");
         if (CursorLock)
         {
             Cursor.lockState = CursorLockMode.None;

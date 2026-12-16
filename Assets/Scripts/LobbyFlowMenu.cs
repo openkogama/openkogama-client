@@ -56,7 +56,7 @@ public abstract class LobbyFlowMenu : MonoBehaviour
 
     protected virtual void OnDestroy()
     {
-        if (MVGameControllerBase.IsAlive && MVGameControllerBase.PlayModeUI != null && !MVGameControllerBase.PlayModeUI.IsInLobby)
+        if (MVGameControllerBase.IsAlive && MVGameControllerBase.PlayModeUI != null && !MVGameControllerBase.PlayModeUI.IsInPauseMenu)
         {
             MVGameControllerBase.MainCameraManager.CamMaskMode = MaskMode.Default;
         }
@@ -223,7 +223,7 @@ public abstract class LobbyFlowMenu : MonoBehaviour
         }
         else
         {
-            MVGameControllerBase.PlayModeUI.IsInLobby = false;
+            MVGameControllerBase.PlayModeUI.IsInPauseMenu = false;
         }
     }
 }

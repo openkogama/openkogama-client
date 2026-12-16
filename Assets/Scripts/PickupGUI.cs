@@ -92,7 +92,7 @@ public class PickupGUI : MonoBehaviour
 
     private void UpdateCrossHairVisibility()
     {
-        bool flag = !MVGameControllerBase.PlayModeUI.IsInLobby && canBeVisible && pickupOwner.IsLocal;
+        bool flag = !MVGameControllerBase.PlayModeUI.IsInPauseMenu && canBeVisible && pickupOwner.IsLocal;
         if (crossHair.Visible != flag)
         {
             crossHair.Visible = flag;

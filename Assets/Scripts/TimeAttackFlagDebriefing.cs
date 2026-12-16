@@ -68,11 +68,11 @@ public class TimeAttackFlagDebriefing : MonoBehaviour
                 MVGameControllerBase.GameEventManager.AvatarCommandsPlayMode.EnterPlayingState();
                 if (!MVGameControllerDesktop.LockCursorManager.CursorLock)
                 {
-                    MVGameControllerBase.PlayModeUI.IsInLobby = true;
+                    MVGameControllerBase.PlayModeUI.IsInPauseMenu = true;
                 }
                 else
                 {
-                    MVGameControllerBase.PlayModeUI.IsInLobby = false;
+                    MVGameControllerBase.PlayModeUI.IsInPauseMenu = false;
                 }
             }
         }
@@ -93,7 +93,7 @@ public class TimeAttackFlagDebriefing : MonoBehaviour
         isDebriefingOn = true;
         canvasGroup.alpha = 1f;
         scoreBoardCanvasGroup.alpha = 1f;
-        MVGameControllerBase.PlayModeUI.IsInLobby = true;
+        MVGameControllerBase.PlayModeUI.IsInPauseMenu = true;
         scoreBoardSingle.Initialize(GameStatCounterType.TimeAttackFlag);
         scoreBoardTeam.Initialize(GameStatCounterType.TimeAttackFlag);
         localPlayerScore.Initialize();
@@ -114,7 +114,7 @@ public class TimeAttackFlagDebriefing : MonoBehaviour
         if (!isDebriefingOn)
         {
             isDebriefingOn = true;
-            MVGameControllerBase.PlayModeUI.IsInLobby = false;
+            MVGameControllerBase.PlayModeUI.IsInPauseMenu = false;
             canvasGroup.alpha = 0f;
             scoreBoardCanvasGroup.alpha = 1f;
             scoreBoardSingle.Initialize(GameStatCounterType.TimeAttackFlag);
@@ -280,7 +280,7 @@ public class TimeAttackFlagDebriefing : MonoBehaviour
         {
             MVGameControllerBase.FlagDebriefingControl.EndFlagDebriefing();
             MVGameControllerDesktop.LockCursorManager.CursorLock = true;
-            MVGameControllerBase.PlayModeUI.IsInLobby = false;
+            MVGameControllerBase.PlayModeUI.IsInPauseMenu = false;
             isDebriefingOn = false;
             isWaitingForStart = false;
             gameObject.SetActive(value: false);

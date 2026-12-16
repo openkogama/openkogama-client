@@ -9,6 +9,6 @@ public class RespawnButton : MonoBehaviour
     public void Respawn()
     {
         MVGameControllerBase.GameEventManager.AvatarCommandsPlayMode.KillSelf();
-        MVGameControllerBase.PlayModeUI.IsInLobby = false;
+        MVGameControllerBase.PlayModeUI.IsInPauseMenu = false;
     }
 }

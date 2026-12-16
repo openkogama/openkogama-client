@@ -64,7 +64,7 @@ public class VehicleCamera : PlaymodeCamera, IVehicleCamera
         Vector3 eulerAngles = targetRot.EulerAngles;
         float num = 0f - eulerAngles.x;
         float y = eulerAngles.y;
-        autoRotate = !MVGameControllerBase.PlayModeUI.IsInLobby;
+        autoRotate = !MVGameControllerBase.PlayModeUI.IsInPauseMenu;
         if (autoRotate && (ignoreInputTypes & IgnoreInputTypes.MouseMovement) == 0)
         {
             rotationAroundY += MVInputWrapper.GetAxis("Mouse X") * mouseSensitivity;

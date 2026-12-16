@@ -7,7 +7,7 @@ public class EnterLobbyState : MonoBehaviour
 
     public void LobbyState()
     {
-        MVGameControllerBase.PlayModeUI.IsInLobby = true;
+        MVGameControllerBase.PlayModeUI.IsInPauseMenu = true;
     }
 
     public void ResetGame() { }

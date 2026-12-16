@@ -213,7 +213,7 @@ public class DeathUIController : MonoBehaviour
             fader.gameObject.SetActive(value: false);
             isDeathBriefActive = false;
             gameObject.SetActive(value: false);
-            if (!MVGameControllerBase.PlayModeUI.IsInLobby && GamePassesManager.GamePassesActive && ShouldShowTierReward(GamePassesManager.PlayerPlanetData.gamePassTier))
+            if (!MVGameControllerBase.PlayModeUI.IsInPauseMenu && GamePassesManager.GamePassesActive && ShouldShowTierReward(GamePassesManager.PlayerPlanetData.gamePassTier))
             {
                 ShowTierUnlockedPopup(wasPurchased: false, wasTempUnlocked: false);
             }
@@ -349,7 +349,7 @@ public class DeathUIController : MonoBehaviour
         {
             x.Push(UnityEngine.Object.Instantiate(invisibleBlocker), UIPushOption.InvisibleBlocker | UIPushOption.SuppressInput, null, UIGroupFlags.Popup);
         });
-        if (!MVGameControllerBase.PlayModeUI.IsInLobby)
+        if (!MVGameControllerBase.PlayModeUI.IsInPauseMenu)
         {
             waitTime = Time.time;
             gameObject.SetActive(value: true);

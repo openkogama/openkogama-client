@@ -47,7 +47,7 @@ public class InputToInGameAction
         drop = false;
         holster = false;
         ignorePickupOwner = false;
-        if (MVGameControllerBase.PlayModeUI == null || !MVGameControllerBase.PlayModeUI.IsInLobby)
+        if (MVGameControllerBase.PlayModeUI == null || !MVGameControllerBase.PlayModeUI.IsInPauseMenu)
         {
             if (MVInputWrapper.GetBooleanControlDown(KogamaControls.Use))
             {
