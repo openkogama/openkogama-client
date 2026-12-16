@@ -58,14 +58,91 @@ public class LoadingScreenHandler : MonoBehaviour
 
     public LoadingScreenHandler() { }
 
-    private void Start() { }
-    private void OnJoinStateChanged(MVJoinState joinState) { }
-    private void OnGameMessageReceived(MVGameMsgType gameMsgType, Dictionary<object, object> gameMsgData) { }
-    private IEnumerator LoadingBarAnimation() { return default; }
-    private IEnumerator FadeInAnimation() { return default; }
+    private void Start()
+    {
+        planetNameText.text = "";
+        loadingTextMessage.text = "";
+        centerCanvasGroup = centerTransform.GetComponent<CanvasGroup>();
+        loadingBar.Progress = 0f;
+        centerCanvasGroup.alpha = 0f;
+        centerTransform.localScale = Vector3.one * startCenterScale;
+        sceneObjects.transform.localScale = Vector3.one * startObjectsScale;
+        Color color = cube.CubeMaterial.color;
+        color.a = 0f;
+        cube.CubeMaterial.color = color;
+        MVGameControllerBase.OnReceivedGameMsg = (MVGameControllerBase.OnReceivedGameMsgDelegate)Delegate.Combine(MVGameControllerBase.OnReceivedGameMsg, new MVGameControllerBase.OnReceivedGameMsgDelegate(OnGameMessageReceived));
+        MVGameControllerBase.OnJoinStateChanged = (Action<MVJoinState>)Delegate.Combine(MVGameControllerBase.OnJoinStateChanged, new Action<MVJoinState>(OnJoinStateChanged));
+    }
+
+    private void OnJoinStateChanged(MVJoinState joinState)
+    {
+        if (joinState == MVJoinState.Playing)
+        {
+            UnityEngine.Object.Destroy(base.gameObject);
+        }
+        else if (MVGameControllerBase.GameSessionData != null && !hasCapturedSessionData)
+        {
+            planetNameText.text = MVGameControllerBase.GameSessionData.planetName;
+            if (planetNameText.text == "")
+            {
+                planetNameText.gameObject.SetActive(false);
+            }
+            eventsCount = eventCountLookup[MVGameControllerBase.GameSessionData.gameMode];
+            hasCapturedSessionData = true;
+            loadingBarCoroutine = StartCoroutine(LoadingBarAnimation());
+            StartCoroutine(FadeInAnimation());
+        }
+    }
+
+    private void OnGameMessageReceived(MVGameMsgType gameMsgType, Dictionary<object, object> gameMsgData)
+    {
+        if (gameMsgType == MVGameMsgType.JoinFlowStatus)
+        {
+            string text = (string)gameMsgData[(byte)5];
+            loadingTextMessage.text = text;
+            currentEventCount++;
+            targetProgress = Mathf.Clamp01((float)currentEventCount / (float)eventsCount);
+            StopCoroutine(loadingBarCoroutine);
+            loadingBarCoroutine = StartCoroutine(LoadingBarAnimation());
+        }
+    }
+
+    private IEnumerator LoadingBarAnimation()
+    {
+        float startProgress = loadingBar.Progress;
+        float loadingBarTime = 0f;
+        yield return new WaitForSeconds(WaitBeforeStartingAnimationTime);
+        while (loadingBarTime < targetLoadingBarTime)
+        {
+            loadingBarTime += Time.deltaTime;
+            float t = MathFunctions.SmoothInverseLerp(0f, targetLoadingBarTime, loadingBarTime);
+            loadingBar.Progress = Mathf.Lerp(startProgress, targetProgress, t);
+            yield return null;
+        }
+    }
+
+    private IEnumerator FadeInAnimation()
+    {
+        float fadeInTime = 0f;
+        yield return new WaitForSeconds(WaitBeforeStartingAnimationTime);
+        while (fadeInTime <= targetFadeInTime)
+        {
+            fadeInTime += Time.deltaTime;
+            float t = MathFunctions.SmoothInverseLerp(0f, targetFadeInTime, fadeInTime);
+            float num = Mathf.Lerp(0f, 1f, t);
+            centerCanvasGroup.alpha = num;
+            centerTransform.localScale = Vector3.one * Mathf.Lerp(startCenterScale, endCenterScale, t);
+            Color color = cube.CubeMaterial.color;
+            color.a = num;
+            cube.CubeMaterial.color = color;
+            sceneObjects.transform.localScale = Vector3.one * Mathf.Lerp(startObjectsScale, endObjectsScale, t);
+            yield return null;
+        }
+    }
 
     private void OnDestroy()
     {
         MVGameControllerBase.OnReceivedGameMsg = (MVGameControllerBase.OnReceivedGameMsgDelegate)Delegate.Remove(MVGameControllerBase.OnReceivedGameMsg, new MVGameControllerBase.OnReceivedGameMsgDelegate(OnGameMessageReceived));
+        MVGameControllerBase.OnJoinStateChanged = (Action<MVJoinState>)Delegate.Remove(MVGameControllerBase.OnJoinStateChanged, new Action<MVJoinState>(OnJoinStateChanged));
     }
 }
