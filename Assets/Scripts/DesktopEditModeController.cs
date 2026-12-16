@@ -281,10 +281,23 @@ public class DesktopEditModeController : ModeControllerBase, IEditStateCommands,
 
     public void EnterPlayMode()
     {
-        if (!enterPlayModeOnceGuard)
+        if (canEnterPlayMode && !enterPlayModeOnceGuard)
         {
             ClearStateStack();
-            SetState(EditorEvent.ESWaitForPlayModeAvatar);
+            if (contextMenuController.CurrentContextMenu != null)
+            {
+                contextMenuController.CurrentContextMenu.Pop();
+            }
+            if (!canEdit)
+            {
+                SetState(PlayModeOnlyEvent.PMOWaitForPlayModeAvatar);
+            }
+            else
+            {
+                SetState(EditorEvent.ESWaitForPlayModeAvatar);
+            }
+            storedRenderLogicState = MVGameControllerBase.MainCameraManager.IsLogicRendered;
+            MVGameControllerBase.MainCameraManager.IsLogicRendered = false;
             enterPlayModeOnceGuard = true;
         }
     }
@@ -295,7 +308,14 @@ public class DesktopEditModeController : ModeControllerBase, IEditStateCommands,
         {
             desktopPlayModeController.gameObject.SetActive(value: false);
             gameObject.SetActive(value: true);
-            EditModeStateMachine.Event = EditorEvent.ESWaitForBuildModeAvatar;
+            if (canEdit)
+            {
+                SetState(EditorEvent.ESWaitForBuildModeAvatar);
+            }
+            else
+            {
+                SetState(PlayModeOnlyEvent.PMOWaitForBuildModeAvatar);
+            }
             enterBuildModeOnceGuard = true;
         }
     }
@@ -303,7 +323,9 @@ public class DesktopEditModeController : ModeControllerBase, IEditStateCommands,
     public void EnterBuildMode()
     {
         isInPlayInEditMode = false;
+        MVGameControllerBase.LeavingEditPlayMode = false;
         StartCoroutine(HandleCursorVisible());
+        MVGameControllerBase.MainCameraManager.IsLogicRendered = storedRenderLogicState;
         if (editModeChange != null)
         {
             editModeChange(new EditModeChangeArgs(state: false));
@@ -328,7 +350,7 @@ public class DesktopEditModeController : ModeControllerBase, IEditStateCommands,
 
     public void ClearStateStack()
     {
-        EditModeStateMachine.ClearStateStack();
+        stateMachine.ClearStateStack();
     }
 
     private IEnumerator HandleCursorVisible()

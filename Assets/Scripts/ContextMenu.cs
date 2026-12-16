@@ -39,7 +39,7 @@ public class ContextMenu : MonoBehaviour
         Pop();
     }
 
-    private void Pop()
+    public void Pop()
     {
         ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack handler, BaseEventData data) =>
         {

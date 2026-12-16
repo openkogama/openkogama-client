@@ -287,12 +287,12 @@ public class AvatarLimbManagerLocal : AvatarLimbManager
             {
                 return pitch;
             }
-            if (pitch > 0f && pitch < 25f)
+            if (pitch > 0f && pitch < 40f)
             {
                 return 0f;
             }
-            pitch -= 25f;
-            return pitch;
+            float t = Mathf.InverseLerp(40f, 80f, pitch);
+            return Mathf.SmoothStep(0f, 45f, t);
         }
 
         private float HandleYawDeadZone(float yaw)

@@ -29,8 +29,13 @@ public class MVCubeModelInstance : MVCubeModelBase
     public MVCubeModelInstance(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects, Dictionary<int, RuntimePrototypeCubeModel> prototypes)
         : base(data, worldObjects, prototypes)
     {
-        interactionFlags |= InteractionFlags.Selectable | InteractionFlags.HasCubeModel | InteractionFlags.CanRotateY | InteractionFlags.CanEdit | InteractionFlags.CanClone | InteractionFlags.TranslatbleXZ2D;
-        if (MVGameControllerBase.Game.LocalPlayer.ProfileID == PrototypeCubeModel.AuthorProfileID && (interactionFlags & InteractionFlags.CanAddToInventory) != 0)
+        interactionFlags |= InteractionFlags.Selectable | InteractionFlags.HasCubeModel | InteractionFlags.CanRotateX | InteractionFlags.CanRotateY | InteractionFlags.CanRotateZ | InteractionFlags.CanEdit | InteractionFlags.CanClone | InteractionFlags.TranslatbleXZ2D | InteractionFlags.CanChangeScale;
+        MVLocalPlayer localPlayer = MVGameControllerBase.Game.LocalPlayer;
+        if (localPlayer.UserProfileData != null && localPlayer.UserProfileData.IsAdmin)
+        {
+            interactionFlags |= InteractionFlags.Info;
+        }
+        if (localPlayer.ProfileID == PrototypeCubeModel.AuthorProfileID)
         {
             interactionFlags |= InteractionFlags.CanAddToInventory;
         }
