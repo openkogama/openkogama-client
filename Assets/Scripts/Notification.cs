@@ -25,7 +25,10 @@ public abstract class Notification : MonoBehaviour
         timeSinceStart += Time.deltaTime;
         if (timeSinceStart >= (float)Lifetime)
         {
-            pool.Return(this);
+            if (pool != null)
+            {
+                pool.Return(this);
+            }
             OnReturn();
         }
     }

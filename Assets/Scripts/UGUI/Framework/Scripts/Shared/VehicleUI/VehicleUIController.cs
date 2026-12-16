@@ -17,7 +17,14 @@ namespace UGUI.Framework.Scripts.Shared.VehicleUI
 
         public VehicleUIController() { }
 
-        private void Awake() { }
+        private void Awake()
+        {
+            rectTransform.gameObject.SetActive(false);
+            MVGameControllerBase.SpawnRoleDataMediatorLocal.IsInVehicle.OnChange += OnIsInVehicleChange;
+            MVGameControllerBase.LocalPlayer.SpawnRolesManager.OnSpawnRoleActivated += OnSpawnRoleModeChange;
+            SpeedOMeter obj = speedOMeter;
+            obj.OnShowHide = (Action<bool, float>)Delegate.Combine(obj.OnShowHide, new Action<bool, float>(OnSpeedOMeterShowHide));
+        }
 
         private void OnSpawnRoleModeChange(int i)
         {
@@ -31,11 +38,57 @@ namespace UGUI.Framework.Scripts.Shared.VehicleUI
             UpdateUI();
         }
 
-        private void UpdateRigidBody() { }
-        private void OnIsInVehicleChange(bool value) { }
-        private void OnSpeedOMeterShowHide(bool visible, float alpha) { }
-        private void UpdateUI() { }
-        private void UpdateVisibility() { }
-        private void FixedUpdate() { }
+        private void UpdateRigidBody()
+        {
+            if (MVGameControllerBase.WOCM != null && MVGameControllerBase.Game.PlayerController.CurrentWorldObject != null)
+            {
+                rigidBody = MVGameControllerBase.Game.PlayerController.CurrentWorldObject.GameObject.GetComponent<MVRigidBody>();
+                hasRigidBody = rigidBody != null;
+                insideVehicle = hasRigidBody;
+            }
+            else
+            {
+                insideVehicle = false;
+                rigidBody = null;
+                hasRigidBody = false;
+            }
+        }
+
+        private void OnIsInVehicleChange(bool value)
+        {
+            insideVehicle = value;
+            UpdateRigidBody();
+            UpdateUI();
+        }
+
+        private void OnSpeedOMeterShowHide(bool visible, float alpha)
+        {
+            if (visible || !vehicleEnergyMeter.IsVisible)
+            {
+                UpdateVisibility();
+                rectTransform.gameObject.SetActive(visible);
+            }
+        }
+
+        private void UpdateUI()
+        {
+            speedOMeter.Initialize(insideVehicle, rigidBody);
+            vehicleEnergyMeter.Initialize(insideVehicle, rigidBody);
+            UpdateVisibility();
+        }
+
+        private void UpdateVisibility()
+        {
+            rectTransform.gameObject.SetActive(insideVehicle || speedOMeter.IsVisible);
+        }
+
+        private void FixedUpdate()
+        {
+            if (hasRigidBody)
+            {
+                speedOMeter.UpdateSpeed();
+                vehicleEnergyMeter.UpdateEnergy();
+            }
+        }
     }
 }

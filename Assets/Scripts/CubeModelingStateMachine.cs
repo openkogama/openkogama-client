@@ -30,6 +30,7 @@ public class CubeModelingStateMachine : FSMEntity
         {
             MaterialsControllerEditMode.targetMaterial = value;
             currentMaterialId = value;
+            MVGameControllerBase.OperationRequests.ChangeMaterial(currentMaterialId);
             ExecuteEvents.ExecuteHierarchy(gameObject, null, (IHandleMaterial x, BaseEventData y) =>
             {
                 x.OnMaterialChanged(currentMaterialId);

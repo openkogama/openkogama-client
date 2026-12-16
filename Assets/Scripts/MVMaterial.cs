@@ -64,7 +64,6 @@ public class MVMaterial
     {
         Mesh = new Mesh();
         MeshDataPool.Reset();
-        Color materialColorData = TextureAtlasData.GetMaterialColorData(materialID);
         int num = 0;
         for (int i = 0; i < 6; i++)
         {
@@ -77,7 +76,12 @@ public class MVMaterial
             MeshDataPool.AddIndex(num - 1);
             MeshDataPool.AddIndex(num - 2);
             MeshDataPool.AddUvRange(TextureAtlasData.CubeUVs);
-            MeshDataPool.AddColorRepeated(materialColorData, 4);
+            Color materialColorData = TextureAtlasData.GetMaterialColorData(materialID);
+            materialColorData.a = 0.75f;
+            for (int j = 0; j < 4; j++)
+            {
+                MeshDataPool.AddColor(materialColorData);
+            }
         }
         Mesh.vertices = MeshDataPool.GetVertices();
         Mesh.uv = MeshDataPool.GetUvs();
