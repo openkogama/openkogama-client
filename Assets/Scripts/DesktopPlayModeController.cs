@@ -59,6 +59,7 @@ public class DesktopPlayModeController : ModeControllerBase, IPlayModeUI, IActiv
     {
         uiStack.Push(stackBottom, UIPushOption.None, null, UIGroupFlags.StackBottom);
         CreateGUI();
+        uiStack.SubscribeToStackChanges(OnStackChanged);
         lockCursorManager = gameObject.AddComponent<LockCursorManager3DMode>();
         MVGameControllerDesktop.RegisterPlayModeController(this);
         if (MVGameControllerBase.Game.LocalPlayer.IsReady)
@@ -84,6 +85,10 @@ public class DesktopPlayModeController : ModeControllerBase, IPlayModeUI, IActiv
 
     protected void OnDestroy()
     {
+        if (uiStack != null)
+        {
+            uiStack.UnSubscribeToStackChanges(OnStackChanged);
+        }
         MVGameControllerDesktop.UnregisterPlayModeController();
     }
 
@@ -184,18 +189,19 @@ public class DesktopPlayModeController : ModeControllerBase, IPlayModeUI, IActiv
 
     private void CreateGUI()
     {
-        chatController = UnityEngine.Object.Instantiate(chatController);
-        chatController.transform.SetParent(stackBottom.transform, worldPositionStays: false);
+        chatController = UnityEngine.Object.Instantiate(chatController, transform, worldPositionStays: false);
         chatController.SubscribeToMessages();
+        chatController.gameObject.SetActive(value: false);
         playModeState = UnityEngine.Object.Instantiate(fullscreenPlayModeStateTransform);
         uiStack.Push(playModeState, UIPushOption.None, null, UIGroupFlags.MainUI);
-        inGameController = UnityEngine.Object.Instantiate(inGameController);
+        inGameController = UnityEngine.Object.Instantiate(inGameController, playModeState.transform, worldPositionStays: false);
         inGameController.Initialize();
-        inGameController.transform.SetParent(playModeState.transform, worldPositionStays: false);
-        playerListButton = UnityEngine.Object.Instantiate(playerListButton);
-        playerListButton.transform.SetParent(playModeState.transform, worldPositionStays: false);
-        notificationsManager = UnityEngine.Object.Instantiate(notificationsManager);
-        notificationsManager.transform.SetParent(stackBottom.transform, worldPositionStays: false);
+        playerListButton = UnityEngine.Object.Instantiate(playerListButton, playModeState.transform, worldPositionStays: false);
+        if (adminGameMgmtButton != null)
+        {
+            adminGameMgmtButton = UnityEngine.Object.Instantiate(adminGameMgmtButton, playModeState.transform, worldPositionStays: false);
+        }
+        notificationsManager = UnityEngine.Object.Instantiate(notificationsManager, stackBottom.transform, worldPositionStays: false);
     }
 
     private void OnShowTimeAttackFlagDebriefing(int captureTime)
@@ -205,6 +211,7 @@ public class DesktopPlayModeController : ModeControllerBase, IPlayModeUI, IActiv
         lobbyStateRect.gameObject.SetActive(value: false);
         inGameMenu.gameObject.SetActive(value: false);
         playerListButton.gameObject.SetActive(value: false);
+        ActivateAdminButton(active: false);
     }
 
     private void OnShowTimeAttackFlagCountDown()
@@ -214,12 +221,14 @@ public class DesktopPlayModeController : ModeControllerBase, IPlayModeUI, IActiv
         lobbyStateRect.gameObject.SetActive(value: false);
         inGameMenu.gameObject.SetActive(value: false);
         playerListButton.gameObject.SetActive(value: false);
+        ActivateAdminButton(active: false);
     }
 
     private void OnHideTimeAttackFlagCountDown()
     {
         timeAttackFlagDebriefing.gameObject.SetActive(value: false);
         playerListButton.gameObject.SetActive(value: true);
+        ActivateAdminButton(active: true);
     }
 
     private void OnRoundEnd(IWinningCondition winningCondition)
@@ -275,10 +284,14 @@ public class DesktopPlayModeController : ModeControllerBase, IPlayModeUI, IActiv
 
     public void LeaveEditPlayMode()
     {
-        LeavePlayMode();
-        if (OnLeaveEditPlayMode != null)
+        if (!CannotLeaveEditPlayMode())
         {
-            OnLeaveEditPlayMode();
+            MVGameControllerBase.LeavingEditPlayMode = true;
+            LeavePlayMode();
+            if (OnLeaveEditPlayMode != null)
+            {
+                OnLeaveEditPlayMode();
+            }
         }
     }
 
@@ -290,6 +303,8 @@ public class DesktopPlayModeController : ModeControllerBase, IPlayModeUI, IActiv
     public void SetUIReady()
     {
         uiStack.SetStackReady();
+        chatController.gameObject.SetActive(value: true);
+        chatController.transform.SetAsLastSibling();
         MVGameControllerBase.OnFirstFrameUpdateActorReady = (Action)Delegate.Remove(MVGameControllerBase.OnFirstFrameUpdateActorReady, new Action(SetUIReady));
     }
 

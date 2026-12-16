@@ -314,22 +314,32 @@ public abstract class MVGameControllerBase : MonoBehaviour, IUpdatecontrollerSub
 
     protected void Update()
     {
-        UpdateController.Update();
-        HandleDebugShortCuts();
+        if (!ShuttingDown)
+        {
+            UpdateController.Update();
+            HandleDebugShortCuts();
+        }
     }
 
     protected void FixedUpdate()
     {
-        UpdateController.FixedUpdate();
+        if (!ShuttingDown)
+        {
+            UpdateController.FixedUpdate();
+        }
     }
 
     protected virtual void LateUpdate()
     {
-        UpdateController.LateUpdate();
-        if (IsInitialized)
+        if (!ShuttingDown)
         {
-            Game.World.WorldInventory.LateUpdate();
-            MainCameraManager.UpdateCamera();
+            UpdateController.LateUpdate();
+            if (IsInitialized)
+            {
+                Game.World.WorldInventory.LateUpdate();
+                MainCameraManager.UpdateCamera();
+            }
+            FullScreenController.LateUpdate();
         }
     }
 

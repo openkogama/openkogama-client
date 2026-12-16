@@ -102,21 +102,15 @@ public class DesktopLobbyStateController : LobbyFlowMenu
 
     private void Update()
     {
-        if (MVGameControllerDesktop.LockCursorManager.CursorLock)
+        lobbyStateBlockingOverlay.raycastTarget = MVGameControllerDesktop.IsCursorLock;
+        bool flag = MVGameControllerBase.SpawnRoleDataMediatorLocal.SpawnRoleModeTypeWrapper.IsInMode(SpawnRoleModeType.Playing);
+        if (!flag && respawnButton.activeSelf)
         {
-            lobbyStateBlockingOverlay.raycastTarget = true;
+            respawnButton.SetActive(value: false);
         }
-        else
+        else if (flag && !respawnButton.activeSelf)
         {
-            lobbyStateBlockingOverlay.raycastTarget = false;
-        }
-        if (!MVGameControllerBase.SpawnRoleDataMediatorLocal.SpawnRoleModeTypeWrapper.IsInMode(SpawnRoleModeType.Playing) && respawnButton.gameObject.activeSelf)
-        {
-            respawnButton.gameObject.SetActive(value: false);
-        }
-        else if (MVGameControllerBase.SpawnRoleDataMediatorLocal.SpawnRoleModeTypeWrapper.IsInMode(SpawnRoleModeType.Playing) && !respawnButton.gameObject.activeSelf)
-        {
-            respawnButton.gameObject.SetActive(value: true);
+            respawnButton.SetActive(value: true);
         }
         MVInputWrapper.SuppressInGameInput();
     }

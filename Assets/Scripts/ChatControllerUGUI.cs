@@ -97,7 +97,8 @@ public class ChatControllerUGUI : ChatControllerBase
     {
         if (waitForLocalPlayerReady)
         {
-            if (MVGameControllerBase.Game.LocalPlayer.IsReady)
+            MVLocalPlayer localPlayer = MVGameControllerBase.Game.LocalPlayer;
+            if (localPlayer.IsReady || (localPlayer.IsAdmin && localPlayer.PlayerState == PlayerGameState.Observer))
             {
                 InitializeReady();
             }

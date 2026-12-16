@@ -31,7 +31,12 @@ public class DesktopCubeModelingController : MonoBehaviour
 
     public void SetMaterial(byte materialId)
     {
-        materialsButtonImage.texture = MVGameControllerBase.Game.MaterialRepository.GetMaterial(materialId).ButtonTexture;
+        if (setButtonTextureRoutine != null)
+        {
+            Coroutines.Stop(setButtonTextureRoutine);
+        }
+        setButtonTextureRoutine = SetButtonTextureRoutine(materialId);
+        Coroutines.Start(setButtonTextureRoutine);
         MVGameControllerBase.GameEventManager.AvatarCommandsBuildMode.LaserCommands.SetCurrentCubeMaterial(materialId);
     }
 

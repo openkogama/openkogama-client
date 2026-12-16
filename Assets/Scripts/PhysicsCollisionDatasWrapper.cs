@@ -29,7 +29,16 @@ public class PhysicsCollisionDatasWrapper
         length = 0;
     }
 
-    public void Add(UnityEngine.RaycastHit hit) { }
+    public void Add(UnityEngine.RaycastHit hit)
+    {
+        if (length >= 100)
+        {
+            Debug.LogWarning("PhysicsCollisionData length exceeded");
+            return;
+        }
+        physicsCollisionDatas[length].Set(hit);
+        length++;
+    }
 
     public void Add(Collider collider, Vector3 origin)
     {

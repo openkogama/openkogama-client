@@ -165,13 +165,11 @@ public class SendMessageControl : MonoBehaviour
         EnforceCharacterLimit();
         if (selectedChat == MVGameMsgType.SayChat && !isSayChatIconVisible)
         {
-            MVGameControllerBase.OperationRequests.SetSayChatBubbleVisible(shouldShow: true);
-            isSayChatIconVisible = true;
+            SetSayChatBubbleVisible(visible: true);
         }
         else if (selectedChat != MVGameMsgType.SayChat && isSayChatIconVisible)
         {
-            MVGameControllerBase.OperationRequests.SetSayChatBubbleVisible(shouldShow: false);
-            isSayChatIconVisible = false;
+            SetSayChatBubbleVisible(visible: false);
         }
         if (frameCountSent == Time.frameCount)
         {
@@ -207,8 +205,7 @@ public class SendMessageControl : MonoBehaviour
         {
             if (selectedChat == MVGameMsgType.SayChat)
             {
-                MVGameControllerBase.OperationRequests.SetSayChatBubbleVisible(shouldShow: false);
-                isSayChatIconVisible = false;
+                SetSayChatBubbleVisible(visible: false);
             }
             MVGameControllerBase.OperationRequests.PostChatMsg(new Dictionary<object, object>
             {
@@ -321,14 +318,27 @@ public class SendMessageControl : MonoBehaviour
         return result;
     }
 
-    private void SwapChat(MVGameMsgType newChat) { }
+    private void SwapChat(MVGameMsgType newChat)
+    {
+        switch (newChat)
+        {
+        case MVGameMsgType.Chat:
+            ActivateAllChat();
+            break;
+        case MVGameMsgType.TeamChat:
+            ActivateTeamChat();
+            break;
+        case MVGameMsgType.SayChat:
+            ActivateSayChat(sayChatVisible: true);
+            break;
+        }
+    }
 
     private void ActivateAllChat()
     {
         if (selectedChat == MVGameMsgType.SayChat)
         {
-            MVGameControllerBase.OperationRequests.SetSayChatBubbleVisible(shouldShow: false);
-            isSayChatIconVisible = false;
+            SetSayChatBubbleVisible(visible: false);
         }
         currentChat.text = "[ All ]";
         currentChat.color = Color.white;
@@ -341,8 +351,7 @@ public class SendMessageControl : MonoBehaviour
         {
             if (selectedChat == MVGameMsgType.SayChat)
             {
-                MVGameControllerBase.OperationRequests.SetSayChatBubbleVisible(shouldShow: false);
-                isSayChatIconVisible = false;
+                SetSayChatBubbleVisible(visible: false);
             }
             currentChat.text = "[ Team ]";
             selectedChat = MVGameMsgType.TeamChat;
@@ -350,7 +359,16 @@ public class SendMessageControl : MonoBehaviour
         }
     }
 
-    private void ActivateSayChat(bool sayChatVisible) { }
+    private void ActivateSayChat(bool sayChatVisible)
+    {
+        if (selectedChat != MVGameMsgType.SayChat && sayChatVisible)
+        {
+            SetSayChatBubbleVisible(visible: true);
+        }
+        currentChat.text = "[ Say ]";
+        currentChat.color = sayChatColor;
+        selectedChat = MVGameMsgType.SayChat;
+    }
 
     private void ChangeTeamChatColor()
     {
@@ -383,13 +401,23 @@ public class SendMessageControl : MonoBehaviour
 
     public void OnInputFocusChange(bool isFocused)
     {
+        SetSayChatBubbleVisibleIfActive(isFocused);
+    }
+
+    private void SetSayChatBubbleVisibleIfActive(bool visible)
+    {
         if (selectedChat == MVGameMsgType.SayChat)
         {
-            MVGameControllerBase.OperationRequests.SetSayChatBubbleVisible(isFocused);
-            isSayChatIconVisible = isFocused;
+            SetSayChatBubbleVisible(visible);
         }
     }
 
-    private void SetSayChatBubbleVisibleIfActive(bool visible) { }
-    private void SetSayChatBubbleVisible(bool visible) { }
+    private void SetSayChatBubbleVisible(bool visible)
+    {
+        if (!MVGameControllerBase.IsTouristSession)
+        {
+            MVGameControllerBase.OperationRequests.SetSayChatBubbleVisible(visible);
+            isSayChatIconVisible = visible;
+        }
+    }
 }

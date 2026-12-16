@@ -83,10 +83,11 @@ public class DesktopEditModeController : ModeControllerBase, IEditStateCommands,
 
     private void Awake()
     {
-        chatController = UnityEngine.Object.Instantiate(chatController);
-        chatController.transform.SetParent(stackBottom.transform, worldPositionStays: false);
+        chatController = UnityEngine.Object.Instantiate(chatController, transform, worldPositionStays: false);
         chatController.SubscribeToMessages();
+        chatController.gameObject.SetActive(value: false);
         uiStack.Push(stackBottom, UIPushOption.None, null, UIGroupFlags.StackBottom);
+        uiStack.SubscribeToStackChanges(OnStackChanged);
         MVGameControllerDesktop.RegisterEditModeController(this);
         if (MVGameControllerBase.Game.LocalPlayer.IsReady)
         {
@@ -100,6 +101,10 @@ public class DesktopEditModeController : ModeControllerBase, IEditStateCommands,
 
     protected void OnDestroy()
     {
+        if (uiStack != null)
+        {
+            uiStack.UnSubscribeToStackChanges(OnStackChanged);
+        }
         MVGameControllerDesktop.UnregisterEditModeController();
     }
 
@@ -394,6 +399,8 @@ public class DesktopEditModeController : ModeControllerBase, IEditStateCommands,
     public void SetUIReady()
     {
         uiStack.SetStackReady();
+        chatController.gameObject.SetActive(value: true);
+        chatController.transform.SetAsLastSibling();
         MVGameControllerBase.OnFirstFrameUpdateActorReady = (Action)Delegate.Remove(MVGameControllerBase.OnFirstFrameUpdateActorReady, new Action(SetUIReady));
     }
 }

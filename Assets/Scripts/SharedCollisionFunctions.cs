@@ -8,8 +8,50 @@ public static class SharedCollisionFunctions
     private static readonly RaycastHitComparer rayHitComparer = new RaycastHitComparer();
     private static readonly PhysicsCollisionDatasWrapper physicsCollisionWrapper = new PhysicsCollisionDatasWrapper();
 
-    public static PhysicsCollisionDatasWrapper GetPhysicsCollisionData(Collider[] overlapResult, UnityEngine.RaycastHit[] hits, Vector3 origin) { return default; }
-    public static PhysicsCollisionDatasWrapper GetPhysicsCollisionData(int overlapAmount, Collider[] overlapResult, int hitAmount, UnityEngine.RaycastHit[] hits, Vector3 origin) { return default; }
+    public static PhysicsCollisionDatasWrapper GetPhysicsCollisionData(Collider[] overlapResult, UnityEngine.RaycastHit[] hits, Vector3 origin)
+    {
+        physicsCollisionWrapper.Clear();
+        Array.Sort(hits, (UnityEngine.RaycastHit hit0, UnityEngine.RaycastHit hit1) => hit0.distance.CompareTo(hit1.distance));
+        foreach (Collider collider in overlapResult)
+        {
+            physicsCollisionWrapper.Add(collider, origin);
+        }
+        for (int i = 0; i < hits.Length; i++)
+        {
+            if (hits[i].distance == 0f)
+            {
+                physicsCollisionWrapper.Add(hits[i].collider, origin);
+            }
+            else
+            {
+                physicsCollisionWrapper.Add(hits[i]);
+            }
+        }
+        return physicsCollisionWrapper;
+    }
+
+    public static PhysicsCollisionDatasWrapper GetPhysicsCollisionData(int overlapAmount, Collider[] overlapResult, int hitAmount, UnityEngine.RaycastHit[] hits, Vector3 origin)
+    {
+        physicsCollisionWrapper.Clear();
+        Array.Sort(hits, 0, hitAmount, rayHitComparer);
+        for (int i = 0; i < overlapAmount; i++)
+        {
+            Collider collider = overlapResult[i];
+            physicsCollisionWrapper.Add(collider, origin);
+        }
+        for (int j = 0; j < hitAmount; j++)
+        {
+            if (hits[j].distance == 0f)
+            {
+                physicsCollisionWrapper.Add(hits[j].collider, origin);
+            }
+            else
+            {
+                physicsCollisionWrapper.Add(hits[j]);
+            }
+        }
+        return physicsCollisionWrapper;
+    }
 
     public static void GetVoxelBounds(ref IntVector min, ref IntVector max, Bounds localSpaceBounds)
     {

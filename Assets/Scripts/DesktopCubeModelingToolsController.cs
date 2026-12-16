@@ -49,6 +49,10 @@ public class DesktopCubeModelingToolsController : MonoBehaviour
         {
             SetToolActive(CubeModelingEvent.PaintCubes);
         });
+        pickCubeColor.onClick.AddListener(() =>
+        {
+            SetToolActive(CubeModelingEvent.ColorPicker);
+        });
     }
 
     public void Initialize(CubeModelingStateMachine cubeModelingStateMachine)
@@ -93,6 +97,9 @@ public class DesktopCubeModelingToolsController : MonoBehaviour
         case CubeModelingEvent.PaintCubes:
             SetAlpha(paintCube.image, enabledAlpha);
             break;
+        case CubeModelingEvent.ColorPicker:
+            SetAlpha(pickCubeColor.image, enabledAlpha);
+            break;
         }
     }
 
@@ -106,6 +113,7 @@ public class DesktopCubeModelingToolsController : MonoBehaviour
         SetAlpha(editCube.image, disabledAlpha);
         SetAlpha(deletecube.image, disabledAlpha);
         SetAlpha(paintCube.image, disabledAlpha);
+        SetAlpha(pickCubeColor.image, disabledAlpha);
     }
 
     private void SetAlpha(Image image, float alpha)

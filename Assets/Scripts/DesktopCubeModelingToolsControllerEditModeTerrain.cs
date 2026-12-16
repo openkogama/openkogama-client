@@ -18,5 +18,9 @@ public class DesktopCubeModelingToolsControllerEditModeTerrain : DesktopCubeMode
         {
             SetToolActive(CubeModelingEvent.PaintCubes);
         });
+        pickCubeColor.onClick.AddListener(() =>
+        {
+            SetToolActive(CubeModelingEvent.ColorPicker);
+        });
     }
 }
