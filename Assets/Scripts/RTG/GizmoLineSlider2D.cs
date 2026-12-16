@@ -38,7 +38,7 @@ namespace RTG
         public Vector3 OffsetDragOrigin { get => default; set { } }
         public Vector3 ScaleDragOrigin { get => default; set { } }
         public int ScaleDragAxisIndex { get => default; set { } }
-        public int Cap2DHandleId => _cap2D.Handle.Id;
+        public int Cap2DHandleId => _cap2D.HandleId;
         public bool IsDragged { get => default; }
         public bool IsMoving { get => default; }
         public bool IsRotating { get => default; }

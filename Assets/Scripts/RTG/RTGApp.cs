@@ -54,7 +54,7 @@ namespace RTG
 
         private void OnCanDoGizmoHoverUpdate(YesNoAnswer answer)
         {
-            answer.HasYes = true;
+            answer.Yes();
         }
 
         private void OnViewportsCameraAdded(Camera camera)

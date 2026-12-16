@@ -43,7 +43,7 @@ namespace RTG
         public bool IsScaling { get => default; }
         public bool Is3DCapVisible => _cap3D.IsVisible;
         public bool Is3DCapHoverable => _cap3D.IsHoverable;
-        public int Cap3DHandleId => _cap3D.Handle.Id;
+        public int Cap3DHandleId => _cap3D.HandleId;
         public Vector3 TotalDragOffset { get => default; }
         public Vector3 RelativeDragOffset { get => default; }
         public float TotalDragRotation => _rotationDrag.TotalRotation;
