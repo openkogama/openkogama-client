@@ -106,7 +106,15 @@ public abstract class FirstPersonCamera : MVCameraBase
     }
 
     private void DeactivateFirstPerson() { }
-    private void MoveItemToFirstpersonView(PickupItem item) { }
+
+    private void MoveItemToFirstpersonView(PickupItem item)
+    {
+        if (item.FirstPerson)
+        {
+            item.EnterFirstPersonView(this);
+            weaponBob.Initialize(localAvatar.CurrentPickup.transform);
+        }
+    }
 
     private void HideBody(bool shouldHideBody)
     {

@@ -28,7 +28,12 @@ public class SettingsInputFieldSlider : MonoBehaviour
         inputField.text = text;
     }
 
-    public void Initialize(string key, Dictionary<object, object> itemData, Func<string, ValueTuple<float, float>> minMaxFunc, float conversionValue = 1f) { }
+    public void Initialize(string key, Dictionary<object, object> itemData, Func<string, ValueTuple<float, float>> minMaxFunc, float conversionValue = 1f)
+    {
+        ValueTuple<float, float> valueTuple = minMaxFunc(key);
+        Initialize(key, itemData, valueTuple.Item1, valueTuple.Item2, conversionValue);
+    }
+
     public void Initialize(string key, Dictionary<object, object> itemData, float min, float max, float conversionValue = 1f) { }
 
     public void Initialize(string key, float value)

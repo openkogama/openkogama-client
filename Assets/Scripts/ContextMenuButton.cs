@@ -19,7 +19,10 @@ public class ContextMenuButton : MonoBehaviour, IPointerDownHandler
         button.onClick.AddListener(onClickCallback);
     }
 
-    public void Initialize(string buttonText) { }
+    public void Initialize(string buttonText)
+    {
+        text.text = buttonText;
+    }
 
     public void OnPointerDown(PointerEventData eventData)
     {

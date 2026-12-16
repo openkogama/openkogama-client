@@ -29,7 +29,11 @@ namespace UGUI.Portal.Scripts.Carousel
 
         public GameCarousel() { }
 
-        private void Awake() { }
+        private void Awake()
+        {
+            titleText.text = TM._(title);
+        }
+
         private void Start() { }
         public void LoadGames() { }
         private void GetMoreGames(string fullUrl) { }

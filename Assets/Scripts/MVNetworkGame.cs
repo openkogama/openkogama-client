@@ -1458,9 +1458,35 @@ public class MVNetworkGame : IPhotonPeerListener
             peer.SendOperation(67, operationParameters, SendOptions.SendReliable);
         }
 
-        public void Observe(bool observe = true) { }
-        private void AdminOperation(byte adminOperationType, int amount, int profileId, string msg) { }
-        public void ShutdownSession() { }
+        public void Observe(bool observe = true)
+        {
+            AdminOperation(3, observe ? 1 : 0, -1, "");
+        }
+
+        private void AdminOperation(byte adminOperationType, int amount, int profileId, string msg)
+        {
+            if (MVGameControllerBase.GameSessionData.profileID < 1)
+            {
+                return;
+            }
+            MVPlayer localPlayer = MVGameControllerBase.Game.LocalPlayer;
+            if (localPlayer.ProfileID < 1 || !localPlayer.UserProfileData.IsAdmin)
+            {
+                return;
+            }
+            Dictionary<byte, object> dictionary = new Dictionary<byte, object>();
+            dictionary.Add(224, adminOperationType);
+            dictionary.Add(146, amount);
+            dictionary.Add(11, profileId);
+            dictionary.Add(91, msg);
+            Dictionary<byte, object> operationParameters = dictionary;
+            peer.SendOperation(68, operationParameters, SendOptions.SendReliable);
+        }
+
+        public void ShutdownSession()
+        {
+            AdminOperation(4, 1, -1, "");
+        }
 
         public void Ban(int hours, MVPlayer target, string reason)
         {

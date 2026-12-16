@@ -11,13 +11,19 @@ namespace Assets.Scripts.Tools
         private readonly Collider baseCollider;
         private Collider activeCollider;
 
-        public int Count { get => default; }
+        public int Count => colliders.Count;
         public Collider Base { get => default; }
         public Collider Active { get => default; }
 
         public ColliderCollection(Collider baseCollider) { }
 
-        public void SetActiveCollider(Collider collider) { }
+        public void SetActiveCollider(Collider collider)
+        {
+            colliders.Remove(collider);
+            colliders.AddLast(collider);
+            activeCollider = collider;
+        }
+
         public bool RemoveCollider(Collider collider) { return default; }
         IEnumerator<Collider> IEnumerable<Collider>.GetEnumerator() { return default; }
         public IEnumerator GetEnumerator() { return default; }

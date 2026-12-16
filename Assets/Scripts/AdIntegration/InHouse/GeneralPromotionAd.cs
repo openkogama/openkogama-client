@@ -53,7 +53,13 @@ namespace AdIntegration.InHouse
 
         private void Start() { }
         private void Initialize(PromotionLooksData promotionLooksData, GeneralPromotionType type, bool showWhyText) { }
-        public void InitializeWithTimer(GeneralPromotionInitTimer initTimer) { }
+
+        public void InitializeWithTimer(GeneralPromotionInitTimer initTimer)
+        {
+            Initialize(initTimer.looksData, GeneralPromotionType.BlockedWithTimer, initTimer.showWhyText);
+            secondsToWait = initTimer.timeoutSuccessDelay;
+        }
+
         public void InitializeWithAd(GeneralPromotionInitWithAd initWithAd) { }
         private static void OnWinningConditionFulfilled(IWinningCondition winningCondition) { }
         private void OnDestroy() { }

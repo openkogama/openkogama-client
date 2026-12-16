@@ -20,5 +20,9 @@ public class HamburgerMenuControl : MonoBehaviour
     public void OpenHamburgerMenu() { }
     private IEnumerator CloseHamburgerMenuFunction() { return default; }
     public void CloseHamburgerMenu() { }
-    public void ExitApplication() { }
+
+    public void ExitApplication()
+    {
+        Application.Quit();
+    }
 }

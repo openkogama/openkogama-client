@@ -16,6 +16,15 @@ namespace UGUI.Desktop.Scripts.EditMode.FirstTimeSystem
 
         public override void OnShow() { }
         private void DoShowing() { }
-        protected override void OnDestroy() { }
+
+        protected override void OnDestroy()
+        {
+            if (isRegistered)
+            {
+                FirstTimeEventManager.SetFirstTimeEvent(firstTimeEvent);
+                UnRegister();
+                FirstTimeEventManager.UnSubscribeToFirstTimeState(OnFirstTimeState);
+            }
+        }
     }
 }

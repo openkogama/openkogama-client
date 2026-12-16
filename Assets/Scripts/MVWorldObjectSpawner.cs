@@ -28,7 +28,15 @@ public abstract class MVWorldObjectSpawner : MVBlueprintBase
     }
 
     public override void Initialize() { }
-    private SpawnStateWrapper.SpawnStateConfiguration ReadRespawnStateConfiguration() { return default; }
+
+    private SpawnStateWrapper.SpawnStateConfiguration ReadRespawnStateConfiguration()
+    {
+        SpawnStateWrapper.SpawnStateConfiguration result = default(SpawnStateWrapper.SpawnStateConfiguration);
+        result.respawnInterval = GetDataByKey("RespawnInterval", 10000);
+        result.respawnCount = GetDataByKey("RespawnCount", -1);
+        return result;
+    }
+
     private int GetDataByKey(string key, int defaultValue) { return default; }
 
     public override void Destroy()
@@ -41,9 +49,20 @@ public abstract class MVWorldObjectSpawner : MVBlueprintBase
     }
 
     public void RollbackPrediction() { }
-    public void TakePrediction(int takeTime) { }
+
+    public void TakePrediction(int takeTime)
+    {
+        predictTakeTime = takeTime;
+        spawnStateWrapper.TakenTime = takeTime;
+    }
+
     public void Take(int takeTime) { }
-    public override void OnDataUpdate() { }
+
+    public override void OnDataUpdate()
+    {
+        MapDataToFields();
+        spawnStateWrapper.UpdateConfiguration(ReadRespawnStateConfiguration());
+    }
 
     protected virtual void OnSpawnStateChange(SpawnState spawnState)
     {

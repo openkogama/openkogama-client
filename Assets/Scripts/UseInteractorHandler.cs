@@ -14,7 +14,7 @@ public class UseInteractorHandler : MVComponent
     private MVInteractableBase interactionBase;
     private int ownerWoId = -1;
 
-    public ColliderCollection TriggingColliders { get => default; }
+    public ColliderCollection TriggingColliders => triggingColliders;
 
     public UseInteractorHandler() { }
 

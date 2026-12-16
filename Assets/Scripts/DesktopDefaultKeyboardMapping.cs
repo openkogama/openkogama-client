@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
+using Assets.Scripts.AdIntegration.Web;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -41,7 +42,16 @@ public class DesktopDefaultKeyboardMapping : IKogamaInputMap
         controlDown.Reset();
     }
 
-    private static Dictionary<KogamaControls, KeyCode[]> ModifiedEmbeddedKeyBindings(Dictionary<KogamaControls, KeyCode[]> keyBindings) { return default; }
+    private static Dictionary<KogamaControls, KeyCode[]> ModifiedEmbeddedKeyBindings(Dictionary<KogamaControls, KeyCode[]> keyBindings)
+    {
+        if (MVGameControllerBase.AdManager is WebAdManager webAdManager && webAdManager.EmbeddedSiteConfig.siteEnum == EmbeddedSite.CrazyGames)
+        {
+            keyBindings.Remove(KogamaControls.Escape);
+            keyBindings[KogamaControls.PauseMenu] = new KeyCode[1] { KeyCode.P };
+            keyBindings[KogamaControls.TogglePlayInEditor] = new KeyCode[1] { KeyCode.M };
+        }
+        return keyBindings;
+    }
 
     public bool GetBooleanControl(KogamaControls control, KeyState keyState)
     {

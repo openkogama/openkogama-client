@@ -82,8 +82,8 @@ public class MVPlayer
         }
     }
 
-    public bool IsReady { get => default; }
-    public bool IsPlayerStateInWorld { get => default; }
+    public bool IsReady => playerState == PlayerGameState.Normal;
+    public bool IsPlayerStateInWorld => playerState == PlayerGameState.Normal || playerState == PlayerGameState.Paused;
 
     public int Level
     {
@@ -114,7 +114,11 @@ public class MVPlayer
     }
 
     public bool IsOnSameTeam(MVPlayer other) { return default; }
-    public bool IsOnTeam(MVTeam otherTeam) { return default; }
+
+    public bool IsOnTeam(MVTeam otherTeam)
+    {
+        return Team == otherTeam;
+    }
 
     public bool IsOnSameTeam(MVWorldObjectClient wo)
     {
@@ -167,8 +171,19 @@ public class MVPlayer
         checkpointWOID = -1;
     }
 
-    public int GetGameStat(GameStatCounterType gameStatCounterType) { return default; }
-    public void SetReady() { }
+    public int GetGameStat(GameStatCounterType gameStatCounterType)
+    {
+        return MVGameControllerBase.Game.GameStatCounterManager.GetActorCount(gameStatCounterType, Team, ActorNr);
+    }
+
+    public void SetReady()
+    {
+        if (playerState == PlayerGameState.Normal)
+        {
+            Debug.LogError("Player already ready");
+        }
+        PlayerState = PlayerGameState.Normal;
+    }
 
     public void SetupSpawnRoleManager(ISpawnRoleChangeHandler spawnRoleChangeHandler, SpawnRolesRuntimeData spawnRolesRuntimeData)
     {

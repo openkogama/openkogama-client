@@ -17,7 +17,7 @@ namespace Assets.Scripts.WorldObjectTypes.EditablePickupItem
 
         public MVEditablePickupItemBase ItemBase { get => default; }
         public int CubeModelId { get => default; }
-        public int CubeModelPid { get => default; }
+        public int CubeModelPid => cubeModelPid;
         protected virtual float CubeModelScale { get => default; }
 
         public MVEditablePickupItemBaseBlueprint(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
@@ -26,10 +26,25 @@ namespace Assets.Scripts.WorldObjectTypes.EditablePickupItem
         public override void Initialize() { }
         public virtual void OnStartEditing() { }
         public virtual void OnEndEditing() { }
-        public override void OnDataUpdate() { }
+
+        public override void OnDataUpdate()
+        {
+            MapDataToFields();
+            itemBase.OnDataUpdate();
+        }
+
         protected void ToggleCubeModelColliders(bool state) { }
-        public override void Select(Color color) { }
-        public override void DeSelect() { }
+
+        public override void Select(Color color)
+        {
+            itemBase.Select(color);
+        }
+
+        public override void DeSelect()
+        {
+            itemBase.DeSelect();
+        }
+
         public override bool OnEnterObject(EditorStateMachine e) { return default; }
         public override bool OnExitObject(EditorStateMachine e) { return default; }
         protected virtual void SetCubeSize() { }

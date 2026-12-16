@@ -16,8 +16,18 @@ public class JoystickController : JoystickBase
 
     public JoystickController() { }
 
-    public override void OnDrag(PointerEventData eventData) { }
+    public override void OnDrag(PointerEventData eventData)
+    {
+        joystick.OnDrag(eventData);
+    }
+
     public override void OnPointerDown(PointerEventData eventData) { }
-    public override void OnPointerUp(PointerEventData eventData) { }
+
+    public override void OnPointerUp(PointerEventData eventData)
+    {
+        canvasGroup.alpha = 0f;
+        joystick.OnPointerUp(eventData);
+    }
+
     private void OnDisable() { }
 }

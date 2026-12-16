@@ -56,7 +56,12 @@ public class HoverCraftMotor : SimpleVehicleMotorBase
     public override void Init(SmoothCharacterController characterController, VehicleInteractable interactableLocalParam, VehicleEnergyContainerConfig vehicleEnergyContainerConfig) { }
     public override void Reset() { }
     public override void OnLocalVehicleLeave() { }
-    public override void OnLocalVehicleEnter() { }
+
+    public override void OnLocalVehicleEnter()
+    {
+        dragCoefficientXZ = dragCoefficientXZFromInit;
+    }
+
     public override void VehicleUpdateFunction() { }
     private Vector3 GetVehicleVelocity(Vector3 velocity, Vector3 baseVelocity) { return default; }
 

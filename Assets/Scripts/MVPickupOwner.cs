@@ -116,7 +116,14 @@ public abstract class MVPickupOwner : MVComponent
     private bool IsNewItem(Dictionary<object, object> newState) { return default; }
     private void UpdateCurrentItem(Dictionary<object, object> newState) { }
     private void CheckItemHolstering(UpdateItemState state) { }
-    private void CheckResetAmmo(UpdateItemState state) { }
+
+    private void CheckResetAmmo(UpdateItemState state)
+    {
+        if ((state & UpdateItemState.ResetAmmo) != UpdateItemState.None)
+        {
+            currentItem.ResetAmmo();
+        }
+    }
 
     private Transform GetTargetHolsterTransform()
     {

@@ -25,8 +25,31 @@ public class PostProcessingManager : MonoBehaviour
     private readonly HashSet<PostProcessKey> activeEffects;
     private readonly Dictionary<Pass, int> activePasses;
 
-    public static bool IsPostProcessEffectsEnabled { get => default; set { } }
-    public static bool HasGamePostProcessEffects { get => default; set { } }
+    public static bool IsPostProcessEffectsEnabled
+    {
+        get
+        {
+            return isPostProcessEffectsEnabled;
+        }
+        set
+        {
+            isPostProcessEffectsEnabled = value;
+            OnIsPostProcessEffectsEnabledChanged?.Invoke(value);
+        }
+    }
+
+    public static bool HasGamePostProcessEffects
+    {
+        get
+        {
+            return hasGamePostProcessEffects;
+        }
+        set
+        {
+            hasGamePostProcessEffects = value;
+            OnGameHasPostProcessingChanged?.Invoke(value);
+        }
+    }
 
     private enum Pass
     {

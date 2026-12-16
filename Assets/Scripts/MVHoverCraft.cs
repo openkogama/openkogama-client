@@ -21,7 +21,7 @@ public class MVHoverCraft : MVSimpleOneSeatVehicle
     private CullingSubscriberDynamic cullingSubscriberDynamic;
     private float randomLeaveVehicle;
 
-    private HoverCraftVisualization HoverCraftVisualization { get => default; }
+    private HoverCraftVisualization HoverCraftVisualization => (HoverCraftVisualization)visualization;
     public override bool IsDead => (bool)IsVehicleDead.Value;
 
     protected class LocalObjectsHoverCraft : MVSimpleOneSeatVehicle.LocalObjectsSimpleVehicle

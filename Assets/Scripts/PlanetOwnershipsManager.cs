@@ -18,7 +18,14 @@ public class PlanetOwnershipsManager : MonoBehaviour
 
     private void Awake() { }
     public void RecievedPlanetOwnershipsDataCallback(PlanetOwnershipsData data) { }
-    private void ReceivedPlanetPermissionsDataCallback(Dictionary<int, List<int>> data) { }
+
+    private void ReceivedPlanetPermissionsDataCallback(Dictionary<int, List<int>> data)
+    {
+        ReceivedPlanetPermissionsData = true;
+        PlanetPermissionsEntries = data;
+        this.OnReceivedPlanetPermissionsData?.Invoke(PlanetPermissionsEntries);
+    }
+
     private void JSON_Unstripper() { }
     private void OnDestroy() { }
 }

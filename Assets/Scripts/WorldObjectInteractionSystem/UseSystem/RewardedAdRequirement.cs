@@ -21,7 +21,7 @@ namespace WorldObjectInteractionSystem.UseSystem
 
         public override bool IsInputBlocking { get => default; }
         public override bool IsInputBlockingNow { get => default; }
-        public override GameObject GameObject { get => default; }
+        public override GameObject GameObject => displayGO;
 
         public RewardedAdRequirement(GameObject root) { }
         public RewardedAdRequirement(GameObject root, RewardedCheckNoCost action) { }
@@ -31,7 +31,12 @@ namespace WorldObjectInteractionSystem.UseSystem
         ~RewardedAdRequirement() { }
         public override UseGUIResult GetCanUseGUIResult() { return default; }
         public override UseRequirementType GetRequirementType() { return default; }
-        public override int GetRequirementValue() { return default; }
+
+        public override int GetRequirementValue()
+        {
+            return requiresRewardedAd ? 1 : 0;
+        }
+
         public override ShowUseOption GetShowOption() { return default; }
         public override void OnDataUpdate(Dictionary<object, object> data, int ownerID) { }
         public override void SetScale(Vector3 scale) { }
@@ -40,7 +45,12 @@ namespace WorldObjectInteractionSystem.UseSystem
         public override void PayUseCost() { }
         private void OnLocalPlayerKilled(int localPlayerActorNr, int dmgDealerActorNr, PlayerKilledByType damageType) { }
         private void OnAdFinished(bool adWasSuccessful) { }
-        public override bool IsActive() { return default; }
+
+        public override bool IsActive()
+        {
+            return displayGO != null;
+        }
+
         public override void CalculatePosAroundPivot(Vector3 pivot, float spacingAngle, float distanceFromPivot) { }
     }
 }

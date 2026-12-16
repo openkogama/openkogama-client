@@ -19,8 +19,8 @@ namespace WorldObjectTypes.VehicleEnergy
         private EditableCubeModelWrapper editableCubeModelWrapper;
         private MVVehicleEnergyObject vehicleEnergyObject;
 
-        public override MVWorldObjectDocumentationType DocumentationType { get => default; }
-        public MVCubeModelInstance CubeModelInstance { get => default; }
+        public override MVWorldObjectDocumentationType DocumentationType => MVWorldObjectDocumentationType.VehicleEnergy;
+        public MVCubeModelInstance CubeModelInstance => editableCubeModelWrapper.CubeModel;
         public GameObject VehicleEnergyVisualsGameObject { get; private set; }
         public VehicleEnergyConfiguration VehicleEnergyConfig { get; private set; }
 
@@ -43,7 +43,12 @@ namespace WorldObjectTypes.VehicleEnergy
         public void Spawned() { }
         private void ToggleColliders(bool val) { }
         public override void Select(Color color) { }
-        public override void DeSelect() { }
+
+        public override void DeSelect()
+        {
+            RemoveSelectionBox();
+        }
+
         public override bool OnEnterObject(EditorStateMachine e) { return default; }
         public override bool OnExitObject(EditorStateMachine e) { return default; }
     }

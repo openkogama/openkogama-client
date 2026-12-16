@@ -54,7 +54,12 @@ public class ContextMenu : MonoBehaviour
         contextMenuButton.transform.SetParent(transform, worldPositionStays: false);
     }
 
-    public void AddLockedButton(string buttonText) { }
+    public void AddLockedButton(string buttonText)
+    {
+        ContextMenuButton contextMenuButton = Object.Instantiate(contextMenuLockedButtonPrefab);
+        contextMenuButton.Initialize(buttonText);
+        contextMenuButton.transform.SetParent(transform, worldPositionStays: false);
+    }
 
     private void Update()
     {

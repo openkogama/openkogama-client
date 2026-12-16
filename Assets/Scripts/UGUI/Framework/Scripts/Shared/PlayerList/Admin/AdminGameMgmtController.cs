@@ -12,6 +12,10 @@ namespace UGUI.Framework.Scripts.Shared.PlayerList.Admin
         public AdminGameMgmtController() { }
 
         public void Initialize() { }
-        public void OnShutdownSessionClicked() { }
+
+        public void OnShutdownSessionClicked()
+        {
+            MVGameControllerBase.OperationRequests.ShutdownSession();
+        }
     }
 }

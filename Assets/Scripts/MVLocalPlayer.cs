@@ -99,8 +99,8 @@ public abstract class MVLocalPlayer : MVPlayer
 
     public float ReviveTimeout => 10f;
     private MVAvatarLocal AvatarLocal { get => default; }
-    public bool IsAdmin { get => default; }
-    public bool IsChatLocked { get => default; }
+    public bool IsAdmin => ProfileID >= 1 && UserProfileData.IsAdmin;
+    public bool IsChatLocked => ProfileID == 0 || UserProfileData.IsUnderAge;
 
     public MVLocalPlayer(int actorNumber, int profileID, string regionCode, int planetOwnershipTypeID, List<int> planetPermissionIDs, UserProfileData userProfileData) : base(default(int), default(int), default(string), default(BuildTarget), default(UserProfileData), default(bool), default(bool)) { }
 

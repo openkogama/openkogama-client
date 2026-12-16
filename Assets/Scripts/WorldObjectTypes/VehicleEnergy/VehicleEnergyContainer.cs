@@ -15,15 +15,37 @@ namespace WorldObjectTypes.VehicleEnergy
         public Action OnRefill;
 
         public bool UsingEnergy { get; private set; }
-        public bool IsConsumingEnergy { get => default; }
-        public bool OutOfEnergy { get => default; }
-        public float EnergyStatus { get => default; }
+        public bool IsConsumingEnergy => UsingEnergy && consumingEnergy;
+        public bool OutOfEnergy => UsingEnergy && energyStorage <= 0f;
+        public float EnergyStatus => energyStorage / originalEnergyStorage;
 
         public VehicleEnergyContainer() { }
 
-        public void Consume() { }
-        public void Init(VehicleEnergyContainerConfig config) { }
-        public void ConsumesEnergy(bool consuming) { }
+        public void Consume()
+        {
+            if (UsingEnergy && consumingEnergy && energyStorage > 0f)
+            {
+                energyStorage -= consumption;
+                if (energyStorage < 0f)
+                {
+                    energyStorage = 0f;
+                }
+            }
+        }
+
+        public void Init(VehicleEnergyContainerConfig config)
+        {
+            UsingEnergy = config.usingEnergy;
+            originalEnergyStorage = (float)config.storage * 100f;
+            energyStorage = originalEnergyStorage;
+            consumption = config.consumption;
+        }
+
+        public void ConsumesEnergy(bool consuming)
+        {
+            consumingEnergy = consuming;
+        }
+
         public void RefillEnergy(VehicleEnergyRefill vehicleEnergyRefill) { }
         private void ConfirmPrediction(VehicleEnergyRefill vehicleEnergyRefill) { }
         private void FixedUpdate() { }

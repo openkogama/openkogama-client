@@ -147,6 +147,16 @@ public class PlayerInventoryRepository
     }
 
     public InventoryItem AddPurchasedItem(ShopItem purchasedItem) { return default; }
-    public void UpdateItemData(int itemID, int itemCategoryID, byte[] data) { }
+
+    public void UpdateItemData(int itemID, int itemCategoryID, byte[] data)
+    {
+        InventoryItem inventoryItem = GetInventoryItem(itemID, itemCategoryID);
+        if (inventoryItem != null)
+        {
+            inventoryItem.data = data;
+            inventoryItem.hasData = true;
+        }
+    }
+
     private InventoryItem GetInventoryItem(int itemID, int itemCategoryID) { return default; }
 }

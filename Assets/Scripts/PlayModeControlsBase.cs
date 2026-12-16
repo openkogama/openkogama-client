@@ -18,7 +18,15 @@ public abstract class PlayModeControlsBase : MonoBehaviour
 
     protected PlayModeControlsBase() { }
 
-    private void OnEnable() { }
+    private void OnEnable()
+    {
+        if (testForLowFPS)
+        {
+            waitForMs = new WaitForTicks(5000);
+            testForLowFPS = false;
+        }
+    }
+
     private void Update() { }
     public void ShowEUseIcon(ShowUseOption option) { }
     public void HideEUseIcon() { }

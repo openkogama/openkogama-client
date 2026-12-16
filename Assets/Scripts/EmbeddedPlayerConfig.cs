@@ -139,5 +139,9 @@ public class EmbeddedPlayerConfig : ScriptableObject
     }
 
     public void ForceEmbedSite(string url) { }
-    public bool IsSite(EmbeddedSite embeddedSite) { return default; }
+
+    public bool IsSite(EmbeddedSite embeddedSite)
+    {
+        return currentSite.siteEnum == embeddedSite;
+    }
 }

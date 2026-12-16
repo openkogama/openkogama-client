@@ -12,5 +12,12 @@ public class MeleeWeaponAnimationEventHandler : MonoBehaviour
 
     public void MeleeWeaponArcEnd() { }
     private void MeleeWeaponArcStart() { }
-    private void OnDisable() { }
+
+    private void OnDisable()
+    {
+        if (arcInstance != null)
+        {
+            MeleeWeaponArcEnd();
+        }
+    }
 }

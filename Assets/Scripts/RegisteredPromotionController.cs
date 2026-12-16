@@ -40,12 +40,22 @@ public class RegisteredPromotionController : MonoBehaviour, IRegisterPromotionAd
         }
     }
 
-    private bool IsPromotionAvailable() { return default; }
+    private bool IsPromotionAvailable()
+    {
+        bool flag = embedded || !subscriber;
+        bool flag2 = MVClientSettings.ShowTouristPromotion && timer >= timeBeforeShownPromotion;
+        return flag2 && showTouristPromotion && flag;
+    }
+
     private bool IsAdWithoutPromotionAvailable() { return default; }
     private void OnChangeMode(SpawnRoleModeType type) { }
     public void ShowPromotionOrAd(UnityAction<bool, bool> onPop) { }
     private void ShowAdWithoutPromotion() { }
-    private void OnAdWithoutPromotionCallback(InterstitialAdResult obj) { }
+
+    private void OnAdWithoutPromotionCallback(InterstitialAdResult obj)
+    {
+        onPromotionWasPopped?.Invoke(arg0: false, arg1: true);
+    }
 
     private void ShowRegisteredPromotionPopup()
     {

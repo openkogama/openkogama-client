@@ -25,9 +25,9 @@ namespace WorldObjectTypes.MVDoor
         public override bool HasInputConnector { get => default; }
         public override bool HasOutputConnector { get => default; }
         public DoorConfiguration DoorConfig { get => default; }
-        public DoorType DoorType { get => default; }
+        public DoorType DoorType => doorConfig.doorType;
         public MVDoorObject DoorObject { get => default; }
-        public override Vector3 InputConnectorOffset { get => default; }
+        public override Vector3 InputConnectorOffset => new Vector3(0.125f, -0.0625f, -1.439f);
         public override Quaternion InputConnectorRotation { get => default; }
         protected override bool HasVisualsInPlaymode { get => default; }
         private bool IsOpen { get => default; set { } }
@@ -49,13 +49,42 @@ namespace WorldObjectTypes.MVDoor
         public MVDoor(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
 
         public override void Initialize() { }
-        private void InputStateUpdateCallback(LogicInputState logicInputState, LogicObjectManager logicObjectManager) { }
+
+        private void InputStateUpdateCallback(LogicInputState logicInputState, LogicObjectManager logicObjectManager)
+        {
+            if (logicInputState == LogicInputState.FromColdToHot || logicInputState == LogicInputState.FromHotToCold)
+            {
+                bool flag = ((logicInputState == LogicInputState.FromHotToCold) ? doorConfig.beginOpen : (!doorConfig.beginOpen));
+                ToggleDoor(flag);
+                IsOpen = flag;
+            }
+        }
+
         public override void OnDataUpdate() { }
-        public void SetUseInteractorData(Dictionary<object, object> data) { }
+
+        public void SetUseInteractorData(Dictionary<object, object> data)
+        {
+            useInteractorData = data;
+        }
+
         public void UpdateUseInteractor() { }
         private bool CheckIfOpen() { return default; }
         private void UpdateBeginOpen() { }
-        private void UpdateReverseOpen() { }
+
+        private void UpdateReverseOpen()
+        {
+            bool reverseOpenDirection = doorConfig.reverseOpenDirection;
+            if (storedReverseOpenDirection != reverseOpenDirection)
+            {
+                storedReverseOpenDirection = reverseOpenDirection;
+                if (localIsOpen)
+                {
+                    float currentValue = doorObject.GetCurrentValue(doorConfig.doorType);
+                    StartDoorAnimation(currentValue, GetOpenCloseValues().Item1);
+                }
+            }
+        }
+
         private DoorConfiguration ReadWorldObjectData() { return default; }
         private static DoorConfiguration CreateDefaultDoorConfig(DoorType doorType) { return default; }
         public bool Use(int userWoID) { return default; }
@@ -72,7 +101,18 @@ namespace WorldObjectTypes.MVDoor
         private IEnumerator BeginOpenCoroutine() { return default; }
         public void OnIsFiringChanged(bool isFiring) { }
         private void OnEditModeChange(EditModeChangeArgs arg) { }
-        public ValueTuple<float, float> GetOpenCloseValues() { return default; }
+
+        public ValueTuple<float, float> GetOpenCloseValues()
+        {
+            float closeValue = doorConfig.closeValue;
+            float num = doorConfig.openValue - closeValue;
+            if (doorConfig.reverseOpenDirection)
+            {
+                return new ValueTuple<float, float>(closeValue - num, closeValue);
+            }
+            return new ValueTuple<float, float>(closeValue + num, closeValue);
+        }
+
         public override bool OnClickHandler(EditorStateMachine esm, Collider collider) { return default; }
         private IEnumerator ServerResponseTimeoutRoutine() { return default; }
     }

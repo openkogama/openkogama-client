@@ -31,7 +31,7 @@ namespace Assets.Scripts.AdIntegration.Web
         private float interstitialTimeoutAfterRewardedAd;
         private float lastSeenRewardedAd;
 
-        public EmbeddedSiteConfigData EmbeddedSiteConfig { get => default; }
+        public EmbeddedSiteConfigData EmbeddedSiteConfig => siteData;
         public bool EmbeddedSiteSDKAvailable { get => default; }
         public string RewardedAdNotAvailableText => TM._("Please ensure AdBlock is disabled, and be sure to watch the ad from start to finish.");
         public TimeSpan TimeSinceLastAd => new TimeSpan(Math.Min(TimeSinceLastInterstitial.Ticks, TimeSinceLastRewarded.Ticks));
@@ -61,8 +61,15 @@ namespace Assets.Scripts.AdIntegration.Web
             UpdateController.AddUpdateObject(this, UpdatePriority.UPDATEBUCKET_STANDARD);
         }
 
-        public static void AdLog(Exception e) { }
-        public static void AdLog(string msg) { }
+        public static void AdLog(Exception e)
+        {
+            Debug.Log(e);
+        }
+
+        public static void AdLog(string msg)
+        {
+            Debug.Log(msg);
+        }
 
         public void InitializeAdConfigSettings(AdConfigSettings config)
         {
@@ -269,6 +276,9 @@ namespace Assets.Scripts.AdIntegration.Web
             }
         }
 
-        public void InitializeInHouse(InHouseAdController inHouseAdController) { }
+        public void InitializeInHouse(InHouseAdController inHouseAdController)
+        {
+            (inHouseAdManager as InHouseAdManager)?.InitializeAdController(inHouseAdController);
+        }
     }
 }

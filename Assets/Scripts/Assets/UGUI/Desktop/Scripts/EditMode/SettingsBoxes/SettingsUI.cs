@@ -34,8 +34,8 @@ namespace Assets.UGUI.Desktop.Scripts.EditMode.SettingsBoxes
         protected string editingColorKey;
         protected Dictionary<object, object> itemData;
 
-        protected virtual Vector2 NormalEditingCanvasSize { get => default; }
-        protected virtual Vector2 ColorEditingCanvasSize { get => default; }
+        protected virtual Vector2 NormalEditingCanvasSize => new Vector2(600f, 860f);
+        protected virtual Vector2 ColorEditingCanvasSize => new Vector2(800f, 750f);
         protected virtual Dictionary<object, object> DefaultItemData { get; set; }
 
         protected SettingsUI() { }

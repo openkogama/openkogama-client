@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 using WorldObjectTypes.VehicleEnergy;
 
 namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Vehicles
@@ -44,6 +45,14 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Vehicles
         private void InitVehicleEnergyBpData() { }
         private void InitSpawnerBpData() { }
         public void OnSettingChanged(string key, object value) { }
-        private void UpdateSpawnOptionText(int newSpawnOption) { }
+
+        private void UpdateSpawnOptionText(int newSpawnOption)
+        {
+            if (newSpawnOption == 10)
+            {
+                spawnOptionsInputSlider.InputField.contentType = InputField.ContentType.Standard;
+                spawnOptionsInputSlider.InputField.text = "∞";
+            }
+        }
     }
 }

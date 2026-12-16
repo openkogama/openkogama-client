@@ -68,7 +68,7 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Vehicles
         private int editingThrusterColor;
         public static readonly VehicleEnergyForVehicleSettingsConfig VehicleEnergyForVehicleSettingsConfig;
 
-        protected override Vector2 DefaultCanvasSize { get => default; }
+        protected override Vector2 DefaultCanvasSize => new Vector2(690f, 950f);
 
         public HoverCraftSettings() { }
         static HoverCraftSettings() { }
@@ -76,7 +76,12 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Vehicles
         public override void Initialize(GameObject root) { }
         public override Dictionary<object, object> FillDefaultBlueprintData() { return default; }
         public override void BlueprintDataRetrieved() { }
-        public override VehicleEnergyForVehicleSettingsConfig GetVehicleEnergySettingsConfig() { return default; }
+
+        public override VehicleEnergyForVehicleSettingsConfig GetVehicleEnergySettingsConfig()
+        {
+            return VehicleEnergyForVehicleSettingsConfig;
+        }
+
         private static Color GetColorFromThrustersColor(ThrustersColor thrustersColor, int pos) { return default; }
         public void OnSettingChanged(string key, object value) { }
         public void OnColorPressed(int pos) { }

@@ -494,7 +494,14 @@ public class MVBuildModeAvatarLocal : MVBuildModeAvatar, ILocalObject, ISpawnRol
     }
 
     private void InitializeLaserPointerAndEditCube() { }
-    private void SpawnRoleDataReceiverAction(SpawnRoleDataReceiverActionDelegate spawnRoleDataReceiverActionDelegate) { }
+
+    private void SpawnRoleDataReceiverAction(SpawnRoleDataReceiverActionDelegate spawnRoleDataReceiverActionDelegate)
+    {
+        if (spawnRoleDataReceiver != null)
+        {
+            spawnRoleDataReceiverActionDelegate(spawnRoleDataReceiver);
+        }
+    }
 
     public void Activate(int idFrom, SpawnRoleDataReceiver spawnRoleDataReceiver, Vector3 position, Quaternion rotation)
     {

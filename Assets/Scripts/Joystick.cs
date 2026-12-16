@@ -25,8 +25,8 @@ public class Joystick : JoystickBase
     [SerializeField]
     private bool useSupressAxis;
 
-    private float MovementRangeX { get => default; }
-    private float MovementRangeY { get => default; }
+    private float MovementRangeX => (float)baseMovementRangeX * ResolutionManager.PixelsToPhysicalDistance.x;
+    private float MovementRangeY => (float)baseMovementRangeY * ResolutionManager.PixelsToPhysicalDistance.x;
 
     [Flags]
     public enum SupressAxisFlag
@@ -42,7 +42,12 @@ public class Joystick : JoystickBase
     private void Update() { }
     private void OnEnable() { }
     private void OnDisable() { }
-    public override void OnDrag(PointerEventData data) { }
+
+    public override void OnDrag(PointerEventData data)
+    {
+        UpdateVirtualAxes(data.position);
+    }
+
     public override void OnPointerUp(PointerEventData data) { }
     public override void OnPointerDown(PointerEventData data) { }
     private void CreateVirtualAxes() { }

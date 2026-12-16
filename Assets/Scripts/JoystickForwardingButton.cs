@@ -11,12 +11,18 @@ public class JoystickForwardingButton : JoystickBase
     [SerializeField]
     private float deadZoneBase;
 
-    private float DeadZone { get => default; }
+    private float DeadZone => ResolutionManager.PixelsToPhysicalDistance.x * deadZoneBase;
 
     public JoystickForwardingButton() { }
 
     public override void OnDrag(PointerEventData eventData) { }
     public override void OnPointerDown(PointerEventData eventData) { }
-    public override void OnPointerUp(PointerEventData eventData) { }
+
+    public override void OnPointerUp(PointerEventData eventData)
+    {
+        joystickBase.OnPointerUp(eventData);
+        isDragging = false;
+    }
+
     private void OnDisable() { }
 }

@@ -26,7 +26,13 @@ namespace WorldObjectTypes.VehicleEnergy
         private new void OnPositionChanged(MVWorldObjectClient arg0, PositionChangedEventArgs positionChangedEventArgs) { }
         private void OnStateChanged(CullingGroupEvent cullingGroupEvent) { }
         public override void InitializeInventory() { }
-        private void InitializeCommon() { }
+
+        private void InitializeCommon()
+        {
+            MVVehicleEnergy mVVehicleEnergy = (MVVehicleEnergy)GetChild("spawnWorldObjectID");
+            documentationType = mVVehicleEnergy.DocumentationType;
+        }
+
         public override void SetupTierInventory() { }
         protected override void OnSpawnStateChange(SpawnState spawnState) { }
         public override void Select(Color color) { }

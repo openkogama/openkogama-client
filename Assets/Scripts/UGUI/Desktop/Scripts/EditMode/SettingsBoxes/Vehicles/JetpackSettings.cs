@@ -9,7 +9,7 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Vehicles
     {
         public static readonly VehicleEnergyForVehicleSettingsConfig VehicleEnergyForVehicleSettingsConfig;
 
-        protected override Vector2 DefaultCanvasSize { get => default; }
+        protected override Vector2 DefaultCanvasSize => new Vector2(689.5f, 600f);
 
         public JetpackSettings() { }
         static JetpackSettings() { }
@@ -17,7 +17,12 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Vehicles
         public override void Initialize(GameObject root) { }
         public override Dictionary<object, object> FillDefaultBlueprintData() { return default; }
         public override void BlueprintDataRetrieved() { }
-        public override VehicleEnergyForVehicleSettingsConfig GetVehicleEnergySettingsConfig() { return default; }
+
+        public override VehicleEnergyForVehicleSettingsConfig GetVehicleEnergySettingsConfig()
+        {
+            return VehicleEnergyForVehicleSettingsConfig;
+        }
+
         public void OnSettingChanged(string key, object value) { }
     }
 }

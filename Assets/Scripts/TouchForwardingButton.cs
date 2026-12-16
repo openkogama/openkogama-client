@@ -16,6 +16,11 @@ public class TouchForwardingButton : MonoBehaviour, IPointerUpHandler, IPointerD
     public TouchForwardingButton() { }
 
     public void OnPointerUp(PointerEventData eventData) { }
-    private void Start() { }
+
+    private void Start()
+    {
+        initialized = touchPadAbsolute != null;
+    }
+
     public void OnPointerDown(PointerEventData eventData) { }
 }

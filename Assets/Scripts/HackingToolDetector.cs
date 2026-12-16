@@ -171,7 +171,13 @@ public class HackingToolDetector : MonoBehaviour
     }
 
     private void InitiateDetection() { }
-    protected void OnDestroy() { }
+
+    protected void OnDestroy()
+    {
+        QuitRequest = true;
+        instance = null;
+    }
+
     private IEnumerator Scan_Coroutine() { return default; }
 
     private static void ScanForForbiddenProcesses()

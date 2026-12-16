@@ -410,7 +410,12 @@ public class AvatarLimbManagerLocal : AvatarLimbManager
 
         public void StartPointingWeapon() { }
         public void StartPointingWeaponOnlyNetworked() { }
-        public void SetHandEquipableItem(bool hasHandEquipableItem) { }
+
+        public void SetHandEquipableItem(bool hasHandEquipableItem)
+        {
+            OnHasHandEquippableItemChange?.Invoke(hasHandEquipableItem);
+        }
+
         public override void UpdatePointing(Vector3 localLookDirection) { }
         private void UpdateNetworkMessage(Quaternion rotation) { }
 
@@ -520,7 +525,11 @@ public class AvatarLimbManagerLocal : AvatarLimbManager
 
     public void StartPointingWeapon() { }
     public void StartPointingWeaponOnlyNetworked() { }
-    public void SetHandEquippableItem(bool value) { }
+
+    public void SetHandEquippableItem(bool value)
+    {
+        pointingHandler.SetHandEquipableItem(value);
+    }
 
     private void OnShakeChatCommand()
     {

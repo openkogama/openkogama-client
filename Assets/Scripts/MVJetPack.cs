@@ -163,8 +163,16 @@ public class MVJetPack : MVVehicleBase
             return movementMap;
         }
 
-        public override void RefillEnergy(VehicleEnergyRefill vehicleEnergyRefill) { }
-        public override bool UsesEnergy() { return default; }
+        public override void RefillEnergy(VehicleEnergyRefill vehicleEnergyRefill)
+        {
+            vehicleMotor.RefillEnergy(vehicleEnergyRefill);
+        }
+
+        public override bool UsesEnergy()
+        {
+            return vehicleMotor.UsesEnergy();
+        }
+
         public override void RollbackVehicleRefillEnergyPrediction(int spawnerId) { }
 
         private bool WalkMode(bool thrust)

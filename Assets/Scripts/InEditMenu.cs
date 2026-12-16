@@ -15,7 +15,12 @@ public class InEditMenu : MonoBehaviour
     public InEditMenu() { }
 
     public void Initialize() { }
-    private void Update() { }
+
+    private void Update()
+    {
+        MVInputWrapper.SuppressInGameInput();
+    }
+
     private void OnEnable() { }
     public void CloseInEditMenu() { }
 }

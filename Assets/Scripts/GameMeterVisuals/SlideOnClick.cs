@@ -25,7 +25,10 @@ namespace GameMeterVisuals
 
         public SlideOnClick() { }
 
-        private void Start() { }
+        private void Start()
+        {
+            StartPos = rectTransform.anchoredPosition;
+        }
 
         public void SetNewStartPosition(Vector3 newPos)
         {

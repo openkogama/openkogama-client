@@ -23,9 +23,23 @@ namespace AdIntegration.InHouse
         public InHouseAdController() { }
 
         private void Awake() { }
-        public void Initialize(bool timeoutEnabled, int timeoutDelay) { }
+
+        public void Initialize(bool timeoutEnabled, int timeoutDelay)
+        {
+            timeoutAsEnabled = timeoutEnabled;
+            timeoutSuccessDelay = timeoutDelay;
+        }
+
         public void ShowPromotionRewarded(Action<bool> onPromotionFinished) { }
-        private void OnPromotionPopped() { }
+
+        private void OnPromotionPopped()
+        {
+            callback?.Invoke(obj: true);
+            Showing = false;
+            callback = null;
+            generalPromotionAd = null;
+        }
+
         public void ShowPromotionInterstitial(Action<bool> onPromotionFinished) { }
         private void ShowInHouseAd(Action<bool> onPromotionFinished, int timeout) { }
         public void Pop() { }

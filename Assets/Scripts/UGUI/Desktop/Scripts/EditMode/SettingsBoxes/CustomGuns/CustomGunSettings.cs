@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Assets.Scripts.WorldObjectTypes.CustomGun;
 using Assets.UGUI.Desktop.Scripts.EditMode.SettingsBoxes;
 using UnityEngine;
 using UnityEngine.UI;
@@ -119,10 +120,10 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.CustomGuns
         [SerializeField]
         private CustomItemAudioPlayer hitAudioPlayer;
 
-        protected override Vector2 NormalEditingCanvasSize { get => default; }
-        protected Vector2 ChargeSettingsCanvasSize { get => default; }
-        protected Vector2 ProjectileSettingsCanvasSize { get => default; }
-        protected override Dictionary<object, object> DefaultItemData { get => default; }
+        protected override Vector2 NormalEditingCanvasSize => new Vector2(2000f, 1130f);
+        protected Vector2 ChargeSettingsCanvasSize => new Vector2(1710f, 1020f);
+        protected Vector2 ProjectileSettingsCanvasSize => new Vector2(1300f, 1100f);
+        protected override Dictionary<object, object> DefaultItemData => CustomGunData.DefaultItemData();
 
         public CustomGunSettings() { }
 

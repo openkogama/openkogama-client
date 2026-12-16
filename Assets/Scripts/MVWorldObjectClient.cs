@@ -107,7 +107,7 @@ public class MVWorldObjectClient : MVWorldObject
         }
     }
 
-    public virtual bool IsTransformDefined { get => default; }
+    public virtual bool IsTransformDefined => transform != null;
 
     public new Quaternion WorldRotation
     {
@@ -384,7 +384,10 @@ public class MVWorldObjectClient : MVWorldObject
         return (interactionFlags & flag) == flag;
     }
 
-    public bool HasEliteRequiredFlag(InteractionFlags flag) { return default; }
+    public bool HasEliteRequiredFlag(InteractionFlags flag)
+    {
+        return (eliteRequiredFlags & flag) == flag;
+    }
 
     private void SetupBusinessLogic()
     {

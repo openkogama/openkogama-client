@@ -50,7 +50,23 @@ public abstract class ChatControllerBase : MonoBehaviour
     private void AddChatLine(Dictionary<object, object> data) { }
     private string FormatTeamChatMessage(Dictionary<object, object> data) { return default; }
     private void HandleSayChatMessage(Dictionary<object, object> data) { }
-    protected void OnSayChatMessageHeard(Dictionary<object, object> data) { }
+
+    protected void OnSayChatMessageHeard(Dictionary<object, object> data)
+    {
+        AddLine(FormatSayChatMessage(data));
+    }
+
     private void OnDestroy() { }
-    protected void PromptRegisterForChatIfApplicable() { }
+
+    protected void PromptRegisterForChatIfApplicable()
+    {
+        if (promptRegisterForChat && chatLocked)
+        {
+            promptRegisterForChat = false;
+            if (MVGameControllerBase.IsTouristSession)
+            {
+                NotificationController.PushNotification(NotificationType.RegisterToChat);
+            }
+        }
+    }
 }

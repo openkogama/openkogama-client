@@ -36,9 +36,27 @@ public static class TextureAtlasData
     public static Color GetMaterialColorData(int materialID) { return default; }
     public static Vector4[] GetTileEmissionArray() { return default; }
     public static Vector4[] GetTileAnimationArray() { return default; }
-    private static ValueTuple<int, int> TileSizeAndMargin(int atlasWidth) { return default; }
-    public static int AtlasColumns(int atlasWidth) { return default; }
-    public static Vector4 TileUVData(int atlasWidth, int atlasHeight) { return default; }
+
+    private static ValueTuple<int, int> TileSizeAndMargin(int atlasWidth)
+    {
+        int num = atlasWidth / 16;
+        return new ValueTuple<int, int>(num, (int)((float)num * 0.115384616f));
+    }
+
+    public static int AtlasColumns(int atlasWidth)
+    {
+        ValueTuple<int, int> valueTuple = TileSizeAndMargin(atlasWidth);
+        return atlasWidth / (valueTuple.Item1 + valueTuple.Item2 * 2);
+    }
+
+    public static Vector4 TileUVData(int atlasWidth, int atlasHeight)
+    {
+        ValueTuple<int, int> valueTuple = TileSizeAndMargin(atlasWidth);
+        int item = valueTuple.Item1;
+        int item2 = valueTuple.Item2;
+        return new Vector4((float)item / (float)atlasWidth, (float)item / (float)atlasHeight, (float)item2 / (float)atlasWidth, (float)item2 / (float)atlasHeight);
+    }
+
     public static void StreamAtlasDataToMaterial(in Material material, bool usingSM3) { }
     public static void StreamAtlasUVsToMaterial(in Material material) { }
 }

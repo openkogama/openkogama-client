@@ -32,7 +32,12 @@ namespace Assets.Scripts.Subscription
 
         public AdOrSubscriptionButton() { }
 
-        private void Awake() { }
+        private void Awake()
+        {
+            buttonBackgroundImage = GetComponent<Image>();
+            subCooldowns = MVGameControllerBase.SubscriberCooldownsManager;
+        }
+
         private void Update() { }
         public void OnClick() { }
     }

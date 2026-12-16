@@ -10,5 +10,10 @@ public static class NicklasHotkeys
     static NicklasHotkeys() { }
 
     public static void Handle() { }
-    private static bool PushNotification(NotificationType type, Dictionary<object, object> data = null) { return default; }
+
+    private static bool PushNotification(NotificationType type, Dictionary<object, object> data = null)
+    {
+        NotificationsManager.ActiveInstance.InstantiateNotification(type, data);
+        return true;
+    }
 }

@@ -47,7 +47,7 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
     public bool IsEnteringVehicle => MVGameControllerBase.Game.PlayerController.IsEnteringVehicle;
     public bool IsInVehicle => vehicleRigidBody != null;
     public Bounds Bounds { get => default; }
-    public ColliderCollection TriggingColliders { get => default; }
+    public ColliderCollection TriggingColliders => useInteractorHandler.TriggingColliders;
     public AvatarMotor AvatarMotor { get => default; }
     public bool InFirstPersonGunMode { get => default; }
 
@@ -139,7 +139,15 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
             return AvatarRuntimeState.Playing;
         }
 
-        public bool HasDied() { return default; }
+        public bool HasDied()
+        {
+            AvatarMode avatarMode = avatarModes[AvatarRuntimeState.Dead];
+            if (avatarMode is DeadMode)
+            {
+                return ((DeadMode)avatarMode).HasDied();
+            }
+            return false;
+        }
     }
 
     public abstract class AvatarMode
@@ -261,7 +269,10 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
             }
         }
 
-        public bool HasDied() { return default; }
+        public bool HasDied()
+        {
+            return deadTime != 0f;
+        }
 
         private void RevivePlayer()
         {
@@ -884,7 +895,15 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
             }
         }
 
-        private void HandleFireItem(InputToInGameAction interactionMap, bool isItemHolstered) { }
+        private void HandleFireItem(InputToInGameAction interactionMap, bool isItemHolstered)
+        {
+            mvAvatar.pickupOwner.SetLineOfFireLocal();
+            if (!isItemHolstered)
+            {
+                mvAvatar.pickupOwner.HandleFire(interactionMap.Fire, mvAvatar.IsFiring);
+            }
+        }
+
         private void HandlePointingItem(InputToInGameAction interactionMap, bool isItemHand, bool isItemHolstered) { }
         private void HandleHolsteringItem(InputToInGameAction interactionMap, bool isItemHand, bool isItemHolstered) { }
         private void HandleDroppingItem(InputToInGameAction interactionMap, bool isItemHand, bool isItemHolstered) { }
@@ -998,8 +1017,15 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
         return spawnRoleDataReceiver != null && spawnRoleDataReceiver.IsActive;
     }
 
-    public bool IsPlaying() { return default; }
-    public bool HasDied() { return default; }
+    public bool IsPlaying()
+    {
+        return avatarLocalModes.CurrentState == AvatarRuntimeState.Playing;
+    }
+
+    public bool HasDied()
+    {
+        return avatarLocalModes.HasDied();
+    }
 
     public float GetColliderRadius()
     {
@@ -1061,7 +1087,14 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
     }
 
     private void OnResume() { }
-    private void OnObserve() { }
+
+    private void OnObserve()
+    {
+        if (MVGameControllerBase.Game.MVPlayerContainer.OnPlayerListChanged != null)
+        {
+            MVGameControllerBase.Game.MVPlayerContainer.OnPlayerListChanged();
+        }
+    }
 
     public void Activate(int idFrom, SpawnRoleDataReceiver spawnRoleDataReceiver, Vector3 position, Quaternion rotation)
     {
@@ -1251,7 +1284,13 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
         MVGameControllerBase.Game.TransformNetworkManager.AddReporter(id, new MVNetworkReporter(this));
     }
 
-    private void SpawnRoleDataReceiverAction(SpawnRoleDataReceiverActionDelegate spawnRoleDataReceiverActionDelegate) { }
+    private void SpawnRoleDataReceiverAction(SpawnRoleDataReceiverActionDelegate spawnRoleDataReceiverActionDelegate)
+    {
+        if (spawnRoleDataReceiver != null)
+        {
+            spawnRoleDataReceiverActionDelegate(spawnRoleDataReceiver);
+        }
+    }
 
     public override void BeforeVehicleEntered()
     {
@@ -1640,7 +1679,10 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
         }
     }
 
-    private void RelayHealingEvent(float amount, MVPlayer healer) { }
+    private void RelayHealingEvent(float amount, MVPlayer healer)
+    {
+        OnHealing?.Invoke(amount, healer);
+    }
 
     private void RelayNewSafePosition(Vector3 lastSafePosition)
     {

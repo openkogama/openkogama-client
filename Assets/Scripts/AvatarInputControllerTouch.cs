@@ -10,7 +10,19 @@ public class AvatarInputControllerTouch : IAvatarInputController
     private static Camera mainCamera;
 
     public Vector3 Direction { get => default; set { } }
-    public Quaternion Rotation { get => default; set { } }
+
+    public Quaternion Rotation
+    {
+        get
+        {
+            return rotation;
+        }
+        set
+        {
+            rotation = value;
+        }
+    }
+
     public bool Jump { get => default; }
 
     public AvatarInputControllerTouch() { }

@@ -17,12 +17,28 @@ public class JumpTouchForwardingButton : MonoBehaviour, IPointerUpHandler, IPoin
     [SerializeField]
     private bool verticalEnabled;
 
-    private float DeadZone { get => default; }
+    private float DeadZone => ResolutionManager.PixelsToPhysicalDistance.x * 10f;
 
     public JumpTouchForwardingButton() { }
 
-    private void Start() { }
-    public void OnPointerUp(PointerEventData eventData) { }
-    public void OnPointerDown(PointerEventData eventData) { }
+    private void Start()
+    {
+        initialized = touchPadAbsolute != null;
+    }
+
+    public void OnPointerUp(PointerEventData eventData)
+    {
+        if (initialized)
+        {
+            touchPadAbsolute.OnPointerUp(eventData);
+            touchPadEnabled = false;
+        }
+    }
+
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        startPos = eventData.position;
+    }
+
     public void OnDrag(PointerEventData eventData) { }
 }

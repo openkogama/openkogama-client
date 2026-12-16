@@ -15,7 +15,18 @@ public class PickupItemCostume : PickupItemEditable
     public override bool CanHolster { get => default; }
     public override int MaxAmmo { get => default; }
     public Color TrailColor { get => default; }
-    protected new CostumeConfiguration Configuration { get => default; set { } }
+
+    protected new CostumeConfiguration Configuration
+    {
+        get
+        {
+            return (CostumeConfiguration)base.Configuration;
+        }
+        set
+        {
+            base.Configuration = value;
+        }
+    }
 
     protected class CostumeConfiguration : PickupItemEditable.EditableItemConfiguration
     {
@@ -45,7 +56,12 @@ public class PickupItemCostume : PickupItemEditable
     private void SetAvatarInvisibility(bool isInvisible, MVAvatar avatar) { }
     private void OnLocalPlayerTeamChanged() { }
     private void CalculateRemoteAvatarUIVisibility(bool isInvisible, MVAvatarRemote avatar) { }
-    protected override void OnFire(bool isLocal) { }
+
+    protected override void OnFire(bool isLocal)
+    {
+        isFiring = false;
+    }
+
     public override void UpdateWithDirection(Vector3 dir) { }
     public override bool IsSameItemData(Dictionary<object, object> itemData) { return default; }
     protected override void InterruptFire() { }

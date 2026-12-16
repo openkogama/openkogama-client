@@ -26,6 +26,14 @@ namespace UGUI.Desktop.Scripts.EditMode.FirstTimeSystem
         private void DoShowing() { }
         protected override void OnDestroy() { }
         protected override void OnFirstTimeState(FirstTimeState firstTimeState, FirstTimeEvent latestFirstTimeEvent) { }
-        private void Register() { }
+
+        private void Register()
+        {
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IFirstTimeElementActivator x, BaseEventData y) =>
+            {
+                x.RegisterActivatableElement(this);
+            });
+            isRegistered = true;
+        }
     }
 }

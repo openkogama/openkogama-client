@@ -35,15 +35,27 @@ namespace Assets.Scripts.Pickups
         private ObscuredFloat initialMouseSensitivity;
 
         public override AvatarItemType Type { get => default; }
-        protected new CustomGunConfiguration Configuration { get => default; set { } }
+
+        protected new CustomGunConfiguration Configuration
+        {
+            get
+            {
+                return (CustomGunConfiguration)base.Configuration;
+            }
+            set
+            {
+                base.Configuration = value;
+            }
+        }
+
         public override bool HasUnlimitedAmmo { get => default; }
-        public override bool FirstPerson { get => default; }
+        public override bool FirstPerson => !Configuration.thirdPersonCamera;
         public override float ChargeState { get => default; }
-        public override int Quantity { get => default; }
+        public override int Quantity => currentAmmo;
         public override int MaxAmmo { get => default; }
         protected override string FireSoundEffectName { get => default; }
         protected override string HitSoundEffectName { get => default; }
-        protected override string AttackAnimationName { get => default; }
+        protected override string AttackAnimationName => "CustomGunRecoil";
         protected override bool IsAmmoDepleted { get => default; }
         public override Color CrossHairColor { get => default; }
 
@@ -109,8 +121,18 @@ namespace Assets.Scripts.Pickups
         private void OnLocalHit(VoxelHit voxelHit, Ray lineOfFire) { }
         public override bool IsSameItemData(Dictionary<object, object> itemData) { return default; }
         protected override void InterruptFire() { }
-        public override void OnLeaveVehicleWithWeapon() { }
-        public override void OnEnterVehicleWithWeapon() { }
+
+        public override void OnLeaveVehicleWithWeapon()
+        {
+            InterruptFire();
+            canDoFOVZoom = false;
+        }
+
+        public override void OnEnterVehicleWithWeapon()
+        {
+            canDoFOVZoom = true;
+        }
+
         private IEnumerator ChargeRoutine(int instigatorActorNr) { return default; }
     }
 }

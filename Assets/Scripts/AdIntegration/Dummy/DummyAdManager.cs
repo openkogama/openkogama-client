@@ -15,17 +15,27 @@ namespace AdIntegration.Dummy
         private int timeoutSuccessDelay;
 
         public string RewardedAdNotAvailableText { get => default; }
-        public TimeSpan TimeSinceLastAd { get => default; }
-        public TimeSpan TimeSinceLastInterstitial { get => default; }
-        public TimeSpan TimeSinceLastRewarded { get => default; }
+        public TimeSpan TimeSinceLastAd => TimeSpan.MaxValue;
+        public TimeSpan TimeSinceLastInterstitial => TimeSpan.MaxValue;
+        public TimeSpan TimeSinceLastRewarded => TimeSpan.MaxValue;
         public bool ReadyForRewardedAdRequest { get => default; }
         public bool ReadyForInterstitialAdRequest { get => default; }
 
         public DummyAdManager() { }
 
         public void InitializeAdConfigSettings(AdConfigSettings config) { }
-        public bool HideFullscreen() { return default; }
-        public void InitializeCallbackManager(IAdUIManager handler) { }
+
+        public bool HideFullscreen()
+        {
+            return siteData.removeFullscreenButton;
+        }
+
+        public void InitializeCallbackManager(IAdUIManager handler)
+        {
+            UpdateController.AddUpdateObject(this, UpdatePriority.UPDATEBUCKET_STANDARD);
+            adUIHandler = handler;
+        }
+
         public void RequestRewardedAd(Action<RewardedAdResult> rewardedAdCallback, AdContext context) { }
         public void RequestInterstitial(Action<InterstitialAdResult> interstitialCallback, AdContext context) { }
         public void UpdateControllerUpdate() { }

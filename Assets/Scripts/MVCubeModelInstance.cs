@@ -209,7 +209,13 @@ public class MVCubeModelInstance : MVCubeModelBase
         Selected = false;
     }
 
-    public override void OnContextMenu() { }
+    public override void OnContextMenu()
+    {
+        if (transformGizmo != null)
+        {
+            transformGizmo.gameObject.SetActive(value: false);
+        }
+    }
 
     public ChunkInstances.ChunkInstanceVariables GetChunkInstance(IntVector chunkPos)
     {

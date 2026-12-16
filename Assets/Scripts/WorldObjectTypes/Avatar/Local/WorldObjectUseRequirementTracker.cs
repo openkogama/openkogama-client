@@ -15,6 +15,11 @@ namespace WorldObjectTypes.Avatar.Local
         public bool HasUnlocked(int worldObjectID) { return default; }
         public void PayUse(UseRequirementType requirementType, int worldObjectID, UnityAction<bool> onAdFinished) { }
         public void UseRequirementFulfilled(UseRequirementType requirementType, int worldObjectID) { }
-        private void RewardedAdCallback(RewardedAdResult obj) { }
+
+        private void RewardedAdCallback(RewardedAdResult obj)
+        {
+            onAdFinishedCallback?.Invoke(obj == RewardedAdResult.RewardUnlocked);
+            onAdFinishedCallback = null;
+        }
     }
 }

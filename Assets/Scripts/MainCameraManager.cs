@@ -199,7 +199,13 @@ public class MainCameraManager : MonoBehaviour
         return cameraController != null;
     }
 
-    public void IgnoreInputTypes(IgnoreInputTypes inputTypes) { }
+    public void IgnoreInputTypes(IgnoreInputTypes inputTypes)
+    {
+        if (this.OnIgnoreInputTypes != null)
+        {
+            this.OnIgnoreInputTypes(this, new OnIgnoreInputTypesArgs(inputTypes));
+        }
+    }
 
     public void UpdateCamera()
     {
@@ -230,7 +236,10 @@ public class MainCameraManager : MonoBehaviour
         isLogicRendered = renderLogic;
     }
 
-    protected void OnDestroy() { }
+    protected void OnDestroy()
+    {
+        cameraSettings = null;
+    }
 
     public static void TemporaryMute(bool muteTemporarily)
     {
@@ -258,6 +267,13 @@ public class MainCameraManager : MonoBehaviour
         cameraSettings = null;
     }
 
-    public static ICameraSettings GetSettings() { return default; }
-    public static bool HasSetting() { return default; }
+    public static ICameraSettings GetSettings()
+    {
+        return cameraSettings;
+    }
+
+    public static bool HasSetting()
+    {
+        return cameraSettings != null;
+    }
 }

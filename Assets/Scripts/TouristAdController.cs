@@ -42,9 +42,20 @@ public class TouristAdController : MonoBehaviour, ITouristAdController, IPromoti
         }
     }
 
-    private bool IsPromotionAvailable() { return default; }
+    private bool IsPromotionAvailable()
+    {
+        return MVClientSettings.ShowTouristPromotion && showTouristPromotion;
+    }
+
     private bool IsAdWithoutPromotionAvailable() { return default; }
-    private void OnChangeMode(SpawnRoleModeType type) { }
+
+    private void OnChangeMode(SpawnRoleModeType type)
+    {
+        if (type == SpawnRoleModeType.Dead)
+        {
+            eligibleForPromotionOrAd = true;
+        }
+    }
 
     private void OnPromotionPopped()
     {
@@ -57,7 +68,12 @@ public class TouristAdController : MonoBehaviour, ITouristAdController, IPromoti
     public void ShowPromotionOrAd(UnityAction<bool, bool> onPop) { }
     private void ShowPromotion(bool withAd) { }
     private void ShowAdWithoutPromotion(bool withAd) { }
-    private void OnAdWithoutPromotionCallback(InterstitialAdResult obj) { }
+
+    private void OnAdWithoutPromotionCallback(InterstitialAdResult obj)
+    {
+        onPromotionWasPopped?.Invoke(arg0: false, withAd);
+    }
+
     public void ShowAd() { }
     private void OnAdCallback(InterstitialAdResult obj) { }
     private void OnDestroy() { }

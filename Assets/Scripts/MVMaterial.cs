@@ -47,7 +47,11 @@ public class MVMaterial
         Description = description;
     }
 
-    public void RegenerateButtonTexture(MaterialButtonTextureGenerator materialButtonTextureGenerator) { }
+    public void RegenerateButtonTexture(MaterialButtonTextureGenerator materialButtonTextureGenerator)
+    {
+        ButtonTexture = materialButtonTextureGenerator.TakePicture(Mesh);
+    }
+
     private void GenerateCube(int materialID) { }
 
     private void AddVertices(int direction)

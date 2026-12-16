@@ -6,7 +6,7 @@ namespace Assets.Scripts.WorldObjectTypes.Costume
 {
     public class MVCostumeBaseBlueprint : MVEditablePickupItemBaseBlueprint
     {
-        public override MVWorldObjectDocumentationType DocumentationType { get => default; }
+        public override MVWorldObjectDocumentationType DocumentationType => MVWorldObjectDocumentationType.Costume;
 
         public MVCostumeBaseBlueprint(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
 

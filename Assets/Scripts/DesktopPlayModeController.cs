@@ -174,7 +174,11 @@ public class DesktopPlayModeController : ModeControllerBase, IPlayModeUI, IActiv
 
     public override void ShowEUseIcon(ShowUseOption option, int woID = 0) { }
     public override void HideEUseIcon() { }
-    public override IGUICrossHair GetCrossHair() { return default; }
+
+    public override IGUICrossHair GetCrossHair()
+    {
+        return inGameController.GetCrossHair();
+    }
 
     public void Activate(ActivateUIElement element)
     {

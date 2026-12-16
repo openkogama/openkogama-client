@@ -87,7 +87,7 @@ public class JetPackMotor : MVRigidBody
     public override bool Grounded => groundState.Grounded;
     public float WaterProximity => waterProximity;
     public override bool IsMovementLocked { get; set; }
-    public bool OutOfEnergy { get => default; }
+    public bool OutOfEnergy => vehicleEnergyContainer.OutOfEnergy;
 
     public struct JetPackMotorConfig
     {
@@ -118,7 +118,11 @@ public class JetPackMotor : MVRigidBody
     }
 
     public void Init(MVRuntimeDataVariable jetMode, JetPackMotorConfig jetPackMotorConfig) { }
-    private void OnJetModeChange(MVJetPack.JetModeType jetModeType) { }
+
+    private void OnJetModeChange(MVJetPack.JetModeType jetModeType)
+    {
+        vehicleEnergyContainer.ConsumesEnergy(jetModeType == MVJetPack.JetModeType.On || jetModeType == MVJetPack.JetModeType.Overheating);
+    }
 
     public void FrameUpdate()
     {
@@ -177,7 +181,16 @@ public class JetPackMotor : MVRigidBody
 
     private Vector3 ApplyInputVelocityChange(Vector3 velocity, Vector3 baseVelocity) { return default; }
     private Vector3 GetDesiredHorizontalVelocity() { return default; }
-    public void RefillEnergy(VehicleEnergyRefill vehicleEnergyRefill) { }
-    public bool UsesEnergy() { return default; }
+
+    public void RefillEnergy(VehicleEnergyRefill vehicleEnergyRefill)
+    {
+        vehicleEnergyContainer.RefillEnergy(vehicleEnergyRefill);
+    }
+
+    public bool UsesEnergy()
+    {
+        return vehicleEnergyContainer.UsingEnergy;
+    }
+
     public void RollbackRefillEnergyPrediction(int spawnerId) { }
 }

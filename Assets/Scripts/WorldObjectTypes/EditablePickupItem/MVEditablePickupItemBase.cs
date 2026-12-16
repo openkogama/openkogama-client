@@ -8,7 +8,17 @@ namespace Assets.Scripts.WorldObjectTypes.EditablePickupItem
     {
         private MVEditablePickupItemBaseBlueprint blueprint;
 
-        public new MVEditablePickupItemBaseObject BaseObject { get => default; private set { } }
+        public new MVEditablePickupItemBaseObject BaseObject
+        {
+            get
+            {
+                return (MVEditablePickupItemBaseObject)base.BaseObject;
+            }
+            private set
+            {
+                base.BaseObject = value;
+            }
+        }
 
         public MVEditablePickupItemBase(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
 

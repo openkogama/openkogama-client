@@ -107,7 +107,15 @@ public class Water : MonoBehaviour
     }
 
     private void CreateWaterObjects(Camera currentCamera, out Camera reflectionCamera, out Camera refractionCamera) { reflectionCamera = default; refractionCamera = default; }
-    private WaterMode GetWaterMode() { return default; }
+
+    private WaterMode GetWaterMode()
+    {
+        if (hardwareWaterSupport < waterMode)
+        {
+            return hardwareWaterSupport;
+        }
+        return waterMode;
+    }
 
     private WaterMode FindHardwareWaterSupport()
     {

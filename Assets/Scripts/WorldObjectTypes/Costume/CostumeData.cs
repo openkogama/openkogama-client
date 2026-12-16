@@ -29,12 +29,27 @@ namespace Assets.Scripts.WorldObjectTypes.Costume
         static CostumeData() { }
 
         public static Dictionary<object, object> DefaultData() { return default; }
-        public static Dictionary<object, object> DefaultItemData() { return default; }
+
+        public static Dictionary<object, object> DefaultItemData()
+        {
+            return new Dictionary<object, object>(defaultItemValues);
+        }
+
         public static object DefaultValue(string key) { return default; }
         public static Color DefaultColor(string colorKey) { return default; }
         public static float MinValue(string key) { return default; }
         public static float MaxValue(string key) { return default; }
-        public static ValueTuple<float, float> MinMaxValue(string key) { return default; }
-        public static ValueTuple<IntVector, IntVector> GetEditPoints() { return default; }
+
+        public static ValueTuple<float, float> MinMaxValue(string key)
+        {
+            float valueOrDefault = minValues.GetValueOrDefault(key, 0f);
+            float valueOrDefault2 = maxValues.GetValueOrDefault(key, float.PositiveInfinity);
+            return new ValueTuple<float, float>(valueOrDefault, valueOrDefault2);
+        }
+
+        public static ValueTuple<IntVector, IntVector> GetEditPoints()
+        {
+            return new ValueTuple<IntVector, IntVector>(new IntVector(-15, -4, -16), new IntVector(10, 22, 9));
+        }
     }
 }

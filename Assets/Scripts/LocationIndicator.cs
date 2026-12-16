@@ -27,15 +27,24 @@ internal class LocationIndicator : MonoBehaviour
     private float height;
 
     private Vector2 Padding { get => default; }
-    private Vector2 Min { get => default; }
+    private Vector2 Min => new Vector2(width * 0.5f + Padding.x, Padding.y);
     private Vector2 Max { get => default; }
 
     public LocationIndicator() { }
     static LocationIndicator() { }
 
-    public void Awake() { }
+    public void Awake()
+    {
+        rectTransform = GetComponent<RectTransform>();
+    }
+
     public void Initialize(MVPlayer player) { }
-    public void SetPermisisons(List<PlanetPermissionType> permissions) { }
+
+    public void SetPermisisons(List<PlanetPermissionType> permissions)
+    {
+        ownershipText.text = permissions.ToTitle();
+    }
+
     private void SetTextRectSize() { }
     private void Update() { }
     private Vector3 GetAvatarScreenPoint(Vector3 avatarPos, float distance) { return default; }

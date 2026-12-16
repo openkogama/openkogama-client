@@ -23,9 +23,9 @@ public abstract class PickupItemEditable : PickupItemWithDelay
 
     public int CubeModelPid { get; private set; }
     public virtual string Name { get => default; }
-    protected virtual string FireSoundEffectName { get => default; }
-    protected virtual string HitSoundEffectName { get => default; }
-    protected virtual string AttackAnimationName { get => default; }
+    protected virtual string FireSoundEffectName => "";
+    protected virtual string HitSoundEffectName => "";
+    protected virtual string AttackAnimationName => "";
     protected EditableItemConfiguration Configuration { get; set; }
 
     protected abstract class EditableItemConfiguration
@@ -54,7 +54,12 @@ public abstract class PickupItemEditable : PickupItemWithDelay
     protected abstract void SetConfiguration(Dictionary<object, object> data);
     protected abstract EditableItemConfiguration GetDefaultConfiguration();
     protected abstract void InitializeAudioPlayers();
-    private void Awake() { }
+
+    private void Awake()
+    {
+        Initialize();
+    }
+
     protected virtual void Initialize() { }
     protected virtual void SetValuesBasedOnConfiguration() { }
     public override void OnStateChanged(Dictionary<object, object> newState) { }
@@ -68,6 +73,15 @@ public abstract class PickupItemEditable : PickupItemWithDelay
     protected bool IsSamePickupItem(Dictionary<object, object> itemData) { return default; }
     protected virtual void InterruptFire() { }
     public override void OnUnequip() { }
-    protected override void OnHolstered() { }
-    public override void OnEnterVehicleWithWeapon() { }
+
+    protected override void OnHolstered()
+    {
+        TriggerEnd();
+        InterruptFire();
+    }
+
+    public override void OnEnterVehicleWithWeapon()
+    {
+        InterruptFire();
+    }
 }

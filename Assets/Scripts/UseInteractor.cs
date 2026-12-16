@@ -68,7 +68,10 @@ public class UseInteractor
         return useInteractorVisuals.EvaluateUsability();
     }
 
-    public bool HasUseRequirements() { return default; }
+    public bool HasUseRequirements()
+    {
+        return useInteractorVisuals.HasUseRequirements;
+    }
 
     public ShowUseOption GetGUIShowOptions()
     {

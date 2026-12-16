@@ -17,7 +17,12 @@ public class ShortcutHandlerDirect : MonoBehaviour
     public ShortcutHandlerDirect() { }
 
     private void Start() { }
-    private void Reset() { }
+
+    private void Reset()
+    {
+        toggleStatHandlerBase = GetComponent<ToggleStatHandlerBase>();
+    }
+
     protected virtual void Callback() { }
     private void OnDestroy() { }
     public void RegisterShortcutKey() { }

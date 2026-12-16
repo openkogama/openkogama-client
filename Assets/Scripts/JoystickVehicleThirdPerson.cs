@@ -23,15 +23,20 @@ public class JoystickVehicleThirdPerson : JoystickBase
     private float desiredDeltaX;
     private float currentDeltaX;
 
-    private float MovementRangeX { get => default; }
-    private float MovementRangeY { get => default; }
+    private float MovementRangeX => (float)baseMovementRangeX * ResolutionManager.PixelsToPhysicalDistance.x;
+    private float MovementRangeY => (float)baseMovementRangeY * ResolutionManager.PixelsToPhysicalDistance.x;
 
     public JoystickVehicleThirdPerson() { }
 
     private void Awake() { }
     private void OnEnable() { }
     private void OnDisable() { }
-    public override void OnDrag(PointerEventData data) { }
+
+    public override void OnDrag(PointerEventData data)
+    {
+        UpdateVirtualAxes(data.position);
+    }
+
     public override void OnPointerUp(PointerEventData data) { }
     public override void OnPointerDown(PointerEventData data) { }
     private void CreateVirtualAxes() { }

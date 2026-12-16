@@ -92,13 +92,42 @@ public class ChatBubble : MonoBehaviour
         HideBubble();
     }
 
-    private void Update() { }
+    private void Update()
+    {
+        UpdateExtenderPosition();
+        if (anchor != null)
+        {
+            anchor.UpdateAttachedBubblePosition();
+        }
+    }
+
     public void SetSenderName(string name) { }
     public bool BindMessageValue(string value) { return default; }
     private void SetupMessageComponent(string value) { }
     private void SetupActivationAnimation(bool activationValue) { }
-    public bool BindExtenderDock(ExtenderBorderEnum value) { return default; }
-    public void HideBubble() { }
+
+    public bool BindExtenderDock(ExtenderBorderEnum value)
+    {
+        if (ExtenderDock != value)
+        {
+            ExtenderDock = value;
+            PerformExtenderSnap();
+            UpdateExtenderPosition();
+            return true;
+        }
+        return false;
+    }
+
+    public void HideBubble()
+    {
+        CanvasGroup.alpha = 0f;
+        if (animationCoroutine != null)
+        {
+            StopCoroutine(animationCoroutine);
+            animationCoroutine = null;
+        }
+    }
+
     private void SetAlpha(float alpha) { }
     private float GetDistanceAlpha() { return default; }
     private IEnumerator UpdateAnimationCoroutine() { return default; }

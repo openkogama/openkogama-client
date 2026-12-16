@@ -37,7 +37,10 @@ public class Cube : CubeBase
         return Clone(this);
     }
 
-    private bool IsSideVisible(FaceFlags face) { return default; }
+    private bool IsSideVisible(FaceFlags face)
+    {
+        return (hiddenSides & (byte)face) == 0;
+    }
 
     public static Cube Clone(Cube original)
     {

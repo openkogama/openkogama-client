@@ -24,10 +24,25 @@ public class UseInteractorVisualization : MonoBehaviour
     public void Initialize(float yOffset, MVWorldObjectClient wo) { }
     private void SetupCulling() { }
     private void ChangeUseRequirements(Func<UseRequirement, bool> includeUseRequirementInUpdate, Func<UseRequirement, bool> updateRequirement) { }
-    private static bool UseRequirementActive(UseRequirement useRequirement) { return default; }
-    private static bool SetUseRequirementActive(UseRequirement useRequirement, bool b) { return default; }
+
+    private static bool UseRequirementActive(UseRequirement useRequirement)
+    {
+        return useRequirement.IsActive();
+    }
+
+    private static bool SetUseRequirementActive(UseRequirement useRequirement, bool b)
+    {
+        useRequirement.GameObject.SetActive(b);
+        return true;
+    }
+
     private void OnStateChanged(CullingGroupEvent cullingGroupEvent) { }
-    private void OnPositionChanged(MVWorldObjectClient arg0, PositionChangedEventArgs positionChangedEventArgs) { }
+
+    private void OnPositionChanged(MVWorldObjectClient arg0, PositionChangedEventArgs positionChangedEventArgs)
+    {
+        UpdatePosition(positionChangedEventArgs.NewPos);
+    }
+
     private void UpdatePosition(Vector3 pos) { }
     private void OnDestroy() { }
     private void RemoveCulling() { }

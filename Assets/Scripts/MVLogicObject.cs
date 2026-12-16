@@ -36,7 +36,10 @@ public abstract class MVLogicObject : MVWorldObjectClient, IUpdatecontrollerSubs
         transform.position += new Vector3(0f, 0.001f, 0f);
     }
 
-    public void SetLocalBounds() { }
+    public void SetLocalBounds()
+    {
+        localBounds = ComputeLocalBounds(gameObject.transform.position, component.MeshRenderers);
+    }
 
     protected CullingSubscriberBase SetupCulling(GameObject lodGameObject, float cullingRadius = 2f)
     {

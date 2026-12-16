@@ -19,7 +19,22 @@ public abstract class ModeControllerBase : MonoBehaviour, IToggleFps, ITogglePla
     public Action<ChatConsoleMode> IsChatConsoleStateChange { get; set; }
     public bool IsDying { get; set; }
     public bool IsInLobby { get; set; }
-    public virtual bool IsInPauseMenu { get => default; set { } }
+
+    public virtual bool IsInPauseMenu
+    {
+        get
+        {
+            return isInPauseMenu;
+        }
+        set
+        {
+            if (value != isInPauseMenu)
+            {
+                isInPauseMenu = value;
+                IsPausedStateChange?.Invoke(value);
+            }
+        }
+    }
 
     protected ModeControllerBase() { }
 

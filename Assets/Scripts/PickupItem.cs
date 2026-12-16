@@ -29,10 +29,10 @@ public abstract class PickupItem : MonoBehaviour
     public virtual int Quantity => 0;
     public virtual Color CrossHairColor => Color.green;
     public virtual float ChargeState => 0f;
-    public virtual bool FirstPerson { get => default; }
+    public virtual bool FirstPerson => firstPersonTransform != null;
     public virtual bool GunMode { get => default; }
-    public virtual bool IsHandEquippable { get => default; }
-    public virtual bool ThirdPersonGunMode { get => default; }
+    public virtual bool IsHandEquippable => handTransform != null;
+    public virtual bool ThirdPersonGunMode => IsHandEquippable && !FirstPerson && GunMode;
     public virtual bool CanHolster => true;
     public virtual bool HasUnlimitedAmmo => owner.HasUnlimitedAmmo;
     public virtual bool HasPercentageAmmo { get => default; }

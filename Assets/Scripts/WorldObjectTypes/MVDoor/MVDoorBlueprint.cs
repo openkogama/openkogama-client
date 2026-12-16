@@ -19,8 +19,17 @@ namespace WorldObjectTypes.MVDoor
         public override void Initialize() { }
         private void SetCubeSize() { }
         public override void OnDataUpdate() { }
-        public override void Select(Color color) { }
-        public override void DeSelect() { }
+
+        public override void Select(Color color)
+        {
+            editableCubeModel.Select(color);
+        }
+
+        public override void DeSelect()
+        {
+            editableCubeModel.DeSelect();
+        }
+
         public override bool OnEnterObject(EditorStateMachine e) { return default; }
         public override bool OnExitObject(EditorStateMachine e) { return default; }
     }

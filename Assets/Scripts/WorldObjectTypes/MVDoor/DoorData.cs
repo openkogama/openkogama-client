@@ -33,6 +33,10 @@ namespace Assets.Scripts.WorldObjectTypes.MVDoor
         public static ValueTuple<IntVector, IntVector> GetEditPoints(DoorType doorType) { return default; }
         public static Enums.Vector3Axis GetDoorAxis(DoorType doorType) { return default; }
         public static Vector3 GetCubeModelLocalPosition(DoorType doorType, Transform animationRoot) { return default; }
-        public static bool IsSliding(DoorType doorType) { return default; }
+
+        public static bool IsSliding(DoorType doorType)
+        {
+            return doorType == DoorType.SlidingDoor;
+        }
     }
 }

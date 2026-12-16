@@ -89,7 +89,11 @@ public class AvatarLimbManagerRemote : AvatarLimbManager
             UpdatePointRotation();
         }
 
-        private void OnPointingWeaponChange(object isPointingWeapon) { }
+        private void OnPointingWeaponChange(object isPointingWeapon)
+        {
+            newPointingWeaponValue = (bool)isPointingWeapon;
+        }
+
         private void UpdatePointRotation() { }
 
         private void OnEmoteDataChange(object newEmoteData)

@@ -24,7 +24,7 @@ public class GizmoMenu : MonoBehaviour
     private int woID;
     private EditorStateMachine editorStateMachine;
 
-    public RotationMode RotationMode { get => default; }
+    public RotationMode RotationMode => rotationMode ?? RotationMode.Y;
 
     public GizmoMenu() { }
 

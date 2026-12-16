@@ -174,5 +174,8 @@ public class MVPlayerContainer : IEnumerator, IEnumerable<KeyValuePair<int, MVPl
         }
     }
 
-    public bool IsPendingPlayer(int actorId) { return default; }
+    public bool IsPendingPlayer(int actorId)
+    {
+        return pendingPlayers.ContainsKey(actorId);
+    }
 }

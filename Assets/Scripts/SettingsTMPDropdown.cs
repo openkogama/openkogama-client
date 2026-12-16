@@ -16,5 +16,9 @@ public class SettingsTMPDropdown : MonoBehaviour
 
     public void Initialize(string key, int value, string[] options, List<int> possibleWOData) { }
     private void ValueChanged(int value) { }
-    private void Reset() { }
+
+    private void Reset()
+    {
+        dropdown = GetComponent<TMP_Dropdown>();
+    }
 }

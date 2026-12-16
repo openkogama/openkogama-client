@@ -17,7 +17,12 @@ namespace UGUI.Desktop.Scripts.PlayMode.LobbyState.MenuButtons
 
         private void Awake() { }
         private void CamEffectsUpdate(bool obj) { }
-        private static bool StartSetValue() { return default; }
+
+        private static bool StartSetValue()
+        {
+            return PostProcessingManager.IsPostProcessEffectsEnabled;
+        }
+
         public override void ExecuteToggleState(bool toggleState, UnityAction<bool> toggleCallback) { }
         private void OnDestroy() { }
     }

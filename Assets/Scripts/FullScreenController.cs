@@ -16,7 +16,7 @@ public static class FullScreenController
     public static UnityAction<bool> OnFullScreenChange;
 
     public static bool WaitingForFullscreenChange { get; private set; }
-    public static bool ShouldHideOrientationWarning { get => default; }
+    public static bool ShouldHideOrientationWarning => fullScreen && !fakeFullscreen;
     public static bool FullScreen
     {
         get

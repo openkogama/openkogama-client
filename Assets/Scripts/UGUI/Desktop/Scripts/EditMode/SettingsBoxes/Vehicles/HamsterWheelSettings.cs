@@ -17,7 +17,12 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Vehicles
         public override void Initialize(GameObject root) { }
         public override Dictionary<object, object> FillDefaultBlueprintData() { return default; }
         public override void BlueprintDataRetrieved() { }
-        public override VehicleEnergyForVehicleSettingsConfig GetVehicleEnergySettingsConfig() { return default; }
+
+        public override VehicleEnergyForVehicleSettingsConfig GetVehicleEnergySettingsConfig()
+        {
+            return VehicleEnergyForVehicleSettingsConfig;
+        }
+
         public void OnSettingChanged(string key, object value) { }
     }
 }

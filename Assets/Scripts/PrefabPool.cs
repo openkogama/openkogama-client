@@ -464,17 +464,17 @@ public class PrefabPool : MonoBehaviour
     public ObjectPrefab TimeAttackFlagPrefab => timeAttackFlagPrefab;
     public MVGamePointObject GamePointPrefab => gamePointPrefab;
     public ObjectPrefab GamePointChestPrefab => gamePointChestPrefab;
-    public ObjectPrefab VehicleEnergyPrefab { get => default; }
-    public ObjectPrefab DoorPrefab { get => default; }
+    public ObjectPrefab VehicleEnergyPrefab => vehicleEnergyPrefab;
+    public ObjectPrefab DoorPrefab => doorPrefab;
     public TriggerCubePrefab TriggerCubePrefab => triggerCubePrefab;
-    public MVObjectTransparencyObject MVObjectTransparencyPrefab { get => default; }
+    public MVObjectTransparencyObject MVObjectTransparencyPrefab => mvObjectTransparencyPrefab;
     public GameObject MuzzleEditNodePrefab { get => default; }
     public Material GhostMarkerMaterial => ghostMarkerMaterial;
     public Material ObjectHiddenMaterial => objectHiddenMaterial;
     public SentryGunBeam IceBeamObject => iceBeamObject;
     public SentryGunBeam FireBeamObject => fireBeamObject;
     public StarDisplayObject StarDisplayPrefab => starDisplayPrefab;
-    public RewardedAdDisplayObject RewardedAdDisplayPrefab { get => default; }
+    public RewardedAdDisplayObject RewardedAdDisplayPrefab => rewardedAdDisplayPrefab;
     public LevelDisplayCube LevelDisplayPrefab => levelDisplayPrefab;
     public GameRankDisplayObject GameRankDisplayPrefab => gameRankDisplayPrefab;
     public GameCoinDisplayObject GameCoinDisplayPrefab => gameCoinDisplayPrefab;
@@ -510,7 +510,7 @@ public class PrefabPool : MonoBehaviour
     public GameObject AvatarItemHand => avatarItemHand;
     public GameObject AvatarItemRailGun => avatarItemRailGun;
     public GameObject AvatarItemSword => avatarItemSword;
-    public GameObject AvatarItemMeleeWeapon { get => default; }
+    public GameObject AvatarItemMeleeWeapon => avatarItemMeleeWeapon;
     public GameObject AvatarItemShotgun => avatarItemShotgun;
     public GameObject AvatarItemFlamethrower => avatarItemFlamethrower;
     public GameObject AvatarItemCubeGun => avatarItemCubeGun;
@@ -523,8 +523,8 @@ public class PrefabPool : MonoBehaviour
     public GameObject AvatarItemSlapGun => avatarItemSlapGun;
     public GameObject AvatarItemCollectTheItem => avatarItemCollectTheItem;
     public GameObject AvatarItemHealRay => avatarItemHealRay;
-    public GameObject AvatarItemCostume { get => default; }
-    public GameObject AvatarItemCustomGun { get => default; }
+    public GameObject AvatarItemCostume => avatarItemCostume;
+    public GameObject AvatarItemCustomGun => avatarItemCustomGun;
     public AvatarModifier ShieldModifier => shieldModifier;
     public GameObject ParticleCFX_GroundAura => particleCFX_GroundAura;
     public ParticleSystem ParticleCubeDust => particleCubeDust;
@@ -547,12 +547,12 @@ public class PrefabPool : MonoBehaviour
     public Texture2D AvatarAccessoryMoveIcon => avatarAccessoryMoveIcon;
     public GameObject DrawPlaneObject => drawPlaneObject;
     public Material ModelConstraintsMaterial => modelConstraintsMaterial;
-    public AvatarInputControllerTouchSettings AvatarInputControllerTouchSettings { get => default; }
+    public AvatarInputControllerTouchSettings AvatarInputControllerTouchSettings => avatarInputControllerTouchSettings;
     public Texture2D CrosshairCursor => crosshairCursor;
     public MaterialButtonTextureGenerator MaterialButtonTextureGenerator => materialButtonTextureGenerator;
     public InsertCursor InsertCursor => insertCursor;
     public ChatBubble ChatBubble => chatBubble;
-    public Material RoundedRectangleMaterial { get => default; }
+    public Material RoundedRectangleMaterial => roundedRectangleMaterial;
     public Material CellCursorErrorMaterial => cellCursorErrorMaterial;
     public Material CellCursorMaterial => cellCursorMaterial;
     public Material ModelCubeSpaceMaterial => modelCubeSpaceMaterial;
@@ -568,7 +568,7 @@ public class PrefabPool : MonoBehaviour
     public LineRangeIndicator LineRangeIndicator => lineRangeIndicator;
     public AdvancedGhostIcon GhostEditorIconObject => ghostEditorIconObject;
     public Material IndentMaterial => indentMaterial;
-    public TransformGizmo TransformGizmo { get => default; }
+    public TransformGizmo TransformGizmo => transformGizmo;
     public static Dictionary<AvatarItemType, EquipableData> PickupPrefabLUT => instance.pickupPrefabLUT;
     public static Dictionary<MVJetPack.JetPackType, VehicleBaseObject> JetPackPrefabLUT => instance.jetPackPrefabLUT;
 

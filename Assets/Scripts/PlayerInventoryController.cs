@@ -116,5 +116,10 @@ public class PlayerInventoryController : MonoBehaviour, IPlayerInventory
         UpdateContent();
     }
 
-    public void ItemDataLoaded(PlayerInventoryPreviewItem itemPreview, InventoryItem inventoryItem) { }
+    public void ItemDataLoaded(PlayerInventoryPreviewItem itemPreview, InventoryItem inventoryItem)
+    {
+        MVWorldObjectClient worldObjectFromItemData = GetWorldObjectFromItemData(inventoryItem);
+        previewedObjects.Add(worldObjectFromItemData);
+        itemPreview.LoadItemPreviewer(previewRootTransform, inventoryItem, worldObjectFromItemData);
+    }
 }

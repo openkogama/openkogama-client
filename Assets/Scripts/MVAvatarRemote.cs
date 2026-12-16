@@ -77,8 +77,23 @@ public class MVAvatarRemote : MVAvatar, IBulletImpactVisualizer, ISpawnRoleRemot
         MVGameControllerBase.Game.MVPlayerContainer.GetPlayerUnsafe(OwnerActorNr).NotifyAvatarCreated(Id);
     }
 
-    private void OnResume() { }
-    private void OnObserve() { }
+    private void OnResume()
+    {
+        ShowBody();
+        if (MVGameControllerBase.Game.MVPlayerContainer.OnPlayerListChanged != null)
+        {
+            MVGameControllerBase.Game.MVPlayerContainer.OnPlayerListChanged();
+        }
+    }
+
+    private void OnObserve()
+    {
+        HideBody();
+        if (MVGameControllerBase.Game.MVPlayerContainer.OnPlayerListChanged != null)
+        {
+            MVGameControllerBase.Game.MVPlayerContainer.OnPlayerListChanged();
+        }
+    }
 
     private void InitAvatarState()
     {

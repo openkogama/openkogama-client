@@ -86,7 +86,7 @@ public abstract class MVGameControllerBase : MonoBehaviour, IUpdatecontrollerSub
     public static StreamingAssetManager StreamingAssetManager => instance.streamingAssetManager;
     protected EmbeddedPlayerConfig EmbeddedPlayerConfig => instance.embeddedPlayerConfig;
     protected RegionConfig RegionConfig => regionConfigManager.RegionConfig;
-    public static StaticAssetsConfig StaticAssetsConfig { get => default; }
+    public static StaticAssetsConfig StaticAssetsConfig => instance.regionConfigManager.RegionConfig.StaticAssetsConfig;
     public static bool WebPlayAsTouch { get; set; }
     public static bool PortalUI { get; set; }
     public bool ShuttingDown { get; protected set; }
@@ -116,7 +116,7 @@ public abstract class MVGameControllerBase : MonoBehaviour, IUpdatecontrollerSub
     }
 
     public static int ReAuthTries => instance.reAuthTestTries;
-    public static bool UsingDevSessionData { get => default; }
+    public static bool UsingDevSessionData => false;
     public static MVNetworkGame.OperationRequests OperationRequests => Game.OperationRequestSender;
     public static LoadStats LoadStats => instance.loadStats;
     public static MVGameMode GameMode => GameSessionData.gameMode;
@@ -188,7 +188,7 @@ public abstract class MVGameControllerBase : MonoBehaviour, IUpdatecontrollerSub
 
     public static WaterPlaneManager WaterPlaneManager => instance.waterPlaneManager;
     public static SkyboxManager SkyboxManager => instance.skyboxManager;
-    public static SubscriberCooldownsManager SubscriberCooldownsManager { get => default; }
+    public static SubscriberCooldownsManager SubscriberCooldownsManager => instance.subscriberCooldownsManager;
     public static bool Quitting { get; private set; }
     public static bool LeavingEditPlayMode { get; set; }
 
@@ -295,7 +295,12 @@ public abstract class MVGameControllerBase : MonoBehaviour, IUpdatecontrollerSub
     }
 
     private void OnRTGAppInitialize() { }
-    public static void RegisterPlayModeController(ModeControllerBase playModeController) { }
+
+    public static void RegisterPlayModeController(ModeControllerBase playModeController)
+    {
+        instance.modeController = playModeController;
+        PlayModeUI = playModeController;
+    }
 
     public static void PostGameMsg(MVGameMsgType gameMsgType, Dictionary<object, object> gameMsgData)
     {
@@ -347,7 +352,11 @@ public abstract class MVGameControllerBase : MonoBehaviour, IUpdatecontrollerSub
         }
     }
 
-    public static void RegisterJoystickControllerStack(JoystickControllerStack joystickControllerStack) { }
+    public static void RegisterJoystickControllerStack(JoystickControllerStack joystickControllerStack)
+    {
+        instance.joystickControllerStack = joystickControllerStack;
+    }
+
     public static void PushJoystick(ControlType joystickType) { }
     public static void PopJoystick() { }
 
@@ -528,7 +537,10 @@ public abstract class MVGameControllerBase : MonoBehaviour, IUpdatecontrollerSub
     {
     }
 
-    protected void Initialize() { }
+    protected void Initialize()
+    {
+        IsInitialized = true;
+    }
 
     private void HandleDebugShortCuts()
     {

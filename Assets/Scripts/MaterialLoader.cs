@@ -74,10 +74,23 @@ public class MaterialLoader : MonoBehaviour
         return flag;
     }
 
-    public Shader GetCubeModelUnavailableShader() { return default; }
+    public Shader GetCubeModelUnavailableShader()
+    {
+        if (isUsingSM3Shader)
+        {
+            return pickupUnavailableShaderArray;
+        }
+        return pickupUnavailableShader;
+    }
+
     private void SetMainTexture(Texture texture, bool isGameModeInitialized = true) { }
     private bool CalculateIfUsingSM3Shader() { return default; }
-    private bool CalculateIsUsingMobileShader() { return default; }
+
+    private bool CalculateIsUsingMobileShader()
+    {
+        return isUsingSM3Shader && MVGameControllerBase.WebPlayAsTouch;
+    }
+
     private Material PickMaterial(bool opaque) { return default; }
     public void SetTextureQuality(TextureQualityLevel quality) { }
     private IEnumerator DownloadNoiseAfterInit() { return default; }

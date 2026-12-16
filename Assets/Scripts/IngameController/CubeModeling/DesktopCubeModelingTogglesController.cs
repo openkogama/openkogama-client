@@ -20,7 +20,12 @@ namespace IngameController.CubeModeling
         private void Awake() { }
         public void Initialize(CubeModelingStateMachine cubeModelingStateMachine) { }
         private void OnGameCameraEffectsChange(bool obj) { }
-        private bool StartSetValue() { return default; }
+
+        private bool StartSetValue()
+        {
+            return PostProcessingManager.IsPostProcessEffectsEnabled;
+        }
+
         private void CamEffectsUpdate(bool obj) { }
         private void OnDestroy() { }
     }

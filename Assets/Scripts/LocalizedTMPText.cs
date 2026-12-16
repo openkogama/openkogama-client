@@ -11,6 +11,11 @@ public class LocalizedTMPText : MonoBehaviour
     public LocalizedTMPText() { }
 
     private void Awake() { }
-    private void LanguageLoadedCallback() { }
+
+    private void LanguageLoadedCallback()
+    {
+        text.text = TM._(text.text);
+    }
+
     private void Reset() { }
 }

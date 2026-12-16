@@ -23,7 +23,11 @@ public class RotateOrientationWarning : MonoBehaviour
 
     public RotateOrientationWarning() { }
 
-    private void Awake() { }
+    private void Awake()
+    {
+        image = GetComponent<Image>();
+    }
+
     public void SetAnimationState(bool isAnimating) { }
     private IEnumerator RotationAnimationCoroutine() { return default; }
     private void OnDestroy() { }

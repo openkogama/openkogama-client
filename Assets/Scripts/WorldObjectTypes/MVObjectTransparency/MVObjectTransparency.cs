@@ -9,7 +9,7 @@ namespace WorldObjectTypes.MVObjectTransparency
         private bool isInitialized;
         private readonly ObjectTransparency goObjectTransparency;
 
-        public override MVWorldObjectDocumentationType DocumentationType { get => default; }
+        public override MVWorldObjectDocumentationType DocumentationType => MVWorldObjectDocumentationType.ModelTransparency;
         public override bool HasInputConnector { get => default; }
         public override bool HasOutputConnector { get => default; }
         public override bool HasObjectConnector { get => default; }

@@ -10,7 +10,7 @@ public class RoundedRectangle : Image
     public float borderThickness;
     public Color borderColor;
 
-    public Rect Rectangle { get => default; }
+    public Rect Rectangle => GetPixelAdjustedRect();
 
     public RoundedRectangle() { }
 

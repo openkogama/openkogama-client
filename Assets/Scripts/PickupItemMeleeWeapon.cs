@@ -17,10 +17,22 @@ public class PickupItemMeleeWeapon : PickupItemEditable
     public override int MaxAmmo { get => default; }
     public Color TrailColor { get => default; }
     public Color HitEffectColor { get => default; }
-    protected new MeleeWeaponConfiguration Configuration { get => default; set { } }
+
+    protected new MeleeWeaponConfiguration Configuration
+    {
+        get
+        {
+            return (MeleeWeaponConfiguration)base.Configuration;
+        }
+        set
+        {
+            base.Configuration = value;
+        }
+    }
+
     protected override string FireSoundEffectName { get => default; }
     protected override string HitSoundEffectName { get => default; }
-    protected override string AttackAnimationName { get => default; }
+    protected override string AttackAnimationName => "MeleeWeaponSwing";
 
     protected class MeleeWeaponConfiguration : PickupItemEditable.EditableItemConfiguration
     {
@@ -44,6 +56,12 @@ public class PickupItemMeleeWeapon : PickupItemEditable
     private void OnLocalHit(VoxelHit voxelHit) { }
     public override void UpdateWithDirection(Vector3 dir) { }
     public override bool IsSameItemData(Dictionary<object, object> itemData) { return default; }
-    public override void OnUnequip() { }
+
+    public override void OnUnequip()
+    {
+        isUnequipped = true;
+        InterruptFire();
+    }
+
     protected override void InterruptFire() { }
 }

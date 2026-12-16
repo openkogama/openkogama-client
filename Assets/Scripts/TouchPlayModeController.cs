@@ -47,7 +47,12 @@ public class TouchPlayModeController : ModeControllerBase, IPlayModeUI, IActivat
     public TouchPlayModeController() { }
 
     protected void Awake() { }
-    protected void OnDestroy() { }
+
+    protected void OnDestroy()
+    {
+        MVGameControllerBase.PlayModeUI = null;
+    }
+
     public override void Initialize() { }
     private void HideUI() { }
     private void CreateCanvasGUITemp() { }

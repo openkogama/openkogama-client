@@ -60,7 +60,7 @@ public class TouchEditModeController : ModeControllerBase, IEditStateCommands, I
     private const float focusTimeInputSupressTimeOut = 5f;
 
     public EditorStateMachine EditModeStateMachine { get; set; }
-    public bool IsInPlayInEditMode { get => default; }
+    public bool IsInPlayInEditMode => isInPlayInEditMode;
     public PlayerShopInventoryRepository PlayerShopInventoryRepository { get; set; }
     public Action<EditModeChangeArgs> EditModeChange { get => default; set { } }
 
@@ -83,10 +83,24 @@ public class TouchEditModeController : ModeControllerBase, IEditStateCommands, I
     public void SetState(EditorEvent editorEvent) { }
     public void ClearStateStack() { }
     private IEnumerator HandleCursorVisible() { return default; }
-    public bool IsGridSnap() { return default; }
-    public void Set(bool snap) { }
+
+    public bool IsGridSnap()
+    {
+        return gridSnap;
+    }
+
+    public void Set(bool snap)
+    {
+        gridSnap = snap;
+    }
+
     private void RegisterShortcuts() { }
-    public void Respawn() { }
+
+    public void Respawn()
+    {
+        MVGameControllerBase.GameEventManager.AvatarCommandsPlayMode.KillSelf();
+    }
+
     public void MoveToSelectedObject() { }
     public void DeleteWoid(int woid) { }
     public void SetUIReady() { }

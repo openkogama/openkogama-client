@@ -57,7 +57,16 @@ public abstract class SimpleVehicleMotorBase : MVRigidBody
     protected static Vector3 ApplyWaterGravity(Vector3 velocity, float waterProximity, float deltaTime) { return default; }
     protected void DealImpactDamage(Vector3 curVelocity, Vector3 prevVelocity) { }
     protected void Move(Vector3 velocity, Vector3 baseVelocity, float deltaTime) { }
-    public void RefillEnergy(VehicleEnergyRefill vehicleEnergyRefill) { }
-    public bool UsesEnergy() { return default; }
+
+    public void RefillEnergy(VehicleEnergyRefill vehicleEnergyRefill)
+    {
+        vehicleEnergyContainer.RefillEnergy(vehicleEnergyRefill);
+    }
+
+    public bool UsesEnergy()
+    {
+        return vehicleEnergyContainer.UsingEnergy;
+    }
+
     public void RollbackRefillEnergyPrediction(int spawnerId) { }
 }

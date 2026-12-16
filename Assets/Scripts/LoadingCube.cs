@@ -13,6 +13,10 @@ public class LoadingCube : MonoBehaviour
 
     public LoadingCube() { }
 
-    private void Awake() { }
+    private void Awake()
+    {
+        CubeMaterial = cube.GetComponent<MeshRenderer>().material;
+    }
+
     private void Update() { }
 }

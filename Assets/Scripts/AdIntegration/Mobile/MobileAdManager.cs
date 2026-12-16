@@ -26,7 +26,7 @@ namespace Assets.Scripts.AdIntegration.Mobile
         private float lastSeenRewardedAd;
 
         public string RewardedAdNotAvailableText => TM._("Please watch the ad from start to finish, or try again later.");
-        public bool IsAdRunning { get => default; }
+        public bool IsAdRunning => rewardedAdResultHandler != null || interstitialAdResultHandler != null;
         public TimeSpan TimeSinceLastAd => internalAdManagerState.TimeSinceLastAd;
         public TimeSpan TimeSinceLastInterstitial => internalAdManagerState.TimeSinceLastInterstitial;
         public TimeSpan TimeSinceLastRewarded => internalAdManagerState.TimeSinceLastRewarded;
@@ -139,11 +139,27 @@ namespace Assets.Scripts.AdIntegration.Mobile
 
             public override string ToString() { return default; }
             private void ADLoadCallback(InterstitialAd ad, LoadAdError error) { }
-            private void InterstitialOnOnAdFullScreenContentOpened() { }
+
+            private void InterstitialOnOnAdFullScreenContentOpened()
+            {
+                Debug.Log("InternalStateInterstitial:InterstitialOnOnAdFullScreenContentOpened - event received");
+                adLoadState.ResetAttempts();
+            }
+
             private void InterstitialOnOnAdFullScreenContentClosed() { }
-            private void InterstitialOnOnAdClicked() { }
+
+            private void InterstitialOnOnAdClicked()
+            {
+                Debug.Log("InternalStateInterstitial:InterstitialOnOnAdClicked event callback");
+            }
+
             private void InterstitialOnOnAdFullScreenContentFailed(AdError error) { }
-            private void InterstitialOnOnAdImpressionRecorded() { }
+
+            private void InterstitialOnOnAdImpressionRecorded()
+            {
+                Debug.Log("InternalStateInterstitial:InterstitialOnOnAdImpressionRecorded event callback");
+            }
+
             private void InterstitialOnOnAdPaid(AdValue adValue) { }
         }
 
@@ -182,12 +198,27 @@ namespace Assets.Scripts.AdIntegration.Mobile
 
             private void HandleRewardedAdLoaded(RewardedAd ad, LoadAdError error) { }
             private void UserRewardEarnedCallback(Reward reward) { }
-            private void RewardedAdOnOnAdFullScreenContentOpened() { }
+
+            private void RewardedAdOnOnAdFullScreenContentOpened()
+            {
+                Debug.Log("InternalStateRewardedAd:RewardedAdOnOnAdFullScreenContentOpened event received");
+                adLoadState.ResetAttempts();
+            }
+
             private void RewardedAdOnOnAdFullScreenContentClosed() { }
             private void RewardedAdOnOnAdFullScreenContentFailed(AdError obj) { }
-            private void RewardedAdOnOnAdImpressionRecorded() { }
+
+            private void RewardedAdOnOnAdImpressionRecorded()
+            {
+                Debug.Log("InternalStateRewardedAd:RewardedAdOnOnAdImpressionRecorded event callback");
+            }
+
             private void RewardedAdOnOnAdPaid(AdValue adValue) { }
-            private void RewardedAdOnOnAdClicked() { }
+
+            private void RewardedAdOnOnAdClicked()
+            {
+                Debug.Log("InternalStateRewardedAd:RewardedAdOnOnAdClicked event callback");
+            }
 
             private void HandleError()
             {

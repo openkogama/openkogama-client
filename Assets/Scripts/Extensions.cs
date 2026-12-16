@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using CodeStage.AntiCheat.ObscuredTypes;
 using UnityEngine;
@@ -11,7 +12,11 @@ public static class Extensions
 
     static Extensions() { }
 
-    private static float ConvertToSingle(string s) { return default; }
+    private static float ConvertToSingle(string s)
+    {
+        return Convert.ToSingle(s, CultureInfo.InvariantCulture);
+    }
+
     private static string GenerateDictionaryString<TKey, TValue>(Dictionary<TKey, TValue> collection, string prependInfo = "") { return default; }
 
     public static string ToSerializeString(this Vector3 vec)
@@ -261,7 +266,12 @@ public static class Extensions
     public static Color GetColorOrDefault(this Dictionary<object, object> hashtable, string colorKey, Color defaultColor = default) { return default; }
     public static Vector3 GetVector3(this Dictionary<object, object> hashtable, string vectorKey) { return default; }
     public static Vector3 GetVector3OrDefault(this Dictionary<object, object> hashtable, string vectorKey, Vector3 defaultValue = default) { return default; }
-    public static void SetColor(this Dictionary<object, object> hashtable, string colorKey, Color color) { }
+
+    public static void SetColor(this Dictionary<object, object> hashtable, string colorKey, Color color)
+    {
+        hashtable[colorKey] = new float[4] { color.r, color.g, color.b, color.a };
+    }
+
     public static string AddSpacesToSentence(this string text) { return default; }
     public static List<int> ValidIndexes<T>(this List<T> values) { return default; }
 }

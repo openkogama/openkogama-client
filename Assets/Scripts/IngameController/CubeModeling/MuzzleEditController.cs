@@ -15,7 +15,15 @@ namespace Assets.Scripts.IngameController.CubeModeling
 
         private void Awake() { }
         private void OnDisable() { }
-        public static void EnterMuzzleEdit() { }
-        public static void ExitMuzzleEdit() { }
+
+        public static void EnterMuzzleEdit()
+        {
+            InMuzzleEdit = true;
+        }
+
+        public static void ExitMuzzleEdit()
+        {
+            InMuzzleEdit = false;
+        }
     }
 }

@@ -12,7 +12,11 @@ namespace UGUI.Shared.Scripts
 
         public BaseDecider() { }
 
-        private static void Log(string msg) { }
+        private static void Log(string msg)
+        {
+            Debug.Log("BaseDecider - " + msg);
+        }
+
         private void Awake() { }
         public void StartButtonPressed(bool mobile) { }
     }

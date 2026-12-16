@@ -169,7 +169,11 @@ public class MVPickupItemBase : MVLogicObject, IPickupStateHandler, IUpdatecontr
     }
 
     private bool TryGetPickupOwner(int instigator, out MVPickupOwner pickupOwner) { pickupOwner = default; return default; }
-    protected virtual bool IsSameWeapon(PickupItem pickupItem) { return default; }
+
+    protected virtual bool IsSameWeapon(PickupItem pickupItem)
+    {
+        return pickupItem.Type == pickupItemType;
+    }
 
     void IUpdatecontrollerSubscriberUpdate.UpdateControllerUpdate()
     {

@@ -20,7 +20,7 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Vehicles
         protected int vehicleWoID;
         protected Dictionary<object, object> bluePrintData;
 
-        protected virtual Vector2 DefaultCanvasSize { get => default; }
+        protected virtual Vector2 DefaultCanvasSize => new Vector2(800f, 700f);
 
         protected VehicleBaseSettings() { }
 

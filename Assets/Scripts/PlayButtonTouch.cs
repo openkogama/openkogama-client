@@ -20,7 +20,12 @@ public class PlayButtonTouch : MonoBehaviour
     public void Play() { }
     private void OnDisable() { }
     private void OnPromotionShown(bool promotionShown, bool withAd) { }
-    public virtual void OnConfirmPlay() { }
+
+    public virtual void OnConfirmPlay()
+    {
+        OnPlayButtonPressed?.Invoke();
+    }
+
     private void Update() { }
     protected virtual void StartPlaying() { }
     protected virtual void OnCountdownEnd() { }
