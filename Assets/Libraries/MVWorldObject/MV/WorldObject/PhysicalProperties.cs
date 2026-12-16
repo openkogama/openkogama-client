@@ -13,6 +13,13 @@ namespace MV.WorldObject
         public float staticFriction;
         public float toughness;
 
-        public PhysicalProperties(float friction, float bouncyness, float softness, float staticFriction, float toughness) : this() { }
+        public PhysicalProperties(float friction, float bouncyness, float softness, float staticFriction, float toughness)
+        {
+            this.friction = friction;
+            this.bouncyness = bouncyness;
+            this.softness = softness;
+            this.staticFriction = staticFriction;
+            this.toughness = toughness;
+        }
     }
 }

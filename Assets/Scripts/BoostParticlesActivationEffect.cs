@@ -58,7 +58,19 @@ public class BoostParticlesActivationEffect : MonoBehaviour
         previousMode = newMode;
     }
 
-    private void OnAvatarSpawn() { }
+    private void OnAvatarSpawn()
+    {
+        boostsToActivate.Clear();
+        BoostController boostController = MVGameControllerBase.Game.LocalPlayer.BoostController;
+        Dictionary<BoostType, Boost>.ValueCollection allBoosts = boostController.GetAllBoosts();
+        foreach (Boost item in allBoosts)
+        {
+            if (MVGameControllerBase.LocalPlayer.BoostController.IsBoostActive(item.Type))
+            {
+                boostsToActivate.Add(item.Type);
+            }
+        }
+    }
 
     private void ActivateParticles(BoostType typeToActivate)
     {

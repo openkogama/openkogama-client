@@ -53,7 +53,9 @@ public class AvatarMotor : MVRigidBody
 
     public delegate void OnActiveBounceDelegate();
 
-    public AvatarMotor() { }
+    public AvatarMotor()
+    {
+    }
 
     protected override void SuspendImpactDamage()
     {

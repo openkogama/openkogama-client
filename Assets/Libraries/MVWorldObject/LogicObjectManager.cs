@@ -142,7 +142,63 @@ public class LogicObjectManager
         return ValidateObjectLinkStatus.Ok;
     }
 
-    public static ValidateLinkStatus ValidateLink(int linkOutputWoId, int linkInputWoId, IWorldObjectManager worldObjectManager, bool validateLoops, out ReportSeverity reportSeverity) { reportSeverity = default; return default; }
+    public static ValidateLinkStatus ValidateLink(int linkOutputWoId, int linkInputWoId, IWorldObjectManager worldObjectManager, bool validateLoops, out ReportSeverity reportSeverity)
+    {
+        if (linkInputWoId <= 0)
+        {
+            reportSeverity = ReportSeverity.Error;
+            return ValidateLinkStatus.InputObjectIdIsZeroOrLess;
+        }
+        if (linkOutputWoId <= 0)
+        {
+            reportSeverity = ReportSeverity.Error;
+            return ValidateLinkStatus.OutputObjectIdIsZeroOrLess;
+        }
+        bool flag = worldObjectManager.TryGetWorldObject(linkOutputWoId, out var worldObject);
+        bool flag2 = worldObjectManager.TryGetWorldObject(linkInputWoId, out var worldObject2);
+        if (!flag && !flag2)
+        {
+            reportSeverity = ReportSeverity.Info;
+            return ValidateLinkStatus.BothInputAndOutputIsNull;
+        }
+        if (!flag)
+        {
+            reportSeverity = ReportSeverity.Info;
+            return ValidateLinkStatus.OutputObjectIsNull;
+        }
+        if (!flag2)
+        {
+            reportSeverity = ReportSeverity.Info;
+            return ValidateLinkStatus.InputObjectIsNull;
+        }
+        if (!worldObject2.HasInputConnector)
+        {
+            reportSeverity = ReportSeverity.Error;
+            return ValidateLinkStatus.InputObjectDoesNotHaveConnector;
+        }
+        if (!worldObject.HasOutputConnector)
+        {
+            reportSeverity = ReportSeverity.Error;
+            return ValidateLinkStatus.OutputObjectDoesNotHaveConnector;
+        }
+        if (DoesLinkExist(worldObject, linkInputWoId))
+        {
+            reportSeverity = ReportSeverity.Info;
+            return ValidateLinkStatus.LinkAlreadyExists;
+        }
+        bool loopDetected = false;
+        if (validateLoops)
+        {
+            ValidateLink(linkOutputWoId, linkInputWoId, worldObjectManager, ref loopDetected);
+            if (loopDetected)
+            {
+                reportSeverity = ReportSeverity.Error;
+                return ValidateLinkStatus.LoopDetected;
+            }
+        }
+        reportSeverity = ReportSeverity.Info;
+        return ValidateLinkStatus.Ok;
+    }
 
     private static bool DoesLinkExist(MVWorldObject outputWo, int inputWOID)
     {

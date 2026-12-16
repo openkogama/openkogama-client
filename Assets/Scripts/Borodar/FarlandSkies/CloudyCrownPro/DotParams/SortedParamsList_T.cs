@@ -9,7 +9,9 @@ namespace Borodar.FarlandSkies.CloudyCrownPro.DotParams
         public T[] Params = new T[0];
         protected DotParamsList<T> SortedParams;
 
-        protected SortedParamsList() { }
+        protected SortedParamsList()
+        {
+        }
 
         public void Init()
         {

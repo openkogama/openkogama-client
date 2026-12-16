@@ -17,9 +17,9 @@ namespace BuildSystem
             public int Micro { get; set; }
             public int Build { get; set; }
             public string Guid { get; set; }
-            public int VersionCode { get => default; }
-            public string VersionString { get => default; }
-            public string VersionStringNoBuild { get => default; }
+            public int VersionCode => int.Parse(string.Format("{0}{1:00}{2:000}", Major, Minor, Micro));
+            public string VersionString => string.Format("{0}.{1}.{2}.{3}", Major, Minor, Micro, Build);
+            public string VersionStringNoBuild => string.Format("{0}.{1}.{2}", Major, Minor, Micro);
 
             public VersionInfo() { }
         }
@@ -32,9 +32,9 @@ namespace BuildSystem
             public bool ShowDebugLogin { get; set; }
             public int StreamingAssetsVersion { get; set; }
             [JsonIgnore]
-            public string UrlCacheAssetVersionArgument { get => default; }
+            public string UrlCacheAssetVersionArgument => string.Format("?version={0}", StreamingAssetsVersion);
             [JsonIgnore]
-            public string BuildTimeString { get => default; }
+            public string BuildTimeString => BuildTime.ToString();
             [JsonIgnore]
             public int LocalDiscCacheAssetVersion { get => default; }
 

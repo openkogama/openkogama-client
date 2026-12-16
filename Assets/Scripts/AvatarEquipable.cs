@@ -25,9 +25,75 @@ public class AvatarEquipable : MVEquipable
         isAbleToEquipWeapons = !skillsDataManager.HasSkill("UnableToEquipWeapons");
     }
 
-    public override bool Equip(AvatarItemType type, AvatarEquipableType equipType, Dictionary<object, object> itemData, int variantID = 0) { return default; }
-    private bool EquipModifier(AvatarItemType type) { return default; }
-    private bool EquipPickup(AvatarItemType type, Dictionary<object, object> itemData, int variantID) { return default; }
+    public override bool Equip(AvatarItemType type, AvatarEquipableType equipType, Dictionary<object, object> itemData, int variantID = 0)
+    {
+        if (equipType == AvatarEquipableType.Modifier)
+        {
+            return EquipModifier(type);
+        }
+        if (isAbleToEquipWeapons || (!isAbleToEquipWeapons && nonWeaponPickups.Contains(type)))
+        {
+            return EquipPickup(type, itemData, variantID);
+        }
+        return false;
+    }
+
+    private bool EquipModifier(AvatarItemType type)
+    {
+        if (isAbleToCollectPickups)
+        {
+            switch (type)
+            {
+            case AvatarItemType.Health:
+                interactableLocal.RemoveModifier(AvatarModifierPackageType.Poison);
+                interactableLocal.Heal(float.PositiveInfinity, null);
+                break;
+            case AvatarItemType.Mutant:
+                interactableLocal.RemoveModifier(AvatarModifierPackageType.NinjaRun);
+                interactableLocal.AddModifier(AvatarModifierPackageType.Mutant);
+                break;
+            case AvatarItemType.NinjaRun:
+                interactableLocal.RemoveModifier(AvatarModifierPackageType.Mutant);
+                interactableLocal.RemoveModifier(AvatarModifierPackageType.NinjaRun);
+                interactableLocal.AddModifier(AvatarModifierPackageType.NinjaRun);
+                break;
+            case AvatarItemType.MousePack:
+                interactableLocal.AddModifier(AvatarModifierPackageType.Shrunken);
+                break;
+            case AvatarItemType.GrowthPack:
+                interactableLocal.AddModifier(AvatarModifierPackageType.Enlarged);
+                break;
+            default:
+                Debug.LogError("AvatarItemType " + type + " does not exist in the switch case, it has not been accounted for yet! AvatarEquipable.cs");
+                return false;
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private bool EquipPickup(AvatarItemType type, Dictionary<object, object> itemData, int variantID)
+    {
+        if (!interactableLocal.HasModifierEffect(AvatarModifierEffect.DisableWeapons))
+        {
+            Dictionary<object, object> dictionary = new Dictionary<object, object>();
+            dictionary.Add("type", (int)type);
+            dictionary.Add("variantId", variantID);
+            dictionary.Add("updateItemState", 4);
+            if (itemData != null)
+            {
+                dictionary.Add("itemData", itemData);
+            }
+            currentItem.Value = dictionary;
+            return true;
+        }
+        currentItem.Value = new Dictionary<object, object>
+        {
+            { "type", 5 },
+            { "variantId", 0 }
+        };
+        return false;
+    }
 
     public override void Holster()
     {

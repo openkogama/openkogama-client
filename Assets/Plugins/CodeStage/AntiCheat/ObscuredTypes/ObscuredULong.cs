@@ -26,8 +26,6 @@ namespace CodeStage.AntiCheat.ObscuredTypes
             inited = true;
         }
 
-        static ObscuredULong() { }
-
         public static void SetNewCryptoKey(ulong newKey)
         {
             cryptoKey = newKey;

@@ -7,7 +7,7 @@ namespace CodeStage.AntiCheat.ObscuredTypes
     [Serializable]
     public struct ObscuredChar : IEquatable<CodeStage.AntiCheat.ObscuredTypes.ObscuredChar>
     {
-        private static char cryptoKey = '—';
+        private static char cryptoKey = '\u2014';
         private char currentCryptoKey;
         private char hiddenValue;
         private char fakeValue;

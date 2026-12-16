@@ -56,11 +56,96 @@ public class ChatAnchor : MonoBehaviour
         }
     }
 
-    private void Update() { }
-    public bool BindAttachedBubble(ChatBubble value, string ownerName) { return default; }
-    public void UpdateAttachedBubblePosition() { }
-    private Vector3 HandleOffScreenChatBubble(Camera camera, Vector3 adjustedPosition) { return default; }
-    private void InterpolateToNewBubblePosition(Vector3 adjustedPosition) { }
+    private void Update()
+    {
+        if ((bool)AttachedBubble)
+        {
+            if (isLocal && avatar.mvAvatar.CurrentPickup != null && avatar.mvAvatar.CurrentPickup.IsInFirstPersonMode)
+            {
+                AttachedBubble.HideBubble();
+            }
+            else if (snapTracking)
+            {
+                snapTracking = false;
+            }
+        }
+    }
+
+    public bool BindAttachedBubble(ChatBubble value, string ownerName)
+    {
+        if (AttachedBubble != value)
+        {
+            AttachedBubble = value;
+            OwnerName = ownerName;
+            AttachedBubble.Anchor = this;
+            snapTracking = true;
+            return true;
+        }
+        return false;
+    }
+
+    public void UpdateAttachedBubblePosition()
+    {
+        if ((bool)AttachedBubble)
+        {
+            if (!Application.isPlaying)
+            {
+                snapTracking = true;
+            }
+            Camera mainCamera = MVGameControllerBase.MainCameraManager.MainCamera;
+            Vector3 position = transform.position;
+            position = mainCamera.WorldToScreenPoint(position);
+            position.z = AttachedBubble.RectTransform.position.z;
+            position = HandleOffScreenChatBubble(mainCamera, position);
+            InterpolateToNewBubblePosition(position);
+        }
+    }
+
+    private Vector3 HandleOffScreenChatBubble(Camera camera, Vector3 adjustedPosition)
+    {
+        float num = AttachedBubble.RectTransform.rect.width * AttachedBubble.RectTransform.lossyScale.x * AttachedBubble.RectTransform.pivot.x + 40f;
+        float num2 = (float)camera.pixelWidth - AttachedBubble.RectTransform.rect.width * AttachedBubble.RectTransform.lossyScale.x * (1f - AttachedBubble.RectTransform.pivot.x) - 40f;
+        float num3 = AttachedBubble.RectTransform.rect.height * AttachedBubble.RectTransform.lossyScale.y * AttachedBubble.RectTransform.pivot.y + 40f;
+        float num4 = (float)camera.pixelHeight - AttachedBubble.RectTransform.rect.height * AttachedBubble.RectTransform.lossyScale.y * (1f - AttachedBubble.RectTransform.pivot.y) - 40f;
+        if (KeepInView)
+        {
+            adjustedPosition.x = Mathf.Clamp(adjustedPosition.x, num, num2);
+            adjustedPosition.y = Mathf.Clamp(adjustedPosition.y, num3, num4);
+        }
+        Vector3 vector = camera.WorldToViewportPoint(transform.position);
+        if (!(vector.z > 0f) || !(vector.x > 0f) || !(vector.x < 1f) || !(vector.y > 0f) || !(vector.y < 1f))
+        {
+            switch (AttachedBubble.ExtenderDock)
+            {
+            case ExtenderBorderEnum.Bottom:
+                adjustedPosition.y = num3;
+                break;
+            case ExtenderBorderEnum.Left:
+                adjustedPosition.x = num;
+                break;
+            case ExtenderBorderEnum.Right:
+                adjustedPosition.x = num2;
+                break;
+            case ExtenderBorderEnum.Top:
+                adjustedPosition.y = num4;
+                break;
+            }
+        }
+        return adjustedPosition;
+    }
+
+    private void InterpolateToNewBubblePosition(Vector3 adjustedPosition)
+    {
+        previousAdjustedPosition.z = adjustedPosition.z;
+        if (adjustedPosition != previousAdjustedPosition)
+        {
+            currentInterpolationProgress = 0f;
+        }
+        currentInterpolationProgress += Time.deltaTime * TrackingSpeed;
+        AttachedBubble.RectTransform.position = Vector3.Lerp(AttachedBubble.RectTransform.position, adjustedPosition, (!snapTracking) ? currentInterpolationProgress : 1f);
+        AttachedBubble.RectTransform.rotation = AttachedBubble.RectTransform.rotation;
+        previousAdjustedPosition = adjustedPosition;
+    }
 
     public void SkipInterpolation()
     {

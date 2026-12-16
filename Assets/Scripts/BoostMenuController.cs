@@ -20,7 +20,27 @@ public class BoostMenuController : MonoBehaviour, IBoostAdController
 
     public BoostMenuController() { }
 
-    public void Initialize() { }
+    public void Initialize()
+    {
+        BoostController boostController = MVGameControllerBase.Game.LocalPlayer.BoostController;
+        Dictionary<BoostType, Boost>.ValueCollection allBoosts = boostController.GetAllBoosts();
+        MVGameOptionDataObject singletonWorldObject = MVGameControllerBase.WOCM.GetSingletonWorldObject<MVGameOptionDataObject>();
+        List<GameBoosterSettingWithGoldSetting> activeSettingsList = singletonWorldObject.GameBoosterSettingsManager.ActiveSettingsList;
+        List<Boost> sortedBoosts = GetSortedBoosts(allBoosts, boostController);
+        for (int i = 0; i < sortedBoosts.Count; i++)
+        {
+            for (int j = 0; j < activeSettingsList.Count; j++)
+            {
+                if (sortedBoosts[i].AllowedForGame && sortedBoosts[i].BoostKey == activeSettingsList[j].Key)
+                {
+                    BoostMenuItem boostMenuItem = UnityEngine.Object.Instantiate(boostPrefab, boostItemsContent, worldPositionStays: false);
+                    boostMenuItem.Initialize(sortedBoosts[i], boostController.IsBoostActive(sortedBoosts[i].Type));
+                }
+            }
+        }
+        LayoutRebuilder.ForceRebuildLayoutImmediate(boostItemsContent);
+        StartCoroutine(FixContentPivot());
+    }
 
     public void TryShowAd(BoostType type, Action<bool> OnUnlockedCallback)
     {
@@ -74,5 +94,34 @@ public class BoostMenuController : MonoBehaviour, IBoostAdController
         }
     }
 
-    private List<Boost> GetSortedBoosts(Dictionary<BoostType, Boost> boosts, BoostController boostController) { return default; }
+    private List<Boost> GetSortedBoosts(Dictionary<BoostType, Boost>.ValueCollection boosts, BoostController boostController)
+    {
+        List<Boost> list = new List<Boost>();
+        for (int i = 0; i < boostController.boostPriorityList.Count; i++)
+        {
+            foreach (Boost boost in boosts)
+            {
+                if (boost.Type == boostController.boostPriorityList[i])
+                {
+                    list.Add(boost);
+                }
+            }
+        }
+        foreach (Boost boost2 in boosts)
+        {
+            bool flag = false;
+            for (int j = 0; j < list.Count; j++)
+            {
+                if (list[j].Type == boost2.Type)
+                {
+                    flag = true;
+                }
+            }
+            if (!flag)
+            {
+                list.Add(boost2);
+            }
+        }
+        return list;
+    }
 }

@@ -30,7 +30,23 @@ public class AirCraftCamera : MVPlaymodeCameraBase
         base.UpdateCamera(camController, targetTransform);
     }
 
-    protected override void CameraCollision() { }
+    protected override void CameraCollision()
+    {
+        Vector3 position = lookAt.transform.position;
+        float magnitude = (position - transform.position).magnitude;
+        Ray ray = new Ray(lookAt.transform.position, lookAtToCamDir);
+        int num = LayerMask.NameToLayer("Default");
+        int layerMask = 1 << num;
+        if (CollisionDetection.MVSphereCast(ray, cameraRadius, out var voxelHit, magnitude, new HashSet<int>(), layerMask))
+        {
+            if (!MathFunctions.DistancePointLine(voxelHit.point, position, transform.position + lookAtToCamDir, out var _, out var intersection))
+            {
+                Debug.Log("Not within line segment");
+                Debug.Log(voxelHit.distance);
+            }
+            transform.position = intersection;
+        }
+    }
 
     private void UpdateCameraPosition()
     {

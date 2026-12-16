@@ -112,10 +112,78 @@ public abstract class MVPickupOwner : MVComponent
         SetLineOfFire(fireOrigin, fireDirection);
     }
 
-    private void ChangeCurrentItem(Dictionary<object, object> newState) { }
-    private bool IsNewItem(Dictionary<object, object> newState) { return default; }
-    private void UpdateCurrentItem(Dictionary<object, object> newState) { }
-    private void CheckItemHolstering(UpdateItemState state) { }
+    private void ChangeCurrentItem(Dictionary<object, object> newState)
+    {
+        if (newState == null)
+        {
+            return;
+        }
+        if (!newState.ContainsKey("type"))
+        {
+            Unequip();
+        }
+        else if (IsNewItem(newState))
+        {
+            CreateAndEquipNewItem(newState);
+        }
+        else
+        {
+            UpdateCurrentItem(newState);
+        }
+    }
+
+    private bool IsNewItem(Dictionary<object, object> newState)
+    {
+        int num = 0;
+        AvatarItemType avatarItemType = (AvatarItemType)newState["type"];
+        if (newState.TryGetValue("variantId", out var value))
+        {
+            num = (int)value;
+        }
+        if (currentItem != null)
+        {
+            if (avatarItemType == currentItem.Type)
+            {
+                return num != currentItem.VariantID;
+            }
+            return true;
+        }
+        return true;
+    }
+
+    private void UpdateCurrentItem(Dictionary<object, object> newState)
+    {
+        UpdateItemState state = UpdateItemState.None;
+        if (newState.TryGetValue("updateItemState", out var value))
+        {
+            state = (UpdateItemState)value;
+        }
+        currentItem.OnStateChanged(newState);
+        CheckItemHolstering(state);
+        CheckResetAmmo(state);
+    }
+
+    private void CheckItemHolstering(UpdateItemState state)
+    {
+        if (!currentItem.CanHolster)
+        {
+            return;
+        }
+        if ((state & UpdateItemState.Holster) != UpdateItemState.None && !currentItem.IsHolstered)
+        {
+            Transform targetHolsterTransform = GetTargetHolsterTransform();
+            if (targetHolsterTransform != null)
+            {
+                currentItem.HolsterPickup(targetHolsterTransform);
+                OnHolsteredChanged?.Invoke(obj: true);
+            }
+        }
+        if ((state & UpdateItemState.Unholster) != UpdateItemState.None && currentItem.IsHolstered)
+        {
+            currentItem.UnholsterPickup();
+            OnHolsteredChanged?.Invoke(obj: false);
+        }
+    }
 
     private void CheckResetAmmo(UpdateItemState state)
     {
@@ -154,6 +222,51 @@ public abstract class MVPickupOwner : MVComponent
         }
     }
 
-    protected void CreateAndEquipNewItem(Dictionary<object, object> newState) { }
-    protected PickupItem CreateAvatarItem(AvatarItemType type, int variantId) { return default; }
+    protected void CreateAndEquipNewItem(Dictionary<object, object> newState)
+    {
+        AvatarItemType type = (AvatarItemType)newState["type"];
+        int variantId = 0;
+        if (newState.TryGetValue("variantId", out var value))
+        {
+            variantId = (int)value;
+        }
+        PickupItem pickupItem = CreateAvatarItem(type, variantId);
+        if (pickupItem == null)
+        {
+            Debug.LogError("AvatarItem is null. This is thought to be cheaters manipulating equip data. Equipping Hand.");
+            pickupItem = CreateAvatarItem(AvatarItemType.Hand, variantId);
+        }
+        pickupItem.owner = this;
+        base.gameObject.AddComponent<FadeableObject>();
+        pickupItem.gameObject.AddComponent<FadeableAvatarObject>().Initialize(base.gameObject);
+        if (currentItem != pickupItem)
+        {
+            Unequip();
+        }
+        currentItem = pickupItem;
+        currentItem.OnStateChanged(newState);
+        SetupItemTransform();
+        if (onEquipItem != null)
+        {
+            onEquipItem(currentItem);
+        }
+    }
+
+    protected PickupItem CreateAvatarItem(AvatarItemType type, int variantId)
+    {
+        GameObject gameObject = PickupItem.InstantiatePickupItem(type, variantId);
+        if (gameObject == null)
+        {
+            Debug.LogWarning("Cannot equip avatarItemType: " + type.ToString() + ", since prefab was not found");
+            return null;
+        }
+        PickupItem component = gameObject.GetComponent<PickupItem>();
+        if (component == null)
+        {
+            Debug.LogWarning("Item to equip is missing the AvatarItem script");
+            return component;
+        }
+        component.VariantID = variantId;
+        return component;
+    }
 }

@@ -6,8 +6,6 @@ namespace Assets.CodeStage.AntiCheatToolkit.Scripts.ObscuredTypes
     {
         private static Random rand = new Random();
 
-        static CryptoKeyGenerator() { }
-
         public static int GenerateKey(int from, int to)
         {
             return rand.Next(from, to);

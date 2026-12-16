@@ -66,6 +66,29 @@ public class AudioBuild : MonoBehaviour
         PlayClip(worldPos, cubePaintedClipStream.Clip);
     }
 
-    public void Translate(float moveValue, bool moveToGridPos, Vector3 worldPos) { }
-    private void PlayClip(Vector3 worldPos, AudioClip audioClip, float pitchMin = 1f, float pitchMax = 1f, float volumeMin = 0.7f, float volumeMax = 1f, bool checkSourceTime = true) { }
+    public void Translate(float moveValue, bool moveToGridPos, Vector3 worldPos)
+    {
+        if (moveToGridPos && (!buildSource.isPlaying || buildSource.clip == translateNotGridClipStream.Clip))
+        {
+            PlayClip(worldPos, translateGridClipStream.Clip, 0.7f, 1.1f, 0.8f, 1f, checkSourceTime: false);
+            currentTranslateMoveValue = moveValue;
+        }
+        else if (!moveToGridPos && !buildSource.isPlaying && currentTranslateMoveValue != moveValue)
+        {
+            PlayClip(worldPos, translateNotGridClipStream.Clip, 0.7f, 1.2f, 0.6f, 1f, checkSourceTime: false);
+            currentTranslateMoveValue = moveValue;
+        }
+    }
+
+    private void PlayClip(Vector3 worldPos, AudioClip audioClip, float pitchMin = 1f, float pitchMax = 1f, float volumeMin = 0.7f, float volumeMax = 1f, bool checkSourceTime = true)
+    {
+        if (!checkSourceTime || buildSource.time == 0f)
+        {
+            buildSource.transform.position = worldPos;
+            buildSource.clip = audioClip;
+            buildSource.pitch = UnityEngine.Random.Range(pitchMin, pitchMax);
+            buildSource.volume = UnityEngine.Random.Range(volumeMin, volumeMax);
+            buildSource.Play();
+        }
+    }
 }

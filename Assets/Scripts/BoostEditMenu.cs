@@ -17,7 +17,41 @@ public class BoostEditMenu : MonoBehaviour
 
     public BoostEditMenu() { }
 
-    public void Start() { }
+    public void Start()
+    {
+        MVGameOptionDataObject singletonWorldObject = MVGameControllerBase.WOCM.GetSingletonWorldObject<MVGameOptionDataObject>();
+        BoostController boostController = MVGameControllerBase.Game.LocalPlayer.BoostController;
+        Dictionary<BoostType, Boost>.ValueCollection allBoosts = boostController.GetAllBoosts();
+        foreach (Boost item in allBoosts)
+        {
+            List<GameBoosterSettingWithGoldSetting> activeSettingsList = singletonWorldObject.GameBoosterSettingsManager.ActiveSettingsList;
+            activeSettingsList.AddRange(singletonWorldObject.GameBoosterSettingsManager.InactiveGameBoosterSettingsList);
+            for (int i = 0; i < activeSettingsList.Count; i++)
+            {
+                if (item.BoostKey == activeSettingsList[i].Key)
+                {
+                    BoostEditMenuItem boostEditMenuItem = UnityEngine.Object.Instantiate(boostPrefab);
+                    boostEditMenuItem.transform.SetParent(boostItemsContent, worldPositionStays: false);
+                    boostEditMenuItem.Initialize(item);
+                    boostItems.Add(boostEditMenuItem);
+                }
+            }
+        }
+        LayoutRebuilder.ForceRebuildLayoutImmediate(boostItemsContent);
+        if (boostItemsScrollRect.rect.width < boostItemsContent.rect.width)
+        {
+            boostItemsContent.pivot = new Vector2(0f, 0.5f);
+        }
+        ProjectEarningsReport projectEarningReport = GamePassesProjectEarningsManager.ProjectEarningReport;
+        if (projectEarningReport != null)
+        {
+            UpdateEarningsData(projectEarningReport);
+        }
+        else
+        {
+            GamePassesProjectEarningsManager.OnEarningsDataUpdated = (Action<ProjectEarningsReport>)Delegate.Combine(GamePassesProjectEarningsManager.OnEarningsDataUpdated, new Action<ProjectEarningsReport>(OnProjectEarningsUpdatedCallback));
+        }
+    }
 
     private void UpdateEarningsData(ProjectEarningsReport projectEarningsReport)
     {

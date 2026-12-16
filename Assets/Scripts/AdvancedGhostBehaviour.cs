@@ -89,7 +89,16 @@ public class AdvancedGhostBehaviour : MonoBehaviour
         protected GhostBehaviourState() { }
 
         public abstract void Enter(AdvancedGhostBehaviour ghostBehaviour);
-        public System.Type Update(AdvancedGhostBehaviour ghostBehaviour) { return default; }
+
+        public System.Type Update(AdvancedGhostBehaviour ghostBehaviour)
+        {
+            if (ghostBehaviour.IsDead)
+            {
+                return typeof(Die);
+            }
+            return UpdateState(ghostBehaviour);
+        }
+
         protected abstract System.Type UpdateState(AdvancedGhostBehaviour ghostBehaviour);
         public abstract void Exit(AdvancedGhostBehaviour ghostBehaviour);
     }
@@ -106,7 +115,15 @@ public class AdvancedGhostBehaviour : MonoBehaviour
             ghostBehaviour.GhostVisualization.SetRotationSpeed(idleRotationSpeed);
         }
 
-        protected override System.Type UpdateState(AdvancedGhostBehaviour ghostBehaviour) { return default; }
+        protected override System.Type UpdateState(AdvancedGhostBehaviour ghostBehaviour)
+        {
+            ghostBehaviour.SetDesiredPosition(ghostBehaviour.networkedValues.SyncPosition);
+            if (ghostBehaviour.perception.TryGetNewTarget(out var _))
+            {
+                return typeof(Alert);
+            }
+            return ghostBehaviour.currentState.GetType();
+        }
 
         public override void Exit(AdvancedGhostBehaviour ghostBehaviour)
         {
@@ -128,7 +145,15 @@ public class AdvancedGhostBehaviour : MonoBehaviour
             ghostBehaviour.GhostVisualization.SetRotationSpeed(deathRotationSpeed);
         }
 
-        public System.Type Update(AdvancedGhostBehaviour ghostBehaviour) { return default; }
+        public System.Type Update(AdvancedGhostBehaviour ghostBehaviour)
+        {
+            currentDieTime -= Time.deltaTime;
+            if (currentDieTime <= 0f)
+            {
+                return typeof(Dead);
+            }
+            return ghostBehaviour.currentState.GetType();
+        }
 
         public void Exit(AdvancedGhostBehaviour ghostBehaviour)
         {
@@ -148,7 +173,14 @@ public class AdvancedGhostBehaviour : MonoBehaviour
             }
         }
 
-        public System.Type Update(AdvancedGhostBehaviour ghostBehaviour) { return default; }
+        public System.Type Update(AdvancedGhostBehaviour ghostBehaviour)
+        {
+            if (!ghostBehaviour.IsDead)
+            {
+                return typeof(Idle);
+            }
+            return ghostBehaviour.currentState.GetType();
+        }
 
         public void Exit(AdvancedGhostBehaviour ghostBehaviour)
         {
@@ -165,7 +197,10 @@ public class AdvancedGhostBehaviour : MonoBehaviour
         {
         }
 
-        public System.Type Update(AdvancedGhostBehaviour ghostBehaviour) { return default; }
+        public System.Type Update(AdvancedGhostBehaviour ghostBehaviour)
+        {
+            return typeof(Idle);
+        }
 
         public void Exit(AdvancedGhostBehaviour ghostBehaviour)
         {
@@ -190,7 +225,20 @@ public class AdvancedGhostBehaviour : MonoBehaviour
             ghostBehaviour.GhostVisualization.ghostEye.UpdateLookAtTarget(worldObjectClient.GetTargetPosition());
         }
 
-        protected override System.Type UpdateState(AdvancedGhostBehaviour ghostBehaviour) { return default; }
+        protected override System.Type UpdateState(AdvancedGhostBehaviour ghostBehaviour)
+        {
+            if (!ghostBehaviour.perception.TryGetNewTarget(out var worldObjectClient))
+            {
+                return typeof(Idle);
+            }
+            ghostBehaviour.SetDesiredPosition(ghostBehaviour.networkedValues.SyncPosition);
+            ghostBehaviour.GhostVisualization.ghostEye.UpdateLookAtTarget(worldObjectClient.GetTargetPosition());
+            if ((worldObjectClient.GameObject.transform.position - ghostBehaviour.transform.position).magnitude < ghostBehaviour.perceptionRadius * alertMultiplier)
+            {
+                return typeof(Attack);
+            }
+            return ghostBehaviour.currentState.GetType();
+        }
 
         public override void Exit(AdvancedGhostBehaviour ghostBehaviour)
         {
@@ -215,7 +263,17 @@ public class AdvancedGhostBehaviour : MonoBehaviour
             ghostBehaviour.GhostVisualization.ghostEye.UpdateLookAtTarget(worldObjectClient.GetTargetPosition());
         }
 
-        protected override System.Type UpdateState(AdvancedGhostBehaviour ghostBehaviour) { return default; }
+        protected override System.Type UpdateState(AdvancedGhostBehaviour ghostBehaviour)
+        {
+            if (!ghostBehaviour.perception.TryGetCurrentTarget(out var worldObjectClient) && !ghostBehaviour.perception.TryGetNewTarget(out worldObjectClient))
+            {
+                return typeof(Idle);
+            }
+            Vector3 targetPosition = worldObjectClient.GetTargetPosition();
+            ghostBehaviour.GhostVisualization.ghostEye.UpdateLookAtTarget(targetPosition);
+            ghostBehaviour.SetDesiredPosition(worldObjectClient.GetTargetPosition());
+            return ghostBehaviour.currentState.GetType();
+        }
 
         public override void Exit(AdvancedGhostBehaviour ghostBehaviour)
         {
@@ -649,7 +707,16 @@ public class AdvancedGhostBehaviour : MonoBehaviour
         }
     }
 
-    private void SetCurrentState(System.Type type) { }
+    private void SetCurrentState(System.Type type)
+    {
+        if (currentState != null)
+        {
+            currentState.Exit(this);
+        }
+        IGhostBehaviourState ghostBehaviourState = (IGhostBehaviourState)Activator.CreateInstance(type);
+        ghostBehaviourState.Enter(this);
+        currentState = ghostBehaviourState;
+    }
 
     private Vector3 GetMoveVector(Vector3 targetPos)
     {

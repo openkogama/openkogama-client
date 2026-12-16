@@ -65,7 +65,9 @@ public static class AsyncWWWManager
 
     private class TemporaryHashSet<T> : HashSet<T>, IDisposable
     {
-        public TemporaryHashSet() { }
+        public TemporaryHashSet()
+        {
+        }
 
         public void Dispose()
         {

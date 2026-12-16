@@ -47,8 +47,6 @@ namespace CodeStage.AntiCheat.ObscuredTypes
             inited = true;
         }
 
-        static ObscuredQuaternion() { }
-
         public static void SetNewCryptoKey(int newKey)
         {
             cryptoKey = newKey;

@@ -24,8 +24,6 @@ namespace MV.WorldObject.KogamaSettings.SpecializedSettingsTypes.AttributeSettin
             }
         };
 
-        static AttributePrototypeSettingsManager() { }
-
         public static KogamaSettingWrapperBase GetRoot(AttributeSettingWoType attributeSettingWoType)
         {
             return attributeSettingRoots[attributeSettingWoType];

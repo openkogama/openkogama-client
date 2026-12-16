@@ -29,8 +29,6 @@ namespace CodeStage.AntiCheat.ObscuredTypes
             inited = true;
         }
 
-        static ObscuredBool() { }
-
         public static void SetNewCryptoKey(byte newKey)
         {
             cryptoKey = newKey;

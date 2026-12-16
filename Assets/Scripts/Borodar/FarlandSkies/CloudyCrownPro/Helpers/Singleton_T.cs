@@ -33,6 +33,8 @@ namespace Borodar.FarlandSkies.CloudyCrownPro.Helpers
             }
         }
 
-        public Singleton() { }
+        public Singleton()
+        {
+        }
     }
 }

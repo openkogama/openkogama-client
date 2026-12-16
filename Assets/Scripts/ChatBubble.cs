@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using MV.Common;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -53,7 +54,17 @@ public class ChatBubble : MonoBehaviour
         }
     }
 
-    public RectTransform RectTransform { get => default; }
+    public RectTransform RectTransform
+    {
+        get
+        {
+            if (!_rectTransform)
+            {
+                _rectTransform = GetComponent<RectTransform>();
+            }
+            return _rectTransform;
+        }
+    }
 
     public ChatBubble() { }
 
@@ -101,10 +112,64 @@ public class ChatBubble : MonoBehaviour
         }
     }
 
-    public void SetSenderName(string name) { }
-    public bool BindMessageValue(string value) { return default; }
-    private void SetupMessageComponent(string value) { }
-    private void SetupActivationAnimation(bool activationValue) { }
+    public void SetSenderName(string name)
+    {
+        UnityEngine.Random.InitState(name.GetHashCode());
+        NameContainer.color = Color.HSVToRGB(UnityEngine.Random.Range(0f, 1f), 0.176f, 1f);
+        NameValue.text = name;
+    }
+
+    public bool BindMessageValue(string value)
+    {
+        if (isActive)
+        {
+            if (value.Length > 150)
+            {
+                value = value.Substring(0, 150) + "...";
+            }
+            MessageValue = value;
+            if (!MessageComponent)
+            {
+                return false;
+            }
+            SetupMessageComponent(value);
+            SetupActivationAnimation(activationValue: true);
+            if (AutoSize)
+            {
+                PerformAutoSize();
+            }
+            if (anchor != null)
+            {
+                NameContainer.gameObject.SetActive(NameValue.text != "");
+                anchor.SkipInterpolation();
+                anchor.UpdateAttachedBubblePosition();
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private void SetupMessageComponent(string value)
+    {
+        if (PopUpSound.isActiveAndEnabled)
+        {
+            PopUpSound.pitch = UnityEngine.Random.Range(0.95f, 1.05f);
+            PopUpSound.Play();
+        }
+        MessageComponent.text = value;
+    }
+
+    private void SetupActivationAnimation(bool activationValue)
+    {
+        targetActivation = activationValue;
+        if (animationCoroutine != null)
+        {
+            StopCoroutine(animationCoroutine);
+            animationCoroutine = null;
+        }
+        animationCoroutine = UpdateAnimationCoroutine();
+        StartCoroutine(animationCoroutine);
+    }
 
     public bool BindExtenderDock(ExtenderBorderEnum value)
     {
@@ -128,10 +193,70 @@ public class ChatBubble : MonoBehaviour
         }
     }
 
-    private void SetAlpha(float alpha) { }
-    private float GetDistanceAlpha() { return default; }
-    private IEnumerator UpdateAnimationCoroutine() { return default; }
-    private void UpdateAnimationState(float currentTime, float animationTime, float startYPosition, float targetYPosition) { }
+    private void SetAlpha(float alpha)
+    {
+        CanvasGroup.alpha = alpha;
+    }
+
+    private float GetDistanceAlpha()
+    {
+        if (MVGameControllerBase.IsAlive && MVGameControllerBase.LocalPlayer.PlayerState == PlayerGameState.Normal && anchor != null)
+        {
+            float magnitude = (anchor.transform.position - MVGameControllerBase.SpawnRoleDataMediatorLocal.Position).magnitude;
+            if (magnitude <= 60f)
+            {
+                return 1f;
+            }
+            return (80f - magnitude) / 20f;
+        }
+        return 0f;
+    }
+
+    private IEnumerator UpdateAnimationCoroutine()
+    {
+        float startYPosition = (targetActivation ? (AnimationContainer.anchoredPosition.y - 25f) : AnimationContainer.anchoredPosition.y);
+        float targetYPosition = (targetActivation ? 0f : (-25f));
+        float animationTime = Mathf.Clamp01(Mathf.Abs(targetYPosition - startYPosition) / 25f) * 0.25f;
+        float currentTime = 0f;
+        while (currentTime < animationTime)
+        {
+            UpdateAnimationState(currentTime, animationTime, startYPosition, targetYPosition);
+            currentTime += Time.deltaTime;
+            yield return null;
+        }
+        if (targetActivation)
+        {
+            currentTime = 0f;
+            float showingTime = (float)MessageValue.Length / 30f + 5f;
+            while (currentTime < showingTime)
+            {
+                CanvasGroup.alpha = GetDistanceAlpha();
+                currentTime += Time.deltaTime;
+                yield return null;
+            }
+            targetActivation = false;
+            startYPosition = AnimationContainer.anchoredPosition.y;
+            targetYPosition = -25f;
+            animationTime = Mathf.Abs(targetYPosition - startYPosition) / 25f * 0.25f;
+            currentTime = 0f;
+            while (currentTime < animationTime)
+            {
+                UpdateAnimationState(currentTime, animationTime, startYPosition, targetYPosition);
+                currentTime += Time.deltaTime;
+                yield return null;
+            }
+            CanvasGroup.alpha = 0f;
+        }
+    }
+
+    private void UpdateAnimationState(float currentTime, float animationTime, float startYPosition, float targetYPosition)
+    {
+        float t = Mathf.Clamp01(currentTime / animationTime);
+        AnimationContainer.anchoredPosition = new Vector2(AnimationContainer.anchoredPosition.x, Mathf.SmoothStep(startYPosition, targetYPosition, t));
+        float from = (targetActivation ? 0f : 1f);
+        float to = (targetActivation ? 1f : 0f);
+        SetAlpha(GetDistanceAlpha() * Mathf.SmoothStep(from, to, t));
+    }
 
     public Vector2 PerformManualSize(string value)
     {
@@ -159,8 +284,31 @@ public class ChatBubble : MonoBehaviour
         }
     }
 
-    private bool PerformAutoHeight() { return default; }
-    private bool PerformAutoWidth() { return default; }
+    private bool PerformAutoHeight()
+    {
+        float num = Mathf.Max(MessageMinimumSize.x, Mathf.Min(MessageWrapWidth, LayoutUtility.GetPreferredWidth(MessageComponent.rectTransform)));
+        float height = MessageComponent.rectTransform.rect.height;
+        float b = ((num >= MessageWrapWidth) ? LayoutUtility.GetPreferredHeight(MessageComponent.rectTransform) : MessageMinimumSize.y);
+        float num2 = Mathf.Max(MessageMinimumSize.y, b);
+        if (height == num2)
+        {
+            return false;
+        }
+        RectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, RectTransform.rect.height + (num2 - height));
+        return true;
+    }
+
+    private bool PerformAutoWidth()
+    {
+        float width = MessageComponent.rectTransform.rect.width;
+        float num = Mathf.Max(MessageMinimumSize.x, Mathf.Min(MessageWrapWidth, LayoutUtility.GetPreferredWidth(MessageComponent.rectTransform)));
+        if (width == num)
+        {
+            return false;
+        }
+        RectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, RectTransform.rect.width + (num - width));
+        return true;
+    }
 
     public void PerformExtenderSnap()
     {
@@ -217,7 +365,45 @@ public class ChatBubble : MonoBehaviour
         }
     }
 
-    public void UpdateExtenderPosition() { }
+    public void UpdateExtenderPosition()
+    {
+        if (!ExtenderComponent)
+        {
+            return;
+        }
+        Camera main = Camera.main;
+        if (main != null && anchor != null)
+        {
+            Vector3 vector = main.WorldToViewportPoint(anchor.transform.position);
+            if (!(vector.z > 0f) || !(vector.x > 0f) || !(vector.x < 1f) || !(vector.y > 0f) || !(vector.y < 1f))
+            {
+                BindExtenderToClosestBorder(main);
+            }
+            else
+            {
+                BindExtenderDock(ExtenderBorderEnum.Bottom);
+            }
+        }
+        Vector3 v = Vector3.zero;
+        Vector3 v2 = Vector3.zero;
+        ExtenderBorderInfo extenderBorderInfo = ExtenderBorderInfo[(int)ExtenderDock];
+        CalculateExtenderBorderVertices(extenderBorderInfo, ref v, ref v2);
+        switch (ExtenderDock)
+        {
+        case ExtenderBorderEnum.Bottom:
+            ExtenderComponent.rectTransform.anchoredPosition = new Vector2(0f, extenderBorderInfo.Margin);
+            break;
+        case ExtenderBorderEnum.Left:
+            ExtenderComponent.rectTransform.anchoredPosition = new Vector2(extenderBorderInfo.Margin, 0f);
+            break;
+        case ExtenderBorderEnum.Right:
+            ExtenderComponent.rectTransform.anchoredPosition = new Vector2(0f - extenderBorderInfo.Margin, 0f);
+            break;
+        case ExtenderBorderEnum.Top:
+            ExtenderComponent.rectTransform.anchoredPosition = new Vector2(0f, 0f - extenderBorderInfo.Margin);
+            break;
+        }
+    }
 
     private void BindExtenderToClosestBorder(Camera camera)
     {
@@ -279,5 +465,32 @@ public class ChatBubble : MonoBehaviour
         }
     }
 
-    public void CalculateExtenderBorderVertices(ExtenderBorderInfo info, ref Vector3 v1, ref Vector3 v2) { }
+    public void CalculateExtenderBorderVertices(ExtenderBorderInfo info, ref Vector3 v1, ref Vector3 v2)
+    {
+        v1.z = (v2.z = RectTransform.localPosition.z);
+        Vector2 vector = RectTransform.sizeDelta / 2f;
+        switch (info.Border)
+        {
+        case ExtenderBorderEnum.Bottom:
+            v1.x = 0f - vector.x + info.CutoffNear;
+            v2.x = vector.x - info.CutoffFar;
+            v1.y = (v2.y = 0f - vector.y + info.Margin);
+            break;
+        case ExtenderBorderEnum.Left:
+            v1.y = 0f - vector.y + info.CutoffNear;
+            v2.y = vector.y - info.CutoffFar;
+            v1.x = (v2.x = 0f - vector.x + info.Margin);
+            break;
+        case ExtenderBorderEnum.Right:
+            v1.y = 0f - vector.y + info.CutoffNear;
+            v2.y = vector.y - info.CutoffFar;
+            v1.x = (v2.x = vector.x - info.Margin);
+            break;
+        case ExtenderBorderEnum.Top:
+            v1.x = 0f - vector.x + info.CutoffNear;
+            v2.x = vector.x - info.CutoffFar;
+            v1.y = (v2.y = vector.y - info.Margin);
+            break;
+        }
+    }
 }

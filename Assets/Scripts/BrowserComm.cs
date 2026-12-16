@@ -88,7 +88,10 @@ public class BrowserComm : MonoBehaviour
             }
         }
 
-        public static void ExternalCall(string functionName) { }
+        public static void ExternalCall(string functionName)
+        {
+            ExternalCall(functionName, new object[0]);
+        }
 
         public static void ExternalCall(string functionName, params object[] args)
         {
@@ -152,7 +155,12 @@ public class BrowserComm : MonoBehaviour
         }
     }
 
-    public void PublishPlanetFromWeb() { }
+    public void PublishPlanetFromWeb()
+    {
+        MVGameControllerBase.OperationRequests.PublishPlanet(delegate
+        {
+        });
+    }
 
     public void GiveBrowserInfo(string browserinfo)
     {
@@ -170,7 +178,11 @@ public class BrowserComm : MonoBehaviour
         }
     }
 
-    public void SetMute(string data) { }
+    public void SetMute(string data)
+    {
+        JsonMuteData jsonMuteData = JsonConvert.DeserializeObject<JsonMuteData>(data);
+        MainCameraManager.TemporaryMute(jsonMuteData.muteState);
+    }
 
     public void ExternalCallback(string jsonData)
     {

@@ -263,7 +263,15 @@ public class AccessoryInventoryViewItem : MonoBehaviour, IPointerEnterHandler, I
     {
     }
 
-    private IEnumerator OnAndroidEndHoverEvent() { return default; }
+    private IEnumerator OnAndroidEndHoverEvent()
+    {
+        float androidStartTime = Time.time;
+        while (Time.time - androidStartTime < 1.5f)
+        {
+            yield return null;
+        }
+        StartCoroutine(OnHoverEvent(-76f));
+    }
 
     private IEnumerator OnHoverEvent(float sizeOffset)
     {

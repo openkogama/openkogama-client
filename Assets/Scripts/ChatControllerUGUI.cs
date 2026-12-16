@@ -28,8 +28,25 @@ public class ChatControllerUGUI : ChatControllerBase
 
     public ChatControllerUGUI() { }
 
-    protected override void DoAwake() { }
-    protected override void DoStart() { }
+    protected override void DoAwake()
+    {
+        inputAreaDeactivated.gameObject.SetActive(value: true);
+        startTime = Time.time;
+    }
+
+    protected override void DoStart()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IShortcutKeyRegister x, BaseEventData y) =>
+        {
+            x.RegisterShortcutKey(KogamaControls.ShowChat, KeyState.Down, ChatHotkeyPressed);
+        });
+        SendMessageControl messageController = base.MessageController;
+        messageController.DoSend = (UnityAction<bool>)Delegate.Combine(messageController.DoSend, new UnityAction<bool>(ChatFocusChanged));
+        SendMessageControl messageController2 = base.MessageController;
+        messageController2.SpamWarning = (UnityAction)Delegate.Combine(messageController2.SpamWarning, new UnityAction(WarnForSpam));
+        base.MessageController.InitializeToSayChat(sayChatVisible: false);
+        base.ScrollRect.onValueChanged.AddListener(ScrollbarChanged);
+    }
 
     public void SubscribeToMessages()
     {
@@ -50,8 +67,31 @@ public class ChatControllerUGUI : ChatControllerBase
         }
     }
 
-    private void InitializeReady() { }
-    protected override void UpdateLockedState() { }
+    private void InitializeReady()
+    {
+        waitForLocalPlayerReady = false;
+        transform.SetAsLastSibling();
+        ChatFocusChanged(MVGameControllerBase.GameMode != MVGameMode.Edit && MVGameControllerBase.GameMode != MVGameMode.SpaceEdit);
+        if (MVGameControllerBase.GameMode == MVGameMode.Play || MVGameControllerBase.GameMode == MVGameMode.SpacePlay)
+        {
+            shouldUpdateFade = false;
+            inputField.ActivateInputField();
+        }
+        UpdateLockedState();
+        currentlyInLobbyState = true;
+        if (MVGameControllerBase.GameMode == MVGameMode.Edit)
+        {
+            inputField.DeactivateInputField();
+            base.MessageController.OnInputFocusChange(isFocused: false);
+        }
+        SayChatBubbleVisibilityManager.OnSayChatMessageHeard = (Action<Dictionary<object, object>>)Delegate.Combine(SayChatBubbleVisibilityManager.OnSayChatMessageHeard, new Action<Dictionary<object, object>>(base.OnSayChatMessageHeard));
+    }
+
+    protected override void UpdateLockedState()
+    {
+        base.UpdateLockedState();
+        inputAreaDeactivated.gameObject.SetActive(chatLocked);
+    }
 
     private void Update()
     {
@@ -79,8 +119,42 @@ public class ChatControllerUGUI : ChatControllerBase
         }
     }
 
-    private void ChatHotkeyPressed() { }
-    public void ChatFocusChanged(bool enterChatMode) { }
+    private void ChatHotkeyPressed()
+    {
+        if (!inputField.isFocused)
+        {
+            PromptRegisterForChatIfApplicable();
+            ChatFocusChanged(enterChatMode: true);
+        }
+    }
+
+    public void ChatFocusChanged(bool enterChatMode)
+    {
+        if (enterChatMode)
+        {
+            base.InputAreaRoot.gameObject.SetActive(!chatLocked);
+            inputAreaDeactivated.gameObject.SetActive(chatLocked);
+            inputField.ActivateInputField();
+            base.MessageController.OnInputFocusChange(isFocused: true);
+        }
+        else
+        {
+            bool flag = MVGameControllerBase.EditModeUI != null && !MVGameControllerBase.EditModeUI.IsInPlayInEditMode;
+            base.MessageController.OnInputFocusChange(isFocused: false);
+            if (!currentlyInLobbyState || flag)
+            {
+                inputField.DeactivateInputField();
+                inputAreaDeactivated.gameObject.SetActive(!flag);
+                base.InputAreaRoot.gameObject.SetActive(flag);
+            }
+        }
+        shouldUpdateFade = true;
+        UpdateFadeTime();
+        if (MVGameControllerBase.GameMode == MVGameMode.Play || MVGameControllerBase.GameMode == MVGameMode.SpacePlay)
+        {
+            shouldUpdateFade = !currentlyInLobbyState;
+        }
+    }
 
     public void UpdateFadeTime()
     {
@@ -103,8 +177,32 @@ public class ChatControllerUGUI : ChatControllerBase
         UpdateFadeTime();
     }
 
-    public void OnInGameMenuStateChange(bool cursorLocked) { }
-    protected override void AddLine(string text) { }
+    public void OnInGameMenuStateChange(bool cursorLocked)
+    {
+        currentlyInLobbyState = !cursorLocked;
+        UpdateFadeTime();
+        shouldUpdateFade = cursorLocked;
+        ChatFocusChanged(enterChatMode: false);
+        bool flag = !MVGameControllerBase.LocalPlayer.IsChatLocked && !cursorLocked;
+        base.InputAreaRoot.gameObject.SetActive(flag);
+        inputAreaDeactivated.gameObject.SetActive(!flag);
+        base.ScrollRect.verticalNormalizedPosition = 0f;
+    }
+
+    protected override void AddLine(string text)
+    {
+        base.AddLine(text);
+        if (base.ScrollRect.verticalNormalizedPosition != 0f)
+        {
+            textGroup.gameObject.SetActive(value: false);
+            textGroup.gameObject.SetActive(value: true);
+        }
+        UpdateFadeTime();
+        if (MVGameControllerBase.GameMode == MVGameMode.Play || MVGameControllerBase.GameMode == MVGameMode.SpacePlay)
+        {
+            shouldUpdateFade = !currentlyInLobbyState;
+        }
+    }
 
     private void OnEnable()
     {

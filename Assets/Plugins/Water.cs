@@ -28,8 +28,35 @@ public class Water : MonoBehaviour
     private Renderer meshRenderer;
 
     public Renderer Renderer => meshRenderer;
-    public bool IsLethal { get => default; set { } }
-    public Color WaterHorizon { get => default; set { } }
+
+    public bool IsLethal
+    {
+        get
+        {
+            return isLethal;
+        }
+        set
+        {
+            isLethal = value;
+            SetLethal(value);
+        }
+    }
+
+    public Color WaterHorizon
+    {
+        get
+        {
+            return m_WaterHorizon;
+        }
+        set
+        {
+            m_WaterHorizon = value;
+            if (!isLethal)
+            {
+                meshRenderer.material.SetColor("_HorizonColor", m_WaterHorizon);
+            }
+        }
+    }
 
     public enum WaterMode
     {
@@ -39,8 +66,84 @@ public class Water : MonoBehaviour
 
     public Water() { }
 
-    public void OnWillRenderObject() { }
-    private void SetLethal(bool isLethal) { }
+    public void OnWillRenderObject()
+    {
+        if (!enabled || !meshRenderer || !meshRenderer.sharedMaterial || !meshRenderer.enabled)
+        {
+            return;
+        }
+        Camera current = Camera.current;
+        if ((bool)current && !InsideWater)
+        {
+            InsideWater = true;
+            hardwareWaterSupport = FindHardwareWaterSupport();
+            WaterMode waterMode = GetWaterMode();
+            CreateWaterObjects(current, out var reflectionCamera, out var refractionCamera);
+            Vector3 position = transform.position;
+            Vector3 up = transform.up;
+            int pixelLightCount = QualitySettings.pixelLightCount;
+            if (disablePixelLights)
+            {
+                QualitySettings.pixelLightCount = 0;
+            }
+            UpdateCameraModes(current, reflectionCamera);
+            UpdateCameraModes(current, refractionCamera);
+            if (waterMode >= WaterMode.Reflective && isCameraAboveWater)
+            {
+                float w = -Vector3.Dot(up, position) - clipPlaneOffset;
+                Vector4 plane = new Vector4(up.x, up.y, up.z, w);
+                Matrix4x4 reflectionMat = Matrix4x4.zero;
+                CalculateReflectionMatrix(ref reflectionMat, plane);
+                Vector3 position2 = current.transform.position;
+                Vector3 position3 = reflectionMat.MultiplyPoint(position2);
+                reflectionCamera.worldToCameraMatrix = current.worldToCameraMatrix * reflectionMat;
+                Vector4 clipPlane = CameraSpacePlane(reflectionCamera, position, up, 1f);
+                Matrix4x4 projectionMatrix = current.CalculateObliqueMatrix(clipPlane);
+                reflectionCamera.projectionMatrix = projectionMatrix;
+                reflectionCamera.cullingMask = -17 & reflectionCamera.cullingMask;
+                reflectionCamera.targetTexture = reflectionTexture;
+                GL.invertCulling = true;
+                reflectionCamera.transform.position = position3;
+                Vector3 eulerAngles = current.transform.eulerAngles;
+                reflectionCamera.transform.eulerAngles = new Vector3(-eulerAngles.x, eulerAngles.y, eulerAngles.z);
+                reflectionCamera.Render();
+                reflectionCamera.transform.position = position2;
+                GL.invertCulling = false;
+                meshRenderer.sharedMaterial.SetTexture("_ReflectionTex", reflectionTexture);
+            }
+            if (disablePixelLights)
+            {
+                QualitySettings.pixelLightCount = pixelLightCount;
+            }
+            if (waterMode >= WaterMode.Reflective && isCameraAboveWater)
+            {
+                Shader.DisableKeyword("WATER_SIMPLE");
+                Shader.EnableKeyword("WATER_REFLECTIVE");
+            }
+            else
+            {
+                Shader.EnableKeyword("WATER_SIMPLE");
+                Shader.DisableKeyword("WATER_REFLECTIVE");
+            }
+            Shader.DisableKeyword("WATER_REFRACTIVE");
+            InsideWater = false;
+        }
+    }
+
+    private void SetLethal(bool isLethal)
+    {
+        Material material = meshRenderer.material;
+        if (isLethal)
+        {
+            material.SetTexture("_BumpMap", m_LethalBumpTexture);
+            material.SetColor("_HorizonColor", m_LethalHorizon);
+        }
+        else
+        {
+            material.SetTexture("_BumpMap", m_WaterBumpTexture);
+            material.SetColor("_HorizonColor", m_WaterHorizon);
+        }
+    }
 
     private bool IsNanCheck(Vector3 v)
     {
@@ -51,7 +154,19 @@ public class Water : MonoBehaviour
         return false;
     }
 
-    private void OnDisable() { }
+    private void OnDisable()
+    {
+        if ((bool)reflectionTexture)
+        {
+            reflectionTexture.Release();
+            reflectionTexture = null;
+        }
+        foreach (KeyValuePair<object, object> reflectionCamera in reflectionCameras)
+        {
+            UnityEngine.Object.Destroy(((Camera)reflectionCamera.Value).gameObject);
+        }
+        reflectionCameras.Clear();
+    }
 
     private void Update()
     {
@@ -106,7 +221,41 @@ public class Water : MonoBehaviour
         dest.orthographicSize = src.orthographicSize;
     }
 
-    private void CreateWaterObjects(Camera currentCamera, out Camera reflectionCamera, out Camera refractionCamera) { reflectionCamera = default; refractionCamera = default; }
+    private void CreateWaterObjects(Camera currentCamera, out Camera reflectionCamera, out Camera refractionCamera)
+    {
+        WaterMode waterMode = GetWaterMode();
+        reflectionCamera = null;
+        refractionCamera = null;
+        if (waterMode < WaterMode.Reflective)
+        {
+            return;
+        }
+        if (!reflectionTexture || oldReflectionTextureSize != textureSize)
+        {
+            if ((bool)reflectionTexture)
+            {
+                UnityEngine.Object.DestroyImmediate(reflectionTexture);
+            }
+            reflectionTexture = new RenderTexture(textureSize, textureSize, 16);
+            reflectionTexture.name = "__WaterReflection" + GetInstanceID();
+            reflectionTexture.hideFlags = HideFlags.DontSave;
+            oldReflectionTextureSize = textureSize;
+        }
+        if (reflectionCameras.ContainsKey(currentCamera))
+        {
+            reflectionCamera = reflectionCameras[currentCamera] as Camera;
+        }
+        if (!reflectionCamera)
+        {
+            GameObject gameObject = new GameObject("Water Refl Camera id" + GetInstanceID() + " for " + currentCamera.GetInstanceID(), typeof(Camera), typeof(Skybox));
+            reflectionCamera = gameObject.GetComponent<Camera>();
+            reflectionCamera.enabled = false;
+            reflectionCamera.transform.position = transform.position;
+            reflectionCamera.transform.rotation = transform.rotation;
+            gameObject.hideFlags = HideFlags.HideAndDontSave;
+            reflectionCameras[currentCamera] = reflectionCamera;
+        }
+    }
 
     private WaterMode GetWaterMode()
     {
@@ -149,7 +298,14 @@ public class Water : MonoBehaviour
         return 0f;
     }
 
-    private Vector4 CameraSpacePlane(Camera cam, Vector3 pos, Vector3 normal, float sideSign) { return default; }
+    private Vector4 CameraSpacePlane(Camera cam, Vector3 pos, Vector3 normal, float sideSign)
+    {
+        Vector3 point = pos + normal * clipPlaneOffset;
+        Matrix4x4 worldToCameraMatrix = cam.worldToCameraMatrix;
+        Vector3 lhs = worldToCameraMatrix.MultiplyPoint(point);
+        Vector3 rhs = worldToCameraMatrix.MultiplyVector(normal).normalized * sideSign;
+        return new Vector4(rhs.x, rhs.y, rhs.z, -Vector3.Dot(lhs, rhs));
+    }
 
     private static void CalculateObliqueMatrix(ref Matrix4x4 projection, Vector4 clipPlane)
     {

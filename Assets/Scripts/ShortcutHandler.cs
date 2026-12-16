@@ -19,10 +19,7 @@ public class ShortcutHandler : MonoBehaviour
 
     private void Start()
     {
-        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IShortcutKeyRegister x, BaseEventData y) =>
-        {
-            x.RegisterShortcutKey(kogamaControl, keyState, Callback);
-        });
+        RegisterShortcutKey();
     }
 
     private void Reset()
@@ -37,12 +34,22 @@ public class ShortcutHandler : MonoBehaviour
 
     private void OnDestroy()
     {
+        UnRegisterShortcutKey();
+    }
+
+    public void RegisterShortcutKey()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IShortcutKeyRegister x, BaseEventData y) =>
+        {
+            x.RegisterShortcutKey(kogamaControl, keyState, Callback);
+        });
+    }
+
+    public void UnRegisterShortcutKey()
+    {
         ExecuteEvents.ExecuteHierarchy(gameObject, null, (IShortcutKeyUnRegister x, BaseEventData y) =>
         {
             x.UnRegisterShortcutKey(kogamaControl, keyState);
         });
     }
-
-    public void RegisterShortcutKey() { }
-    public void UnRegisterShortcutKey() { }
 }

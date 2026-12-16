@@ -26,7 +26,11 @@ namespace MV.WorldObject.MetaData
         }
 
         public FirstTimeState() { }
-        public FirstTimeState(FirstTimeState other) { }
+
+        public FirstTimeState(FirstTimeState other)
+        {
+            bitArray = new BitArray(other.bitArray);
+        }
 
         public void SetFirstTimeEvent(FirstTimeEvent firstTimeEvent)
         {

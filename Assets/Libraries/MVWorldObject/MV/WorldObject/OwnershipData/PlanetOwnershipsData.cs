@@ -12,6 +12,14 @@ namespace MV.WorldObject.OwnershipData
 
         public PlanetOwnershipsData() { }
 
-        public override string ToString() { return default; }
+        public override string ToString()
+        {
+            string text = "";
+            for (int i = 0; i < planetOwnerships.Count; i++)
+            {
+                text += string.Format("{0}. {1}.\n", planetOwnerships[i].profileID, planetOwnerships[i].planetOwnership);
+            }
+            return text;
+        }
     }
 }

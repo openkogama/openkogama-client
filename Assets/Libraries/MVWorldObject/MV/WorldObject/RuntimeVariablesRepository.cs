@@ -49,8 +49,6 @@ namespace MV.WorldObject
             }
         };
 
-        static RuntimeVariablesRepository() { }
-
         public static void SetupRuntimeVariable(WorldObjectType worldObjectType, Dictionary<object, object> targetRuntimeVariables)
         {
             CommonUtils.PartialUpdateHashtable(targetRuntimeVariables, GetRuntimeVariables(worldObjectType));

@@ -41,8 +41,6 @@ namespace CodeStage.AntiCheat.ObscuredTypes
             inited = true;
         }
 
-        static ObscuredDecimal() { }
-
         public static void SetNewCryptoKey(long newKey)
         {
             cryptoKey = newKey;

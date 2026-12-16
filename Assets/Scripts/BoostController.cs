@@ -10,7 +10,7 @@ public class BoostController
     {
         {
             BoostType.XRayVision,
-            new Boost(BoostType.XRayVision, "XRayVision", TM._("X-ray vision"), string.Empty, TM._("X-ray vision"), allowedForGame: true)
+            new Boost(BoostType.XRayVision, "XRayVision", TM._("X-ray vision"), "", TM._("X-ray vision"), allowedForGame: true)
         },
         {
             BoostType.AmmoIntMultiplier,
@@ -82,7 +82,6 @@ public class BoostController
     private List<Boost> removeList = new List<Boost>();
 
     public BoostController() { }
-    static BoostController() { }
 
     public void ActivateBoost(BoostType type)
     {

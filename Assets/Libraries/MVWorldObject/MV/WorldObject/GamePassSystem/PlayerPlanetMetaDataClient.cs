@@ -10,13 +10,18 @@ namespace MV.WorldObject.GamePassSystem
     {
         public GamePassTier gamePassTierSeen;
         public bool welcomeRewardClaimed;
-        public System.DateTime lastDailyWelcomeRewardClaim;
+        public System.DateTime lastDailyWelcomeRewardClaim = System.DateTime.MinValue;
 
         public PlayerPlanetMetaDataClient()
         {
         }
 
-        public PlayerPlanetMetaDataClient(GamePassTier gamePassTierSeen, bool welcomeRewardClaimed, System.DateTime lastDailyWelcomeRewardClaim) { }
+        public PlayerPlanetMetaDataClient(GamePassTier gamePassTierSeen, bool welcomeRewardClaimed, System.DateTime lastDailyWelcomeRewardClaim)
+        {
+            this.gamePassTierSeen = gamePassTierSeen;
+            this.welcomeRewardClaimed = welcomeRewardClaimed;
+            this.lastDailyWelcomeRewardClaim = lastDailyWelcomeRewardClaim;
+        }
 
         public override string ToString()
         {

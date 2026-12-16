@@ -91,7 +91,21 @@ public class BoostMenuItem : MonoBehaviour
         boostActiveIcon.localScale = new Vector3(num, num);
     }
 
-    private void SetBoostUIUnlocked(bool boostUnlocked) { }
+    private void SetBoostUIUnlocked(bool boostUnlocked)
+    {
+        bool isSubscriber = MVClientSettings.IsSubscriber;
+        bool flag = MVClientSettings.BoostersEnabled || MVGameControllerBase.GameMode == MVGameMode.Edit || MVGameControllerBase.GameMode == MVGameMode.SpaceEdit;
+        bool flag2 = MVClientSettings.RewardedAdsEnabled || MVGameControllerBase.GameMode == MVGameMode.Edit || MVGameControllerBase.GameMode == MVGameMode.SpaceEdit;
+        timeLeftText.gameObject.SetActive(boostUnlocked);
+        boostUnlockedGlow.SetActive(boostUnlocked);
+        boostActiveUI.SetActive(boostUnlocked);
+        getWithAdOrSubscriptionButton.gameObject.SetActive((isSubscriber || flag2) && !boostUnlocked && flag);
+        getWithAdDisabled.gameObject.SetActive(!boostUnlocked && (!flag || (!flag2 && !isSubscriber)));
+        buttonIcon.SetActive(MVGameControllerBase.GameMode != MVGameMode.Edit && MVGameControllerBase.GameMode != MVGameMode.SpaceEdit);
+        EmbeddedSiteConfigData currentSiteData = embeddedPlayerConfig.GetCurrentSiteData();
+        bool flag3 = currentSiteData.allowsModals || currentSiteData.allowsOpenInNewTab || currentSiteData.allowsRedirectToWebpage;
+        getWithGold.gameObject.SetActive(!currentSiteData.hideGoldShop && !boostUnlocked && MVGameControllerBase.GameMode != MVGameMode.Edit && MVGameControllerBase.GameMode != MVGameMode.SpaceEdit && flag3);
+    }
 
     private void ActivateActiveBoostIconEffect()
     {
@@ -100,7 +114,11 @@ public class BoostMenuItem : MonoBehaviour
         activeIconScaleEffectStartTime = Time.time;
     }
 
-    public void OnUnlockBoostWithSubscriptionClicked() { }
+    public void OnUnlockBoostWithSubscriptionClicked()
+    {
+        MVGameControllerBase.Game.LocalPlayer.BoostController.ActivateBoost(boost.Type);
+        SetBoostActive(MVGameControllerBase.LocalPlayer.BoostController.IsBoostActive(boost.Type));
+    }
 
     public void OnUnlockBoostWithAdClicked()
     {
@@ -145,7 +163,14 @@ public class BoostMenuItem : MonoBehaviour
         return 0;
     }
 
-    private void SetBoostActive(bool isBoostActive) { }
+    private void SetBoostActive(bool isBoostActive)
+    {
+        SetBoostUIUnlocked(isBoostActive);
+        if (isBoostActive)
+        {
+            ActivateActiveBoostIconEffect();
+        }
+    }
 
     private void BoostChanged()
     {

@@ -41,7 +41,13 @@ public class AvatarInteractable : MVInteractable, IMoveHitHandler
 
         public bool Outdated => Time.time - time > 4f;
 
-        public DamageSource(MVPlayer shooter, PlayerKilledByType damageType, string weaponName) { }
+        public DamageSource(MVPlayer shooter, PlayerKilledByType damageType, string weaponName)
+        {
+            this.shooter = shooter;
+            this.damageType = damageType;
+            this.weaponName = weaponName;
+            time = Time.time;
+        }
 
         private DamageSource()
         {
@@ -81,11 +87,106 @@ public class AvatarInteractable : MVInteractable, IMoveHitHandler
         canWallJumpAnySurfaces = skillDataManager.HasSkill("CanWallJumpAnySurface");
     }
 
-    public override void TakeDamage(float amount, MVPlayer damageDealer, PlayerKilledByType damageType) { }
-    public override void TakeDamageOverTime(AvatarModifierPackageType type, MVPlayer damageDealer, PlayerKilledByType damageType) { }
-    public override void Heal(float amount, MVPlayer healer) { }
-    public override void HealOverTime(AvatarModifierPackageType type, MVPlayer healer) { }
-    private string ExtractWeaponName(MVPlayer damageDealer, PlayerKilledByType damageType) { return default; }
+    public override void TakeDamage(float amount, MVPlayer damageDealer, PlayerKilledByType damageType)
+    {
+        if (amount > 0f && IgnoreDamage(damageDealer))
+        {
+            return;
+        }
+        if (amount <= 0f)
+        {
+            return;
+        }
+        if (!MVGameControllerBase.Game.IsPlaying || HasModifierEffect(AvatarModifierEffect.Invulnerable) || (MVGameControllerBase.LeavingEditPlayMode && (MVGameControllerBase.GameMode == MVGameMode.Edit || MVGameControllerBase.GameMode == MVGameMode.SpaceEdit)))
+        {
+            return;
+        }
+        amount *= HandleModifierEffect(AvatarModifierEffect.DamageMultiplier, 1f);
+        amount *= damageMultiplier;
+        amount = DamageShield(amount);
+        float value = health.Value;
+        health.Value = Mathf.Max(health.Value - amount, 0f);
+        if (damageDealer != null)
+        {
+            lastDamageSource = new DamageSource(damageDealer, damageType, ExtractWeaponName(damageDealer, damageType));
+        }
+        if (OnDamageTaken != null)
+        {
+            OnDamageTaken(amount, damageDealer, damageType);
+        }
+        if (health.Value <= 0f && value > 0f)
+        {
+            DoKilledNotification(damageDealer, damageType);
+        }
+    }
+
+    public override void TakeDamageOverTime(AvatarModifierPackageType type, MVPlayer damageDealer, PlayerKilledByType damageType)
+    {
+        if (MVGameControllerBase.Game.IsPlaying && !HasModifierEffect(AvatarModifierEffect.Invulnerable) && MVGameControllerBase.LocalPlayer.IsPlaying())
+        {
+            AddModifier(type, damageDealer.ActorNr);
+            lastDamageSource = new DamageSource(damageDealer, damageType, ExtractWeaponName(damageDealer, damageType));
+            if (OnDamageTaken != null)
+            {
+                OnDamageTaken(0f, damageDealer, damageType);
+            }
+        }
+    }
+
+    public override void Heal(float amount, MVPlayer healer)
+    {
+        if (amount > 0f && IgnoreHealing(healer))
+        {
+            return;
+        }
+        if (amount <= 0f)
+        {
+            return;
+        }
+        if (maxHealth != null && health.Value >= (float)maxHealth.Value)
+        {
+            float restoredShieldAmount = HandleModifierEffect(AvatarModifierEffect.OverHeal, 0f) * Time.deltaTime;
+            RestoreShield(restoredShieldAmount);
+        }
+        if (!MVGameControllerBase.Game.IsPlaying || HasModifierEffect(AvatarModifierEffect.Invulnerable) || (MVGameControllerBase.LeavingEditPlayMode && (MVGameControllerBase.GameMode == MVGameMode.Edit || MVGameControllerBase.GameMode == MVGameMode.SpaceEdit)))
+        {
+            return;
+        }
+        if (maxHealth != null)
+        {
+            health.Value = Mathf.Clamp(health.Value + amount, 0f, maxHealth.Value);
+        }
+        else
+        {
+            health.Value += amount;
+        }
+    }
+
+    public override void HealOverTime(AvatarModifierPackageType type, MVPlayer healer)
+    {
+        if (MVGameControllerBase.Game.IsPlaying && !HasModifierEffect(AvatarModifierEffect.Invulnerable) && MVGameControllerBase.LocalPlayer.IsPlaying())
+        {
+            AddModifier(type, healer.ActorNr);
+            if (OnHealing != null)
+            {
+                OnHealing(0f, healer);
+            }
+        }
+    }
+
+    private string ExtractWeaponName(MVPlayer damageDealer, PlayerKilledByType damageType)
+    {
+        if (damageType != PlayerKilledByType.MeleeWeapon && damageType != PlayerKilledByType.CustomGun)
+        {
+            return "";
+        }
+        PickupItem currentPickup = ((MVAvatar)MVGameControllerBase.WOCM.GetWorldObjectClient(damageDealer.SpawnRolesManager.SpawnRoleId)).CurrentPickup;
+        if (currentPickup != null && currentPickup is PickupItemEditable pickupItemEditable)
+        {
+            return pickupItemEditable.Name;
+        }
+        return "";
+    }
 
     private void DoKilledNotification(MVPlayer damageDealer, PlayerKilledByType defaultDamageType)
     {

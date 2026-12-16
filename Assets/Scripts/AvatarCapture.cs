@@ -122,7 +122,12 @@ public class AvatarCapture : MonoBehaviour
         renderCam.targetTexture = temporary;
     }
 
-    private IEnumerator DrawAvatarRoutine(Transform cameraTransform, Transform objectTransform) { return default; }
+    private IEnumerator DrawAvatarRoutine(Transform cameraTransform, Transform objectTransform)
+    {
+        yield return null;
+        DrawObject(cameraTransform, objectTransform);
+        renderCam.Render();
+    }
 
     private void DrawObject(Transform cameraTransform, Transform objectTransform)
     {

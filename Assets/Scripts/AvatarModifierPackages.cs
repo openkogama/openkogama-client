@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine.Events;
 
 public class AvatarModifierPackages
 {
@@ -14,7 +15,14 @@ public class AvatarModifierPackages
 
     public delegate void OnModifierExpiredDelegate(AvatarModifierPackage modifier);
 
-    public AvatarModifierPackages() { }
+    public AvatarModifierPackages()
+    {
+        InPause = false;
+        MVLocalPlayer localPlayer = MVGameControllerBase.LocalPlayer;
+        localPlayer.OnPause = (UnityAction)Delegate.Combine(localPlayer.OnPause, new UnityAction(OnPause));
+        MVLocalPlayer localPlayer2 = MVGameControllerBase.LocalPlayer;
+        localPlayer2.OnResume = (UnityAction)Delegate.Combine(localPlayer2.OnResume, new UnityAction(OnResume));
+    }
 
     private void OnResume()
     {

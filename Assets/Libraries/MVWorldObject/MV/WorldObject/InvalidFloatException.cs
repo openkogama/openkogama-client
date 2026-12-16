@@ -7,6 +7,8 @@ namespace MV.WorldObject
 {
     public class InvalidFloatException : Exception
     {
-        public InvalidFloatException() { }
+        public InvalidFloatException()
+        {
+        }
     }
 }

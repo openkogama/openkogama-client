@@ -32,8 +32,6 @@ public class CellCursorCubeLineMesh
         SharedCubeFunctions.AddCubeMeshCubeLines(meshFilter.mesh, cubeCorners, diagonalWidth);
     }
 
-    static CellCursorCubeLineMesh() { }
-
     public void SetCursorCube(IntVector position, GameObject cubeGameObject)
     {
         pos = position;

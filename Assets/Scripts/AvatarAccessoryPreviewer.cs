@@ -146,7 +146,23 @@ public class AvatarAccessoryPreviewer : MonoBehaviour, IDragHandler, IPointerDow
         }
     }
 
-    private bool PickAccessory(Ray ray, out GameObject gameObject, out UnityEngine.RaycastHit raycastHit) { gameObject = default; raycastHit = default; return default; }
+    private bool PickAccessory(Ray ray, out GameObject gameObject, out UnityEngine.RaycastHit raycastHit)
+    {
+        Debug.DrawRay(ray.origin, ray.direction, Color.red, 10f);
+        UnityEngine.RaycastHit[] array = Physics.RaycastAll(ray, float.PositiveInfinity, 1 << LayerMask.NameToLayer("Hidden"));
+        for (int i = 0; i < array.Length; i++)
+        {
+            gameObject = array[i].collider.gameObject;
+            raycastHit = array[i];
+            if (gameObject.GetComponent<SelectionHelperAvatarAccessory>() != null)
+            {
+                return true;
+            }
+        }
+        gameObject = null;
+        raycastHit = default;
+        return false;
+    }
 
     private void Start()
     {

@@ -140,8 +140,6 @@ namespace CodeStage.AntiCheat.ObscuredTypes
             inited = true;
         }
 
-        static ObscuredVector3() { }
-
         public static void SetNewCryptoKey(int newKey)
         {
             cryptoKey = newKey;

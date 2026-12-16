@@ -65,9 +65,9 @@ public struct AvatarModifierPackage
         this.avatarModifierPackageAdditionPolicy = avatarModifierPackageAdditionPolicy;
         this.duration = duration;
         this.avatarModifiers = avatarModifiers;
-        this.actionsToTakeVsTypes = actionsToTakeVsTypes;
         timeStamp = Time.time;
-        lastTimeStamp = 0f;
+        lastTimeStamp = timeStamp;
+        this.actionsToTakeVsTypes = actionsToTakeVsTypes;
     }
     static AvatarModifierPackage() { }
 
@@ -76,7 +76,12 @@ public struct AvatarModifierPackage
         return other.AvatarModifierPackageType == AvatarModifierPackageType && other.id == id;
     }
 
-    public void InPause() { }
+    public void InPause()
+    {
+        float time = Time.time;
+        timeStamp = (float)timeStamp + (time - lastTimeStamp);
+        lastTimeStamp = time;
+    }
 
     public void Renew()
     {

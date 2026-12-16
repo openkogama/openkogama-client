@@ -34,10 +34,54 @@ public static class AvatarModifierPackageFactory
             })
         },
         {
+            AvatarModifierPackageType.SlowMat,
+            new AvatarModifierPackage(AvatarModifierPackageType.SlowMat, AvatarModifierPackageAdditionPolicy.Renew, 0.4f, new AvatarModifierPackage.AvatarModifier[2]
+            {
+                new AvatarModifierPackage.AvatarModifier(AvatarModifierType.Multiply, AvatarModifierEffect.JumpPower, Const(0.1f)),
+                new AvatarModifierPackage.AvatarModifier(AvatarModifierType.Multiply, AvatarModifierEffect.Speed, Const(0.5f))
+            })
+        },
+        {
+            AvatarModifierPackageType.SpeedMat,
+            new AvatarModifierPackage(AvatarModifierPackageType.SpeedMat, AvatarModifierPackageAdditionPolicy.Renew, 0.4f, new AvatarModifierPackage.AvatarModifier[2]
+            {
+                new AvatarModifierPackage.AvatarModifier(AvatarModifierType.Multiply, AvatarModifierEffect.Speed, Const(3f)),
+                new AvatarModifierPackage.AvatarModifier(AvatarModifierType.Multiply, AvatarModifierEffect.ThrustFactor, Const(20f))
+            })
+        },
+        {
+            AvatarModifierPackageType.CrumbleMat,
+            new AvatarModifierPackage(AvatarModifierPackageType.CrumbleMat, AvatarModifierPackageAdditionPolicy.Renew, 0.4f, new AvatarModifierPackage.AvatarModifier[1]
+            {
+                new AvatarModifierPackage.AvatarModifier(AvatarModifierType.Override, AvatarModifierEffect.CrumbleMat, Const(20f))
+            })
+        },
+        {
             AvatarModifierPackageType.Poison,
             new AvatarModifierPackage(AvatarModifierPackageType.Poison, AvatarModifierPackageAdditionPolicy.Renew, float.PositiveInfinity, new AvatarModifierPackage.AvatarModifier[1]
             {
                 new AvatarModifierPackage.AvatarModifier(AvatarModifierType.Addition, AvatarModifierEffect.PoisonDamagePrSec, Const(25f))
+            })
+        },
+        {
+            AvatarModifierPackageType.HealingMat,
+            new AvatarModifierPackage(AvatarModifierPackageType.HealingMat, AvatarModifierPackageAdditionPolicy.Renew, 0.4f, new AvatarModifierPackage.AvatarModifier[2]
+            {
+                new AvatarModifierPackage.AvatarModifier(AvatarModifierType.Addition, AvatarModifierEffect.EnvironmentHealingPrSec, Const(2f)),
+                new AvatarModifierPackage.AvatarModifier(AvatarModifierType.Addition, AvatarModifierEffect.OverHeal, Const(2f))
+            }, new Dictionary<AvatarModifierPackageType, ModifierActions>
+            {
+                {
+                    AvatarModifierPackageType.Poison,
+                    ModifierActions.Replace
+                }
+            })
+        },
+        {
+            AvatarModifierPackageType.Lethal,
+            new AvatarModifierPackage(AvatarModifierPackageType.Lethal, AvatarModifierPackageAdditionPolicy.Renew, float.PositiveInfinity, new AvatarModifierPackage.AvatarModifier[1]
+            {
+                new AvatarModifierPackage.AvatarModifier(AvatarModifierType.Addition, AvatarModifierEffect.LethalDamagePrSec, Const(500f))
             })
         },
         {
@@ -175,7 +219,7 @@ public static class AvatarModifierPackageFactory
             AvatarModifierPackageType.RayHeal,
             new AvatarModifierPackage(AvatarModifierPackageType.RayHeal, AvatarModifierPackageAdditionPolicy.Add, 0.2f, new AvatarModifierPackage.AvatarModifier[2]
             {
-                new AvatarModifierPackage.AvatarModifier(AvatarModifierType.Addition, AvatarModifierEffect.EnvironmentDamagePrSec, Const(-20f)),
+                new AvatarModifierPackage.AvatarModifier(AvatarModifierType.Addition, AvatarModifierEffect.EnvironmentHealingPrSec, Const(20f)),
                 new AvatarModifierPackage.AvatarModifier(AvatarModifierType.Addition, AvatarModifierEffect.OverHeal, Const(20f))
             }, new Dictionary<AvatarModifierPackageType, ModifierActions>
             {
@@ -188,10 +232,15 @@ public static class AvatarModifierPackageFactory
                     ModifierActions.Replace
                 }
             })
+        },
+        {
+            AvatarModifierPackageType.RayHealEnemy,
+            new AvatarModifierPackage(AvatarModifierPackageType.RayHealEnemy, AvatarModifierPackageAdditionPolicy.Renew, 1f, new AvatarModifierPackage.AvatarModifier[1]
+            {
+                new AvatarModifierPackage.AvatarModifier(AvatarModifierType.Addition, AvatarModifierEffect.RayHealEnemyDamagePrSec, Const(7f))
+            })
         }
     };
-
-    static AvatarModifierPackageFactory() { }
 
     public static Func<float> Const(float c)
     {
