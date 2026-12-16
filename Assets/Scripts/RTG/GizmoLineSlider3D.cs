@@ -6,30 +6,30 @@ namespace RTG
 {
     public class GizmoLineSlider3D : GizmoSlider
     {
-        private SegmentShape3D _segment;
-        private BoxShape3D _box;
-        private CylinderShape3D _cylinder;
+        private SegmentShape3D _segment = new SegmentShape3D();
+        private BoxShape3D _box = new BoxShape3D();
+        private CylinderShape3D _cylinder = new CylinderShape3D();
         private int _segmentIndex;
         private int _boxIndex;
         private int _cylinderIndex;
-        private IGizmoLineSlider3DController[] _controllers;
-        private GizmoLineSlider3DControllerData _controllerData;
-        private GizmoDragChannel _dragChannel;
-        private GizmoSglAxisOffsetDrag3D _offsetDrag;
-        private GizmoSglAxisRotationDrag3D _rotationDrag;
-        private GizmoRotationArc3D _rotationArc;
-        private GizmoSglAxisScaleDrag3D _scaleDrag;
+        private IGizmoLineSlider3DController[] _controllers = new IGizmoLineSlider3DController[Enum.GetValues(typeof(GizmoLine3DType)).Length];
+        private GizmoLineSlider3DControllerData _controllerData = new GizmoLineSlider3DControllerData();
+        private GizmoDragChannel _dragChannel = GizmoDragChannel.Scale;
+        private GizmoSglAxisOffsetDrag3D _offsetDrag = new GizmoSglAxisOffsetDrag3D();
+        private GizmoSglAxisRotationDrag3D _rotationDrag = new GizmoSglAxisRotationDrag3D();
+        private GizmoRotationArc3D _rotationArc = new GizmoRotationArc3D();
+        private GizmoSglAxisScaleDrag3D _scaleDrag = new GizmoSglAxisScaleDrag3D();
         private int _scaleDragAxisIndex;
-        private List<GizmoScalerHandle> _scalerHandles;
+        private List<GizmoScalerHandle> _scalerHandles = new List<GizmoScalerHandle>();
         private IGizmoDragSession _selectedDragSession;
         private GizmoCap3D _cap3D;
-        private GizmoTransform _transform;
-        private GizmoTransformAxisMap3D _directionAxisMap;
-        private GizmoTransformAxisMap3D _dragRotationAxisMap;
-        private GizmoOverrideColor _overrideColor;
-        private GizmoLineSlider3DSettings _settings;
+        private GizmoTransform _transform = new GizmoTransform();
+        private GizmoTransformAxisMap3D _directionAxisMap = new GizmoTransformAxisMap3D();
+        private GizmoTransformAxisMap3D _dragRotationAxisMap = new GizmoTransformAxisMap3D();
+        private GizmoOverrideColor _overrideColor = new GizmoOverrideColor();
+        private GizmoLineSlider3DSettings _settings = new GizmoLineSlider3DSettings();
         private GizmoLineSlider3DSettings _sharedSettings;
-        private GizmoLineSlider3DLookAndFeel _lookAndFeel;
+        private GizmoLineSlider3DLookAndFeel _lookAndFeel = new GizmoLineSlider3DLookAndFeel();
         private GizmoLineSlider3DLookAndFeel _sharedLookAndFeel;
 
         public Vector3 Direction { get => default; }
@@ -81,7 +81,42 @@ namespace RTG
             }
         }
 
-        public GizmoLineSlider3D(Gizmo gizmo, int handleId, int capHandleId) : base(default(Gizmo), default(int)) { }
+        public GizmoLineSlider3D(Gizmo gizmo, int handleId, int capHandleId)
+            : base(gizmo, handleId)
+        {
+            _segmentIndex = Handle.Add3DShape(_segment);
+            _boxIndex = Handle.Add3DShape(_box);
+            _cylinderIndex = Handle.Add3DShape(_cylinder);
+            _cap3D = new GizmoCap3D(Gizmo, capHandleId);
+            SetupSharedLookAndFeel();
+            MapDirection(0, AxisSign.Positive);
+            SetDragChannel(GizmoDragChannel.Offset);
+            _controllerData.Gizmo = Gizmo;
+            _controllerData.Slider = this;
+            _controllerData.SliderHandle = Handle;
+            _controllerData.Segment = _segment;
+            _controllerData.Box = _box;
+            _controllerData.Cylinder = _cylinder;
+            _controllerData.SegmentIndex = _segmentIndex;
+            _controllerData.BoxIndex = _boxIndex;
+            _controllerData.CylinderIndex = _cylinderIndex;
+            _controllers[(int)GizmoLine3DType.Thin] = new GizmoThinLineSlider3DController(_controllerData);
+            _controllers[(int)GizmoLine3DType.Box] = new GizmoBoxLineSlider3DController(_controllerData);
+            _controllers[(int)GizmoLine3DType.Cylinder] = new GizmoCylinderLineSlider3DController(_controllerData);
+            _transform.Changed += OnTransformChanged;
+            Gizmo.PreUpdateBegin += OnGizmoPreUpdateBegin;
+            Gizmo.PreDragBeginAttempt += OnGizmoAttemptHandleDragBegin;
+            Gizmo.PreHoverEnter += OnGizmoHandleHoverEnter;
+            Gizmo.PreHoverExit += OnGizmoHandleHoverExit;
+            Gizmo.PostEnabled += OnGizmoPostEnabled;
+            Gizmo.PostDisabled += OnGizmoPostDisabled;
+            AddTargetTransform(_transform);
+            AddTargetTransform(Gizmo.Transform);
+            _cap3D.RegisterTransformAsDragTarget(_offsetDrag);
+            _cap3D.RegisterTransformAsDragTarget(_rotationDrag);
+            _cap3D.RegisterTransformAsDragTarget(_scaleDrag);
+            _transform.SetParent(Gizmo.Transform);
+        }
 
         public bool IsScalerHandleRegistered(int handleId) { return default; }
         public bool IsScalerHandleRegistered(int handleId, int scaleDragAxisIndex) { return default; }

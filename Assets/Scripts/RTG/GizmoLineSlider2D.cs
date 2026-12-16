@@ -5,30 +5,30 @@ namespace RTG
 {
     public class GizmoLineSlider2D : GizmoSlider
     {
-        private SegmentShape2D _segment;
-        private QuadShape2D _quad;
+        private SegmentShape2D _segment = new SegmentShape2D();
+        private QuadShape2D _quad = new QuadShape2D();
         private int _segmentIndex;
         private int _quadIndex;
         private GizmoDragChannel _dragChannel;
-        private GizmoSglAxisOffsetDrag3D _offsetDrag;
+        private GizmoSglAxisOffsetDrag3D _offsetDrag = new GizmoSglAxisOffsetDrag3D();
         private Vector3 _offsetDragOrigin;
-        private GizmoSglAxisRotationDrag3D _rotationDrag;
-        private GizmoRotationArc2D _rotationArc;
-        private GizmoSglAxisScaleDrag3D _scaleDrag;
+        private GizmoSglAxisRotationDrag3D _rotationDrag = new GizmoSglAxisRotationDrag3D();
+        private GizmoRotationArc2D _rotationArc = new GizmoRotationArc2D();
+        private GizmoSglAxisScaleDrag3D _scaleDrag = new GizmoSglAxisScaleDrag3D();
         private Vector3 _scaleDragOrigin;
         private Vector3 _scaleAxis;
         private int _scaleDragAxisIndex;
         private IGizmoDragSession _selectedDragSession;
         private GizmoCap2D _cap2D;
-        private GizmoTransform _transform;
-        private GizmoTransformAxisMap2D _directionAxisMap;
-        private GizmoOverrideColor _overrideFillColor;
-        private GizmoOverrideColor _overrideBorderColor;
-        private GizmoLineSlider2DControllerData _controllerData;
-        private IGizmoLineSlider2DController[] _controllers;
-        private GizmoLineSlider2DSettings _settings;
+        private GizmoTransform _transform = new GizmoTransform();
+        private GizmoTransformAxisMap2D _directionAxisMap = new GizmoTransformAxisMap2D();
+        private GizmoOverrideColor _overrideFillColor = new GizmoOverrideColor();
+        private GizmoOverrideColor _overrideBorderColor = new GizmoOverrideColor();
+        private GizmoLineSlider2DControllerData _controllerData = new GizmoLineSlider2DControllerData();
+        private IGizmoLineSlider2DController[] _controllers = new IGizmoLineSlider2DController[Enum.GetValues(typeof(GizmoLine2DType)).Length];
+        private GizmoLineSlider2DSettings _settings = new GizmoLineSlider2DSettings();
         private GizmoLineSlider2DSettings _sharedSettings;
-        private GizmoLineSlider2DLookAndFeel _lookAndFeel;
+        private GizmoLineSlider2DLookAndFeel _lookAndFeel = new GizmoLineSlider2DLookAndFeel();
         private GizmoLineSlider2DLookAndFeel _sharedLookAndFeel;
 
         public Quaternion Rotation { get => default; }
@@ -82,7 +82,36 @@ namespace RTG
             }
         }
 
-        public GizmoLineSlider2D(Gizmo gizmo, int handleId, int capHandleId) : base(default(Gizmo), default(int)) { }
+        public GizmoLineSlider2D(Gizmo gizmo, int handleId, int capHandleId)
+            : base(gizmo, handleId)
+        {
+            _segmentIndex = Handle.Add2DShape(_segment);
+            _quadIndex = Handle.Add2DShape(_quad);
+            _controllerData.Gizmo = Gizmo;
+            _controllerData.Slider = this;
+            _controllerData.SliderHandle = Handle;
+            _controllerData.Segment = _segment;
+            _controllerData.SegmentIndex = _segmentIndex;
+            _controllerData.Quad = _quad;
+            _controllerData.QuadIndex = _quadIndex;
+            _controllers[(int)GizmoLine2DType.Thin] = new GizmoThinLineSlider2DController(_controllerData);
+            _controllers[(int)GizmoLine2DType.Box] = new GizmoBoxLineSlider2DController(_controllerData);
+            _cap2D = new GizmoCap2D(gizmo, capHandleId);
+            SetupSharedLookAndFeel();
+            SetDragChannel(GizmoDragChannel.Offset);
+            AddTargetTransform(Gizmo.Transform);
+            AddTargetTransform(_transform);
+            _cap2D.RegisterTransformAsDragTarget(_offsetDrag);
+            _cap2D.RegisterTransformAsDragTarget(_rotationDrag);
+            _transform.Changed += OnTransformChanged;
+            _transform.SetParent(gizmo.Transform);
+            Gizmo.PreUpdateBegin += OnGizmoPreUpdateBegin;
+            Gizmo.PreDragUpdate += OnGizmoHandleDragUpdate;
+            Gizmo.PreDragBeginAttempt += OnGizmoAttemptHandleDragBegin;
+            Gizmo.PreHoverEnter += OnGizmoHandleHoverEnter;
+            Gizmo.PreHoverExit += OnGizmoHandleHoverExit;
+            Gizmo.PostEnabled += OnGizmoPostEnabled;
+        }
 
         public override void SetSnapEnabled(bool isEnabled)
         {

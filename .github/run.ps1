@@ -132,6 +132,12 @@ Start-Sleep 10
 Save-Shot "01-ready"
 if ($Mode -eq "play" -and -not $game.HasExited -and (Test-Path (Join-Path $Out "01-ready.png"))) {
     $found = & (Join-Path $PSScriptRoot "../server-src/.github/ocr.ps1") -Image (Join-Path $Out "01-ready.png") -Word PLAY | Select-Object -Last 1
+    if (-not $found) {
+        $shot = New-Object System.Drawing.Bitmap (Join-Path $Out "01-ready.png")
+        $light = [Shot]::LightButton($shot)
+        $shot.Dispose()
+        if ($light) { $found = "$($light[0]) $($light[1])" }
+    }
     Write-Host "play button: $found"
     if ($found) { $point = $found.Split(' ') | ForEach-Object { [int]$_ }; [Shot]::Click($game.MainWindowHandle, $point[0], $point[1]) }
 }

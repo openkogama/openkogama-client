@@ -6,20 +6,20 @@ namespace RTG
     public class GizmoCap3D : GizmoCap
     {
         private int _coneIndex;
-        private ConeShape3D _cone;
+        private ConeShape3D _cone = new ConeShape3D();
         private int _pyramidIndex;
-        private PyramidShape3D _pyramid;
+        private PyramidShape3D _pyramid = new PyramidShape3D();
         private int _boxIndex;
-        private BoxShape3D _box;
+        private BoxShape3D _box = new BoxShape3D();
         private int _sphereIndex;
-        private SphereShape3D _sphere;
+        private SphereShape3D _sphere = new SphereShape3D();
         private int _trPrismIndex;
-        private TriangPrismShape3D _trPrism;
-        private GizmoCap3DControllerData _controllerData;
+        private TriangPrismShape3D _trPrism = new TriangPrismShape3D();
+        private GizmoCap3DControllerData _controllerData = new GizmoCap3DControllerData();
         private IGizmoCap3DController[] _controllers = new IGizmoCap3DController[Enum.GetValues(typeof(GizmoCap3DType)).Length];
-        private GizmoTransform _transform;
-        private GizmoOverrideColor _overrideColor;
-        private GizmoCap3DLookAndFeel _lookAndFeel;
+        private GizmoTransform _transform = new GizmoTransform();
+        private GizmoOverrideColor _overrideColor = new GizmoOverrideColor();
+        private GizmoCap3DLookAndFeel _lookAndFeel = new GizmoCap3DLookAndFeel();
         private GizmoCap3DLookAndFeel _sharedLookAndFeel;
 
         public Vector3 Position { get => default; set { } }
@@ -40,7 +40,39 @@ namespace RTG
             }
         }
 
-        public GizmoCap3D(Gizmo gizmo, int handleId) : base(default(Gizmo), default(int)) { }
+        public GizmoCap3D(Gizmo gizmo, int handleId)
+            : base(gizmo, handleId)
+        {
+            _coneIndex = Handle.Add3DShape(_cone);
+            _pyramidIndex = Handle.Add3DShape(_pyramid);
+            _boxIndex = Handle.Add3DShape(_box);
+            _sphereIndex = Handle.Add3DShape(_sphere);
+            _trPrismIndex = Handle.Add3DShape(_trPrism);
+            SetZoomFactorTransform(_transform);
+            _controllerData.Gizmo = Gizmo;
+            _controllerData.Cap = this;
+            _controllerData.CapHandle = Handle;
+            _controllerData.Cone = _cone;
+            _controllerData.ConeIndex = _coneIndex;
+            _controllerData.Pyramid = _pyramid;
+            _controllerData.PyramidIndex = _pyramidIndex;
+            _controllerData.Box = _box;
+            _controllerData.BoxIndex = _boxIndex;
+            _controllerData.Sphere = _sphere;
+            _controllerData.SphereIndex = _sphereIndex;
+            _controllerData.TrPrism = _trPrism;
+            _controllerData.TrPrismIndex = _trPrismIndex;
+            _controllers[(int)GizmoCap3DType.Cone] = new GizmoConeCap3DController(_controllerData);
+            _controllers[(int)GizmoCap3DType.Pyramid] = new GizmoPyramidCap3DController(_controllerData);
+            _controllers[(int)GizmoCap3DType.Box] = new GizmoBoxCap3DController(_controllerData);
+            _controllers[(int)GizmoCap3DType.Sphere] = new GizmoSphereCap3DController(_controllerData);
+            _controllers[(int)GizmoCap3DType.TriangPrism] = new GizmoTriPrismCap3DController(_controllerData);
+            _transform.Changed += OnTransformChanged;
+            _transform.SetParent(Gizmo.Transform);
+            Gizmo.PreUpdateBegin += OnGizmoPreUpdateBegin;
+            Gizmo.PostEnabled += OnGizmoPostEnabled;
+            Gizmo.PostDisabled += OnGizmoPostDisabled;
+        }
 
         public void RegisterTransformAsDragTarget(IGizmoDragSession dragSession) { }
         public void UnregisterTransformAsDragTarget(IGizmoDragSession dragSession) { }

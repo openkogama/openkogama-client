@@ -6,17 +6,17 @@ namespace RTG
     public class GizmoCap2D : GizmoCap
     {
         private int _quadIndex;
-        private QuadShape2D _quad;
+        private QuadShape2D _quad = new QuadShape2D();
         private int _circleIndex;
-        private CircleShape2D _circle;
+        private CircleShape2D _circle = new CircleShape2D();
         private int _arrowIndex;
-        private ConeShape2D _arrow;
-        private GizmoTransform _transform;
-        private GizmoOverrideColor _overrideFillColor;
-        private GizmoOverrideColor _overrideBorderColor;
+        private ConeShape2D _arrow = new ConeShape2D();
+        private GizmoTransform _transform = new GizmoTransform();
+        private GizmoOverrideColor _overrideFillColor = new GizmoOverrideColor();
+        private GizmoOverrideColor _overrideBorderColor = new GizmoOverrideColor();
         private GizmoCap2DControllerData _controllerData;
         private IGizmoCap2DController[] _controllers = new IGizmoCap2DController[Enum.GetValues(typeof(GizmoCap2DType)).Length];
-        private GizmoCap2DLookAndFeel _lookAndFeel;
+        private GizmoCap2DLookAndFeel _lookAndFeel = new GizmoCap2DLookAndFeel();
         private GizmoCap2DLookAndFeel _sharedLookAndFeel;
 
         public Vector2 Position { get => default; set { } }
@@ -39,7 +39,30 @@ namespace RTG
             }
         }
 
-        public GizmoCap2D(Gizmo gizmo, int handleId) : base(default(Gizmo), default(int)) { }
+        public GizmoCap2D(Gizmo gizmo, int handleId)
+            : base(gizmo, handleId)
+        {
+            _quadIndex = Handle.Add2DShape(_quad);
+            _circleIndex = Handle.Add2DShape(_circle);
+            _arrowIndex = Handle.Add2DShape(_arrow);
+            _controllerData = new GizmoCap2DControllerData();
+            _controllerData.Cap = this;
+            _controllerData.CapHandle = Handle;
+            _controllerData.Gizmo = Gizmo;
+            _controllerData.Quad = _quad;
+            _controllerData.QuadIndex = _quadIndex;
+            _controllerData.Circle = _circle;
+            _controllerData.CircleIndex = _circleIndex;
+            _controllerData.Arrow = _arrow;
+            _controllerData.ArrowIndex = _arrowIndex;
+            _controllers[(int)GizmoCap2DType.Quad] = new GizmoQuadCap2DController(_controllerData);
+            _controllers[(int)GizmoCap2DType.Circle] = new GizmoCircleCap2DController(_controllerData);
+            _controllers[(int)GizmoCap2DType.Arrow] = new GizmoArrowCap2DController(_controllerData);
+            _transform.SetParent(gizmo.Transform);
+            _transform.Changed += OnTransformChanged;
+            Gizmo.PreUpdateBegin += OnGizmoPreUpdateBegin;
+            Gizmo.PostEnabled += OnGizmoPostEnabled;
+        }
 
         public void RegisterTransformAsDragTarget(IGizmoDragSession dragSession) { }
         public void UnregisterTransformAsDragTarget(IGizmoDragSession dragSession) { }

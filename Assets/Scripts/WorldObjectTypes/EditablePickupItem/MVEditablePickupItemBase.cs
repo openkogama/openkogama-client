@@ -20,7 +20,11 @@ namespace Assets.Scripts.WorldObjectTypes.EditablePickupItem
             }
         }
 
-        public MVEditablePickupItemBase(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
+        public MVEditablePickupItemBase(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects)
+            : base(data, worldObjects)
+        {
+            interactionFlags |= InteractionFlags.SelectionRequiresEditGroup | InteractionFlags.HasSettings;
+        }
 
         private new void SetupUseInteractor() { }
         public override void Initialize() { }

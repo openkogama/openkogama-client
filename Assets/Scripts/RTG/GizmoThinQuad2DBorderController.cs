@@ -4,7 +4,10 @@ namespace RTG
 {
     public class GizmoThinQuad2DBorderController : GizmoQuad2DBorderController
     {
-        public GizmoThinQuad2DBorderController(GizmoQuad2DBorderControllerData data) : base(default(GizmoQuad2DBorderControllerData)) { }
+        public GizmoThinQuad2DBorderController(GizmoQuad2DBorderControllerData data)
+            : base(data)
+        {
+        }
 
         public override void UpdateHandles()
         {

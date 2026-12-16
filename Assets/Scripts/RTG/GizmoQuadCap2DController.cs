@@ -5,7 +5,10 @@ namespace RTG
 {
     public class GizmoQuadCap2DController : GizmoCap2DController
     {
-        public GizmoQuadCap2DController(GizmoCap2DControllerData controllerData) : base(default(GizmoCap2DControllerData)) { }
+        public GizmoQuadCap2DController(GizmoCap2DControllerData controllerData)
+            : base(controllerData)
+        {
+        }
 
         public override void UpdateHandles()
         {

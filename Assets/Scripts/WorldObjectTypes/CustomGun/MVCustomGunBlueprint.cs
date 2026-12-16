@@ -17,7 +17,11 @@ namespace Assets.Scripts.WorldObjectTypes.CustomGun
         protected override float CubeModelScale => 0.2f;
         public override MVWorldObjectDocumentationType DocumentationType => MVWorldObjectDocumentationType.CustomGun;
 
-        public MVCustomGunBlueprint(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
+        public MVCustomGunBlueprint(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects)
+            : base(data, worldObjects)
+        {
+            interactionFlags |= InteractionFlags.CanEditMuzzle;
+        }
 
         public override void Initialize() { }
         protected override void SetCubeSize() { }

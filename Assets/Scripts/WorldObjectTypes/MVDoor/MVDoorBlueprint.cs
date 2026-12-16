@@ -13,7 +13,11 @@ namespace WorldObjectTypes.MVDoor
         public override MVWorldObjectDocumentationType DocumentationType { get => default; }
         public MVDoor DoorLogic => doorLogic;
 
-        public MVDoorBlueprint(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
+        public MVDoorBlueprint(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects)
+            : base(data, worldObjects)
+        {
+            interactionFlags |= InteractionFlags.CanRotateY | InteractionFlags.CanEdit | InteractionFlags.CanClone | InteractionFlags.HasSettings | InteractionFlags.CanUseGameCoins | InteractionFlags.CanUseLevel | InteractionFlags.CanUseStars | InteractionFlags.CanUseGameRank | InteractionFlags.CanUseRewardedAd;
+        }
 
         public override void InitializeInventory() { }
         public override void Initialize() { }

@@ -9,32 +9,32 @@ namespace RTG
         private int _quadIndex;
         private int _circleIndex;
         private int _polygonIndex;
-        private QuadShape2D _quad;
-        private CircleShape2D _circle;
-        private PolygonShape2D _polygon;
+        private QuadShape2D _quad = new QuadShape2D();
+        private CircleShape2D _circle = new CircleShape2D();
+        private PolygonShape2D _polygon = new PolygonShape2D();
         private GizmoQuad2DBorder _quadBorder;
         private GizmoCircle2DBorder _circleBorder;
         private GizmoPolygon2DBorder _polygonBorder;
-        private bool _isBorderVisible;
-        private bool _isBorderHoverable;
-        private GizmoTransform _transform;
-        private GizmoDragChannel _dragChannel;
+        private bool _isBorderVisible = true;
+        private bool _isBorderHoverable = true;
+        private GizmoTransform _transform = new GizmoTransform();
+        private GizmoDragChannel _dragChannel = GizmoDragChannel.Offset;
         private IGizmoDragSession _selectedDragSession;
-        private GizmoDblAxisOffsetDrag3D _offsetDrag;
+        private GizmoDblAxisOffsetDrag3D _offsetDrag = new GizmoDblAxisOffsetDrag3D();
         private Vector3 _offsetDragOrigin;
-        private GizmoSglAxisRotationDrag3D _rotationDrag;
-        private GizmoRotationArc2D _rotationArc;
-        private GizmoDblAxisScaleDrag3D _scaleDrag;
+        private GizmoSglAxisRotationDrag3D _rotationDrag = new GizmoSglAxisRotationDrag3D();
+        private GizmoRotationArc2D _rotationArc = new GizmoRotationArc2D();
+        private GizmoDblAxisScaleDrag3D _scaleDrag = new GizmoDblAxisScaleDrag3D();
         private Vector3 _scaleDragOrigin;
         private Vector3 _scaleAxisRight;
         private Vector3 _scaleAxisUp;
         private int _scaleDragAxisIndexRight;
-        private int _scaleDragAxisIndexUp;
-        private GizmoPlaneSlider2DControllerData _controllerData;
-        private IGizmoPlaneSlider2DController[] _controllers;
-        private GizmoPlaneSlider2DSettings _settings;
+        private int _scaleDragAxisIndexUp = 1;
+        private GizmoPlaneSlider2DControllerData _controllerData = new GizmoPlaneSlider2DControllerData();
+        private IGizmoPlaneSlider2DController[] _controllers = new IGizmoPlaneSlider2DController[Enum.GetValues(typeof(GizmoPlane2DType)).Length];
+        private GizmoPlaneSlider2DSettings _settings = new GizmoPlaneSlider2DSettings();
         private GizmoPlaneSlider2DSettings _sharedSettings;
-        private GizmoPlaneSlider2DLookAndFeel _lookAndFeel;
+        private GizmoPlaneSlider2DLookAndFeel _lookAndFeel = new GizmoPlaneSlider2DLookAndFeel();
         private GizmoPlaneSlider2DLookAndFeel _sharedLookAndFeel;
 
         public GizmoPlaneSlider2DSettings Settings { get => default; }
@@ -91,7 +91,40 @@ namespace RTG
         public bool IsRotating { get => default; }
         public bool IsScaling { get => default; }
 
-        public GizmoPlaneSlider2D(Gizmo gizmo, int handleId) : base(default(Gizmo), default(int)) { }
+        public GizmoPlaneSlider2D(Gizmo gizmo, int handleId)
+            : base(gizmo, handleId)
+        {
+            _quadIndex = Handle.Add2DShape(_quad);
+            _circleIndex = Handle.Add2DShape(_circle);
+            _polygonIndex = Handle.Add2DShape(_polygon);
+            _quadBorder = new GizmoQuad2DBorder(this, Handle, _quad);
+            _circleBorder = new GizmoCircle2DBorder(this, Handle, _circle);
+            _polygonBorder = new GizmoPolygon2DBorder(this, Handle, _polygon);
+            _controllerData.Gizmo = Gizmo;
+            _controllerData.Slider = this;
+            _controllerData.SliderHandle = Handle;
+            _controllerData.QuadBorder = _quadBorder;
+            _controllerData.Quad = _quad;
+            _controllerData.QuadIndex = _quadIndex;
+            _controllerData.CircleBorder = _circleBorder;
+            _controllerData.Circle = _circle;
+            _controllerData.CircleIndex = _circleIndex;
+            _controllerData.PolygonBorder = _polygonBorder;
+            _controllerData.Polygon = _polygon;
+            _controllerData.PolygonIndex = _polygonIndex;
+            _controllers[(int)GizmoPlane2DType.Quad] = new GizmoQuadPlaneSlider2DController(_controllerData);
+            _controllers[(int)GizmoPlane2DType.Circle] = new GizmoCirclePlaneSlider2DController(_controllerData);
+            _controllers[(int)GizmoPlane2DType.Polygon] = new GizmoPolygonPlaneSlider2DController(_controllerData);
+            _transform.Changed += OnTransformChanged;
+            Gizmo.PreUpdateBegin += OnGizmoPreUpdateBegin;
+            Gizmo.PreDragBeginAttempt += OnGizmoAttemptHandleDragBegin;
+            Gizmo.PreDragUpdate += OnGizmoHandleDragUpdate;
+            Gizmo.PostEnabled += OnGizmoPostEnabled;
+            AddTargetTransform(_transform);
+            AddTargetTransform(Gizmo.Transform);
+            _transform.SetParent(Gizmo.Transform);
+            SetDragChannel(GizmoDragChannel.Offset);
+        }
 
         public void SetBorderVisible(bool isVisible) { }
         public void SetBorderHoverable(bool isHoverable) { }

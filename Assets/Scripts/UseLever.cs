@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using CodeStage.AntiCheat.ObscuredTypes;
 using MV.Common;
 using UnityEngine;
+using WorldObjectInteractionSystem.UseSystem;
 
 public class UseLever : MVLogicObject, IIsLogicObjectFiringEventHandler, ILogicWorldObject
 {
@@ -36,7 +37,31 @@ public class UseLever : MVLogicObject, IIsLogicObjectFiringEventHandler, ILogicW
         }
     }
 
-    public UseLever(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
+    public UseLever(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects)
+        : base(data, PrefabPool.Instance.UseLeverPrefab, worldObjects)
+    {
+        interactionFlags |= InteractionFlags.HasSettings;
+        interactionFlags |= InteractionFlags.CanUseGameCoins;
+        interactionFlags |= InteractionFlags.CanUseLevel;
+        interactionFlags |= InteractionFlags.CanUseStars;
+        interactionFlags |= InteractionFlags.CanUseGameRank;
+        interactionFlags |= InteractionFlags.CanUseRewardedAd;
+        interactionFlags |= InteractionFlags.CanResetLogic;
+        useLeverObject = (UseLeverObject)component;
+        useLeverObject.UseInteractor = new UseInteractor(this, useLeverObject.useInteractionRotator, reset: false, useLeverObject.LeverCollider, Use, null, 2.5f, usedInVehicles: true, usedDirectlyInVehicles: false);
+        useLeverObject.TriggerBoxEvents.TriggerEnter += useLeverObject.UseInteractor.TriggerBoxEvents_TriggerEnter;
+        useLeverObject.TriggerBoxEvents.TriggerExit += useLeverObject.UseInteractor.TriggerBoxEvents_TriggerExit;
+        GameCoinLogic useRequirement = new GameCoinLogic(useLeverObject.useInteractionRotator, new Vector3(0.5f, 1f, 0f));
+        useLeverObject.UseInteractor.AddRequirement(useRequirement);
+        LevelBasedUseRequirement useRequirement2 = new LevelBasedUseRequirement(useLeverObject.useInteractionRotator);
+        useLeverObject.UseInteractor.AddRequirement(useRequirement2);
+        StarRequirement useRequirement3 = new StarRequirement(useLeverObject.useInteractionRotator);
+        useLeverObject.UseInteractor.AddRequirement(useRequirement3);
+        GameRankRequirement useRequirement4 = new GameRankRequirement(useLeverObject.useInteractionRotator, this);
+        useLeverObject.UseInteractor.AddRequirement(useRequirement4);
+        RewardedAdRequirement useRequirement5 = new RewardedAdRequirement(useLeverObject.useInteractionRotator);
+        useLeverObject.UseInteractor.AddRequirement(useRequirement5);
+    }
 
     public override Vector3 GetClosestGridPoint(float gridSize, Vector3 position)
     {

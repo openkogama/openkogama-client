@@ -5,7 +5,10 @@ namespace RTG
 {
     public class GizmoPyramidCap3DController : GizmoCap3DController
     {
-        public GizmoPyramidCap3DController(GizmoCap3DControllerData controllerData) : base(default(GizmoCap3DControllerData)) { }
+        public GizmoPyramidCap3DController(GizmoCap3DControllerData controllerData)
+            : base(controllerData)
+        {
+        }
 
         public override void UpdateHandles()
         {

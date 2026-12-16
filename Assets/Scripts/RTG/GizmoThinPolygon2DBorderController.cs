@@ -4,7 +4,10 @@ namespace RTG
 {
     public class GizmoThinPolygon2DBorderController : GizmoPolygon2DBorderController
     {
-        public GizmoThinPolygon2DBorderController(GizmoPolygon2DBorderControllerData data) : base(default(GizmoPolygon2DBorderControllerData)) { }
+        public GizmoThinPolygon2DBorderController(GizmoPolygon2DBorderControllerData data)
+            : base(data)
+        {
+        }
 
         public override void UpdateHandles()
         {

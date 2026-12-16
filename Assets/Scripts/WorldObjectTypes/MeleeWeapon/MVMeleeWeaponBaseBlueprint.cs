@@ -10,7 +10,10 @@ namespace Assets.Scripts.WorldObjectTypes.MeleeWeapon
 
         public override MVWorldObjectDocumentationType DocumentationType => MVWorldObjectDocumentationType.MeleeWeapon;
 
-        public MVMeleeWeaponBaseBlueprint(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
+        public MVMeleeWeaponBaseBlueprint(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects)
+            : base(data, worldObjects)
+        {
+        }
 
         public override void OnEndEditing() { }
     }

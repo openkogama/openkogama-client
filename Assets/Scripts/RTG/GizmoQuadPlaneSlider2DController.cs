@@ -5,7 +5,10 @@ namespace RTG
 {
     public class GizmoQuadPlaneSlider2DController : GizmoPlaneSlider2DController
     {
-        public GizmoQuadPlaneSlider2DController(GizmoPlaneSlider2DControllerData controllerData) : base(default(GizmoPlaneSlider2DControllerData)) { }
+        public GizmoQuadPlaneSlider2DController(GizmoPlaneSlider2DControllerData controllerData)
+            : base(controllerData)
+        {
+        }
 
         public override void UpdateHandles()
         {

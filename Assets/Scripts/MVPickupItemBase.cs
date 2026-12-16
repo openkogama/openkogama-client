@@ -62,7 +62,18 @@ public class MVPickupItemBase : MVLogicObject, IPickupStateHandler, IUpdatecontr
     public MVPickupItemBaseObject BaseObject { get; protected set; }
     public override MVWorldObjectDocumentationType DocumentationType => documentationType;
 
-    public MVPickupItemBase(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
+    public MVPickupItemBase(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects)
+        : base(data, GetPickupPrefabName(data), worldObjects)
+    {
+        BaseObject = (MVPickupItemBaseObject)component;
+        Dictionary<object, object> dictionary = (Dictionary<object, object>)data[WorldObjectDataParameters.Data];
+        pickupItemType = (AvatarItemType)dictionary["itemType"];
+        interactionFlags |= InteractionFlags.CanUseGameCoins;
+        interactionFlags |= InteractionFlags.CanUseLevel;
+        interactionFlags |= InteractionFlags.CanUseGameRank;
+        interactionFlags |= InteractionFlags.CanUseRewardedAd;
+        documentationType = (avatarItemToToinventoryItemDescrip.ContainsKey(pickupItemType) ? avatarItemToToinventoryItemDescrip[pickupItemType] : MVWorldObjectDocumentationType.Missing);
+    }
 
     private static ObjectPrefab GetPickupPrefabName(Dictionary<object, object> data)
     {

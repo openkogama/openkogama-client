@@ -50,7 +50,10 @@ namespace RTG
 
         private class MeshSurfaceRaycaster : SurfaceRaycaster
         {
-            public MeshSurfaceRaycaster(GameObject surfaceObject, bool raycastReverse) : base(default(GameObject), default(bool)) { }
+            public MeshSurfaceRaycaster(GameObject surfaceObject, bool raycastReverse)
+                : base(surfaceObject, raycastReverse)
+            {
+            }
 
             public override GameObjectRayHit Raycast(Ray ray) { return default; }
         }

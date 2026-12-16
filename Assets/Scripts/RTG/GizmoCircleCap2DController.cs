@@ -5,7 +5,10 @@ namespace RTG
 {
     public class GizmoCircleCap2DController : GizmoCap2DController
     {
-        public GizmoCircleCap2DController(GizmoCap2DControllerData controllerData) : base(default(GizmoCap2DControllerData)) { }
+        public GizmoCircleCap2DController(GizmoCap2DControllerData controllerData)
+            : base(controllerData)
+        {
+        }
 
         public override void UpdateHandles()
         {

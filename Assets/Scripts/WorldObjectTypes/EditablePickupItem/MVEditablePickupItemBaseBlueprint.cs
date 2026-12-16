@@ -12,15 +12,19 @@ namespace Assets.Scripts.WorldObjectTypes.EditablePickupItem
         protected EditableCubeModelWrapper editableCubeModelWrapper;
         protected MVCubeModelInstance editableCubeModel;
         protected Transform cubeModelBaseParent;
-        private int cubeModelId;
-        private int cubeModelPid;
+        private int cubeModelId = -1;
+        private int cubeModelPid = -1;
 
         public MVEditablePickupItemBase ItemBase => itemBase;
         public int CubeModelId => cubeModelId;
         public int CubeModelPid => cubeModelPid;
         protected virtual float CubeModelScale => 0.3f;
 
-        public MVEditablePickupItemBaseBlueprint(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
+        public MVEditablePickupItemBaseBlueprint(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects)
+            : base(data, worldObjects)
+        {
+            interactionFlags |= InteractionFlags.CanRotateY | InteractionFlags.CanEdit | InteractionFlags.CanClone | InteractionFlags.HasSettings | InteractionFlags.CanUseGameCoins | InteractionFlags.CanUseLevel | InteractionFlags.CanUseGameRank | InteractionFlags.CanUseRewardedAd;
+        }
 
         public override void InitializeInventory() { }
         public override void Initialize() { }

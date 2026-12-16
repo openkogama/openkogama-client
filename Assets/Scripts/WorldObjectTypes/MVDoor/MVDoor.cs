@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using Assets.Scripts.WorldObjectTypes.MVDoor;
+using MV.WorldObject;
 using UnityEngine;
 
 namespace WorldObjectTypes.MVDoor
@@ -46,7 +47,18 @@ namespace WorldObjectTypes.MVDoor
             public DoorType doorType;
         }
 
-        public MVDoor(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
+        public MVDoor(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects)
+            : base(data, PrefabPool.Instance.DoorPrefab, worldObjects)
+        {
+            previewLayerMask |= LayerFlags.Logic;
+            interactionFlags |= InteractionFlags.CanResetLogic;
+            doorObject = (MVDoorObject)component;
+            doorObject.doorLogic = this;
+            doorConfig = default(DoorConfiguration);
+            Dictionary<object, object> hashtable = (Dictionary<object, object>)data[WorldObjectDataParameters.Data];
+            doorConfig.doorType = hashtable.GetValueOrDefault(DoorData.Keys.DoorType, DoorType.Door);
+            doorConfig.docType = (MVWorldObjectDocumentationType)DoorData.DefaultValue(doorConfig.doorType, DoorData.Keys.DocType);
+        }
 
         public override void Initialize() { }
 

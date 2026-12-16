@@ -4,7 +4,10 @@ namespace RTG
 {
     public class GizmoThinCircle3DBorderController : GizmoCircle3DBorderController
     {
-        public GizmoThinCircle3DBorderController(GizmoCircle3DBorderControllerData controllerData) : base(default(GizmoCircle3DBorderControllerData)) { }
+        public GizmoThinCircle3DBorderController(GizmoCircle3DBorderControllerData controllerData)
+            : base(controllerData)
+        {
+        }
 
         public override void UpdateHandles()
         {
