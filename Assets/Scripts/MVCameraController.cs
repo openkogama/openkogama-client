@@ -6,7 +6,26 @@ public class MVCameraController
     private CameraStack cameraStack;
 
     public MVCameraBase CurCamera => cameraStack.CurCamera;
-    public bool HasEars { get => default; }
+
+    public bool HasEars
+    {
+        get
+        {
+            if (cameraStack.CurCamera != null)
+            {
+                switch (cameraStack.CurCamera.CameraType)
+                {
+                case CameraType.ThirdPerson:
+                case CameraType.LobbyState:
+                case CameraType.VehicleCamera:
+                case CameraType.GhostCamera:
+                case CameraType.DeadCamera:
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
 
     private class CameraStack
     {
@@ -64,9 +83,29 @@ public class MVCameraController
             EnterCamera(newCamera, cameraController);
         }
 
-        private void EnterCamera(MVCameraBase newCamera, MVCameraController cameraController) { }
-        private void ActivateAndEnterCamera(MVCameraBase cameraBase, MVCameraController cameraController) { }
-        private void ClearStack(MVCameraController cameraController) { }
+        private void EnterCamera(MVCameraBase newCamera, MVCameraController cameraController)
+        {
+            ClearStack(cameraController);
+            ActivateAndEnterCamera(newCamera, cameraController);
+        }
+
+        private void ActivateAndEnterCamera(MVCameraBase cameraBase, MVCameraController cameraController)
+        {
+            activeCameras.Add(cameraBase);
+            MVGameControllerBase.MainCameraManager.OnIgnoreInputTypes += CurCamera.camController_onIgnoreInputTypes;
+            CurCamera.Enter(cameraController);
+            MVGameControllerBase.MainCameraManager.UpdateAudioListener();
+        }
+
+        private void ClearStack(MVCameraController cameraController)
+        {
+            for (int num = activeCameras.Count - 1; num >= 0; num--)
+            {
+                activeCameras[num].Exit(cameraController);
+                MVGameControllerBase.MainCameraManager.OnIgnoreInputTypes -= activeCameras[num].camController_onIgnoreInputTypes;
+                activeCameras.RemoveAt(num);
+            }
+        }
 
         public T GetCamera<T>() where T : MVCameraBase
         {
@@ -85,14 +124,39 @@ public class MVCameraController
             PushCamera(cameras[cameraType], cameraController);
         }
 
-        public void PushCamera(MVCameraBase cameraBase, MVCameraController cameraController) { }
+        public void PushCamera(MVCameraBase cameraBase, MVCameraController cameraController)
+        {
+            int count = activeCameras.Count;
+            if (count > 0)
+            {
+                activeCameras[count - 1].Suspend(cameraController);
+            }
+            ActivateAndEnterCamera(cameraBase, cameraController);
+        }
 
         public void RemoveCamera(CameraType cameraType, MVCameraController cameraController)
         {
             RemoveCamera(cameras[cameraType], cameraController);
         }
 
-        public void RemoveCamera(MVCameraBase cameraBase, MVCameraController cameraController) { }
+        public void RemoveCamera(MVCameraBase cameraBase, MVCameraController cameraController)
+        {
+            int num = activeCameras.Count - 1;
+            for (int num2 = num; num2 >= 0; num2--)
+            {
+                if (activeCameras[num2] == cameraBase)
+                {
+                    activeCameras[num2].Exit(cameraController);
+                    MVGameControllerBase.MainCameraManager.OnIgnoreInputTypes -= CurCamera.camController_onIgnoreInputTypes;
+                    activeCameras.RemoveAt(num2);
+                    if (num2 == num && num2 > 0)
+                    {
+                        activeCameras[num2 - 1].Resume(cameraController);
+                    }
+                    break;
+                }
+            }
+        }
     }
 
     public MVCameraController() { }

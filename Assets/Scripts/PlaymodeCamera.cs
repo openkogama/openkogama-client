@@ -145,5 +145,36 @@ public abstract class PlaymodeCamera : MVPlaymodeCameraBase
         prevLookAtTransformPos = lookAtTransform.position;
     }
 
-    protected override void CameraCollision() { }
+    protected override void CameraCollision()
+    {
+        Vector3 vector = lookAtTransform.position + avatarHeadOffset;
+        Vector3 vector2 = transform.position - vector;
+        float magnitude = vector2.magnitude;
+        vector2.Normalize();
+        Ray ray = new Ray(vector, vector2);
+        int num = LayerMask.NameToLayer("Default");
+        int layerMask = 1 << num;
+        bool flag = CollisionDetection.MVSphereCast(ray, cameraRadius, out var voxelHit, magnitude, ignoreAvatarId, layerMask);
+        if (!(voxelHit.distance < Mathf.Epsilon) && flag)
+        {
+            if (!MathFunctions.DistancePointLine(voxelHit.point, vector, transform.position + vector2, out var num2, out var intersection))
+            {
+                Debug.Log("Not within line segment");
+                Debug.Log(voxelHit.distance);
+                Debug.Log(distance);
+            }
+            float num3 = 0f;
+            if (cameraRadius > num2)
+            {
+                num3 = Mathf.Sqrt(cameraRadius * cameraRadius - num2 * num2);
+            }
+            float num4 = distance;
+            transform.position = intersection - ray.direction * num3;
+            distance = (vector - transform.position).magnitude;
+            float num5 = distance / num4;
+            Vector3 vector3 = currentLookAt - vector;
+            currentLookAt = vector + num5 * vector3;
+            actualLookAt = currentLookAt;
+        }
+    }
 }

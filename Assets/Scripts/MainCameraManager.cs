@@ -192,7 +192,12 @@ public class MainCameraManager : MonoBehaviour
         cameraController.Activate();
     }
 
-    public void UpdateAudioListener() { }
+    public void UpdateAudioListener()
+    {
+        bool hasEars = cameraController.HasEars;
+        audioListener.enabled = !hasEars;
+        ((AvatarLocal)MVGameControllerBase.LocalPlayer?.AvatarLocal?.Avatar)?.SetLocalAvatarEarsState(hasEars);
+    }
 
     public bool IsCameraControllerSet()
     {
