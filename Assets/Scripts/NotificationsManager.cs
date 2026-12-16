@@ -46,6 +46,6 @@ public class NotificationsManager : MonoBehaviour
                 return;
             }
         }
-        Debug.LogError("Could not find a notification area who could instantiate notification of type " + notificationType);
+        Debug.LogWarning("Could not find a notification area who could instantiate notification of type " + notificationType);
     }
 }

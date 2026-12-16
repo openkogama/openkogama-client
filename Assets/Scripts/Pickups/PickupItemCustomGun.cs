@@ -114,7 +114,10 @@ namespace Assets.Scripts.Pickups
             public CustomGunConfiguration() { }
         }
 
-        public PickupItemCustomGun() { }
+        public PickupItemCustomGun()
+        {
+            initialFOV = 70f;
+        }
 
         protected override void InitializeAudioPlayers()
         {

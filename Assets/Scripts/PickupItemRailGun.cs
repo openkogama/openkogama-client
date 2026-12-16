@@ -67,7 +67,9 @@ public class PickupItemRailGun : PickupItemWithDelay
         }
     }
 
-    public PickupItemRailGun() { }
+    public PickupItemRailGun()
+    {
+    }
 
     private void Awake()
     {

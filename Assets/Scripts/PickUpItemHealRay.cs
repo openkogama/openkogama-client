@@ -49,7 +49,7 @@ public class PickUpItemHealRay : PickupItem
 
     public override AvatarItemType Type => AvatarItemType.HealRay;
     public override int Quantity => Mathf.RoundToInt((float)currentAmmoLeft / (float)maxAmmoTime * 100f);
-    public override int MaxAmmo { get => default; }
+    public override int MaxAmmo => CalculateMaxAmmo((int)(float)maxAmmoTime);
     public override bool HasPercentageAmmo => true;
 
     private struct RayCastData
@@ -66,7 +66,9 @@ public class PickUpItemHealRay : PickupItem
         }
     }
 
-    public PickUpItemHealRay() { }
+    public PickUpItemHealRay()
+    {
+    }
 
     private void Awake()
     {
@@ -263,8 +265,7 @@ public class PickUpItemHealRay : PickupItem
         {
             Vector3 worldPosition = CalculateStuckPosition();
             rayParticles.transform.LookAt(worldPosition);
-            Color color = new Color(0f, 139f / 255f, 139f / 255f);
-            main.startColor = color;
+            main.startColor = damageRay ? lockOnColorDamaging : lockOnColorHealing;
             main.startSizeMultiplier = 0.4f;
             audioSource.pitch = 2f;
             return;
@@ -306,6 +307,7 @@ public class PickUpItemHealRay : PickupItem
         isShooting = false;
         audioSource.Stop();
         stuckObject = null;
+        damageRay = false;
         hitParticles.Stop();
         if (owner.IsLocal)
         {
@@ -449,10 +451,12 @@ public class PickUpItemHealRay : PickupItem
         if (interactionHandler == null)
         {
             HandleNoHit();
+            return;
         }
-        else
+        interactionHandler.HandleInteraction(HealRayHitPackage.Create(), interactionIsLocal: false);
+        if (MVGameControllerBase.Game.TeamManager.TeamCount() > 1 && owner.WorldObjectOwner is MVAvatarLocal mVAvatarLocal && MVGameControllerBase.LocalPlayer.Team != interactionHandler.Team)
         {
-            interactionHandler.HandleInteraction(HealRayHitPackage.Create(), interactionIsLocal: false);
+            mVAvatarLocal.GameObject.GetComponent<MVInteractableBase>().AddModifier(AvatarModifierPackageType.HealingMat);
         }
     }
 
@@ -473,6 +477,7 @@ public class PickUpItemHealRay : PickupItem
             if (num > num5 || num < 0f - num5)
             {
                 stuckObject = null;
+                damageRay = false;
                 direction = owner.LookDirection;
                 if (isLockedOn)
                 {
@@ -585,6 +590,7 @@ public class PickUpItemHealRay : PickupItem
     private void UpdateStuckObject(MVWorldObjectClient hitObject)
     {
         stuckObject = hitObject.GameObject;
+        damageRay = MVGameControllerBase.Game.TeamManager.TeamCount() > 1 && !MVGameControllerBase.Game.MVPlayerContainer.LocalPlayer.IsOnSameTeam(hitObject);
         if (hitObject is IHealRayAttachementObject)
         {
             stuckObject = ((IHealRayAttachementObject)hitObject).GetHealRayAttachmentObject();
@@ -630,6 +636,7 @@ public class PickUpItemHealRay : PickupItem
             }
             MVWorldObjectClient mVWorldObjectClient = (MVWorldObjectClient)worldObject;
             stuckObject = null;
+            damageRay = false;
             if (mVWorldObjectClient == null)
             {
                 return;
@@ -638,6 +645,7 @@ public class PickUpItemHealRay : PickupItem
             if (interactionDataHandlerBase != null)
             {
                 stuckObject = mVWorldObjectClient.GameObject;
+                damageRay = IsDamageRay(owner, mVWorldObjectClient);
                 isLockedOn = true;
                 if (mVWorldObjectClient is IHealRayAttachementObject)
                 {
@@ -647,7 +655,15 @@ public class PickUpItemHealRay : PickupItem
         }
     }
 
-    private static bool IsDamageRay(MVPickupOwner shooter, MVWorldObjectClient stuckWorldObject) { return default; }
+    private static bool IsDamageRay(MVPickupOwner shooter, MVWorldObjectClient stuckWorldObject)
+    {
+        MVPlayer player = null;
+        if (!MVGameControllerBase.Game.MVPlayerContainer.TryGetValue(shooter.WorldObjectOwner.OwnerActorNr, out player))
+        {
+            return false;
+        }
+        return !player.IsOnSameTeam(stuckWorldObject);
+    }
 
     private void SyncState(Dictionary<object, object> newState)
     {

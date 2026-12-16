@@ -30,7 +30,9 @@ public abstract class PickupItemWithDelay : PickupItem, IUpdatecontrollerSubscri
         }
     }
 
-    protected PickupItemWithDelay() { }
+    protected PickupItemWithDelay()
+    {
+    }
 
     protected virtual void OnFire(bool isLocal)
     {

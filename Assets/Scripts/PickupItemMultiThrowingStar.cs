@@ -34,7 +34,9 @@ public class PickupItemMultiThrowingStar : PickupItemWithDelay
     public override int MaxAmmo => CalculateMaxAmmo(maxAmmo);
     protected override bool IsAmmoDepleted => (int)currentAmmo <= 0 && !HasUnlimitedAmmo;
 
-    public PickupItemMultiThrowingStar() { }
+    public PickupItemMultiThrowingStar()
+    {
+    }
 
     private void Awake()
     {

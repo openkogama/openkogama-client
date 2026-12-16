@@ -38,10 +38,12 @@ public class PickupItemCubeGun : PickupItemWithDelay
 
     public override AvatarItemType Type => AvatarItemType.CubeGun;
     public override int Quantity => currentAmmo;
-    public override int MaxAmmo => CalculateMaxAmmo(maxAmmo);
+    public override int MaxAmmo => Mathf.Max(CalculateMaxAmmo(maxAmmo), currentAmmo);
     protected override bool IsAmmoDepleted => (int)currentAmmo <= 0 && !HasUnlimitedAmmo;
 
-    public PickupItemCubeGun() { }
+    public PickupItemCubeGun()
+    {
+    }
 
     private void Awake()
     {
@@ -387,8 +389,53 @@ public class PickupItemCubeGun : PickupItemWithDelay
         }
     }
 
-    private static bool GetCubePosFromFineGrainedTerrain(VoxelHit voxelHit, float maxDistanceToEdge, ref IntVector pos) { return default; }
-    private static int GetEdgeVertexMatchCount(MVWorldObjectClient wo, VoxelHit voxelHit, Face face, Edge edge, Vector3[] edgeVerticesCubeHit) { return default; }
+    private static bool GetCubePosFromFineGrainedTerrain(VoxelHit voxelHit, float maxDistanceToEdge, ref IntVector pos)
+    {
+        MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(voxelHit.woId);
+        if (worldObjectClient is MVCubeModelFineGrainedTerrain mVCubeModelFineGrainedTerrain)
+        {
+            Edge edge = Cube.GetEdge(worldObjectClient.GameObject, voxelHit.cube, voxelHit.face, voxelHit.point, voxelHit.cubePos);
+            Vector3[] edgeVerticesWorld = Cube.GetEdgeVerticesWorld(worldObjectClient.GameObject, voxelHit.cube, voxelHit.face, edge, voxelHit.cubePos);
+            if (MathFunctions.DistancePointLine(voxelHit.point, edgeVerticesWorld[0], edgeVerticesWorld[1], out float distance, out Vector3 _) && distance < maxDistanceToEdge)
+            {
+                foreach (Face value in Enum.GetValues(typeof(Face)))
+                {
+                    if (value == voxelHit.face)
+                    {
+                        continue;
+                    }
+                    foreach (Edge value2 in Enum.GetValues(typeof(Edge)))
+                    {
+                        if (value2 != Edge.None && GetEdgeVertexMatchCount(worldObjectClient, voxelHit, value, value2, edgeVerticesWorld) == 2)
+                        {
+                            pos = Cube.GetCubePosAboveFace(voxelHit.cubePos, value);
+                            return mVCubeModelFineGrainedTerrain.GetCube(pos) == null;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private static int GetEdgeVertexMatchCount(MVWorldObjectClient wo, VoxelHit voxelHit, Face face, Edge edge, Vector3[] edgeVerticesCubeHit)
+    {
+        Vector3[] edgeVerticesWorld = Cube.GetEdgeVerticesWorld(wo.GameObject, voxelHit.cube, face, edge, voxelHit.cubePos);
+        int num = 0;
+        Vector3[] array = edgeVerticesWorld;
+        foreach (Vector3 b in array)
+        {
+            if (Vector3.Distance(edgeVerticesCubeHit[0], b) < 0.01f)
+            {
+                num++;
+            }
+            if (Vector3.Distance(edgeVerticesCubeHit[1], b) < 0.01f)
+            {
+                num++;
+            }
+        }
+        return num;
+    }
 
     public static IntVector GetCubePos(VoxelHit voxelHit)
     {

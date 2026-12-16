@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using MV.Common;
 using UnityEngine;
 using UnityEngine.UI;
@@ -18,14 +19,15 @@ public class NotificationArea : MonoBehaviour
 
     public virtual void InstantiateNotification(NotificationType notificationType, Dictionary<object, object> data)
     {
-        Notification panel = objectPool.GetPanel(notificationType);
-        if (panel == null)
+        Notification notification = ((!(objectPool != null)) ? Instantiate(allowedNotifications.FirstOrDefault((Notification n) => n.Type == notificationType)) : objectPool.GetPanel(notificationType));
+        if (notification != null)
+        {
+            StartCoroutine(AddNotification(notification, data));
+        }
+        else
         {
             Debug.LogWarning("Notification is null");
-            return;
         }
-        panel.transform.SetParent(contentHolderTransform, worldPositionStays: false);
-        panel.Initialize(data);
     }
 
     private IEnumerator AddNotification(Notification notification, Dictionary<object, object> data)
@@ -39,6 +41,18 @@ public class NotificationArea : MonoBehaviour
 
     public bool CanInstantiateNotificationType(NotificationType notificationType)
     {
-        return objectPool.CanInstantiateNotificationType(notificationType);
+        if (gameObject != null && gameObject.activeInHierarchy)
+        {
+            if (objectPool != null)
+            {
+                return objectPool.CanInstantiateNotificationType(notificationType);
+            }
+            if (allowedNotifications != null)
+            {
+                return allowedNotifications.Any((Notification n) => n.Type == notificationType);
+            }
+            Debug.LogError("Notification types & object pool is null");
+        }
+        return false;
     }
 }

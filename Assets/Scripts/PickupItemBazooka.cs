@@ -31,7 +31,9 @@ public class PickupItemBazooka : PickupItemWithDelay
     public override int MaxAmmo => CalculateMaxAmmo(maxAmmo);
     protected override bool IsAmmoDepleted => (int)currentAmmo <= 0 && !HasUnlimitedAmmo;
 
-    public PickupItemBazooka() { }
+    public PickupItemBazooka()
+    {
+    }
 
     private void Awake()
     {

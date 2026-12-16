@@ -25,9 +25,20 @@ public class PickupItemCollectTheItem : PickupItem
     public override bool GunMode => false;
     public override int MaxAmmo => 0;
 
-    public PickupItemCollectTheItem() { }
+    public PickupItemCollectTheItem()
+    {
+    }
 
-    private void Awake() { }
+    private void Awake()
+    {
+        if (MainCameraManager.IsCameraForcedFirstPerson && firstPersonTransform == null)
+        {
+            GameObject gameObject = new GameObject("FirstPersonTransform");
+            gameObject.transform.SetParent(transform);
+            gameObject.transform.localPosition = Vector3.zero;
+            firstPersonTransform = gameObject.transform;
+        }
+    }
 
     public override void UpdateWithDirection(Vector3 dir)
     {
@@ -141,7 +152,28 @@ public class PickupItemCollectTheItem : PickupItem
         arrow.gameObject.SetActive(value: true);
     }
 
-    private void SetupPickupWo(MVWorldObjectClient wo) { }
+    private void SetupPickupWo(MVWorldObjectClient wo)
+    {
+        pickup = CloneCubeModelInstance((MVCubeModelInstance)wo);
+        pickup.transform.SetParent(cubeModelAttachPoint);
+        MVAvatar mVAvatar = owner.WorldObjectOwner as MVAvatar;
+        pickup.transform.localRotation = default;
+        if (mVAvatar != null)
+        {
+            Transform parent = mVAvatar.Body.BodyData.GetPartBone(BodyData.PartIndex.Torso).parent;
+            pickup.transform.localRotation = parent.transform.localRotation;
+        }
+        pickup.transform.localPosition = new Vector3(0f, 0f, 0f);
+        pickup.transform.localScale = new Vector3(pickupScale, pickupScale, pickupScale);
+        if (!(MVGameControllerBase.WOCM.GetWorldObjectClient(spawnerId) is CollectTheItemCollectable collectTheItemCollectable))
+        {
+            ForceUnequipPickup();
+        }
+        else
+        {
+            collectTheItemCollectable.OnCollectTheItemDestroyed = (Action)Delegate.Combine(collectTheItemCollectable.OnCollectTheItemDestroyed, new Action(OnWorldObjectSpawnerDestroyed));
+        }
+    }
 
     private void OnWorldObjectSpawnerDestroyed()
     {

@@ -47,5 +47,30 @@ public class PickHelper : MonoBehaviour
         }
     }
 
-    private bool MVObjectIsType(Transform t, System.Type type, out int woId) { woId = default; return default; }
+    private bool MVObjectIsType(Transform t, System.Type type, out int woId)
+    {
+        MVWorldObjectClient worldObjectByGoId = MVGameControllerBase.WOCM.GetWorldObjectByGoId(t.gameObject.GetInstanceID());
+        if (worldObjectByGoId != null)
+        {
+            woId = worldObjectByGoId.Id;
+            if (type == null)
+            {
+                return true;
+            }
+            if (MVGameControllerBase.WOCM.IsType(woId, WorldObjectType.CubeModelPrototypeTerrain))
+            {
+                return false;
+            }
+            if (type.IsAssignableFrom(worldObjectByGoId.GetType()))
+            {
+                return true;
+            }
+        }
+        if (t.parent != null)
+        {
+            return MVObjectIsType(t.parent, type, out woId);
+        }
+        woId = -1;
+        return false;
+    }
 }

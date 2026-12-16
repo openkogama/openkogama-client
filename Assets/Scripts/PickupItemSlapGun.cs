@@ -24,14 +24,52 @@ public class PickupItemSlapGun : PickupItemWithDelay
     public override bool HasUnlimitedAmmo => true;
     public override bool CanHolster => false;
 
-    public PickupItemSlapGun() { }
+    public PickupItemSlapGun()
+    {
+    }
 
     private void Awake()
     {
         layerMask = (1 << LayerMask.NameToLayer("Default")) | (1 << LayerMask.NameToLayer("Player"));
+        if (MainCameraManager.IsCameraForcedFirstPerson && firstPersonTransform == null)
+        {
+            GameObject gameObject = new GameObject("FirstPersonTransform");
+            gameObject.transform.SetParent(transform);
+            gameObject.transform.localPosition = Vector3.zero;
+            firstPersonTransform = gameObject.transform;
+        }
     }
 
-    protected override void OnFire(bool isLocal) { }
+    protected override void OnFire(bool isLocal)
+    {
+        Ray ray = new Ray(muzzlePoint.position, owner.LookDirection);
+        MVGameControllerBase.AudioManager.Play("Sound - slapGunFire", audioSource, audioSource.transform.position);
+        if (owner.IsLocal)
+        {
+            List<VoxelHit> list = CollisionDetection.MVSphereCastAll(ray, 2f, maxRange, owner.IgnoreWOIDs, layerMask);
+            for (int i = 0; i < list.Count; i++)
+            {
+                VoxelHit voxelHit = list[i];
+                MVGameControllerBase.Game.World.RuntimeEventManager.SendRemoveOneFineGrainedCube(voxelHit, slapStrength);
+                MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(voxelHit.woId);
+                Vector3 impulse = ComputeImpulseDirection(ray) * slapStrength;
+                InteractionDataHandlerBase interactionDataHandlerBase = worldObjectClient.InteractionDataHandlerBase;
+                if (interactionDataHandlerBase != null && !MVGameControllerBase.Game.LocalPlayer.IsOnSameTeam(worldObjectClient))
+                {
+                    interactionDataHandlerBase.HandleInteraction(owner, SlapGunHitPackage.Create(impulse), interactionIsLocal: false);
+                    if (worldObjectClient is IBulletImpactVisualizer)
+                    {
+                        ((IBulletImpactVisualizer)worldObjectClient).VisualizeBulletImpact(voxelHit, ray, owner.WorldObjectOwner.OwnerActorNr, damage);
+                    }
+                }
+            }
+        }
+        Vector3 target = FindRayTarget(ray);
+        ImpulseRay impulseRay = UnityEngine.Object.Instantiate(impulseRayPrefab, muzzlePoint.position, Quaternion.identity);
+        impulseRay.Initialize(target);
+        impulseRay.radius = 1.2f;
+        impulseRay.startColor = slapColor;
+    }
 
     private Vector3 FindRayTarget(Ray lineOfFire)
     {

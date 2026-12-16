@@ -51,7 +51,9 @@ public class PickupItemImpulseGun : PickupItem
         }
     }
 
-    public PickupItemImpulseGun() { }
+    public PickupItemImpulseGun()
+    {
+    }
 
     private void Awake()
     {
@@ -67,7 +69,17 @@ public class PickupItemImpulseGun : PickupItem
         chargeObject.localScale = Vector3.one * (num + num2 * 0.5f);
     }
 
-    public override void TriggerBegin(int instigatorActorNr) { }
+    public override void TriggerBegin(int instigatorActorNr)
+    {
+        audioSource.clip = chargeSoundStream.Clip;
+        audioSource.loop = true;
+        if (audioSource.isPlaying)
+        {
+            audioSource.Play();
+        }
+        isCharging = true;
+        chargeBeginTime = Time.time;
+    }
 
     private void Update()
     {
@@ -90,8 +102,69 @@ public class PickupItemImpulseGun : PickupItem
         }
     }
 
-    public override void TriggerEnd() { }
-    private void Fire(float impulseMagnitude, float recoilMagnitude) { }
+    public override void TriggerEnd()
+    {
+        if (isCharging)
+        {
+            if (audioSource.gameObject.activeInHierarchy)
+            {
+                audioSource.Stop();
+                audioSource.loop = false;
+                audioSource.PlayOneShot(releaseSoundStream.Clip);
+            }
+            float num = chargeCurve.Evaluate(Time.time - chargeBeginTime);
+            missColor.a = num;
+            hitColor.a = missColor.a;
+            Fire(num * hitImpulse, num * recoilImpulse);
+            isCharging = false;
+        }
+    }
+
+    private void Fire(float impulseMagnitude, float recoilMagnitude)
+    {
+        Ray lineOfFire = new Ray(owner.LookOrigin, owner.LookDirection);
+        Vector3 vector = FindRayTarget(lineOfFire);
+        ImpulseRay impulseRay = PrefabPool.Instance.EnumPoolManager.Instantiate<ImpulseRay>(PoolEnums.ImpulseGunRay);
+        impulseRay.transform.position = muzzlePoint.position;
+        impulseRay.radius = radius;
+        impulseRay.startColor = missColor;
+        impulseRay.Initialize(vector);
+        if (!owner.IsLocal)
+        {
+            return;
+        }
+        List<MVWorldObjectClient> list = SphereCastAgainstWorldObjects(lineOfFire);
+        for (int i = 0; i < list.Count; i++)
+        {
+            MVWorldObjectClient mVWorldObjectClient = list[i];
+            InteractionDataHandlerBase interactionDataHandlerBase = mVWorldObjectClient.InteractionDataHandlerBase;
+            if (interactionDataHandlerBase != null && !MVGameControllerBase.Game.LocalPlayer.IsOnSameTeam(mVWorldObjectClient))
+            {
+                Vector3 impulse = ComputeImpulseDirection(lineOfFire) * impulseMagnitude;
+                interactionDataHandlerBase.HandleInteraction(owner, ImpulseHitPackage.Create(impulse), interactionIsLocal: false);
+                if (mVWorldObjectClient is IBulletImpactVisualizer)
+                {
+                    ((IBulletImpactVisualizer)mVWorldObjectClient).VisualizeBulletImpact(default, lineOfFire, mVWorldObjectClient.OwnerActorNr, 0f);
+                }
+            }
+        }
+        Vector3 b = owner.transform.position + Vector3.up * 1.5f;
+        float num = Vector3.Distance(vector, b);
+        if (num < 10f)
+        {
+            float num2 = recoilMagnitude / Mathf.Max(num * 0.5f, 1f);
+            if (impulseMagnitude > 2500f)
+            {
+                MVGameControllerBase.Game.World.RuntimeEventManager.SendRuntimeEvent(new ExplosionEvent(RuntimeEventType.ImpulseGunImpact, vector));
+            }
+            Vector3 impulse2 = -lineOfFire.direction * num2;
+            MVRigidBody component = owner.GetComponent<MVRigidBody>();
+            if (component != null)
+            {
+                component.AddImpulse(impulse2, suspendImpactDamage: true);
+            }
+        }
+    }
 
     private List<MVWorldObjectClient> SphereCastAgainstWorldObjects(Ray lineOfFire)
     {

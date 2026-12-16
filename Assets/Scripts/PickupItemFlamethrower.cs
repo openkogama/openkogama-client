@@ -29,7 +29,9 @@ public class PickupItemFlamethrower : PickupItem
     public override int MaxAmmo => CalculateMaxAmmo((int)(float)maxFuelTime);
     public override bool HasPercentageAmmo => true;
 
-    public PickupItemFlamethrower() { }
+    public PickupItemFlamethrower()
+    {
+    }
 
     private bool IsStillFlaming()
     {
