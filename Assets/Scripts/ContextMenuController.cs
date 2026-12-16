@@ -33,83 +33,39 @@ public class ContextMenuController : MonoBehaviour, IHandlePointerDownOnContextM
     public void ShowContextMenu(int woID, Vector3 worldPos)
     {
         this.woID = woID;
-        ContextMenu contextMenu = UnityEngine.Object.Instantiate(contextMenuPrefab);
-        MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(woID);
-        if (worldObjectClient.HasInteractionFlag(InteractionFlags.CanUseStars))
-        {
-            contextMenu.AddButton(TM._("Stars"), ShowStarsDialog);
-        }
-        if (worldObjectClient.HasInteractionFlag(InteractionFlags.CanUseTeam))
-        {
-            contextMenu.AddButton(TM._("Team"), ShowTeamDialog);
-        }
-        if (worldObjectClient.HasInteractionFlag(InteractionFlags.CanUseGameCoins))
-        {
-            contextMenu.AddButton(TM._("Game Coins"), ShowGameCoinsDialog);
-        }
-        if (worldObjectClient.HasInteractionFlag(InteractionFlags.CanUseLevel))
-        {
-            contextMenu.AddButton(TM._("Levels"), ShowLevelsDialog);
-        }
-        if (!MVClientSettings.IsFlagSet(ClientSettingFlags.GamePassSilentReleaseEnabled) && worldObjectClient.HasInteractionFlag(InteractionFlags.CanUseGameRank))
-        {
-            contextMenu.AddButton(TM._("Game Tier"), ShowGameRankDialog);
-        }
-        if (worldObjectClient.HasInteractionFlag(InteractionFlags.HasSettings))
-        {
-            contextMenu.AddButton(TM._("Settings"), ShowSettingsDialog);
-        }
-        if (worldObjectClient.HasInteractionFlag(InteractionFlags.Sounds))
-        {
-            contextMenu.AddButton(TM._("Sounds"), ShowSoundsDialog);
-        }
-        if (worldObjectClient.HasInteractionFlag(InteractionFlags.GlobalSounds))
-        {
-            contextMenu.AddButton(TM._("Global Sounds"), ShowGlobalSoundsDialog);
-        }
-        if (worldObjectClient.HasInteractionFlag(InteractionFlags.CanEdit) && !worldObjectClient.HasInteractionFlag(InteractionFlags.IsPreview))
-        {
-            contextMenu.AddButton(TM._("Edit Model"), EnterCubeEdit);
-        }
-        if (worldObjectClient.HasInteractionFlag(InteractionFlags.CanResetLogic))
-        {
-            contextMenu.AddButton(TM._("Reset Logic"), ResetLogic);
-        }
-        if (worldObjectClient.HasInteractionFlag(InteractionFlags.CanEnterPlay))
-        {
-            contextMenu.AddButton(TM._("Play"), EnterPlay);
-        }
-        if (!MVClientSettings.IsFlagSet(ClientSettingFlags.GamePassSilentReleaseEnabled) && worldObjectClient.HasInteractionFlag(InteractionFlags.CanEarnGamePoints))
-        {
-            contextMenu.AddButton(TM._("Crystals"), ShowGamePointsDialog);
-        }
-        if (!MVClientSettings.IsFlagSet(ClientSettingFlags.GamePassSilentReleaseEnabled) && worldObjectClient.HasInteractionFlag(InteractionFlags.CanEarnGamePointsMinor))
-        {
-            contextMenu.AddButton(TM._("Crystals"), ShowMinorGamePointsDialog);
-        }
-        if (worldObjectClient.HasInteractionFlag(InteractionFlags.CanRespawn))
-        {
-            contextMenu.AddButton(TM._("Respawn"), ShowRespawnDialog);
-        }
-        if (CanClone())
-        {
-            contextMenu.AddButton(TM._("Clone"), Clone);
-        }
-        if (CanCloneRoot())
-        {
-            contextMenu.AddButton(TM._("Clone"), CloneRoot);
-        }
-        if (worldObjectClient.HasInteractionFlag(InteractionFlags.CanAddToInventory) && !worldObjectClient.HasInteractionFlag(InteractionFlags.IsPreview))
-        {
-            contextMenu.AddButton(TM._("Add To Inventory"), AddToInventory);
-        }
-        contextMenu.AddButton(TM._("Delete"), Delete);
+        currentContextMenu = UnityEngine.Object.Instantiate(contextMenuPrefab);
+        selectedWorldObject = MVGameControllerBase.WOCM.GetWorldObjectClient(woID);
+        selectedWorldObject.OnContextMenu();
+        bool isPreview = selectedWorldObject.HasInteractionFlag(InteractionFlags.IsPreview);
+        bool isPendingPrototype = IsPendingPrototypeSelected();
+        AddMenuButtonForFlag(InteractionFlags.CanUseStars, TM._("Stars"), ShowStarsDialog);
+        AddMenuButtonForFlag(InteractionFlags.CanUseTeam, TM._("Team"), ShowTeamDialog);
+        AddMenuButtonForFlag(InteractionFlags.CanUseGameCoins, TM._("Game Coins"), ShowGameCoinsDialog);
+        AddMenuButtonForFlag(InteractionFlags.CanUseLevel, TM._("Levels"), ShowLevelsDialog);
+        AddMenuButtonForFlag(InteractionFlags.CanUseRewardedAd, TM._("Rewarded ad"), ShowRewardedAdDialog);
+        AddMenuButtonForFlag(InteractionFlags.CanUseGameRank, TM._("Game Tier"), ShowGameRankDialog);
+        AddMenuButtonForFlag(InteractionFlags.HasSettings, TM._("Settings"), ShowSettingsDialog);
+        AddMenuButtonForFlag(InteractionFlags.Sounds, TM._("Sounds"), ShowSoundsDialog);
+        AddMenuButtonForFlag(InteractionFlags.GlobalSounds, TM._("Global Sounds"), ShowGlobalSoundsDialog);
+        AddMenuButtonForFlag(InteractionFlags.CanEdit, TM._("Edit Model"), EnterCubeEdit, () => !isPreview);
+        AddMenuButtonForFlag(InteractionFlags.CanEditMuzzle, TM._("Edit Muzzle"), EnterMuzzleEdit, () => !isPreview);
+        AddMenuButtonForFlag(InteractionFlags.CanChangeScale, TM._("Change Scale"), ShowChangeScaleDialog, () => !isPreview && !isPendingPrototype);
+        AddMenuButtonForFlag(InteractionFlags.CanResetLogic, TM._("Reset Logic"), ResetLogic);
+        AddMenuButtonForFlag(InteractionFlags.CanEnterPlay, TM._("Play"), EnterPlay);
+        AddMenuButtonForFlag(InteractionFlags.CanEarnGamePoints, TM._("Crystals"), ShowGamePointsDialog);
+        AddMenuButtonForFlag(InteractionFlags.CanEarnGamePointsMinor, TM._("Crystals"), ShowMinorGamePointsDialog);
+        AddMenuButtonForFlag(InteractionFlags.CanRespawn, TM._("Respawn"), ShowRespawnDialog);
+        AddMenuButtonForFlag(InteractionFlags.CanClone, TM._("Clone"), Clone, CanClone);
+        AddMenuButtonForFlag(InteractionFlags.CanCloneRoot, TM._("Clone"), CloneRoot, CanCloneRoot);
+        AddMenuButtonForFlag(InteractionFlags.Info, TM._("Info"), ShowInfoDialog);
+        AddMenuButtonForFlag(InteractionFlags.CanAddToInventory, TM._("Add To Inventory"), AddToInventory, () => !isPreview && MVGameControllerBase.LocalPlayer.PlanetPermissions.Contains(PlanetPermissionType.CanEditInventory));
+        currentContextMenu.AddButton(TM._("Delete"), Delete);
         PopGizmos();
         ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
         {
-            x.Push(contextMenu.gameObject, UIPushOption.None, OnContextMenuPop, UIGroupFlags.GameObjectUI);
+            x.Push(currentContextMenu.gameObject, UIPushOption.None, OnContextMenuPop, UIGroupFlags.GameObjectUI);
         });
-        contextMenu.Initialize(worldObjectClient.Id, worldPos);
+        currentContextMenu.Initialize(selectedWorldObject.Id, worldPos);
     }
 
     private void ShowInfoDialog()

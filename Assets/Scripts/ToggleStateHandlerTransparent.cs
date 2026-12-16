@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class ToggleStateHandlerTransparent : ToggleStatHandlerBase
 {
@@ -12,15 +13,9 @@ public class ToggleStateHandlerTransparent : ToggleStatHandlerBase
 
     protected override void UpdateToggleState()
     {
-        Color color = button.image.color;
-        if (toggleState)
-        {
-            color.a = toggled;
-        }
-        else
-        {
-            color.a = notToggled;
-        }
-        button.image.color = color;
+        Image currentImage = CurrentImage;
+        Color color = currentImage.color;
+        color.a = (toggleState ? toggled : notToggled);
+        currentImage.color = color;
     }
 }

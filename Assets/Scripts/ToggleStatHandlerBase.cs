@@ -20,7 +20,17 @@ public abstract class ToggleStatHandlerBase : MonoBehaviour
     public ToggleStateHandlerOnStartSetValue OnStartSetValue;
     private bool waitingForToggleCallback;
 
-    protected Image CurrentImage { get => default; }
+    protected Image CurrentImage
+    {
+        get
+        {
+            if (!usingImageComponent)
+            {
+                return button.image;
+            }
+            return imageComponent;
+        }
+    }
 
     public bool ToggleState
     {

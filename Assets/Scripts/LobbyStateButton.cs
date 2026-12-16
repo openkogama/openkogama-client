@@ -45,8 +45,55 @@ public class LobbyStateButton : MonoBehaviour, IPointerDownHandler, IPointerEnte
 
     public LobbyStateButton() { }
 
-    private void Start() { }
-    private void Update() { }
+    private void Start()
+    {
+        if (!WinningConditionControl.TryGetPrioritizedWinCondition(out var _))
+        {
+            countdownFill.enabled = true;
+            shouldUpdateFillImage = true;
+        }
+        else
+        {
+            countdownFill.enabled = false;
+        }
+        if (MVClientSettings.PlayButtonAdsEnabled && MVGameControllerBase.EditModeUI == null && embeddedPlayerConfig.GetCurrentSiteData().showPlayButtonAd && MVGameControllerBase.AdManager.ReadyForInterstitialAdRequest)
+        {
+            Debug.Log("Lobby state button interstitial.");
+            countdownFill.enabled = false;
+            shouldUpdateFillImage = false;
+            if (!embeddedPlayerConfig.GetCurrentSiteData().noPlayButtonVideoIcon)
+            {
+                showingAdSprite = true;
+            }
+        }
+    }
+
+    private void Update()
+    {
+        bool flag = MVGameControllerBase.Game.NetworkGameStateListener.CurrentGameState == MVGameStateType.RoundEnded;
+        bool flag2 = MVClientSettings.PlayButtonAdsEnabled && MVGameControllerBase.AdManager.ReadyForInterstitialAdRequest && embeddedPlayerConfig.GetCurrentSiteData().showPlayButtonAd && !embeddedPlayerConfig.GetCurrentSiteData().noPlayButtonVideoIcon;
+        if (flag2 != showingAdSprite)
+        {
+            showingAdSprite = flag2;
+        }
+        if (flag && shouldUpdateFillImage)
+        {
+            countdownFill.fillAmount = MVGameControllerBase.Game.NetworkGameStateListener.CountdownInPercentage;
+            if (!countdownFill.gameObject.activeSelf)
+            {
+                countdownFill.gameObject.SetActive(value: true);
+            }
+        }
+        else if (countdownFill.gameObject.activeSelf)
+        {
+            OnCountDownEnd();
+            countdownFill.gameObject.SetActive(value: false);
+        }
+        if (!flag)
+        {
+            OnCountDownEnd();
+        }
+    }
 
     public void OnPointerDown(PointerEventData eventData)
     {
@@ -66,8 +113,66 @@ public class LobbyStateButton : MonoBehaviour, IPointerDownHandler, IPointerEnte
         isMoveOverButton = false;
     }
 
-    public void OnPressPlay() { }
-    private void PressPlayWithCallback(Action<InterstitialAdResult> callback) { }
+    public void OnPressPlay()
+    {
+        bool hasGameWinningCondition = WinningConditionControl.TryGetPrioritizedWinCondition(out var winCon);
+        bool flag = MVGameControllerBase.Game.WorldObjectClientManager.GetWorldObjectsByType(WorldObjectType.AvatarSpawnRoleCreator).Count > 0;
+        if (MVGameControllerBase.LocalPlayer.IsAdmin && MVGameControllerBase.LocalPlayer.PlayerState == PlayerGameState.Observer)
+        {
+            MVGameControllerBase.OperationRequests.Observe(observe: false);
+        }
+        if (MVGameControllerBase.Game.TeamManager.TeamCount() > 1)
+        {
+            PressPlayWithCallback((InterstitialAdResult result) =>
+            {
+                if (IsRoundEnded && !hasGameWinningCondition)
+                {
+                    lobbyStateButton.interactable = false;
+                }
+                else
+                {
+                    CreateTeamMenu();
+                }
+            });
+        }
+        else if (hasGameWinningCondition)
+        {
+            PressPlayWithCallback((InterstitialAdResult result) =>
+            {
+                CreateBriefing(winCon);
+            });
+        }
+        else if (flag)
+        {
+            PressPlayWithCallback(OnShowAdFinishedSpawnRolesPresent);
+        }
+        else
+        {
+            PressPlayWithCallback(OnShowAdFinishedEnterPlaymode);
+        }
+    }
+
+    private void PressPlayWithCallback(Action<InterstitialAdResult> callback)
+    {
+        if (MVClientSettings.PlayButtonAdsEnabled && MVGameControllerBase.EditModeUI == null)
+        {
+            isInAd = embeddedPlayerConfig.GetCurrentSiteData().showPlayButtonAd;
+            if (isInAd)
+            {
+                MVGameControllerBase.AdManager.RequestInterstitial((InterstitialAdResult result) =>
+                {
+                    isInAd = false;
+                    callback(result);
+                }, AdContext.PlayButtonAd);
+                return;
+            }
+        }
+        else
+        {
+            isInAd = false;
+        }
+        callback(InterstitialAdResult.Done);
+    }
 
     private void OnShowAdFinishedSpawnRolesPresent(InterstitialAdResult result)
     {

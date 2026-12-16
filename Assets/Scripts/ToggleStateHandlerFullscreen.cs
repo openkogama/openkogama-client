@@ -5,7 +5,17 @@ public class ToggleStateHandlerFullscreen : ToggleStateHandler, IPointerDownHand
 {
     public ToggleStateHandlerFullscreen() { }
 
-    protected override void Start() { }
+    protected override void Start()
+    {
+        if (OnStartSetValue == null)
+        {
+            UpdateToggleState();
+        }
+        else
+        {
+            base.ToggleState = OnStartSetValue();
+        }
+    }
 
     public void OnPointerDown(PointerEventData eventData)
     {

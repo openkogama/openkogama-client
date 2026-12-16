@@ -25,8 +25,24 @@ public class BoostNotificationDisplay : MonoBehaviour
     private void OnBoostCountChanged()
     {
         int count = MVGameControllerBase.Game.LocalPlayer.BoostController.GetActiveBoosts().Count;
-        boostsActive.text = count.ToString();
-        backgroundColor.color = ((count <= 0) ? boostInactiveColor : boostActiveColor);
+        if (count > 0)
+        {
+            if (!boostsActive.gameObject.activeSelf)
+            {
+                boostsActive.gameObject.SetActive(value: true);
+            }
+            if (!backgroundColor.gameObject.activeSelf)
+            {
+                backgroundColor.gameObject.SetActive(value: true);
+            }
+            boostsActive.text = count.ToString();
+            backgroundColor.color = boostActiveColor;
+        }
+        else
+        {
+            boostsActive.gameObject.SetActive(value: false);
+            backgroundColor.gameObject.SetActive(value: false);
+        }
     }
 
     private void OnDestroy()

@@ -14,13 +14,10 @@ public class ToggleStateHandler : ToggleStatHandlerBase
 
     protected override void UpdateToggleState()
     {
-        if (toggleState)
+        Image currentImage = CurrentImage;
+        if (currentImage != null && currentImage.sprite != null)
         {
-            button.image.sprite = toggleOn;
-        }
-        else
-        {
-            button.image.sprite = toggleOff;
+            currentImage.sprite = (toggleState ? toggleOn : toggleOff);
         }
     }
 }

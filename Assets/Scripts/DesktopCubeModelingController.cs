@@ -26,6 +26,7 @@ public class DesktopCubeModelingController : MonoBehaviour
     public void Initialize(CubeModelingStateMachine cubeModelingStateMachine)
     {
         desktopCubeModelingController.Initialize(cubeModelingStateMachine);
+        togglesController.Initialize(cubeModelingStateMachine);
     }
 
     public void SetMaterial(byte materialId)
