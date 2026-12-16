@@ -7,7 +7,15 @@ namespace RTG
     public class RTGizmosEngine : MonoSingleton<RTG.RTGizmosEngine>, IHoverableSceneEntityContainer
     {
         [SerializeField]
-        private EditorToolbar _mainToolbar = new EditorToolbar();
+        private EditorToolbar _mainToolbar = new EditorToolbar(new EditorToolbarTab[]
+        {
+            new EditorToolbarTab("General", "General gizmo engine settings."),
+            new EditorToolbarTab("Scene gizmo", "Scene gizmo specific settings."),
+            new EditorToolbarTab("Move gizmo", "Allows you to change move gizmo settings."),
+            new EditorToolbarTab("Rotation gizmo", "Allows you to change rotation settings."),
+            new EditorToolbarTab("Scale gizmo", "Allows you to change scale gizmo settings."),
+            new EditorToolbarTab("Universal gizmo", "Allows you to change universal gizmo settings.")
+        }, 6, Color.green);
         [SerializeField]
         private GizmoEngineSettings _settings = new GizmoEngineSettings();
         private GizmosEnginePipelineStage _pipelineStage;

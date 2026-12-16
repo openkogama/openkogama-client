@@ -8,7 +8,7 @@ namespace RTG
     public class Gizmo
     {
         private bool _isEnabled = true;
-        private GizmoHandleCollection _handles = new GizmoHandleCollection();
+        private GizmoHandleCollection _handles;
         private GizmoBehaviourCollection _behaviours = new GizmoBehaviourCollection();
         private GizmoHoverInfo _hoverInfo;
         private GizmoDragInfo _dragInfo;
@@ -80,7 +80,10 @@ namespace RTG
         public event GizmoPostDragBeginAttemptHandler PostDragBeginAttempt;
         public event GizmoOffsetDragAxisModifyHandler OffsetDragAxisModify;
 
-        public Gizmo() { }
+        public Gizmo()
+        {
+            _handles = new GizmoHandleCollection(this);
+        }
 
         public Camera GetWorkCamera() { return default; }
         public GizmoHandle CreateHandle(int id) { return default; }

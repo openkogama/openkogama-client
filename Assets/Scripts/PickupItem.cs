@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using MV.Common;
+using MV.WorldObject;
 using UnityEngine;
 
 public abstract class PickupItem : MonoBehaviour
@@ -243,7 +244,7 @@ public abstract class PickupItem : MonoBehaviour
     {
         GameObject gameObject = new GameObject(cmb.GameObject.name);
         gameObject.transform.localScale = cmb.Transform.localScale;
-        foreach (KeyValuePair<IntVector, ChunkInstances.ChunkInstanceVariables> item in (IEnumerable)cmb.ChunkInstances)
+        foreach (KeyValuePair<IntVector, ChunkInstances.ChunkInstanceVariables> item in cmb.ChunkInstances)
         {
             GameObject chunkInstance = item.Value.gameObject;
             GameObject gameObject2 = Instantiate(chunkInstance);

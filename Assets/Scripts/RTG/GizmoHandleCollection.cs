@@ -9,13 +9,16 @@ namespace RTG
     {
         private Gizmo _gizmo;
         private List<IGizmoHandle> _handles;
-        private Dictionary<int, IGizmoHandle> _idToHandle;
+        private Dictionary<int, IGizmoHandle> _idToHandle = new Dictionary<int, IGizmoHandle>();
 
         public Gizmo Gizmo => _gizmo;
         public int Count { get => default; }
         public IGizmoHandle this[int index] { get => default; }
 
-        public GizmoHandleCollection(Gizmo gizmo) { }
+        public GizmoHandleCollection(Gizmo gizmo)
+        {
+            _gizmo = gizmo;
+        }
 
         public void Clear() { }
         public IGizmoHandle GetHandleById(int handleId) { return default; }

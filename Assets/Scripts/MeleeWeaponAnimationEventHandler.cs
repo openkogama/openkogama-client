@@ -14,7 +14,7 @@ public class MeleeWeaponAnimationEventHandler : MonoBehaviour
     {
         if (arcInstance != null)
         {
-            arcInstance.Emit = false;
+            arcInstance.emit = false;
             arcInstance.transform.parent = null;
         }
     }

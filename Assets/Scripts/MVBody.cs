@@ -46,7 +46,23 @@ public class MVBody : MVBlueprintBase, IWorldObjectWithModelingConstraint
         }
     }
 
-    public bool ForceHidden { get => default; set { } }
+    public bool ForceHidden
+    {
+        get
+        {
+            return forceHidden;
+        }
+        set
+        {
+            if (forceHidden != value)
+            {
+                forceHidden = value;
+                shadowVisible = !value;
+                visible = !value;
+                UpdateVisibility();
+            }
+        }
+    }
 
     public bool ShadowVisible
     {

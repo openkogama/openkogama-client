@@ -123,9 +123,9 @@ namespace Assets.Scripts.WorldObjectTypes.MeleeWeapon
         {
             switch (MVGameControllerBase.Game.Region)
             {
-            case 4:
+            case Region.www:
                 return itemId == 10357;
-            case 2:
+            case Region.friends:
                 return itemId == 7540;
             default:
                 return itemId == 7;

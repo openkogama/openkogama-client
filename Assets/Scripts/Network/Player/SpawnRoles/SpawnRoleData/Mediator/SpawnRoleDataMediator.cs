@@ -8,7 +8,7 @@ namespace Assets.Scripts.Network.Player.SpawnRoles.SpawnRoleData.Mediator
     public class SpawnRoleDataMediator
     {
         protected SpawnRoleDataReceiverInternal spawnRoleDataReceiver;
-        public readonly SpawnRoleModeTypeWrapper SpawnRoleModeTypeWrapper = new SpawnRoleModeTypeWrapper();
+        public readonly SpawnRoleModeTypeWrapper SpawnRoleModeTypeWrapper;
         protected readonly SpawnRoleVariableInternal<int> woId = new SpawnRoleVariableInternal<int>(-1);
         protected readonly SpawnRoleVariableInternal<SpawnRoleModeType> spawnRoleMode = new SpawnRoleVariableInternal<SpawnRoleModeType>(SpawnRoleModeType.None);
         protected readonly SpawnRoleVariableInternal<bool> isSeated = new SpawnRoleVariableInternal<bool>(value: false);

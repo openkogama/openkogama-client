@@ -110,7 +110,7 @@ public abstract class PickupItemEditable : PickupItemWithDelay
                 cubeModelObject = null;
             }
             MVCubeModelInstance mVCubeModelInstance = (MVCubeModelInstance)worldObjectClient;
-            CubeModelPid = mVCubeModelInstance.PrototypeCubeModel.PrototypeID;
+            CubeModelPid = mVCubeModelInstance.PrototypeCubeModel.PrototypeId;
             cubeModelObject = CloneCubeModelInstance(mVCubeModelInstance, forceVisible: true);
             Transform transform = cubeModelObject.transform;
             transform.SetParent(cubeModelParent);

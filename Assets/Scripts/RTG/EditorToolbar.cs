@@ -7,9 +7,9 @@ namespace RTG
     public class EditorToolbar
     {
         [SerializeField]
-        private Color _activeTabColor;
+        private Color _activeTabColor = Color.green;
         [SerializeField]
-        private int _numTabsPerRow;
+        private int _numTabsPerRow = 3;
         [SerializeField]
         private EditorToolbarTab[] _tabs;
         [SerializeField]
@@ -33,7 +33,12 @@ namespace RTG
         public int NumTabsPerRow { get => default; set { } }
         public int NumTabs => _tabs.Length;
 
-        public EditorToolbar(EditorToolbarTab[] tabs, int numTabsPerRow, Color activeTabColor) { }
+        public EditorToolbar(EditorToolbarTab[] tabs, int numTabsPerRow, Color activeTabColor)
+        {
+            _tabs = tabs;
+            _numTabsPerRow = numTabsPerRow;
+            _activeTabColor = activeTabColor;
+        }
 
         public EditorToolbarTab GetTabByIndex(int tabIndex) { return default; }
     }

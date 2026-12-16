@@ -6,7 +6,7 @@ namespace RTG
     public class GizmoTransformAxisMap3D
     {
         private Vector3 _freeAxis = Vector3.right;
-        private AxisDescriptor _mappedAxisDesc = new AxisDescriptor();
+        private AxisDescriptor _mappedAxisDesc = new AxisDescriptor(0, AxisSign.Positive);
         private GizmoTransform _transform;
 
         public AxisDescriptor MappedAxisDesc => _mappedAxisDesc;
