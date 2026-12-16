@@ -1,5 +1,7 @@
 using System;
+using Assets.Scripts.IngameController.CubeModeling;
 using MV.Common;
+using UGUI.Desktop.Scripts.EditMode.Inventories;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Events;
@@ -21,7 +23,12 @@ public class ContextMenuController : MonoBehaviour, IHandlePointerDownOnContextM
 
     public ContextMenuController() { }
 
-    public void Initialize(EditorStateMachine editorStateMachine) { }
+    public void Initialize(EditorStateMachine editorStateMachine)
+    {
+        this.editorStateMachine = editorStateMachine;
+        PlayerShopInventoryRepository playerShopInventoryRepository = MVGameControllerBase.EditModeUI.PlayerShopInventoryRepository;
+        playerShopInventoryRepository.OnFailedToAddItem = (Action)Delegate.Combine(playerShopInventoryRepository.OnFailedToAddItem, new Action(OnFailedToAddItem));
+    }
 
     public void ShowContextMenu(int woID, Vector3 worldPos)
     {
@@ -105,10 +112,54 @@ public class ContextMenuController : MonoBehaviour, IHandlePointerDownOnContextM
         contextMenu.Initialize(worldObjectClient.Id, worldPos);
     }
 
-    private void ShowInfoDialog() { }
-    private bool IsPendingPrototypeSelected() { return default; }
-    private void AddMenuButtonForFlag(InteractionFlags flag, string buttonText, UnityAction onClickCallback) { }
-    private void AddMenuButtonForFlag(InteractionFlags flag, string buttonText, UnityAction onClickCallback, Func<bool> canHaveButtonCheck) { }
+    private void ShowInfoDialog()
+    {
+        if (selectedWorldObject is MVCubeModelInstance mVCubeModelInstance && mVCubeModelInstance.PrototypeCubeModel != null)
+        {
+            MVGameControllerBase.PostGameMsg(MVGameMsgType.AdminMsg, TM._("Model author ID: ") + mVCubeModelInstance.PrototypeCubeModel.AuthorProfileID);
+            MVGameControllerBase.PostGameMsg(MVGameMsgType.AdminMsg, TM._("Model item ID: ") + mVCubeModelInstance.ItemId);
+            MVGameControllerBase.PostGameMsg(MVGameMsgType.AdminMsg, TM._("Model preview: ") + selectedWorldObject.HasInteractionFlag(InteractionFlags.IsPreview));
+        }
+        else
+        {
+            MVGameControllerBase.PostGameMsg(MVGameMsgType.AdminMsg, TM._("World object of unknown type"));
+        }
+    }
+
+    private bool IsPendingPrototypeSelected()
+    {
+        if (selectedWorldObject is MVCubeModelBase mVCubeModelBase && mVCubeModelBase.PrototypeCubeModel != null)
+        {
+            if (mVCubeModelBase.PrototypeCubeModel.PrototypeState != PrototypeState.Pending)
+            {
+                return mVCubeModelBase.PrototypeCubeModel.PrototypeId < 0;
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private void AddMenuButtonForFlag(InteractionFlags flag, string buttonText, UnityAction onClickCallback)
+    {
+        AddMenuButtonForFlag(flag, buttonText, onClickCallback, () => true);
+    }
+
+    private void AddMenuButtonForFlag(InteractionFlags flag, string buttonText, UnityAction onClickCallback, Func<bool> canHaveButtonCheck)
+    {
+        if (selectedWorldObject.HasInteractionFlag(flag) && canHaveButtonCheck())
+        {
+            bool flag2 = MVGameControllerBase.Game.Region == Region.www || MVGameControllerBase.Game.Region == Region.brazil;
+            bool flag3 = selectedWorldObject.HasEliteRequiredFlag(flag) && !MVClientSettings.IsSubscriber;
+            if (flag2 && flag3)
+            {
+                currentContextMenu.AddLockedButton(buttonText);
+            }
+            else
+            {
+                currentContextMenu.AddButton(buttonText, onClickCallback);
+            }
+        }
+    }
 
     public void ShowContextMenuLink(int linkID, bool isObjectLink, Vector3 worldPos)
     {
@@ -221,7 +272,14 @@ public class ContextMenuController : MonoBehaviour, IHandlePointerDownOnContextM
         settingsFactory.CreateSettingsDialog(woID, UseRequirementType.Level);
     }
 
-    private void ShowRewardedAdDialog() { }
+    private void ShowRewardedAdDialog()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack handler, BaseEventData data) =>
+        {
+            handler.PopGroups(UIGroupFlags.GameObjectUI);
+        });
+        settingsFactory.CreateSettingsDialog(woID, UseRequirementType.RewardedAd);
+    }
 
     private void ShowSettingsDialog()
     {
@@ -255,8 +313,21 @@ public class ContextMenuController : MonoBehaviour, IHandlePointerDownOnContextM
         MVGameControllerBase.WOCM.GetWorldObjectClient(woID).OnEnterObject(editorStateMachine);
     }
 
-    private void EnterMuzzleEdit() { }
-    private void ShowChangeScaleDialog() { }
+    private void EnterMuzzleEdit()
+    {
+        editorStateMachine.MuzzleEditMode = true;
+        MuzzleEditController.EnterMuzzleEdit();
+        MVGameControllerBase.WOCM.GetWorldObjectClient(woID).OnEnterObject(editorStateMachine);
+    }
+
+    private void ShowChangeScaleDialog()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack handler, BaseEventData data) =>
+        {
+            handler.PopGroups(UIGroupFlags.GameObjectUI);
+        });
+        settingsFactory.CreateChangeScaleSettings(woID);
+    }
 
     private void ResetLogic()
     {

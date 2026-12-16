@@ -115,5 +115,8 @@ public class DesktopCubeModelingToolsController : MonoBehaviour
         image.color = color;
     }
 
-    public void SwitchToDefaultTool() { }
+    public void SwitchToDefaultTool()
+    {
+        defaultTool.onClick.Invoke();
+    }
 }

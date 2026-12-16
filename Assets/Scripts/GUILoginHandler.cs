@@ -140,7 +140,13 @@ public class GUILoginHandler : MonoBehaviour
         gameSessionData["embedded"] = isEmbedded;
     }
 
-    public void OnEmbeddedSiteDropdownChanged() { }
+    public void OnEmbeddedSiteDropdownChanged()
+    {
+        embeddedSite = embeddedSiteDropdown.options[embeddedSiteDropdown.value].text;
+        embeddedToggle.isOn = true;
+        gameSessionData["embedded"] = true;
+        gameSessionData["embeddedSite"] = embeddedSite;
+    }
 
     private void SetupPlanetID()
     {
@@ -191,14 +197,20 @@ public class GUILoginHandler : MonoBehaviour
         StartGame(MVGameMode.Play);
     }
 
-    public void EnterSpacesPlayOnClick() { }
+    public void EnterSpacesPlayOnClick()
+    {
+        StartGame(MVGameMode.SpacePlay);
+    }
 
     public void EnterEditOnClick()
     {
         StartGame(MVGameMode.Edit);
     }
 
-    public void EnterSpacesEditOnClick() { }
+    public void EnterSpacesEditOnClick()
+    {
+        StartGame(MVGameMode.SpaceEdit);
+    }
 
     public void EnterCharacterEditOnClick()
     {
@@ -211,7 +223,35 @@ public class GUILoginHandler : MonoBehaviour
     }
 
     public void TouchMode() { }
-    private void StartGame(MVGameMode gameMode) { }
+
+    private void StartGame(MVGameMode gameMode)
+    {
+        this.gameSessionData["gameMode"] = gameMode;
+        this.gameSessionData["language"] = "en_US";
+        this.gameSessionData["referrer"] = "gsm";
+        this.gameSessionData["serverIP"] = serverIp.text;
+        GameSessionData gameSessionData = new GameSessionData(this.gameSessionData);
+        StringBuilder stringBuilder = new StringBuilder(256);
+        stringBuilder.Append("GameSessionData:\n");
+        foreach (KeyValuePair<string, object> gameSessionDatum in this.gameSessionData)
+        {
+            stringBuilder.AppendFormat("{0} - {1}\n", gameSessionDatum.Key, gameSessionDatum.Value);
+        }
+        Debug.Log(stringBuilder);
+        MVGameControllerBase.SetGameSessionData(gameSessionData);
+        gameObject.SetActive(value: false);
+        if (!touchToggle.isOn)
+        {
+            Debug.Log("Desktop - Starting scene DesktopBase");
+            SceneManager.LoadScene("DesktopBase");
+        }
+        else
+        {
+            Debug.Log("WebPlay as touch - Starting scene Base");
+            MVGameControllerBase.WebPlayAsTouch = true;
+            SceneManager.LoadScene("Base");
+        }
+    }
 
     private void SetValuesToPrefOrDefault()
     {
@@ -221,7 +261,12 @@ public class GUILoginHandler : MonoBehaviour
         gameSessionData["planetID"] = Convert.ToInt32(GetPrefOrDefault("Dev_planetId", "-1"));
     }
 
-    private void UpdatePrefValuesIfChanged() { }
+    private void UpdatePrefValuesIfChanged()
+    {
+        profileId = UpdateIfChanged(playerPrefKey, profileId, ((int)gameSessionData["profileID"]).ToString());
+        serverip = UpdateIfChanged("Dev_serverip", serverip, (string)gameSessionData["serverIP"]);
+        planetId = UpdateIfChanged("Dev_planetId", planetId, ((int)gameSessionData["planetID"]).ToString());
+    }
 
     private string GetPrefOrDefault(string prefName, string target)
     {

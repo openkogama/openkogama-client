@@ -40,8 +40,23 @@ public class ClaimGoldRewardPopup : MonoBehaviour
         }
     }
 
-    public void OnClickClaimGoldAd() { }
-    public void OnClickClaimGoldSubscriber() { }
+    public void OnClickClaimGoldAd()
+    {
+        if (MVGameControllerBase.AdManager.ReadyForRewardedAdRequest)
+        {
+            MVGameControllerBase.GoldRewardManager.OnClaimGoldReward();
+            MVGameControllerBase.AdManager.RequestRewardedAd(RewardedAdCallback, AdContext.GoldReward);
+        }
+        else
+        {
+            CreateErrorMessage();
+        }
+    }
+
+    public void OnClickClaimGoldSubscriber()
+    {
+        ClaimGold();
+    }
 
     private void RewardedAdCallback(RewardedAdResult obj)
     {

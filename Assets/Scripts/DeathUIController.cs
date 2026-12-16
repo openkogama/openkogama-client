@@ -126,7 +126,18 @@ public class DeathUIController : MonoBehaviour
         }
     }
 
-    private void ShowReviveMenu() { }
+    private void ShowReviveMenu()
+    {
+        ReviveUIHandler revivePopup = UnityEngine.Object.Instantiate(reviveHandler);
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Push(revivePopup.gameObject, UIPushOption.HideAll, () =>
+            {
+                StatHatWrapper.Count("Revive.Closed", 1);
+            }, UIGroupFlags.GameObjectUI);
+        });
+        revivePopup.Initialize(ReviveNotClicked);
+    }
 
     private void ReboostNotClicked()
     {
@@ -245,7 +256,22 @@ public class DeathUIController : MonoBehaviour
         return false;
     }
 
-    private void ShowDeadmodeUI() { }
+    private void ShowDeadmodeUI()
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Pop();
+        });
+        bool canSafelySpawn = MVGameControllerBase.SpawnRoleDataMediatorLocal.ReviveState.Value.CanSafelySpawn;
+        if ((MVClientSettings.RewardedAdsEnabled || MVClientSettings.IsSubscriber) && MVClientSettings.ReviveEnabled && canSafelySpawn)
+        {
+            ShowReviveMenu();
+        }
+        else
+        {
+            NotReviving();
+        }
+    }
 
     private bool ShouldShowTierReward(GamePassTier tierToShow)
     {
@@ -267,8 +293,45 @@ public class DeathUIController : MonoBehaviour
         }
     }
 
-    private string ExtractWeaponName(int dmgDealerActorNr, PlayerKilledByType damageType) { return default; }
-    private void OnLocalPlayerKilled(int localPlayerActorNr, int dmgDealerActorNr, PlayerKilledByType damageType) { }
+    private string ExtractWeaponName(int dmgDealerActorNr, PlayerKilledByType damageType)
+    {
+        if (damageType != PlayerKilledByType.MeleeWeapon && damageType != PlayerKilledByType.CustomGun)
+        {
+            return "";
+        }
+        MVPlayer playerUnsafe = MVGameControllerBase.Game.MVPlayerContainer.GetPlayerUnsafe(dmgDealerActorNr);
+        PickupItem currentPickup = ((MVAvatar)MVGameControllerBase.WOCM.GetWorldObjectClient(playerUnsafe.SpawnRolesManager.SpawnRoleId)).CurrentPickup;
+        if (currentPickup != null && currentPickup is PickupItemEditable pickupItemEditable)
+        {
+            return pickupItemEditable.Name;
+        }
+        return "";
+    }
+
+    private void OnLocalPlayerKilled(int localPlayerActorNr, int dmgDealerActorNr, PlayerKilledByType damageType)
+    {
+        bool shotSelf = localPlayerActorNr == dmgDealerActorNr;
+        Color color;
+        Color color2;
+        if (MVGameControllerBase.Game.TeamManager.GetTeamList().Count > 1)
+        {
+            color = Styles.GetTeamColor(MVGameControllerBase.Game.MVPlayerContainer[localPlayerActorNr].Team);
+            color2 = Styles.GetTeamColor(MVGameControllerBase.Game.MVPlayerContainer[dmgDealerActorNr].Team);
+        }
+        else
+        {
+            color = Styles.GetColor(ColorStyle.Gray);
+            color2 = Styles.GetColor(ColorStyle.Gray);
+        }
+        string userName = MVGameControllerBase.Game.MVPlayerContainer[localPlayerActorNr].UserProfileData.UserName;
+        string userName2 = MVGameControllerBase.Game.MVPlayerContainer[dmgDealerActorNr].UserProfileData.UserName;
+        string deathText = string.Format(KillNotification.GetKillText(damageType, shotSelf, ExtractWeaponName(dmgDealerActorNr, damageType)), Styles.ColorToHex(color), userName, Styles.ColorToHex(color2), userName2);
+        if (!MVGameControllerBase.FlagDebriefingControl.IsInFlagDebriefing)
+        {
+            deathMessageBar.SetActive(value: true);
+            StartDeathBriefing(deathText);
+        }
+    }
 
     private void SendCurrentProgressNotification()
     {

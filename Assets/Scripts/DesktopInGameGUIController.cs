@@ -30,7 +30,27 @@ public class DesktopInGameGUIController : MonoBehaviour
 
     public DesktopInGameGUIController() { }
 
-    public void Initialize() { }
+    public void Initialize()
+    {
+        use = UnityEngine.Object.Instantiate(use3DPrefab, transform, worldPositionStays: false);
+        use.transform.SetAsFirstSibling();
+        if (MVGameControllerBase.IsTouristSession)
+        {
+            EmbeddedSite siteEnum = embeddedPlayerConfig.GetCurrentSiteData().siteEnum;
+            if (siteEnum != EmbeddedSite.None && siteEnum != EmbeddedSite.DefaultEmbedded && logoToPathMap.ContainsKey(siteEnum))
+            {
+                logo.gameObject.SetActive(value: true);
+                string path = Urls.StreamingAssets + logoToPathMap[siteEnum];
+                AsyncWWWManager.WWWRequest(new CachedGetRequest(path, StreamingAssetCallback, WWWRequestPriority.WaitUntilSyncronizingIsDone));
+            }
+        }
+        if (MVGameControllerBase.EditModeUI != null)
+        {
+            leaveEditPlayModeButton.SetActive(value: true);
+        }
+        levelBadge = UnityEngine.Object.Instantiate(levelBadge, levelBadgeParentTransform, worldPositionStays: false);
+        levelBadge.transform.SetAsFirstSibling();
+    }
 
     private void StreamingAssetCallback(UnityWebRequest www)
     {

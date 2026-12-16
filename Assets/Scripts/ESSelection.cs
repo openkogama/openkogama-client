@@ -103,14 +103,195 @@ internal class ESSelection : ESStateBase
         pickedLink = ((!(linkHit != null)) ? null : new PickResult<LinkObjectBase>(MVInputWrapper.GetPointerPosition(), hit, linkHit));
     }
 
-    private void DeselectAll(EditorStateMachine e) { }
-    public override void Execute(EditorStateMachine e) { }
-    private void HandleDeleteSelection(EditorStateMachine e) { }
-    private void HandleLeftClickDownSelection(EditorStateMachine e, VoxelHit targetHit, bool woPickSuccess) { }
-    private void HandleLeftClickDragSelection(EditorStateMachine e, bool woPickSuccess) { }
-    private void HandleLeftClickUpSelection(EditorStateMachine e) { }
-    private void HandleRightClickDownSelection(EditorStateMachine e, VoxelHit targetHit, bool woPickSuccess) { }
-    private void HandleRightClickUpSelection(EditorStateMachine e) { }
+    private void DeselectAll(EditorStateMachine e)
+    {
+        e.DeSelectAll();
+        gizmoController.Hide();
+    }
+
+    public override void Execute(EditorStateMachine e)
+    {
+        base.Execute(e);
+        if (contextMenuController.MouseDown || gizmoController.IgnoreSelectionOnce)
+        {
+            return;
+        }
+        if (MVInputWrapper.GetBooleanControlDown(KogamaControls.DeleteObject))
+        {
+            HandleDeleteSelection(e);
+            return;
+        }
+        if (MVInputWrapper.GetBooleanControlDown(KogamaControls.LeaveObject))
+        {
+            HandleEscapeSelection(e);
+            return;
+        }
+        VoxelHit hit = default;
+        bool flag = EditModeObjectPicker.Pick(ref hit);
+        if (flag && (MVGameControllerBase.WOCM.IsType(hit.woId, WorldObjectType.CubeModelPrototypeTerrain) || hit.woId == -1))
+        {
+            flag = false;
+        }
+        if (!MVGameControllerBase.WebPlayAsTouch)
+        {
+            TintObjectsOnMouseOver(e, flag && ESStateBase.SelectionIsAllowedByLogicEnabled(hit.woId), hit);
+        }
+        if (pickedTarget != null && pickedTarget.data.WorldObjectClient == null)
+        {
+            pickedTarget = null;
+        }
+        if (MVInputWrapper.GetBooleanControlDown(KogamaControls.PointerSelect))
+        {
+            HandleLeftClickDownSelection(e, hit, flag);
+        }
+        else if (MVInputWrapper.GetBooleanControl(KogamaControls.PointerSelect))
+        {
+            HandleLeftClickDragSelection(e, flag);
+        }
+        else if (MVInputWrapper.GetBooleanControlUp(KogamaControls.PointerSelect))
+        {
+            HandleLeftClickUpSelection(e);
+        }
+        else if (MVInputWrapper.GetBooleanControlDown(KogamaControls.PointerSelectAlt))
+        {
+            HandleRightClickDownSelection(e, hit, flag);
+        }
+        else if (MVInputWrapper.GetBooleanControlUp(KogamaControls.PointerSelectAlt))
+        {
+            HandleRightClickUpSelection(e);
+        }
+    }
+
+    private void HandleDeleteSelection(EditorStateMachine e)
+    {
+        if (e.SingleSelectedWO == null)
+        {
+            return;
+        }
+        MVWorldObjectClient singleSelectedWO = e.SingleSelectedWO;
+        DeselectAll(editorStateMachine);
+        string errorText = string.Empty;
+        if (!singleSelectedWO.Delete(MVGameControllerBase.WOCM, ref errorText))
+        {
+            ExecuteEvents.ExecuteHierarchy(e.GameObject, null, (IModalPopupCreator handler, BaseEventData data) =>
+            {
+                handler.CreateErrorNotificationPopup(errorText);
+            });
+        }
+        ExecuteEvents.ExecuteHierarchy(e.GameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.PopGroups(UIGroupFlags.GameObjectUI | UIGroupFlags.GameObjectUISubMenu);
+        });
+    }
+
+    private void HandleLeftClickDownSelection(EditorStateMachine e, VoxelHit targetHit, bool woPickSuccess)
+    {
+        if (woPickSuccess)
+        {
+            pickedTarget = new PickResult<WorldObjectClientRef>(MVInputWrapper.GetPointerPosition(), targetHit, MVGameControllerBase.WOCM.GetWorldObjectClientRef(targetHit.woId));
+            bool addToSelection = e.SelectedIDs.Contains(pickedTarget.hit.woId);
+            bool flag = pickedTarget.data.WorldObjectClient.HasInteractionFlag(InteractionFlags.NotUserTransformable);
+            bool flag2 = pickedTarget.data.WorldObjectClient.HasInteractionFlag(InteractionFlags.SelectionRequiresEditGroup);
+            if (!flag || flag2)
+            {
+                selectedWorldObject = e.Select(pickedTarget.hit, addToSelection);
+            }
+        }
+    }
+
+    private void HandleLeftClickDragSelection(EditorStateMachine e, bool woPickSuccess)
+    {
+        if (woPickSuccess && pickedTarget != null && ((pickedTarget.mousePosition - MVInputWrapper.GetPointerPosition()).magnitude > 0.5f || MVInputWrapper.GetAxisRawWithoutSensitivity("Mouse ScrollWheel") != 0f))
+        {
+            e.Data.Add("translateMode", TranslateMode.XZ);
+            e.Data.Add("moveWithAvatar", true);
+            e.PushState(EditorEvent.ESTranslate);
+        }
+    }
+
+    private void HandleLeftClickUpSelection(EditorStateMachine e)
+    {
+        if (selectedWorldObject.WorldObjectClient != null && pickedTarget != null && pickedTarget.data.WorldObjectClient != null && IsMouseUpValid(pickedTarget.mousePosition))
+        {
+            bool flag = CheckAndExecuteOnClickHandler(e, pickedTarget);
+            bool flag2 = !e.SelectedIDs.Contains(selectedWorldObject.WorldObjectClient.Id);
+            if (!flag && !flag2)
+            {
+                gizmoController.Show(selectedWorldObject.WorldObjectClient.Id, pickedTarget.hit.point, e);
+            }
+        }
+        else
+        {
+            if (e.ParentGroupIsRoot)
+            {
+                DeselectAll(e);
+            }
+            else
+            {
+                e.ExitGroup();
+            }
+            if (e.ParentGroup == MVGameControllerBase.WOCM.RootGroup)
+            {
+                e.Event = EditorEvent.ESTerrainEdit;
+            }
+        }
+        pickedTarget = null;
+        pickedLink = null;
+    }
+
+    private void HandleRightClickDownSelection(EditorStateMachine e, VoxelHit targetHit, bool woPickSuccess)
+    {
+        if (e.ParentGroupIsRoot)
+        {
+            DeselectAll(e);
+        }
+        else
+        {
+            e.ExitGroup();
+        }
+        VoxelHit hit = default;
+        LinkObjectBase linkHit = GetLinkHit(e, ref hit);
+        if (linkHit != null)
+        {
+            pickedLink = new PickResult<LinkObjectBase>(MVInputWrapper.GetPointerPosition(), hit, linkHit);
+        }
+        else if (woPickSuccess)
+        {
+            WorldObjectClientRef worldObjectClientRef = MVGameControllerBase.WOCM.GetWorldObjectClientRef(targetHit.woId);
+            pickedTarget = new PickResult<WorldObjectClientRef>(MVInputWrapper.GetPointerPosition(), targetHit, worldObjectClientRef);
+            if (!e.SelectedWOs.Contains(pickedTarget.data.WorldObjectClient))
+            {
+                selectedWorldObject = e.Select(pickedTarget.hit, addToSelection: false);
+            }
+        }
+    }
+
+    private void HandleRightClickUpSelection(EditorStateMachine e)
+    {
+        if (pickedLink != null && IsMouseUpValid(pickedLink.mousePosition))
+        {
+            PopMenuGizmos();
+            selectedLinkObject = pickedLink.data;
+            ShowLinkMenuGizmo();
+        }
+        else if (pickedTarget != null && IsMouseUpValid(pickedTarget.mousePosition))
+        {
+            PopMenuGizmos();
+            if (!CheckAndExecuteOnClickHandler(e, pickedTarget))
+            {
+                if (e.SelectedIDs.Count == 1)
+                {
+                    ShowContextMenuGizmo();
+                }
+                else
+                {
+                    Debug.LogWarning("There should be selected objects at this point");
+                }
+            }
+        }
+        pickedTarget = null;
+        pickedLink = null;
+    }
 
     public override void Exit(EditorStateMachine e)
     {
@@ -173,5 +354,26 @@ internal class ESSelection : ESStateBase
         return selectedWo.OnEnterObject(e);
     }
 
-    private void HandleEscapeSelection(EditorStateMachine e) { }
+    private void HandleEscapeSelection(EditorStateMachine e)
+    {
+        if (e.ParentGroupIsRoot)
+        {
+            e.MainCameraManager.BlueModeEnabled = false;
+            DeselectAll(e);
+            e.Event = EditorEvent.ESTerrainEdit;
+            return;
+        }
+        SharedCubeFunctions.SetLayerRecursively(e.ParentGroup.Transform, select: false);
+        e.ExitGroup();
+        if (e.ParentGroupIsRoot)
+        {
+            e.MainCameraManager.BlueModeEnabled = false;
+            DeselectAll(e);
+            e.Event = EditorEvent.ESTerrainEdit;
+        }
+        else
+        {
+            EnterObject(e, e.ParentGroup);
+        }
+    }
 }

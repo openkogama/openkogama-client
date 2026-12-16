@@ -37,8 +37,29 @@ public class CrossHair : MonoBehaviour, IGUICrossHair
 
     public CrossHair() { }
 
-    public void ShowHasHitEffect() { }
-    private IEnumerator HitIndicatorAnimation() { return default; }
+    public void ShowHasHitEffect()
+    {
+        if (hitIndicatorImage != null && gameObject.activeSelf)
+        {
+            StopAllCoroutines();
+            StartCoroutine(HitIndicatorAnimation());
+        }
+    }
+
+    private IEnumerator HitIndicatorAnimation()
+    {
+        float timer = 0f;
+        float targetTime = fadeCurve.keys[fadeCurve.length - 1].time;
+        Color hitIndicatorColor = crossHair.color;
+        while (timer < targetTime)
+        {
+            hitIndicatorColor.a = fadeCurve.Evaluate(timer);
+            hitIndicatorImage.color = hitIndicatorColor;
+            timer += Time.deltaTime;
+            yield return null;
+        }
+        hitIndicatorImage.color = Color.clear;
+    }
 
     public void UpdateCrossHair(PickupItem pickupItem)
     {
@@ -90,7 +111,56 @@ public class CrossHair : MonoBehaviour, IGUICrossHair
         }
     }
 
-    private void UpdateAmmoCount(PickupItem pickupItem) { }
-    private void UpdateChargeState(PickupItem pickupItem) { }
-    private void UpdateCrosshairColor(PickupItem pickupItem) { }
+    private void UpdateAmmoCount(PickupItem pickupItem)
+    {
+        int quantity = pickupItem.Quantity;
+        if (quantity == 0 && !pickupItem.HasUnlimitedAmmo)
+        {
+            ammoCount.gameObject.SetActive(value: false);
+            return;
+        }
+        ammoCount.gameObject.SetActive(value: true);
+        bool hasUnlimitedAmmo = pickupItem.HasUnlimitedAmmo;
+        string text = (hasUnlimitedAmmo ? "∞" : (pickupItem.HasPercentageAmmo ? string.Format("{0} %", quantity) : string.Format("{0} / {1}", quantity, pickupItem.MaxAmmo)));
+        ammoCount.text = text;
+        int num = (hasUnlimitedAmmo ? 200 : 60);
+        ammoCount.fontSize = num;
+        ammoCount.resizeTextMaxSize = num;
+        float x = (hasUnlimitedAmmo ? 200f : 320f);
+        RectTransform rectTransform = ammoRoot.transform as RectTransform;
+        rectTransform.sizeDelta = new Vector2(x, rectTransform.sizeDelta.y);
+    }
+
+    private void UpdateChargeState(PickupItem pickupItem)
+    {
+        float chargeState = pickupItem.ChargeState;
+        if (chargeState <= 0f)
+        {
+            isFillOn = true;
+            chargeFill.gameObject.SetActive(value: false);
+            return;
+        }
+        chargeFill.gameObject.SetActive(value: true);
+        chargeFill.fillAmount = chargeState;
+        chargeFill.enabled = isFillOn;
+        if (chargeState >= 0.99f)
+        {
+            timeSinceLastToggle += Time.deltaTime;
+            if (timeSinceLastToggle > toggleInterval)
+            {
+                timeSinceLastToggle = 0f;
+                isFillOn = !isFillOn;
+            }
+        }
+    }
+
+    private void UpdateCrosshairColor(PickupItem pickupItem)
+    {
+        if (crossHair != null)
+        {
+            Color crossHairColor = pickupItem.CrossHairColor;
+            crossHairColor.a = crossHair.color.a;
+            crossHair.color = crossHairColor;
+        }
+    }
 }

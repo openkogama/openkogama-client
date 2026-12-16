@@ -26,7 +26,13 @@ public class ClientSideNPCInteractable : MVInteractableBase
     public ClientSideNPCInteractable() { }
     static ClientSideNPCInteractable() { }
 
-    public void Init(Action<float, MVPlayer, PlayerKilledByType> takeDamageCallback, Action<float, MVPlayer> healCallback) { }
+    public void Init(Action<float, MVPlayer, PlayerKilledByType> takeDamageCallback, Action<float, MVPlayer> healCallback)
+    {
+        this.takeDamageCallback = takeDamageCallback;
+        this.healCallback = healCallback;
+        respawnInterval = (int)SharedWorldObjectValuesRepository.GetValues(worldObjectParent.WorldObjectType)["RespawnInterval"];
+        maxHealth = (ObscuredFloat)worldObjectParent.RunTimeData.GetObscuredType("health");
+    }
 
     public bool IsDead()
     {
@@ -54,9 +60,30 @@ public class ClientSideNPCInteractable : MVInteractableBase
         }
     }
 
-    public override void TakeDamageOverTime(AvatarModifierPackageType type, MVPlayer damageDealer, PlayerKilledByType damageType) { }
-    public override void Heal(float amount, MVPlayer healer) { }
-    public override void HealOverTime(AvatarModifierPackageType type, MVPlayer healer) { }
+    public override void TakeDamageOverTime(AvatarModifierPackageType type, MVPlayer damageDealer, PlayerKilledByType damageType)
+    {
+        AddModifier(type, damageDealer.ActorNr, null);
+    }
+
+    public override void Heal(float amount, MVPlayer healer)
+    {
+        if (!IsDead())
+        {
+            float num = (ObscuredFloat)worldObjectParent.RunTimeData.GetObscuredType("health");
+            num += amount;
+            if (num > maxHealth)
+            {
+                num = maxHealth;
+            }
+            healCallback(amount, healer);
+            worldObjectParent.RunTimeData.SetObscuredType("health", (ObscuredFloat)num);
+        }
+    }
+
+    public override void HealOverTime(AvatarModifierPackageType type, MVPlayer healer)
+    {
+        AddModifier(type, healer.ActorNr, null);
+    }
 
     public void Reset()
     {

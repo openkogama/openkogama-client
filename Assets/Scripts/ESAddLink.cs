@@ -91,7 +91,16 @@ internal class ESAddLink : ESStateBase
         LeaveAddLink(e);
     }
 
-    private void LeaveAddLinkAndDeSelectAll(EditorStateMachine esm) { }
+    private void LeaveAddLinkAndDeSelectAll(EditorStateMachine esm)
+    {
+        esm.DeSelectAll();
+        if (!esm.ParentGroupIsRoot)
+        {
+            esm.ClearStateStack();
+            esm.ExitGroupToRoot();
+        }
+        esm.Event = EditorEvent.ESTerrainEdit;
+    }
 
     private void LeaveAddLink(EditorStateMachine e)
     {

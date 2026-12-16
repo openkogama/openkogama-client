@@ -60,7 +60,19 @@ public class DefaultSpawnRoleSelectionElement : MonoBehaviour, IPointerDownHandl
         spawnRoleImage.texture = spawnRolePreviewer.PreviewTexture;
     }
 
-    private void ResetAvatarRenderers(GameObject avatarObject) { }
+    private void ResetAvatarRenderers(GameObject avatarObject)
+    {
+        Renderer[] componentsInChildren = avatarObject.GetComponentsInChildren<Renderer>();
+        for (int i = 0; i < componentsInChildren.Length; i++)
+        {
+            componentsInChildren[i].enabled = true;
+        }
+        PickupItem[] componentsInChildren2 = avatarObject.GetComponentsInChildren<PickupItem>();
+        for (int i = 0; i < componentsInChildren2.Length; i++)
+        {
+            componentsInChildren2[i].gameObject.SetActive(value: false);
+        }
+    }
 
     public virtual void Select()
     {

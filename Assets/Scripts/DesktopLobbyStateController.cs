@@ -39,8 +39,25 @@ public class DesktopLobbyStateController : LobbyFlowMenu
 
     public DesktopLobbyStateController() { }
 
-    public override void Start() { }
-    private void InitializeLobbyMenuButtons(bool isTourist) { }
+    public override void Start()
+    {
+        base.Start();
+        bool isTouristSession = MVGameControllerBase.IsTouristSession;
+        InitializeLobbyMenuButtons(isTouristSession);
+        SetCamMaskMode();
+        InitializeGamePassesUI();
+        InitializeGoldReward(isTouristSession);
+    }
+
+    private void InitializeLobbyMenuButtons(bool isTourist)
+    {
+        EmbeddedSiteConfigData currentSiteData = embeddedPlayerConfig.GetCurrentSiteData();
+        bool flag = isTourist && MVClientSettings.ShowTouristPromotion;
+        bool flag2 = currentSiteData.allowsModals || currentSiteData.allowsOpenInNewTab || currentSiteData.allowsRedirectToWebpage;
+        touristRegisterButton.SetActive(flag && flag2);
+        avatarAccessoriesButton.SetActive(!currentSiteData.hideGoldShop && (!isTourist || (isTourist && flag2)));
+        adminObserveButton.SetActive(MVGameControllerBase.LocalPlayer.IsAdmin);
+    }
 
     private void SetCamMaskMode()
     {
@@ -54,8 +71,34 @@ public class DesktopLobbyStateController : LobbyFlowMenu
         }
     }
 
-    private void InitializeGamePassesUI() { }
-    private void InitializeGoldReward(bool isTourist) { }
+    private void InitializeGamePassesUI()
+    {
+        if (GamePassesManager.GamePassesActive)
+        {
+            gamePassesUI = Object.Instantiate(gamePassesUIPrefab, transform, worldPositionStays: false);
+            gamePassesUI.Initialize();
+            gamePassesUI.TryShowWelcomeReward();
+            if (!GamePassProgressionController.IsProgressionEnabled || MVGameControllerBase.GameSessionData.gameMode == MVGameMode.Edit || MVGameControllerBase.GameSessionData.gameMode == MVGameMode.SpaceEdit)
+            {
+                gamePassesUI.gameObject.SetActive(value: false);
+            }
+        }
+    }
+
+    private void InitializeGoldReward(bool isTourist)
+    {
+        bool num = MVGameControllerBase.GoldRewardManager.CanGetGoldReward();
+        bool isCountingDownGoldReward = MVGameControllerBase.GoldRewardManager.IsCountingDownGoldReward;
+        if (num && !isTourist && !isCountingDownGoldReward)
+        {
+            MVGameControllerBase.GoldRewardManager.StartGoldRewardCountdownWhenReady();
+            goldIconOnPlayButton.SetActive(value: true);
+        }
+        else
+        {
+            goldIconOnPlayButton.SetActive(value: false);
+        }
+    }
 
     private void Update()
     {

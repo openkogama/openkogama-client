@@ -8,6 +8,19 @@ public class EditModeButtons : MonoBehaviour
 
     public EditModeButtons() { }
 
-    private void ShowEditUI() { }
-    private void HideEditUI() { }
+    private void ShowEditUI()
+    {
+        if (!editMoveFast.gameObject.activeSelf)
+        {
+            editMoveFast.gameObject.SetActive(value: true);
+        }
+    }
+
+    private void HideEditUI()
+    {
+        if (editMoveFast.gameObject.activeSelf)
+        {
+            editMoveFast.gameObject.SetActive(value: false);
+        }
+    }
 }

@@ -72,8 +72,43 @@ internal class ESTerrainEdit : ESStateBase
         }
     }
 
-    private bool SelectedObject(EditorStateMachine esm, VoxelHit targetHit, bool woPickSuccess, bool selectionAllowedByLogicEnabled) { return default; }
-    private bool SelectedObjectLink(EditorStateMachine esm, bool didHitObject, float hitDistance, bool selectionAllowedByLogicEnabled) { return default; }
+    private bool SelectedObject(EditorStateMachine esm, VoxelHit targetHit, bool woPickSuccess, bool selectionAllowedByLogicEnabled)
+    {
+        if (!MVGameControllerBase.WebPlayAsTouch)
+        {
+            TintObjectsOnMouseOver(esm, woPickSuccess && selectionAllowedByLogicEnabled, targetHit);
+        }
+        if ((MVInputWrapper.GetBooleanControlDown(KogamaControls.PointerSelect) || MVInputWrapper.GetBooleanControlDown(KogamaControls.PointerSelectAlt)) && selectionAllowedByLogicEnabled)
+        {
+            WorldObjectClientRef worldObjectClientRef = esm.Select(addToSelection: false);
+            if (worldObjectClientRef != null && worldObjectClientRef.WorldObjectClient != null)
+            {
+                esm.Event = EditorEvent.ObjectSelected;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private bool SelectedObjectLink(EditorStateMachine esm, bool didHitObject, float hitDistance, bool selectionAllowedByLogicEnabled)
+    {
+        if (selectionAllowedByLogicEnabled && MVGameControllerBase.MainCameraManager.IsLogicRendered && MVInputWrapper.GetBooleanControlDown(KogamaControls.PointerSelectAlt))
+        {
+            if (!didHitObject)
+            {
+                hitDistance = float.PositiveInfinity;
+            }
+            Ray ray = MVGameControllerBase.MainCameraManager.MainCamera.ScreenPointToRay(MVInputWrapper.GetPointerPosition());
+            int layerMask = 1 << LayerUtil.GetLayerNumber(LayerFlags.Logic);
+            Physics.Raycast(ray, out var hitInfo, float.PositiveInfinity, layerMask);
+            if (hitInfo.collider != null && hitInfo.distance < hitDistance && hitInfo.collider.gameObject.GetComponentInChildren<LinkObjectBase>() != null)
+            {
+                esm.Event = EditorEvent.ObjectSelected;
+                return true;
+            }
+        }
+        return false;
+    }
 
     private bool ResettingTerrain(VoxelHit targetHit)
     {

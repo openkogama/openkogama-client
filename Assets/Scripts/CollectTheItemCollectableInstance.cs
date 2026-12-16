@@ -107,7 +107,12 @@ public class CollectTheItemCollectableInstance : MVBlueprintBase, ITriggerBoxEve
         }
     }
 
-    private void SetupUseInteractor() { }
+    private void SetupUseInteractor()
+    {
+        useInteractor = new UseInteractor(this, collectTheItemObject.gameObject, reset: false, collectTheItemObject.TriggerBoxEvents.Collider, SendEnterEvent, CheckCanUse);
+        collectTheItemObject.TriggerBoxEvents.TriggerEnter += useInteractor.TriggerBoxEvents_TriggerEnter;
+        collectTheItemObject.TriggerBoxEvents.TriggerExit += useInteractor.TriggerBoxEvents_TriggerExit;
+    }
 
     private void OnEditModeChange(EditModeChangeArgs arg)
     {
@@ -351,7 +356,17 @@ public class CollectTheItemCollectableInstance : MVBlueprintBase, ITriggerBoxEve
         }
     }
 
-    public override bool Delete(MVWorldObjectClientManager worldObjectClientManager, ref string errorText) { return default; }
+    public override bool Delete(MVWorldObjectClientManager worldObjectClientManager, ref string errorText)
+    {
+        if (IsOriginalInstance)
+        {
+            MVWorldObjectClient worldObjectClient = worldObjectClientManager.GetWorldObjectClient(groupId);
+            collectTheItemObject.TriggerBoxEvents.TriggerEnter -= useInteractor.TriggerBoxEvents_TriggerEnter;
+            collectTheItemObject.TriggerBoxEvents.TriggerExit -= useInteractor.TriggerBoxEvents_TriggerExit;
+            return worldObjectClient?.Delete(worldObjectClientManager, ref errorText) ?? false;
+        }
+        return true;
+    }
 
     public void HandleStateChange(PickupItemState state)
     {

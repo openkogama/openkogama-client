@@ -61,7 +61,11 @@ internal class ESAddObjectLink : ESStateBase
         }
     }
 
-    private void LeaveAddLinkAndDeSelectAll(EditorStateMachine esm) { }
+    private void LeaveAddLinkAndDeSelectAll(EditorStateMachine esm)
+    {
+        esm.DeSelectAll();
+        LeaveAddLink(esm);
+    }
 
     private void LeaveAddLink(EditorStateMachine e)
     {

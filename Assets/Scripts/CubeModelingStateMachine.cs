@@ -3,6 +3,7 @@ using CodeStage.AntiCheat.ObscuredTypes;
 using MV.WorldObject;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.EventSystems.EditorStateMachine.CubeModelingStateMachine;
 
 public class CubeModelingStateMachine : FSMEntity
 {
@@ -165,10 +166,102 @@ public class CubeModelingStateMachine : FSMEntity
         }
     }
 
-    public EditCubeChange AddCube() { return default; }
-    public CanPerformCubeActionResult CanAddCubeAt(IntVector requestedCubePos, CubePickingInfo requestedCube) { return default; }
-    public CanPerformCubeActionResult CanAddCubeAt(IntVector requestedCubePos) { return default; }
-    public CanPerformCubeActionResult CanRemoveCubeAt(CubePickingInfo requestedCube) { return default; }
+    public EditCubeChange AddCube()
+    {
+        if (Cube.IsFaceBoxSideAligened(SelectedCube.cube, SelectedCube.pickedFace))
+        {
+            IntVector cubePosAboveFace = Cube.GetCubePosAboveFace(SelectedCube.iLocalPos, SelectedCube.pickedFace);
+            CanPerformCubeActionResult canPerformCubeActionResult = CanAddCubeAt(cubePosAboveFace, SelectedCube);
+            if (canPerformCubeActionResult == CanPerformCubeActionResult.Yes && TargetCubeModel.GetCube(cubePosAboveFace) == null)
+            {
+                HandleAudio(cubePosAboveFace, AudioActions.CubeAdded);
+                TargetCubeModel.AddCube(cubePosAboveFace, new Cube(CubeDataPacker.CornersToByteArray(Cube.GetCorners(SelectedCube.cube, SelectedCube.pickedFace)), Cube.CreateMaterialArray(CurrentMaterialId)));
+                return EditCubeChange.CubeAdded;
+            }
+            if (canPerformCubeActionResult == CanPerformCubeActionResult.UnlockMaterial)
+            {
+                throw new UnlockMaterialException();
+            }
+            return EditCubeChange.None;
+        }
+        CanPerformCubeActionResult canPerformCubeActionResult2 = CanAddCubeAt(SelectedCube.iLocalPos, SelectedCube);
+        if (canPerformCubeActionResult2 == CanPerformCubeActionResult.Yes)
+        {
+            HandleAudio(SelectedCube.iLocalPos, AudioActions.FaceMoved);
+            TargetCubeModel.UnIndentCubeFace(SelectedCube.iLocalPos, SelectedCube.pickedFace, SelectedCube.cube);
+            return EditCubeChange.CubeUnindented;
+        }
+        if (canPerformCubeActionResult2 == CanPerformCubeActionResult.UnlockMaterial)
+        {
+            throw new UnlockMaterialException();
+        }
+        return EditCubeChange.None;
+    }
+
+    public CanPerformCubeActionResult CanAddCubeAt(IntVector requestedCubePos, CubePickingInfo requestedCube)
+    {
+        MVMaterialRepository materialRepository = MVGameControllerBase.Game.MaterialRepository;
+        byte[] faceMaterials = requestedCube.cube.FaceMaterials;
+        if (faceMaterials != null)
+        {
+            for (int i = 0; i < faceMaterials.Length; i++)
+            {
+                if (!materialRepository.GetMaterial(faceMaterials[i]).isUnlocked)
+                {
+                    return CanPerformCubeActionResult.UnlockMaterial;
+                }
+            }
+        }
+        return CanAddCubeAt(requestedCubePos);
+    }
+
+    public CanPerformCubeActionResult CanAddCubeAt(IntVector requestedCubePos)
+    {
+        if ((TargetCubeModel.InteractionFlags & InteractionFlags.IsTerrain) != 0)
+        {
+            return CanPerformCubeActionResult.Yes;
+        }
+        if (constraint == null)
+        {
+            return CanPerformCubeActionResult.Yes;
+        }
+        if (!constraint.CanAddCubeAt(requestedCubePos))
+        {
+            Debug.Log("Pos " + requestedCubePos.ToString() + " not within constraint ");
+            return CanPerformCubeActionResult.No;
+        }
+        return CanPerformCubeActionResult.Yes;
+    }
+
+    public CanPerformCubeActionResult CanRemoveCubeAt(CubePickingInfo requestedCube)
+    {
+        IntVector iLocalPos = requestedCube.iLocalPos;
+        MVMaterialRepository materialRepository = MVGameControllerBase.Game.MaterialRepository;
+        byte[] faceMaterials = requestedCube.cube.FaceMaterials;
+        if (faceMaterials != null)
+        {
+            for (int i = 0; i < faceMaterials.Length; i++)
+            {
+                if (!materialRepository.GetMaterial(faceMaterials[i]).isUnlocked)
+                {
+                    return CanPerformCubeActionResult.UnlockMaterial;
+                }
+            }
+        }
+        if ((TargetCubeModel.InteractionFlags & InteractionFlags.IsTerrain) != 0)
+        {
+            return CanPerformCubeActionResult.Yes;
+        }
+        if (constraint == null)
+        {
+            return CanPerformCubeActionResult.Yes;
+        }
+        if (!constraint.CanRemoveCubeAt(iLocalPos))
+        {
+            return CanPerformCubeActionResult.No;
+        }
+        return CanPerformCubeActionResult.Yes;
+    }
 
     public bool CanEditCubeAt(IntVector requestedCubePos)
     {
@@ -183,5 +276,12 @@ public class CubeModelingStateMachine : FSMEntity
         return constraint.CanEditCubeAt(requestedCubePos);
     }
 
-    public CanPerformCubeActionResult CanReplaceCube(CubePickingInfo requestedCube, byte materialId) { return default; }
+    public CanPerformCubeActionResult CanReplaceCube(CubePickingInfo requestedCube, byte materialId)
+    {
+        if (!MVGameControllerBase.Game.MaterialRepository.GetMaterial(materialId).isUnlocked)
+        {
+            return CanPerformCubeActionResult.UnlockMaterial;
+        }
+        return CanPerformCubeActionResult.Yes;
+    }
 }

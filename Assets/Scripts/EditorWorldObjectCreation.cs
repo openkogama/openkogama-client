@@ -195,5 +195,11 @@ public class EditorWorldObjectCreation : MonoBehaviour, ICloneHandler, IAddItemF
         }
     }
 
-    public void OnChangePrototypeScale(int worldId, float scale) { }
+    public void OnChangePrototypeScale(int worldId, float scale)
+    {
+        if (worldId >= 0 && MVGameControllerBase.WOCM.GetWorldObjectClient(worldId) is MVCubeModelBase mVCubeModelBase)
+        {
+            mVCubeModelBase.UpdatePrototypeScale(scale);
+        }
+    }
 }

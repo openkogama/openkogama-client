@@ -10,14 +10,42 @@ public static class Extensions
 {
     private static ObscuredString obscuredString = string.Empty;
 
-    static Extensions() { }
+    static Extensions()
+    {
+    }
 
     private static float ConvertToSingle(string s)
     {
         return Convert.ToSingle(s, CultureInfo.InvariantCulture);
     }
 
-    private static string GenerateDictionaryString<TKey, TValue>(Dictionary<TKey, TValue> collection, string prependInfo = "") { return default; }
+    private static string GenerateDictionaryString<TKey, TValue>(Dictionary<TKey, TValue> collection, string prependInfo = "")
+    {
+        StringBuilder stringBuilder = new StringBuilder(prependInfo);
+        bool flag = true;
+        foreach (KeyValuePair<TKey, TValue> item in collection)
+        {
+            if (flag)
+            {
+                flag = false;
+            }
+            else
+            {
+                stringBuilder.Append(", ");
+            }
+            stringBuilder.Append("[k: ").Append(item.Key).Append(" v: ");
+            if (item.Value is Dictionary<TKey, TValue> collection2)
+            {
+                stringBuilder.Append(GenerateDictionaryString(collection2));
+            }
+            else
+            {
+                stringBuilder.Append(item.Value);
+            }
+            stringBuilder.Append("]");
+        }
+        return stringBuilder.ToString();
+    }
 
     public static string ToSerializeString(this Vector3 vec)
     {
@@ -346,5 +374,13 @@ public static class Extensions
         return stringBuilder.ToString();
     }
 
-    public static List<int> ValidIndexes<T>(this List<T> values) { return default; }
+    public static List<int> ValidIndexes<T>(this List<T> values)
+    {
+        List<int> list = new List<int>(values.Count);
+        for (int i = 0; i < values.Count; i++)
+        {
+            list.Add(i);
+        }
+        return list;
+    }
 }
