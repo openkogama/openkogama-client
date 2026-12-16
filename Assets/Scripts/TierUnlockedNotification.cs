@@ -20,5 +20,6 @@ public class TierUnlockedNotification : Notification
     {
         base.Initialize(data);
         tierUnlockedText.text = " YOU HAVE UNLOCKED TIER " + data[(byte)4].ToString() + "!";
+        tertiaryNotificationUI.Initialize(this, Lifetime, usesIcon: false);
     }
 }

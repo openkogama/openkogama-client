@@ -47,31 +47,39 @@ public class RequirementNotification : Notification
         PanelsToDestroy.Clear();
         int id = (int)data[(byte)10];
         MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(id);
+        int num = 0;
         if (worldObjectClient.Data.ContainsKey("levelAmount"))
         {
+            num++;
             int level = (int)worldObjectClient.Data["levelAmount"];
             ShowLevelRequirement(level);
         }
         if (worldObjectClient.Data.ContainsKey("gameCoinAmount"))
         {
+            num++;
             int gameCoins = (int)worldObjectClient.Data["gameCoinAmount"];
             ShowGameCoinRequirement(gameCoins);
         }
         if (worldObjectClient.Data.ContainsKey("starAmount"))
         {
+            num++;
             int stars = (int)worldObjectClient.Data["starAmount"];
             ShowStarRequirement(stars);
         }
         if (worldObjectClient.Data.ContainsKey("team"))
         {
+            num++;
             MVTeam team = (MVTeam)worldObjectClient.Data["team"];
             ShowTeamRequirement(team);
         }
         if (worldObjectClient.Data.ContainsKey("RequiredRank"))
         {
+            num++;
             GamePassTier tier = (GamePassTier)(int)worldObjectClient.Data["RequiredRank"];
             ShowGameTierRequirement(tier);
         }
+        Label.text = "Missing requirements(" + num + "):";
+        tertiaryNotificationUI.Initialize(this, Lifetime, usesIcon: false);
     }
 
     private void ShowGameCoinRequirement(int gameCoins)

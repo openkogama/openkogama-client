@@ -40,6 +40,7 @@ public class RareRewardNotification : Notification
             EpicPanel.gameObject.SetActive(value: false);
             break;
         }
+        tertiaryNotificationUI.Initialize(this, Lifetime, usesIcon: false);
     }
 
     private string TypeToText(RewardType type)

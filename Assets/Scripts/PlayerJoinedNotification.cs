@@ -102,5 +102,6 @@ public class PlayerJoinedNotification : PlayerNotification
         {
             NameLabel.text = mVPlayer.UserProfileData.UserName + TM._(" joined!");
         }
+        tertiaryNotificationUI.Initialize(this, Lifetime, usesIcon: true);
     }
 }

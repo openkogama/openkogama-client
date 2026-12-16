@@ -21,7 +21,8 @@ public class NextLevelRewardNotification : Notification
     public override void Initialize(Dictionary<object, object> data)
     {
         base.Initialize(data);
-        levelText.text = string.Format(TM._("Level {0} Unlocks"), MVGameControllerBase.Game.LevelRewardsManager.NextReward.Key);
+        levelText.text = string.Format(TM._("Level {0} Unlocks:"), MVGameControllerBase.Game.LevelRewardsManager.NextReward.Key);
         goldAmount.text = MVGameControllerBase.Game.LevelRewardsManager.NextReward.Value + "!";
+        tertiaryNotificationUI.Initialize(this, Lifetime, usesIcon: false);
     }
 }

@@ -37,5 +37,6 @@ public class ModalNotification : Notification
         Vector3 localScale = image.transform.localScale;
         localScale.x = -1f;
         image.transform.localScale = localScale;
+        tertiaryNotificationUI.Initialize(this, Lifetime, usesIcon: true);
     }
 }

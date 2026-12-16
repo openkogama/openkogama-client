@@ -18,6 +18,7 @@ public class GoldRewardNotification : Notification
     {
         base.Initialize(data);
         lifeTime = (NotificationLifetime)data[(byte)2];
+        tertiaryNotificationUI.Initialize(this, Lifetime, usesIcon: true);
     }
 
     public void RewardClicked()

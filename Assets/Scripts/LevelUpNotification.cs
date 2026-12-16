@@ -28,6 +28,7 @@ public class LevelUpNotification : Notification
             BadgeManager.GetBadgeTexture(level, BadgeCallback);
         }
         label.text = TM._("Level Up!");
+        tertiaryNotificationUI.Initialize(this, Lifetime, usesIcon: true);
     }
 
     private void OnDestroy()

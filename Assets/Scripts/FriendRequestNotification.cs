@@ -25,7 +25,7 @@ public class FriendRequestNotification : Notification
         string arg = (string)data[(byte)1];
         friendId = (int)data[(byte)15];
         label.text = string.Format(TM._(" Accept {0} as friend!"), arg);
-        label.text += " <R>";
+        tertiaryNotificationUI.Initialize(this, Lifetime, usesIcon: false);
     }
 
     private void AcceptFriendship()

@@ -32,6 +32,8 @@ public class CrossHair : MonoBehaviour, IGUICrossHair
         set
         {
             gameObject.SetActive(value);
+            ammoRoot.SetActive(value);
+            hitIndicatorImage.color = Color.clear;
         }
     }
 

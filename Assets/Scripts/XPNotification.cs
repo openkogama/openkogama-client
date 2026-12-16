@@ -20,5 +20,18 @@ public class XPNotification : Notification
 
     public XPNotification() { }
 
-    public override void Initialize(Dictionary<object, object> data) { }
+    public override void Initialize(Dictionary<object, object> data)
+    {
+        base.Initialize(data);
+        int num = int.Parse(data[(byte)4].ToString());
+        _ = data[(byte)20];
+        int num2 = num + 10;
+        int num3 = num2 - num;
+        AmountLabel.text = num2 + " XP!";
+        if (num3 >= 0)
+        {
+            BoostLabel.text = "<i>(" + num3 + " from boost)</i>";
+        }
+        tertiaryNotificationUI.Initialize(this, Lifetime, usesIcon: false);
+    }
 }
