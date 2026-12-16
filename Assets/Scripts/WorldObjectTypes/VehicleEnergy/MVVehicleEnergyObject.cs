@@ -8,12 +8,19 @@ namespace WorldObjectTypes.VehicleEnergy
         [SerializeField]
         private VehicleEnergyVisuals vehicleEnergyVisuals;
 
-        public VehicleEnergyVisuals VehicleEnergyVisuals { get => default; }
-        public GameObject VehicleEnergyVisualsGameObject { get => default; }
+        public VehicleEnergyVisuals VehicleEnergyVisuals => vehicleEnergyVisuals;
+        public GameObject VehicleEnergyVisualsGameObject => vehicleEnergyVisuals.gameObject;
 
         public MVVehicleEnergyObject() { }
 
-        public void Taken() { }
-        public void Spawned() { }
+        public void Taken()
+        {
+            vehicleEnergyVisuals.ToggleVisuals(false);
+        }
+
+        public void Spawned()
+        {
+            vehicleEnergyVisuals.ToggleVisuals(true);
+        }
     }
 }

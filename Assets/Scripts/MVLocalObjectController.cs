@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using MV.Common;
 using UnityEngine;
+using WorldObjectTypes.VehicleEnergy;
 
 public class MVLocalObjectController : IUpdatecontrollerSubscriberUpdate, IUpdatecontrollerSubscriberFixedUpdate
 {
@@ -271,10 +272,71 @@ public class MVLocalObjectController : IUpdatecontrollerSubscriberUpdate, IUpdat
         return true;
     }
 
-    public bool VehicleEnergyUseRequest(int worldObjectSpawnerVehicleEnergyID, int worldObjectID) { return default; }
-    public bool IsInsideVehicle(MVWorldObjectClient worldObjectClient = null) { return default; }
-    public bool IsInsideVehicleUsingEnergy(MVWorldObjectClient worldObjectClient = null) { return default; }
-    public void VehicleEnergyUseResponse(bool success, Dictionary<byte, object> returnValues) { }
+    public bool VehicleEnergyUseRequest(int worldObjectSpawnerVehicleEnergyID, int worldObjectID)
+    {
+        MVWorldObjectClient currentWorldObject = CurrentWorldObject;
+        if (!IsInsideVehicle(currentWorldObject))
+        {
+            return false;
+        }
+        MVWorldObjectSpawnerVehicleEnergy mVWorldObjectSpawnerVehicleEnergy = (MVWorldObjectSpawnerVehicleEnergy)worldObjectClientManagerNetwork.GetWorldObjectClient(worldObjectSpawnerVehicleEnergyID);
+        VehicleEnergyRefill vehicleEnergyRefill = mVWorldObjectSpawnerVehicleEnergy.CreateVehicleEnergyRefill(prediction: true);
+        mVWorldObjectSpawnerVehicleEnergy.TakePrediction(MVGameControllerBase.Game.ServerTimeInMilliSeconds);
+        ((MVVehicleBase)currentWorldObject).RefillEnergy(vehicleEnergyRefill);
+        MVGameControllerBase.OperationRequests.VehicleEnergyUse(worldObjectSpawnerVehicleEnergyID, currentWorldObject.Id);
+        return true;
+    }
+
+    public bool IsInsideVehicle(MVWorldObjectClient worldObjectClient = null)
+    {
+        if (localControlledStack.Count == 0)
+        {
+            return false;
+        }
+        if (worldObjectClient == null)
+        {
+            worldObjectClient = CurrentWorldObject;
+        }
+        return worldObjectClient is MVVehicleBase;
+    }
+
+    public bool IsInsideVehicleUsingEnergy(MVWorldObjectClient worldObjectClient = null)
+    {
+        if (localControlledStack.Count == 0)
+        {
+            return false;
+        }
+        if (worldObjectClient == null)
+        {
+            worldObjectClient = CurrentWorldObject;
+        }
+        MVVehicleBase mVVehicleBase = worldObjectClient as MVVehicleBase;
+        return mVVehicleBase != null && mVVehicleBase.UsesEnergy();
+    }
+
+    public void VehicleEnergyUseResponse(bool success, Dictionary<byte, object> returnValues)
+    {
+        if (!returnValues.ContainsKey((byte)MVParameterKeys.WorldObjectID))
+        {
+            return;
+        }
+        int num = (int)returnValues[(byte)MVParameterKeys.WorldObjectID];
+        MVWorldObjectSpawnerVehicleEnergy mVWorldObjectSpawnerVehicleEnergy = MVGameControllerBase.WOCM.GetWorldObjectClient(num) as MVWorldObjectSpawnerVehicleEnergy;
+        MVVehicleBase mVVehicleBase = null;
+        if (returnValues.ContainsKey((byte)MVParameterKeys.Id))
+        {
+            mVVehicleBase = MVGameControllerBase.WOCM.GetWorldObjectClient((int)returnValues[(byte)MVParameterKeys.Id]) as MVVehicleBase;
+        }
+        if (!success)
+        {
+            mVWorldObjectSpawnerVehicleEnergy?.RollbackPrediction();
+            mVVehicleBase?.RollbackRefillEnergyPrediction(num);
+        }
+        else if (mVWorldObjectSpawnerVehicleEnergy != null && CurrentWorldObject is MVVehicleBase)
+        {
+            ((MVVehicleBase)CurrentWorldObject).RefillEnergy(mVWorldObjectSpawnerVehicleEnergy.CreateVehicleEnergyRefill(prediction: false));
+        }
+    }
 
     public void HandleDetachWorldObjectFromVehicle(bool success)
     {

@@ -44,8 +44,20 @@ public class PlayerInventoryRepository
         }
     }
 
-    public void AddItem(InventoryItem item) { }
-    public void RemoveItem(InventoryItem item) { }
+    public void AddItem(InventoryItem item)
+    {
+        if (!repository.ContainsKey(item.itemCategoryID))
+        {
+            Debug.LogError("Item in inventory with category which isn't valid.");
+            return;
+        }
+        repository[item.itemCategoryID].Add(item);
+    }
+
+    public void RemoveItem(InventoryItem item)
+    {
+        repository[item.itemCategoryID].Remove(item);
+    }
 
     public int CountItemsWithOriginalID(InventoryItem item)
     {
@@ -56,7 +68,18 @@ public class PlayerInventoryRepository
         return repository[item.itemCategoryID].Count((InventoryItem p) => p.originalItemID == item.originalItemID);
     }
 
-    public void RemoveItem(int itemID) { }
+    public void RemoveItem(int itemID)
+    {
+        List<InventoryItem> list = repository[1];
+        for (int i = 0; i < list.Count; i++)
+        {
+            if (list[i].itemID == itemID)
+            {
+                list.RemoveAt(i);
+                break;
+            }
+        }
+    }
 
     public void SwapItemSlotPositions(InventoryItem from, InventoryItem to)
     {
@@ -101,8 +124,21 @@ public class PlayerInventoryRepository
         return list;
     }
 
-    public void ClearCategory(InventoryCategoryType category) { }
-    public void ClearAllCategories() { }
+    public void ClearCategory(InventoryCategoryType category)
+    {
+        if (repository.ContainsKey((int)category))
+        {
+            repository[(int)category].Clear();
+        }
+    }
+
+    public void ClearAllCategories()
+    {
+        foreach (int key in repository.Keys)
+        {
+            repository[key].Clear();
+        }
+    }
 
     public bool GetItemByWorldObjectTypeInCategory(InventoryCategoryType inventoryCategory, WorldObjectType wo, out InventoryItem item)
     {
@@ -146,7 +182,21 @@ public class PlayerInventoryRepository
         return num;
     }
 
-    public InventoryItem AddPurchasedItem(ShopItem purchasedItem) { return default; }
+    public InventoryItem AddPurchasedItem(ShopItem purchasedItem)
+    {
+        foreach (InventoryItem item in repository[purchasedItem.itemCategoryID])
+        {
+            if (item.itemID == purchasedItem.itemID)
+            {
+                item.purchased = true;
+                return item;
+            }
+        }
+        InventoryItem inventoryItem = new InventoryItem(purchasedItem);
+        repository[purchasedItem.itemCategoryID].Add(inventoryItem);
+        inventoryItem.slotPosition = repository[purchasedItem.itemCategoryID].Count - 1;
+        return inventoryItem;
+    }
 
     public void UpdateItemData(int itemID, int itemCategoryID, byte[] data)
     {
@@ -158,5 +208,15 @@ public class PlayerInventoryRepository
         }
     }
 
-    private InventoryItem GetInventoryItem(int itemID, int itemCategoryID) { return default; }
+    private InventoryItem GetInventoryItem(int itemID, int itemCategoryID)
+    {
+        foreach (InventoryItem item in repository[itemCategoryID])
+        {
+            if (item.itemID == itemID)
+            {
+                return item;
+            }
+        }
+        return null;
+    }
 }

@@ -115,7 +115,7 @@ public class AvatarAccessoryPurchasePopup : MonoBehaviour
 
     private void HandleSuccessfulPurchase(Dictionary<object, object> purchaseResponseData)
     {
-        int num = (int)purchaseResponseData[(byte)105];
+        int num = (int)purchaseResponseData[(byte)MVParameterKeys.StreamingAssetID];
         AccessoryDataManager.SetToOwns(num);
         SuccessfulPopupCallBack(num);
     }

@@ -116,7 +116,7 @@ public class BundleView : MonoBehaviour
         {
         case MVPurchaseReturnCode.Success:
         {
-            List<int> list = JsonConvert.DeserializeObject<List<int>>((string)purchaseResponseData[(byte)108]);
+            List<int> list = JsonConvert.DeserializeObject<List<int>>((string)purchaseResponseData[(byte)MVParameterKeys.StreamingAssetList]);
             AccessoryDataClient[] array = new AccessoryDataClient[list.Count];
             for (int num = 0; num < list.Count; num++)
             {

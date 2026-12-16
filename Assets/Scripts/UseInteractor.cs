@@ -15,10 +15,21 @@ public class UseInteractor
     public bool Reset => reset;
     public Collider TriggerCollider => triggerCollider;
     public int WoOwnerID => woOwnerID;
-    public bool UsedInVehicles { get; }
-    public bool UsedDirectlyInVehicles { get; }
+    public bool UsedInVehicles { get; private set; }
+    public bool UsedDirectlyInVehicles { get; private set; }
 
-    public UseInteractor(MVWorldObjectClient wo, GameObject owner, bool reset, Collider triggerCollider, Func<int, bool> useFunction, Func<int, MVInteractableBase, bool> checkCanUseFunction = null, float yOffset = 2.5f, bool usedInVehicles = false, bool usedDirectlyInVehicles = true) { }
+    public UseInteractor(MVWorldObjectClient wo, GameObject owner, bool reset, Collider triggerCollider, Func<int, bool> useFunction, Func<int, MVInteractableBase, bool> checkCanUseFunction = null, float yOffset = 2.5f, bool usedInVehicles = false, bool usedDirectlyInVehicles = true)
+    {
+        useInteractorVisuals = owner.AddComponent<UseInteractorVisualization>();
+        useInteractorVisuals.Initialize(yOffset, wo);
+        woOwnerID = wo.Id;
+        this.useFunction = useFunction;
+        this.triggerCollider = triggerCollider;
+        UsedInVehicles = usedInVehicles;
+        UsedDirectlyInVehicles = usedDirectlyInVehicles;
+        this.checkCanUseFunction = checkCanUseFunction;
+        this.reset = reset;
+    }
 
     public bool GetInteractorCanBeUsed(int woId, MVInteractableBase avatarInteractable)
     {
@@ -50,8 +61,23 @@ public class UseInteractor
         return MVGameControllerBase.WOCM.GetWorldObjectClient(woID)?.GameObject.GetComponent<UseInteractorHandler>();
     }
 
-    public void TriggerBoxEvents_TriggerEnter(object sender, TriggerEventArgs e) { }
-    public void TriggerBoxEvents_TriggerExit(object sender, TriggerEventArgs e) { }
+    public void TriggerBoxEvents_TriggerEnter(object sender, TriggerEventArgs e)
+    {
+        UseInteractorHandler useInteractorHandler = GetUseInteractorHandler(e.instigatorWOID);
+        if (useInteractorHandler != null)
+        {
+            useInteractorHandler.AddUseInteractor(this);
+        }
+    }
+
+    public void TriggerBoxEvents_TriggerExit(object sender, TriggerEventArgs e)
+    {
+        UseInteractorHandler useInteractorHandler = GetUseInteractorHandler(e.instigatorWOID);
+        if (useInteractorHandler != null)
+        {
+            useInteractorHandler.RemoveUseInteractor(this);
+        }
+    }
 
     public void UpdateData(Dictionary<object, object> data)
     {

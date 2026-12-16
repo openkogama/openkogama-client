@@ -15,5 +15,9 @@ public class WaitForFrames : CustomYieldInstruction
         targetFrameCount = Time.frameCount + frameCount;
     }
 
-    public static IEnumerator WithCallback(int frameCount, UnityAction callback) { return default; }
+    public static IEnumerator WithCallback(int frameCount, UnityAction callback)
+    {
+        yield return new WaitForFrames(frameCount);
+        callback();
+    }
 }

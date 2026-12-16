@@ -235,14 +235,31 @@ public abstract class MVVehicleBase : MVBlueprintBase, IBulletImpactVisualizer
         }
     }
 
-    protected virtual HealthChangeAffects HealthChangeResult(float health) { return default; }
+    protected virtual HealthChangeAffects HealthChangeResult(float health)
+    {
+        if (health > 0f)
+        {
+            return default(HealthChangeAffects);
+        }
+        HealthChangeAffects result = default(HealthChangeAffects);
+        result.causeVehicleDestruction = !(bool)IsVehicleDead.Value;
+        result.detachAvatar = result.causeVehicleDestruction;
+        return result;
+    }
 
     public MVAvatar GetDriver()
     {
         return seatManager.DriverSeat.Owner;
     }
 
-    public void RefillEnergy(VehicleEnergyRefill vehicleEnergyRefill) { }
+    public void RefillEnergy(VehicleEnergyRefill vehicleEnergyRefill)
+    {
+        if (localObjects != null)
+        {
+            MVGameControllerBase.AudioManager.Play("vehicleEnergyRefill", vehicleBaseObject.vehicleEnergyPickupSound, transform.position);
+            localObjects.RefillEnergy(vehicleEnergyRefill);
+        }
+    }
 
     public bool UsesEnergy()
     {

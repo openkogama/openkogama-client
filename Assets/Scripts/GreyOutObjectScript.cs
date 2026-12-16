@@ -44,7 +44,11 @@ public class GreyOutObjectScript : MonoBehaviour
         }
     }
 
-    public void SetPickupObject(GameObject pickupObject) { }
+    public void SetPickupObject(GameObject pickupObject)
+    {
+        this.pickupObject = pickupObject;
+        InitializeOriginalMaterials();
+    }
 
     public void Hide()
     {
@@ -80,7 +84,13 @@ public class GreyOutObjectScript : MonoBehaviour
         pickupOriginalMaterial.meshRenderer.enabled = pickupOriginalMaterial.meshRendererEnabled;
     }
 
-    private void GreyOutExec(PickupOriginalMaterials pickupOriginalMaterial) { }
+    private void GreyOutExec(PickupOriginalMaterials pickupOriginalMaterial)
+    {
+        foreach (Material material in pickupOriginalMaterial.meshRenderer.materials)
+        {
+            material.shader = material.shader.name.Contains("CubeModel") ? cubeModelHiddenShader : standardHiddenShader;
+        }
+    }
 
     private void HideExec(PickupOriginalMaterials pickupOriginalMaterial)
     {

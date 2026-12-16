@@ -31,7 +31,19 @@ public class MVPlayerContainer : IEnumerator, IEnumerable<KeyValuePair<int, MVPl
         localPlayerActorNumber = actorNumber;
     }
 
-    public bool TryGetPlayerByProfileId(int profileId, out MVPlayer player) { player = default; return default; }
+    public bool TryGetPlayerByProfileId(int profileId, out MVPlayer player)
+    {
+        foreach (MVPlayer value in players.Values)
+        {
+            if (value.ProfileID == profileId)
+            {
+                player = value;
+                return true;
+            }
+        }
+        player = null;
+        return false;
+    }
 
     public void Add(MVPlayer player)
     {
@@ -132,8 +144,52 @@ public class MVPlayerContainer : IEnumerator, IEnumerable<KeyValuePair<int, MVPl
         throw new Exception("Could not get player unsafe");
     }
 
-    public void SetPlayerReady(int actorNr, bool observer) { }
-    public bool TryGetForStateChange(int actorNr, out MVPlayer player) { player = default; return default; }
+    public void SetPlayerReady(int actorNr, bool observer)
+    {
+        if (!pendingPlayers.ContainsKey(actorNr) && players.ContainsKey(actorNr) && !observer)
+        {
+            throw new Exception("Player already added to players list.");
+        }
+        if (!pendingPlayers.ContainsKey(actorNr))
+        {
+            if (observer)
+            {
+                return;
+            }
+            throw new Exception("Pending player not found");
+        }
+        MVPlayer mVPlayer = pendingPlayers[actorNr];
+        pendingPlayers.Remove(actorNr);
+        players.Add(mVPlayer.ActorNr, mVPlayer);
+        if (observer)
+        {
+            mVPlayer.PlayerState = PlayerGameState.Observer;
+        }
+        else
+        {
+            mVPlayer.SetReady();
+        }
+        SendPlayerListEvents();
+        if (actorNr == localPlayerActorNumber && OnLocalPlayerReady != null)
+        {
+            OnLocalPlayerReady();
+            OnLocalPlayerReady = null;
+        }
+    }
+
+    public bool TryGetForStateChange(int actorNr, out MVPlayer player)
+    {
+        if (players.TryGetValue(actorNr, out player))
+        {
+            return true;
+        }
+        if (pendingPlayers.TryGetValue(actorNr, out MVPlayer value) && value.PlayerState == PlayerGameState.Observer)
+        {
+            player = value;
+            return true;
+        }
+        return false;
+    }
 
     public bool TryGetValue(int actorNr, out MVPlayer player)
     {

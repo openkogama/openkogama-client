@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MV.Common;
 using UnityEngine;
 
 public class InventoryItem
@@ -378,37 +379,37 @@ public class InventoryItem
 
     public InventoryItem(Dictionary<byte, object> data)
     {
-        itemID = (int)data[40];
-        itemCategoryID = (int)data[150];
-        itemTypeID = (int)data[41];
-        name = (string)data[42];
-        this.data = (byte[])data[43];
-        slotPosition = (int)data[45];
-        resellable = (bool)data[138];
-        authorProfileID = (int)data[137];
-        originalItemID = (int)data[139];
-        priceGold = (int)data[69];
+        itemID = (int)data[(byte)MVParameterKeys.ItemID];
+        itemCategoryID = (int)data[(byte)MVParameterKeys.ItemCategoryID];
+        itemTypeID = (int)data[(byte)MVParameterKeys.ItemTypeID];
+        name = (string)data[(byte)MVParameterKeys.ItemName];
+        this.data = (byte[])data[(byte)MVParameterKeys.ItemData];
+        slotPosition = (int)data[(byte)MVParameterKeys.SlotIndex];
+        resellable = (bool)data[(byte)MVParameterKeys.IsResellable];
+        authorProfileID = (int)data[(byte)MVParameterKeys.AuthorProfileID];
+        originalItemID = (int)data[(byte)MVParameterKeys.OriginalItemID];
+        priceGold = (int)data[(byte)MVParameterKeys.ItemPrice];
         isDefaultInvItem = false;
     }
 
     public InventoryItem(int itemID, Dictionary<object, object> itemData)
     {
         this.itemID = itemID;
-        itemCategoryID = (int)itemData[(byte)112];
-        itemTypeID = (int)itemData[(byte)15];
-        name = (string)itemData[(byte)10];
-        description = (string)itemData[(byte)103];
-        resellable = (bool)itemData[(byte)100];
-        priceGold = (int)itemData[(byte)75];
-        shopInventoryID = (int)itemData[(byte)104];
-        authorProfileID = (int)itemData[(byte)102];
-        originalItemID = (int)itemData[(byte)106];
-        isDeleted = (bool)itemData[(byte)105];
+        itemCategoryID = (int)itemData[(byte)DBQueryKeys.ItemCategoryID];
+        itemTypeID = (int)itemData[(byte)DBQueryKeys.ItemTypeID];
+        name = (string)itemData[(byte)DBQueryKeys.itemName];
+        description = (string)itemData[(byte)DBQueryKeys.ItemDescription];
+        resellable = (bool)itemData[(byte)DBQueryKeys.Resellable];
+        priceGold = (int)itemData[(byte)DBQueryKeys.PriceGold];
+        shopInventoryID = (int)itemData[(byte)DBQueryKeys.ShopInventoryID];
+        authorProfileID = (int)itemData[(byte)DBQueryKeys.AuthorProfileID];
+        originalItemID = (int)itemData[(byte)DBQueryKeys.OriginalItemID];
+        isDeleted = (bool)itemData[(byte)DBQueryKeys.Deleted];
         if (!isDeleted)
         {
-            data = (byte[])itemData[(byte)11];
+            data = (byte[])itemData[(byte)DBQueryKeys.ItemData];
         }
-        isDefaultInvItem = (bool)itemData[(byte)137];
+        isDefaultInvItem = (bool)itemData[(byte)DBQueryKeys.IsDefaultInvItem];
     }
 
     public InventoryItem(ShopItem itemToCopy)

@@ -42,7 +42,7 @@ namespace MV.WorldObject.RuntimeEvents
             new ExplosionValues(1.4f, 75.1f, DamageFallOffType.Linear)
         },
         {
-            RuntimeEventType.SwordTerrainDestroy,
+            RuntimeEventType.MeleeWeaponTerrainDestroy,
             new ExplosionValues(0.3f, 100f, DamageFallOffType.Linear)
         },
         {
