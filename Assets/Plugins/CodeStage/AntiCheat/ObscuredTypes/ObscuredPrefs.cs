@@ -1082,7 +1082,7 @@ namespace CodeStage.AntiCheat.ObscuredTypes
 
         private static string GetDeviceId()
         {
-            return string.Empty;
+            return "";
         }
 
         private static byte[] EncryptDecryptBytes(byte[] bytes, int dataLength, string key)

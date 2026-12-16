@@ -75,9 +75,9 @@ public abstract class MVPickupOwner : MVComponent
     {
         currentItemRuntimeVariable.OnChange = (MVRuntimeDataVariable.OnChangeDelegate)Delegate.Combine(currentItemRuntimeVariable.OnChange, (MVRuntimeDataVariable.OnChangeDelegate)((object item) =>
         {
-            UpdateCurrentItem((Dictionary<object, object>)item);
+            ChangeCurrentItem((Dictionary<object, object>)item);
         }));
-        UpdateCurrentItem((Dictionary<object, object>)currentItemRuntimeVariable.Value);
+        ChangeCurrentItem((Dictionary<object, object>)currentItemRuntimeVariable.Value);
         isFiringRuntimeVariable.OnChange = (MVRuntimeDataVariable.OnChangeDelegate)Delegate.Combine(isFiringRuntimeVariable.OnChange, (MVRuntimeDataVariable.OnChangeDelegate)((object value) =>
         {
             HandleFiring((bool)value);

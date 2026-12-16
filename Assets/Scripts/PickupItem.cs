@@ -34,14 +34,14 @@ public abstract class PickupItem : MonoBehaviour
     public virtual bool GunMode => true;
     public virtual bool IsHandEquippable => handTransform != null;
     public virtual bool ThirdPersonGunMode => IsHandEquippable && !FirstPerson && GunMode;
-    public virtual bool CanHolster => true;
+    public virtual bool CanHolster => !MainCameraManager.IsCameraForcedFirstPerson;
     public virtual bool HasUnlimitedAmmo => owner.HasUnlimitedAmmo;
     public virtual bool HasPercentageAmmo => false;
     public virtual bool CanUnequip => true;
     protected virtual bool IsAmmoDepleted => Quantity <= 0 && !HasUnlimitedAmmo;
     public bool IsHolstered { get; private set; }
     public Vector3 Origin => center.position;
-    public bool IsInFirstPersonMode => firstPersonTransform != null && !IsHolstered;
+    public bool IsInFirstPersonMode => FirstPerson && !IsHolstered;
     public bool IsAmmoEmpty => IsAmmoDepleted;
     public int VariantID { get; set; }
     public bool AbleToFire { get; set; } = true;

@@ -107,11 +107,18 @@ public class PickupItemMultiThrowingStar : PickupItemWithDelay
 
     public override void TriggerBegin(int instigator)
     {
-        TriggerFire();
+        if (!MVGameControllerBase.WebPlayAsTouch)
+        {
+            TriggerFire();
+        }
     }
 
     public override void TriggerEnd()
     {
+        if (MVGameControllerBase.WebPlayAsTouch)
+        {
+            TriggerFire();
+        }
     }
 
     private void DoFire(bool isLocal)

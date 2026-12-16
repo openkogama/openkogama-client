@@ -35,11 +35,39 @@ public static class MVClientSettings
     public static bool CrazyAdsEnabled => (flags & ClientSettingFlags.CrazyGamesAdsEnabled) != 0;
     public static bool PlayButtonAdsRegisteredUsers => IsFlagSet(ClientSettingFlags.PlayButtonAdsRegisteredUsers);
     public static bool FirstPreviewTierFreeEnabled => IsFlagSet(ClientSettingFlags.FirstPreviewTierFreeEnabled);
-    public static bool ReviveEnabled => IsReviveFlagEnabledForSessionType() && RewardedAdsEnabled && GameSetupOptions.IsReviveEnabled;
-    public static bool PlayButtonAdsEnabled => false;
-    public static bool BoostersEnabled => false;
-    public static bool InterstitialsAdsEnabled => false;
-    public static bool RewardedAdsEnabled => false;
+    public static bool ReviveEnabled => IsReviveFlagEnabledForSessionType() && GameSetupOptions.IsReviveEnabled && (RewardedAdsEnabled || IsSubscriber);
+    public static bool PlayButtonAdsEnabled
+    {
+        get
+        {
+            if (!MVGameControllerBase.IsTouristSession && (flags & ClientSettingFlags.PlayButtonAdsRegisteredUsers) == 0)
+            {
+                return false;
+            }
+            if ((flags & ClientSettingFlags.PlayButtonAdsEnabledStandalone) != 0)
+            {
+                return InterstitialsAdsEnabled;
+            }
+            return false;
+        }
+    }
+    public static bool BoostersEnabled => (flags & ClientSettingFlags.BoostersEnabledStandalone) != 0;
+    public static bool InterstitialsAdsEnabled
+    {
+        get
+        {
+            if ((flags & ClientSettingFlags.InterstitalAdsEnabledStandalone) != 0 && !IsSubscriber)
+            {
+                if (PlayerPrefsManager.IsFirstTimeSession)
+                {
+                    return (flags & ClientSettingFlags.AdEnabledForFirstTimeUsers) != 0;
+                }
+                return true;
+            }
+            return false;
+        }
+    }
+    public static bool RewardedAdsEnabled => (flags & ClientSettingFlags.RewardedAdsEnabledStandalone) != 0 && !IsSubscriber;
 
     public static bool EnableStathat
     {
@@ -61,7 +89,8 @@ public static class MVClientSettings
     {
         if (MVGameControllerBase.IsTouristSession)
         {
+            return ((ReviveFlags >> 5) & 1) != 0;
         }
-        return false;
+        return ((ReviveFlags >> 4) & 1) != 0;
     }
 }

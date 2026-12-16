@@ -393,6 +393,24 @@ public class RuntimePrototypeCubeModel
 
     public void UpdatePrototypeScale(float scale)
     {
+        Scale = scale;
+        List<MVCubeModelInstance> list = new List<MVCubeModelInstance>();
+        foreach (int instance in instances)
+        {
+            if (MVGameControllerBase.WOCM.GetWorldObjectClient(instance) is MVCubeModelInstance item)
+            {
+                list.Add(item);
+            }
+        }
+        foreach (MVCubeModelInstance item2 in list)
+        {
+            item2.PrototypeCubeModel.RebuildChunks();
+        }
+        foreach (MVCubeModelInstance item3 in list)
+        {
+            item3.Scale = Vector3.one * Scale;
+            item3.ObjectLinkTransparency();
+        }
     }
 
     public void AddCubeNetworkUpdate(IntVector iVector, Cube cube, MeshGeneratePriority priority)
