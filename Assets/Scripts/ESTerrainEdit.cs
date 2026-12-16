@@ -30,45 +30,14 @@ internal class ESTerrainEdit : ESStateBase
             flag = false;
         }
         bool flag2 = ESStateBase.SelectionIsAllowedByLogicEnabled(hit.woId);
-        TintObjectsOnMouseOver(e, flag && flag2, hit);
-        if (MVInputWrapper.GetBooleanControlDown(KogamaControls.PointerSelect) || MVInputWrapper.GetBooleanControlDown(KogamaControls.PointerSelectAlt))
+        if (!SelectedObject(e, hit, flag, flag2) && !ResettingTerrain(hit))
         {
-            WorldObjectClientRef worldObjectClientRef = e.Select(addToSelection: false);
-            if (flag2 && worldObjectClientRef != null && worldObjectClientRef.WorldObjectClient != null)
+            e.CubeModelingStateMachine.Update();
+            if (hit.woId != 0 && hit.woId != terrain.Id && flag2)
             {
-                e.Event = EditorEvent.ObjectSelected;
-                return;
+                e.CubeModelingStateMachine.CursorVisible = false;
             }
-        }
-        if (ResettingTerrain(hit))
-        {
-            return;
-        }
-        e.CubeModelingStateMachine.Update();
-        if (hit.woId != 0 && hit.woId != terrain.Id && flag2)
-        {
-            e.CubeModelingStateMachine.CursorVisible = false;
-        }
-        if (!MVGameControllerBase.MainCameraManager.IsLogicRendered || !MVInputWrapper.GetBooleanControlDown(KogamaControls.PointerSelectAlt))
-        {
-            return;
-        }
-        VoxelHit hit2 = default;
-        float num = float.PositiveInfinity;
-        if (EditModeObjectPicker.Pick(ref hit2))
-        {
-            num = hit2.distance;
-        }
-        Ray ray = MVGameControllerBase.MainCameraManager.MainCamera.ScreenPointToRay(MVInputWrapper.GetPointerPosition());
-        int layerMask = 1 << LayerUtil.GetLayerNumber(LayerFlags.Logic);
-        Physics.Raycast(ray, out var hitInfo, float.PositiveInfinity, layerMask);
-        if (hitInfo.collider != null)
-        {
-            LinkObjectBase componentInChildren = hitInfo.collider.gameObject.GetComponentInChildren<LinkObjectBase>();
-            if (componentInChildren != null && hitInfo.distance < num)
-            {
-                e.Event = EditorEvent.ObjectSelected;
-            }
+            SelectedObjectLink(e, flag, hit.distance, flag2);
         }
     }
 

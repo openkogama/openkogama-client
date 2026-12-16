@@ -103,6 +103,11 @@ public class GUILoginHandler : MonoBehaviour
 
     private void Start()
     {
+        if (MVGameControllerBase.WebPlayAsTouch)
+        {
+            buildButton.gameObject.SetActive(value: false);
+            avatarEditButton.gameObject.SetActive(value: false);
+        }
     }
 
     private void SetupServerDropdown(int savedChoice)

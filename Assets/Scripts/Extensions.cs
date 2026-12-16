@@ -199,23 +199,7 @@ public static class Extensions
 
     public static void Log<TKey, TValue>(this Dictionary<TKey, TValue> collection, string prependInfo = "")
     {
-        StringBuilder stringBuilder = new StringBuilder(prependInfo);
-        bool flag = true;
-        foreach (KeyValuePair<TKey, TValue> item in collection)
-        {
-            if (flag)
-            {
-                flag = false;
-            }
-            else
-            {
-                stringBuilder.Append(", ");
-            }
-            stringBuilder.Append("[k: ").Append(item.Key).Append(" v: ")
-                .Append(item.Value)
-                .Append("]");
-        }
-        Debug.Log(stringBuilder.ToString());
+        Debug.Log(GenerateDictionaryString(collection, prependInfo));
     }
 
     public static object GetObscuredType(this Dictionary<object, object> hashtable, string key)

@@ -190,7 +190,7 @@ public class DesktopEditModeController : ModeControllerBase, IEditStateCommands,
     {
         base.Initialize();
         MVGameControllerBase.MainCameraManager.IsLogicRendered = true;
-        chatBubbleController = UnityEngine.Object.Instantiate(chatBubbleController, transform, instantiateInWorldSpace: false);
+        chatBubbleController = UnityEngine.Object.Instantiate(chatBubbleController, transform, worldPositionStays: false);
         chatController.Initialize();
         ChatCommandManager.UpdateChatCommandCallback(ChatCommand.HideAllUI, (Action)Delegate.Combine(ChatCommandManager.GetChatCommandCallback(ChatCommand.HideAllUI), new Action(HideUI)));
         MVInputWrapper.SetInputMap(new DesktopPlayMode());

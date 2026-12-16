@@ -63,52 +63,9 @@ public class CrossHair : MonoBehaviour, IGUICrossHair
 
     public void UpdateCrossHair(PickupItem pickupItem)
     {
-        int quantity = pickupItem.Quantity;
-        Color crossHairColor = pickupItem.CrossHairColor;
-        float chargeState = pickupItem.ChargeState;
-        if ((quantity == 0 && ammoCount.isActiveAndEnabled && !pickupItem.IsAmmoEmpty) || pickupItem.HasUnlimitedAmmo)
-        {
-            ammoCount.text = "∞";
-        }
-        else
-        {
-            ammoCount.text = quantity.ToString();
-        }
-        if (quantity > 0 && !ammoCount.isActiveAndEnabled)
-        {
-            ammoCount.gameObject.SetActive(value: true);
-        }
-        if (chargeState <= 0f)
-        {
-            isFillOn = true;
-            if (chargeFill.isActiveAndEnabled)
-            {
-                chargeFill.gameObject.SetActive(value: false);
-            }
-        }
-        if (chargeState > 0f && !chargeFill.isActiveAndEnabled)
-        {
-            chargeFill.gameObject.SetActive(value: true);
-        }
-        if (crossHair != null)
-        {
-            crossHair.color = crossHairColor;
-        }
-        if (!(chargeState > 0f))
-        {
-            return;
-        }
-        chargeFill.fillAmount = chargeState;
-        chargeFill.enabled = isFillOn;
-        if (chargeState >= 0.99f)
-        {
-            timeSinceLastToggle += Time.deltaTime;
-            if (timeSinceLastToggle > toggleInterval)
-            {
-                isFillOn = !isFillOn;
-                timeSinceLastToggle = 0f;
-            }
-        }
+        UpdateAmmoCount(pickupItem);
+        UpdateChargeState(pickupItem);
+        UpdateCrosshairColor(pickupItem);
     }
 
     private void UpdateAmmoCount(PickupItem pickupItem)
