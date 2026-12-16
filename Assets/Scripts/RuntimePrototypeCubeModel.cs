@@ -654,7 +654,8 @@ public class RuntimePrototypeCubeModel
         string text = "";
         foreach (KeyValuePair<IntVector, CubeModelChunk> chunk in chunks)
         {
-            text = text + chunk.Key + " " + chunk.Value.Guids() + "\n";
+            string text2 = "NA";
+            text = text + chunk.Key + ": (" + text2 + ") = " + chunk.Value.Guids();
         }
         return text;
     }

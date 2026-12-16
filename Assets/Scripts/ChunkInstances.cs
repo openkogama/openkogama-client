@@ -103,6 +103,6 @@ public class ChunkInstances : IEnumerator, IEnumerable
 
     public string Guids()
     {
-        return chunkInstances.Aggregate("", (string s, KeyValuePair<IntVector, ChunkInstanceVariables> c) => s + c.Value.guid + " ");
+        return chunkInstances.Aggregate("", (string current, KeyValuePair<IntVector, ChunkInstanceVariables> keyValuePair) => current + keyValuePair.Value.guid + ";");
     }
 }

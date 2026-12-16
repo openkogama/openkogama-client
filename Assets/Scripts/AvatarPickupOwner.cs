@@ -102,7 +102,7 @@ public class AvatarPickupOwner : MVPickupOwner
         if (currentItem.transform.parent != partBone)
         {
             currentItem.transform.SetParent(partBone, worldPositionStays: false);
-            currentItem.transform.localPosition = Vector3.zero;
+            currentItem.transform.localPosition = new Vector3(-0.1f, 0.3f, 0.7f);
             currentItem.transform.localRotation = Quaternion.Euler(205f, -90f, 102f);
         }
     }

@@ -176,7 +176,7 @@ public class CubeModelChunk
 
     public string Guids()
     {
-        return instances.Keys.Aggregate("", (string s, Guid g) => s + g + " ");
+        return instances.Keys.Aggregate("", (string current, Guid instancesKey) => current + instancesKey + ";");
     }
 
     public void RebuildChunk(float scale)
