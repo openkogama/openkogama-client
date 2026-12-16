@@ -9,6 +9,15 @@ public class StreamedAudioClipManual : StreamedAudioClip, StreamedAudioClip.IRec
 
     [Obsolete("This is not supported in this class.", true)]
     public new void Initialize(IReceiver receiver) { }
-    protected override void Start() { }
-    public void OnAudioReceived(AudioClip streamedClip) { }
+
+    protected override void Start()
+    {
+        receiver = this;
+        base.Start();
+    }
+
+    public void OnAudioReceived(AudioClip streamedClip)
+    {
+        Clip = streamedClip;
+    }
 }

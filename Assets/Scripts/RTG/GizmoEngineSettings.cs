@@ -7,7 +7,7 @@ namespace RTG
     public class GizmoEngineSettings : Settings
     {
         [SerializeField]
-        private bool _enableGizmoSorting;
+        private bool _enableGizmoSorting = true;
 
         public bool EnableGizmoSorting
         {

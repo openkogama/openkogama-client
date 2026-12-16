@@ -7,29 +7,29 @@ namespace RTG
     public class GizmoPlaneSlider2DLookAndFeel
     {
         [SerializeField]
-        private GizmoFillMode2D _fillMode;
+        private GizmoFillMode2D _fillMode = GizmoFillMode2D.FilledAndBorder;
         [SerializeField]
         private GizmoPlane2DType _planeType;
         [SerializeField]
-        private float _scale;
+        private float _scale = 1f;
         [SerializeField]
-        private float _quadWidth;
+        private float _quadWidth = 25f;
         [SerializeField]
-        private float _quadHeight;
+        private float _quadHeight = 25f;
         [SerializeField]
-        private float _circleRadius;
+        private float _circleRadius = 12f;
         [SerializeField]
-        private bool _isRotationArcVisible;
+        private bool _isRotationArcVisible = true;
         [SerializeField]
-        private GizmoRotationArc2DLookAndFeel _rotationArcLookAndFeel;
+        private GizmoRotationArc2DLookAndFeel _rotationArcLookAndFeel = new GizmoRotationArc2DLookAndFeel();
         [SerializeField]
-        private Color _color;
+        private Color _color = Color.white;
         [SerializeField]
-        private Color _hoveredColor;
+        private Color _hoveredColor = new Color(0.96470594f, 0.9490197f, 0.19607845f, 1f);
         [SerializeField]
-        private Color _borderColor;
+        private Color _borderColor = Color.white;
         [SerializeField]
-        private Color _hoveredBorderColor;
+        private Color _hoveredBorderColor = new Color(0.96470594f, 0.9490197f, 0.19607845f, 1f);
         [SerializeField]
         private GizmoQuad2DBorderType _quadBorderType;
         [SerializeField]
@@ -37,7 +37,7 @@ namespace RTG
         [SerializeField]
         private GizmoPolygon2DBorderType _polygonBorderType;
         [SerializeField]
-        private float _borderPolyThickness;
+        private float _borderPolyThickness = 8f;
 
         public GizmoFillMode2D FillMode
         {

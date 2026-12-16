@@ -9,9 +9,9 @@ namespace RTG
         [SerializeField]
         private UniversalGizmoSettingsCategory _displayCategory;
         [SerializeField]
-        private GizmoPlaneSlider2DSettings _mvDblSliderSettings;
+        private GizmoPlaneSlider2DSettings _mvDblSliderSettings = new GizmoPlaneSlider2DSettings();
         [SerializeField]
-        private GizmoLineSlider2DSettings[] _mvSglSliderSettings;
+        private GizmoLineSlider2DSettings[] _mvSglSliderSettings = new GizmoLineSlider2DSettings[4];
 
         public float MvLineSliderHoverEps => _mvSglSliderSettings[0].LineHoverEps;
         public float MvBoxSliderHoverEps => _mvSglSliderSettings[0].BoxHoverEps;

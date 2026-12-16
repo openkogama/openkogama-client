@@ -7,9 +7,9 @@ namespace RTG
     public class XZGridLookAndFeel : Settings
     {
         [SerializeField]
-        private Color _lineColor;
+        private Color _lineColor = new Color(0.5019608f, 0.5019608f, 0.5019608f, 0.40000004f);
         [SerializeField]
-        private bool _useCellFading;
+        private bool _useCellFading = true;
 
         public Color LineColor
         {

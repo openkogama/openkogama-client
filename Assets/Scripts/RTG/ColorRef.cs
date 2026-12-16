@@ -5,7 +5,7 @@ namespace RTG
 {
     public class ColorRef
     {
-        private Color _value;
+        private Color _value = Color.white;
 
         public Color Value
         {

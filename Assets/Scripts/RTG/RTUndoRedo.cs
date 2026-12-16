@@ -7,11 +7,11 @@ namespace RTG
     public class RTUndoRedo : MonoSingleton<RTG.RTUndoRedo>
     {
         [SerializeField]
-        private bool _isEnabled;
+        private bool _isEnabled = true;
         [SerializeField]
-        private int _actionLimit;
-        private List<ActionGroup> _actionGroupStack;
-        private int _stackPointer;
+        private int _actionLimit = 50;
+        private List<ActionGroup> _actionGroupStack = new List<ActionGroup>();
+        private int _stackPointer = -1;
 
         public bool IsEnabled => _isEnabled;
         public int ActionLimit { get => default; set { } }

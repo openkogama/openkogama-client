@@ -8,8 +8,8 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.MeleeWeapons
 {
     public class MeleeWeaponSettings : MonoBehaviour, IHandleSettingChanged
     {
-        private static readonly Vector2 NormalEditingCanvasSize;
-        private static readonly Vector2 ColorEditingCanvasSize;
+        private static readonly Vector2 NormalEditingCanvasSize = new Vector2(1150f, 860f);
+        private static readonly Vector2 ColorEditingCanvasSize = new Vector2(800f, 700f);
         [SerializeField]
         private RectTransform canvas;
         [SerializeField]

@@ -8,7 +8,7 @@ public class RoundedRectangle : Image
 {
     public float radius = 50f;
     public float borderThickness;
-    public Color borderColor;
+    public Color borderColor = Color.black;
 
     public Rect Rectangle => GetPixelAdjustedRect();
 

@@ -6,11 +6,11 @@ namespace RTG
 {
     public class ConeShape3D : Shape3D
     {
-        private WireRenderDescriptor _wireRenderDesc;
+        private WireRenderDescriptor _wireRenderDesc = new WireRenderDescriptor();
         private Vector3 _baseCenter;
-        private Quaternion _rotation;
-        private float _baseRadius;
-        private float _height;
+        private Quaternion _rotation = Quaternion.identity;
+        private float _baseRadius = 1f;
+        private float _height = 1f;
         private ConeEpsilon _epsilon;
 
         public Vector3 BaseCenter { get => default; set { } }
@@ -52,8 +52,8 @@ namespace RTG
         public class WireRenderDescriptor
         {
             private WireRenderMode _wireMode;
-            private int _numDetailAxialRings;
-            private int _numDetailAxialSegments;
+            private int _numDetailAxialRings = 20;
+            private int _numDetailAxialSegments = 20;
 
             public WireRenderMode WireMode
             {

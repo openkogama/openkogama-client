@@ -13,24 +13,24 @@ namespace RTG
         private GizmoLineSlider3D _negXSlider;
         private GizmoLineSlider3D _negYSlider;
         private GizmoLineSlider3D _negZSlider;
-        private GizmoLineSlider3DCollection _axesSliders;
+        private GizmoLineSlider3DCollection _axesSliders = new GizmoLineSlider3DCollection();
         private GizmoMultiAxisScaleMode _multiAxisScaleMode;
         private GizmoPlaneSlider3D _xySlider;
         private GizmoPlaneSlider3D _yzSlider;
         private GizmoPlaneSlider3D _zxSlider;
-        private GizmoPlaneSlider3DCollection _dblSliders;
+        private GizmoPlaneSlider3DCollection _dblSliders = new GizmoPlaneSlider3DCollection();
         private GizmoCap3D _midCap;
-        private GizmoUniformScaleDrag3D _unformScaleDrag;
-        private GizmoScaleGuide _scaleGuide;
+        private GizmoUniformScaleDrag3D _unformScaleDrag = new GizmoUniformScaleDrag3D();
+        private GizmoScaleGuide _scaleGuide = new GizmoScaleGuide();
         private IEnumerable<GameObject> _scaleGuideTargetObjects;
         [SerializeField]
-        private ScaleGizmoLookAndFeel3D _lookAndFeel3D;
+        private ScaleGizmoLookAndFeel3D _lookAndFeel3D = new ScaleGizmoLookAndFeel3D();
         [SerializeField]
-        private ScaleGizmoSettings3D _settings3D;
+        private ScaleGizmoSettings3D _settings3D = new ScaleGizmoSettings3D();
         [SerializeField]
-        private ScaleGizmoHotkeys _hotkeys;
+        private ScaleGizmoHotkeys _hotkeys = new ScaleGizmoHotkeys();
         [SerializeField]
-        private bool _useSnapEnableHotkey;
+        private bool _useSnapEnableHotkey = true;
         [SerializeField]
         private bool _useMultiAxisScaleModeHotkey;
         private ScaleGizmoLookAndFeel3D _sharedLookAndFeel3D;

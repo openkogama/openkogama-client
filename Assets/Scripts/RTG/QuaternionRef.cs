@@ -5,7 +5,7 @@ namespace RTG
 {
     public class QuaternionRef
     {
-        private Quaternion _value;
+        private Quaternion _value = Quaternion.identity;
 
         public Quaternion Value
         {

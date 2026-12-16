@@ -6,7 +6,7 @@ namespace RTG
 {
     public class GizmoScaleGuide
     {
-        private GizmoScaleGuideLookAndFeel _lookAndFeel;
+        private GizmoScaleGuideLookAndFeel _lookAndFeel = new GizmoScaleGuideLookAndFeel();
         private GizmoScaleGuideLookAndFeel _sharedLookAndFeel;
 
         public GizmoScaleGuideLookAndFeel LookAndFeel { get => default; }

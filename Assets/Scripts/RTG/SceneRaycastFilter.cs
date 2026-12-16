@@ -6,9 +6,9 @@ namespace RTG
 {
     public class SceneRaycastFilter
     {
-        private List<GameObjectType> _allowedObjectTypes;
-        private List<GameObject> _ignoreObjects;
-        private int _layerMask;
+        private List<GameObjectType> _allowedObjectTypes = new List<GameObjectType>();
+        private List<GameObject> _ignoreObjects = new List<GameObject>();
+        private int _layerMask = -1;
 
         public List<GameObjectType> AllowedObjectTypes => _allowedObjectTypes;
         public List<GameObject> IgnoreObjects => _ignoreObjects;

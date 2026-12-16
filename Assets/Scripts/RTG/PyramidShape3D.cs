@@ -7,10 +7,10 @@ namespace RTG
     public class PyramidShape3D : Shape3D
     {
         private Vector3 _baseCenter;
-        private float _baseWidth;
-        private float _baseDepth;
-        private float _height;
-        private Quaternion _rotation;
+        private float _baseWidth = 1f;
+        private float _baseDepth = 1f;
+        private float _height = 1f;
+        private Quaternion _rotation = Quaternion.identity;
         private PyramidEpsilon _epsilon;
 
         public Vector3 BaseCenter { get => default; set { } }

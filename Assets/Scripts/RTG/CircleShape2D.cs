@@ -7,11 +7,11 @@ namespace RTG
     public class CircleShape2D : Shape2D
     {
         private Vector2 _center;
-        private float _radius;
+        private float _radius = 1f;
         private float _rotationDegrees;
-        private int _numBorderPoints;
-        private List<Vector2> _modelBorderPoints;
-        private bool _areModelBorderPointsDirty;
+        private int _numBorderPoints = 100;
+        private List<Vector2> _modelBorderPoints = new List<Vector2>();
+        private bool _areModelBorderPointsDirty = true;
         private CircleEpsilon _epsilon;
         private Shape2DPtContainMode _ptContainMode;
 

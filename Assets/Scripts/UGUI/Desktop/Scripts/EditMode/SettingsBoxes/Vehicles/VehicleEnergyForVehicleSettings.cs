@@ -5,7 +5,7 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Vehicles
 {
     public class VehicleEnergyForVehicleSettings : MonoBehaviour
     {
-        public static readonly Vector2 VehicleEnergyEditingCanvasSize;
+        public static readonly Vector2 VehicleEnergyEditingCanvasSize = new Vector2(800f, 700f);
         public const string VehicleEnergyOn = "vehicleEnergyUse";
         public const string VehicleEnergyStorage = "vehicleEnergyStorage";
         public const string VehicleEnergyConsumption = "vehicleEnergyConsumption";

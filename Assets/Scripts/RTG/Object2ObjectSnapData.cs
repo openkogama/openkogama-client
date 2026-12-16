@@ -9,7 +9,7 @@ namespace RTG
         private GameObject _gameObject;
         private AABB[] _snapAreaBounds;
         private BoxFaceAreaDesc[] _snapAreaDesc;
-        private List<Vector3> _vertsBuffer;
+        private List<Vector3> _vertsBuffer = new List<Vector3>();
 
         public Object2ObjectSnapData() { }
 

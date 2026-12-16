@@ -8,10 +8,10 @@ namespace RTG
     {
         private Shape3DRaycastMode _raycastMode;
         private Vector3 _center;
-        private Vector2 _size;
-        private Quaternion _rotation;
+        private Vector2 _size = Vector2.one;
+        private Quaternion _rotation = Quaternion.identity;
         private QuadEpsilon _epsilon;
-        private WireRenderDescriptor _wireRenderDesc;
+        private WireRenderDescriptor _wireRenderDesc = new WireRenderDescriptor();
 
         public Vector3 Center { get => default; set { } }
         public Vector2 Size { get => default; set { } }
@@ -73,7 +73,7 @@ namespace RTG
 
         public class WireRenderDescriptor
         {
-            private WireEdgeFlags _wireEdgeFlags;
+            private WireEdgeFlags _wireEdgeFlags = WireEdgeFlags.All;
 
             public WireEdgeFlags WireEdgeFlags
             {

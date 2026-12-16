@@ -5,7 +5,7 @@ namespace RTG
 {
     public class GizmoCollectionEnabledStateSnapshot
     {
-        private Dictionary<Gizmo, bool> _gizmoToState;
+        private Dictionary<Gizmo, bool> _gizmoToState = new Dictionary<Gizmo, bool>();
 
         public GizmoCollectionEnabledStateSnapshot() { }
 

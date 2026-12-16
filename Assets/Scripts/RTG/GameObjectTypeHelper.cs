@@ -7,7 +7,7 @@ namespace RTG
     {
         private static int _numTypes;
         private static List<GameObjectType> _allObjectTypes;
-        private static GameObjectType _allCombined;
+        private static GameObjectType _allCombined = (GameObjectType)127;
 
         public static int NumTypes => _numTypes;
         public static GameObjectType[] AllObjectTypes { get => default; }

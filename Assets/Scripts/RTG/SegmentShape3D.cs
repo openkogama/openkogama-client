@@ -6,9 +6,9 @@ namespace RTG
     public class SegmentShape3D : Shape3D
     {
         private Vector3 _startPoint;
-        private Vector3 _endPoint;
-        private Vector3 _direction;
-        private float _length;
+        private Vector3 _endPoint = Vector3.right;
+        private Vector3 _direction = Vector3.right;
+        private float _length = 1f;
         private SegmentEpsilon _epsilon;
 
         public float Length { get => default; set { } }

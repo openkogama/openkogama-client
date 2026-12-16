@@ -10,8 +10,23 @@ public class MeleeWeaponAnimationEventHandler : MonoBehaviour
 
     public MeleeWeaponAnimationEventHandler() { }
 
-    public void MeleeWeaponArcEnd() { }
-    private void MeleeWeaponArcStart() { }
+    public void MeleeWeaponArcEnd()
+    {
+        if (arcInstance != null)
+        {
+            arcInstance.Emit = false;
+            arcInstance.transform.parent = null;
+        }
+    }
+
+    private void MeleeWeaponArcStart()
+    {
+        arcInstance = Instantiate(trailArcPrefab);
+        arcInstance.transform.parent = target;
+        arcInstance.transform.localPosition = Vector3.zero;
+        arcInstance.transform.localRotation = Quaternion.identity;
+        arcInstance.SetTrailColor(meleeWeaponItem.TrailColor);
+    }
 
     private void OnDisable()
     {

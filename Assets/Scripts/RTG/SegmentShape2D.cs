@@ -6,9 +6,9 @@ namespace RTG
     public class SegmentShape2D : Shape2D
     {
         private Vector2 _startPoint;
-        private Vector2 _endPoint;
-        private Vector2 _direction;
-        private float _length;
+        private Vector2 _endPoint = Vector2.right;
+        private Vector2 _direction = Vector2.right;
+        private float _length = 1f;
         private SegmentEpsilon _epsilon;
 
         public float Length { get => default; set { } }

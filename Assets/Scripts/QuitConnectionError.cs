@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class QuitConnectionError : QuitBaseCallback
 {
-    private readonly bool gotoDisconnectPage;
+    private readonly bool gotoDisconnectPage = true;
 
     public QuitConnectionError()
     {

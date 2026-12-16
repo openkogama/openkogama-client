@@ -8,12 +8,12 @@ namespace RTG
     public class RTSceneGrid : MonoSingleton<RTG.RTSceneGrid>, IXZGrid
     {
         [SerializeField]
-        private SceneGridHotkeys _hotkeys;
+        private SceneGridHotkeys _hotkeys = new SceneGridHotkeys();
         [SerializeField]
-        private XZGridSettings _settings;
+        private XZGridSettings _settings = new XZGridSettings();
         [SerializeField]
-        private XZGridLookAndFeel _lookAndFeel;
-        private List<Camera> _renderIgnoreCameras;
+        private XZGridLookAndFeel _lookAndFeel = new XZGridLookAndFeel();
+        private List<Camera> _renderIgnoreCameras = new List<Camera>();
 
         public Quaternion Rotation { get => default; }
         public Vector3 Right { get => default; }

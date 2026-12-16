@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Assets.Scripts.WorldObjectTypes.EditablePickupItem;
+using MV.Common;
 using MV.WorldObject;
 using UnityEngine;
 
@@ -72,17 +73,39 @@ namespace Assets.Scripts.WorldObjectTypes.MeleeWeapon
 
         static MeleeWeaponData() { }
 
-        public static Dictionary<object, object> DefaultData() { return default; }
+        public static Dictionary<object, object> DefaultData()
+        {
+            return new Dictionary<object, object>
+            {
+                { "itemData", DefaultItemData() },
+                { "itemType", (int)AvatarItemType.MeleeWeapon }
+            };
+        }
 
         public static Dictionary<object, object> DefaultItemData()
         {
             return new Dictionary<object, object>(defaultItemValues);
         }
 
-        public static object DefaultValue(string key) { return default; }
-        public static Color DefaultColor(string colorKey) { return default; }
-        public static float MinValue(string key) { return default; }
-        public static float MaxValue(string key) { return default; }
+        public static object DefaultValue(string key)
+        {
+            return defaultItemValues.GetValueOrDefault(key);
+        }
+
+        public static Color DefaultColor(string colorKey)
+        {
+            return defaultItemValues.GetColorOrDefault(colorKey);
+        }
+
+        public static float MinValue(string key)
+        {
+            return minValues.GetValueOrDefault(key, 0f);
+        }
+
+        public static float MaxValue(string key)
+        {
+            return maxValues.GetValueOrDefault(key, float.PositiveInfinity);
+        }
 
         public static ValueTuple<float, float> MinMaxValue(string key)
         {
@@ -96,6 +119,17 @@ namespace Assets.Scripts.WorldObjectTypes.MeleeWeapon
             return new ValueTuple<IntVector, IntVector>(new IntVector(-4, -4, -2), new IntVector(5, 16, 7));
         }
 
-        public static bool IsLegacySword(int itemId) { return default; }
+        public static bool IsLegacySword(int itemId)
+        {
+            switch (MVGameControllerBase.Game.Region)
+            {
+            case 4:
+                return itemId == 10357;
+            case 2:
+                return itemId == 7540;
+            default:
+                return itemId == 7;
+            }
+        }
     }
 }

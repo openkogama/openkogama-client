@@ -6,7 +6,7 @@ namespace RTG
 {
     public class GizmoBehaviourCollection : IEnumerable
     {
-        private List<IGizmoBehaviour> _behaviours;
+        private List<IGizmoBehaviour> _behaviours = new List<IGizmoBehaviour>();
 
         public int Count { get => default; }
 

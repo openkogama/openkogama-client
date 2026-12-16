@@ -7,11 +7,11 @@ namespace RTG
     public class MoveGizmoSettings3D : Settings
     {
         [SerializeField]
-        private GizmoObjectVertexSnapSettings _vertexSnapSettings;
+        private GizmoObjectVertexSnapSettings _vertexSnapSettings = new GizmoObjectVertexSnapSettings();
         [SerializeField]
-        private GizmoLineSlider3DSettings[] _sglSliderSettings;
+        private GizmoLineSlider3DSettings[] _sglSliderSettings = new GizmoLineSlider3DSettings[6];
         [SerializeField]
-        private GizmoPlaneSlider3DSettings[] _dblSliderSettings;
+        private GizmoPlaneSlider3DSettings[] _dblSliderSettings = new GizmoPlaneSlider3DSettings[3];
 
         public GizmoObjectVertexSnapSettings VertexSnapSettings => _vertexSnapSettings;
         public float LineSliderHoverEps => _sglSliderSettings[0].LineHoverEps;

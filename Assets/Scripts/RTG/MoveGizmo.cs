@@ -13,39 +13,39 @@ namespace RTG
         private GizmoLineSlider3D _nXSlider;
         private GizmoLineSlider3D _nYSlider;
         private GizmoLineSlider3D _nZSlider;
-        private GizmoLineSlider3DCollection _axesSliders;
+        private GizmoLineSlider3DCollection _axesSliders = new GizmoLineSlider3DCollection();
         private GizmoPlaneSlider3D _xySlider;
         private GizmoPlaneSlider3D _yzSlider;
         private GizmoPlaneSlider3D _zxSlider;
-        private GizmoPlaneSlider3DCollection _dblSliders;
+        private GizmoPlaneSlider3DCollection _dblSliders = new GizmoPlaneSlider3DCollection();
         private GizmoCap3D _midCap;
         private bool _isVertexSnapEnabled;
         private GizmoCap2D _vertSnapCap;
-        private GizmoObjectVertexSnapDrag3D _vertexSnapDrag;
+        private GizmoObjectVertexSnapDrag3D _vertexSnapDrag = new GizmoObjectVertexSnapDrag3D();
         private Vector3 _postVSnapPosRestore;
         private bool _is2DModeEnabled;
         private GizmoLineSlider2D _p2DModeXSlider;
         private GizmoLineSlider2D _p2DModeYSlider;
         private GizmoLineSlider2D _n2DModeXSlider;
         private GizmoLineSlider2D _n2DModeYSlider;
-        private GizmoLineSlider2DCollection _2DModeSliders;
+        private GizmoLineSlider2DCollection _2DModeSliders = new GizmoLineSlider2DCollection();
         private GizmoPlaneSlider2D _2DModeDblSlider;
         [SerializeField]
-        private bool _useSnapEnableHotkey;
+        private bool _useSnapEnableHotkey = true;
         [SerializeField]
         private bool _useVertSnapEnableHotkey;
         [SerializeField]
-        private bool _use2DModeEnableHotkey;
+        private bool _use2DModeEnableHotkey = true;
         [SerializeField]
-        private MoveGizmoHotkeys _hotkeys;
+        private MoveGizmoHotkeys _hotkeys = new MoveGizmoHotkeys();
         [SerializeField]
-        private MoveGizmoSettings2D _settings2D;
+        private MoveGizmoSettings2D _settings2D = new MoveGizmoSettings2D();
         [SerializeField]
-        private MoveGizmoSettings3D _settings3D;
+        private MoveGizmoSettings3D _settings3D = new MoveGizmoSettings3D();
         [SerializeField]
-        private MoveGizmoLookAndFeel2D _lookAndFeel2D;
+        private MoveGizmoLookAndFeel2D _lookAndFeel2D = new MoveGizmoLookAndFeel2D();
         [SerializeField]
-        private MoveGizmoLookAndFeel3D _lookAndFeel3D;
+        private MoveGizmoLookAndFeel3D _lookAndFeel3D = new MoveGizmoLookAndFeel3D();
         private MoveGizmoHotkeys _sharedHotkeys;
         private MoveGizmoSettings2D _sharedSettings2D;
         private MoveGizmoSettings3D _sharedSettings3D;

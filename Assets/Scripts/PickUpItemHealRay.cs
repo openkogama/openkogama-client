@@ -7,8 +7,8 @@ using UnityEngine;
 public class PickUpItemHealRay : PickupItem
 {
     private const string stuckObjectIDString = "S";
-    private static readonly Color lockOnColorHealing;
-    private static readonly Color lockOnColorDamaging;
+    private static readonly Color lockOnColorHealing = new Color(0f, 0.54509807f, 0.54509807f, 1f);
+    private static readonly Color lockOnColorDamaging = new Color(1f, 0.20392157f, 0.20392157f, 1f);
     [SerializeField]
     private ParticleSystem rayParticles;
     [SerializeField]

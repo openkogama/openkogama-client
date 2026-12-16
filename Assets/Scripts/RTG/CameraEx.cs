@@ -6,7 +6,7 @@ namespace RTG
 {
     public static class CameraEx
     {
-        private static List<GameObject> _objectBuffer;
+        private static List<GameObject> _objectBuffer = new List<GameObject>();
 
         static CameraEx() { }
 

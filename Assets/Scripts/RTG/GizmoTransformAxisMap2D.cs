@@ -5,8 +5,8 @@ namespace RTG
 {
     public class GizmoTransformAxisMap2D
     {
-        private Vector2 _freeAxis;
-        private AxisDescriptor _mappedAxisDesc;
+        private Vector2 _freeAxis = Vector2.right;
+        private AxisDescriptor _mappedAxisDesc = new AxisDescriptor();
         private GizmoTransform _transform;
 
         public AxisDescriptor MappedAxisDesc => _mappedAxisDesc;

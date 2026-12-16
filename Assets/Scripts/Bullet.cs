@@ -28,7 +28,7 @@ public class Bullet : MonoBehaviour
     private bool hasCleaned;
     private float currentAirTime;
     private float targetAirTime;
-    private float maxAirTime;
+    private float maxAirTime = float.MaxValue;
     private float handToMuzzleDist;
     private Vector3 startPosition;
     private Vector3 targetPosition;
@@ -151,6 +151,21 @@ public class Bullet : MonoBehaviour
 
     private void Update()
     {
+        CollisionBullet.State state = UpdateBulletState();
+        currentAirTime += Time.deltaTime;
+        if (!hit && currentAirTime <= targetAirTime && currentAirTime < maxAirTime)
+        {
+            localTransform.position = Vector3.Lerp(startPosition, targetPosition, currentAirTime / targetAirTime);
+        }
+        cullingSubscriberBase.Position = transform.position;
+        if (state == CollisionBullet.State.Expiring)
+        {
+            Expire();
+        }
+    }
+
+    private CollisionBullet.State UpdateBulletState()
+    {
         CollisionBullet.State state = CollisionBullet.State.Expiring;
         if (!hit)
         {
@@ -182,31 +197,24 @@ public class Bullet : MonoBehaviour
             }
             break;
         }
-        currentAirTime += Time.deltaTime;
-        if (!hit && currentAirTime <= maxAirTime)
+        return state;
+    }
+
+    private void Expire()
+    {
+        if (pSystem == null || !pSystem.IsAlive())
         {
-            float t = currentAirTime / maxAirTime;
-            localTransform.position = Vector3.Lerp(startPosition, targetPosition, t);
-        }
-        else
-        {
-            MeshRenderer[] array = meshRenderers;
-            foreach (MeshRenderer meshRenderer in array)
-            {
-                meshRenderer.enabled = false;
-            }
-        }
-        cullingSubscriberBase.Position = transform.position;
-        if (state != CollisionBullet.State.Expiring)
-        {
-            return;
+            ReturnToPool(initiatedPoolType);
         }
         if (!hasCleaned)
         {
-            MeshRenderer[] array2 = meshRenderers;
-            foreach (MeshRenderer meshRenderer2 in array2)
+            foreach (MeshRenderer meshRenderer in meshRenderers)
             {
-                meshRenderer2.enabled = false;
+                meshRenderer.enabled = false;
+            }
+            foreach (SpriteRenderer spriteRenderer in spriteRenderers)
+            {
+                spriteRenderer.enabled = false;
             }
             if (pSystem != null)
             {
@@ -214,20 +222,58 @@ public class Bullet : MonoBehaviour
             }
             hasCleaned = true;
         }
-        if (pSystem == null)
-        {
-            ReturnToPool(initiatedPoolType);
-        }
-        else if (!pSystem.IsAlive())
-        {
-            ReturnToPool(initiatedPoolType);
-        }
     }
 
-    private CollisionBullet.State UpdateBulletState() { return default; }
-    private void Expire() { }
-    public static Bullet CreateBullet(PoolEnums bulletType, Vector3 pos, float handToMuzzleDist = 0f) { return default; }
-    public void SetBulletAndTrailSettings(Color bulletColor, Color trailColor, float speed, float size) { }
+    public static Bullet CreateBullet(PoolEnums bulletType, Vector3 pos, float handToMuzzleDist = 0f)
+    {
+        Bullet bullet = PrefabPool.Instance.EnumPoolManager.Instantiate<Bullet>(bulletType);
+        bullet.ResetBullet();
+        bullet.transform.localPosition = pos;
+        bullet.handToMuzzleDist = handToMuzzleDist;
+        bullet.isFired = false;
+        bullet.hit = false;
+        bullet.hasCleaned = false;
+        bullet.currentAirTime = 0f;
+        bullet.targetAirTime = 0f;
+        bullet.initiatedPoolType = bulletType;
+        if (bulletType != PoolEnums.BazookaBullet)
+        {
+            bullet.maxAirTime = 20f;
+        }
+        return bullet;
+    }
+
+    public void SetBulletAndTrailSettings(Color bulletColor, Color trailColor, float speed, float size)
+    {
+        Gradient gradient = new Gradient();
+        gradient.alphaKeys = new GradientAlphaKey[]
+        {
+            new GradientAlphaKey(bulletColor.a, 0f),
+            new GradientAlphaKey(trailColor.a, 0.2f),
+            new GradientAlphaKey(0f, 1f)
+        };
+        gradient.colorKeys = new GradientColorKey[]
+        {
+            new GradientColorKey(bulletColor, 0f),
+            new GradientColorKey(trailColor, 0.2f)
+        };
+        float time = Mathf.Min(20f / speed, 10f);
+        trailRenderer.colorGradient = gradient;
+        trailRenderer.startWidth = size;
+        trailRenderer.time = time;
+        storedBulletColor = bulletColor;
+        Color value = new Color(bulletColor.r, bulletColor.g, bulletColor.b, 0f);
+        foreach (MeshRenderer meshRenderer in meshRenderers)
+        {
+            meshRenderer.transform.localScale = Vector3.one * size;
+            meshRenderer.material.SetColor("_TintColor", value);
+        }
+        foreach (SpriteRenderer spriteRenderer in spriteRenderers)
+        {
+            spriteRenderer.transform.localScale = Vector3.one * size;
+            spriteRenderer.material.SetColor("_TintColor", value);
+        }
+    }
 
     public void ResetBullet()
     {
@@ -250,8 +296,50 @@ public class Bullet : MonoBehaviour
         PrefabPool.Instance.EnumPoolManager.Return(pooledObjectReference, bulletType);
     }
 
-    public void Fire(float speed, float range, Ray lineOfFire, HashSet<int> ignoreWoIDs, bool thirdPersonWeapon = false) { }
-    private void DoFire(float speed, float maxRange, bool thirdPersonWeapon) { }
+    public void Fire(float speed, float range, Ray lineOfFire, HashSet<int> ignoreWoIDs, bool thirdPersonWeapon = false)
+    {
+        if (isFired)
+        {
+            return;
+        }
+        isFired = true;
+        enabled = true;
+        this.lineOfFire = lineOfFire;
+        this.ignoreWoIDs = ignoreWoIDs;
+        DoFire(speed, range, thirdPersonWeapon);
+        if (pooledObjectReference == null)
+        {
+            pooledObjectReference = this;
+        }
+        cullingSubscriberBase = new CullingSubscriberBase(10f, transform.position, OnStateChanged);
+        cullingSubscriberBase.DistanceBandIndex = 5;
+        if (storedBulletColor != default(Color) && (spriteRenderers.Length != 0 || meshRenderers.Length != 0))
+        {
+            Coroutines.Start(MakeVisibleOverTime());
+        }
+    }
+
+    private void DoFire(float speed, float maxRange, bool thirdPersonWeapon)
+    {
+        if (thirdPersonWeapon)
+        {
+            lineOfFire = CalculateLineOfFireFromMuzzle(maxRange);
+        }
+        collisionBullet = new CollisionBullet(maxRange, speed, lineOfFire.origin, lineOfFire.direction, ignoreWoIDs);
+        localTransform = transform;
+        startPosition = localTransform.position;
+        targetPosition = FindTargetPos(maxRange);
+        localTransform.localRotation = Quaternion.LookRotation((startPosition - targetPosition).normalized);
+        targetAirTime = Vector3.Distance(targetPosition, lineOfFire.origin) / speed;
+        if (trailRenderer != null)
+        {
+            trailRenderer.Clear();
+        }
+        if (pSystem != null)
+        {
+            pSystem.Play();
+        }
+    }
 
     private void OnStateChanged(CullingGroupEvent cullingGroupEvent)
     {
@@ -284,6 +372,37 @@ public class Bullet : MonoBehaviour
         return gameObject.transform.position + lineOfFire.direction * maxRange;
     }
 
-    private Ray CalculateLineOfFireFromMuzzle(float maxRange) { return default; }
-    private IEnumerator MakeVisibleOverTime() { return default; }
+    private Ray CalculateLineOfFireFromMuzzle(float maxRange)
+    {
+        LayerMask layerMask = -5;
+        layerMask = (int)layerMask & ~(1 << LayerMask.NameToLayer("Logic"));
+        Vector3 vector = gameObject.transform.position - lineOfFire.direction * handToMuzzleDist;
+        Vector3 vector2 = ((!CollisionDetection.MVHit(lineOfFire, out var voxelHit, maxRange, ignoreWoIDs, layerMask)) ? (lineOfFire.origin + lineOfFire.direction * maxRange) : voxelHit.point);
+        Vector3 vector3 = (vector2 - vector).normalized;
+        if (Vector3.Dot(vector3, lineOfFire.direction) < 0.75f)
+        {
+            vector3 = lineOfFire.direction;
+        }
+        return new Ray(vector, vector3);
+    }
+
+    private IEnumerator MakeVisibleOverTime()
+    {
+        Color value;
+        do
+        {
+            value = storedBulletColor;
+            value.a = Mathf.Clamp(currentAirTime / 0.01f, 0f, storedBulletColor.a);
+            foreach (MeshRenderer meshRenderer in meshRenderers)
+            {
+                meshRenderer.material.SetColor("_TintColor", value);
+            }
+            foreach (SpriteRenderer spriteRenderer in spriteRenderers)
+            {
+                spriteRenderer.material.SetColor("_TintColor", value);
+            }
+            yield return null;
+        }
+        while (value.a < 1f);
+    }
 }

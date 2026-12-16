@@ -7,8 +7,8 @@ namespace RTG
     public class CircleShape3D : Shape3D
     {
         private Vector3 _center;
-        private float _radius;
-        private Quaternion _rotation;
+        private float _radius = 1f;
+        private Quaternion _rotation = Quaternion.identity;
         private CircleEpsilon _epsilon;
         private Shape3DRaycastMode _raycastMode;
 

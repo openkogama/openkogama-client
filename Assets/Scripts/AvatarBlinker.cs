@@ -10,7 +10,7 @@ public class AvatarBlinker : BlinkerBase
     public Color blinkFrozenColor = new Color(200f, 230f, 255f);
     public Color blinkHealingColor = new Color(233f, 249f, 9f);
     public Color blinkShieldColor = new Color(25f, 25f, 112f);
-    public Color blinkLethalColor;
+    public Color blinkLethalColor = Color.black;
     private float previousBlinkHealth = 100f;
     private float previousBlinkShield;
 

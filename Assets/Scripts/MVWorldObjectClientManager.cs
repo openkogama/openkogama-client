@@ -8,7 +8,7 @@ public abstract class MVWorldObjectClientManager : IWorldObjectManager
 {
     protected readonly Dictionary<int, MVWorldObjectClient> worldObjects = new Dictionary<int, MVWorldObjectClient>();
     protected readonly Queue<int> pendingUngroupQueue = new Queue<int>();
-    protected readonly WorldObjectMapping worldObjectMapping;
+    protected readonly WorldObjectMapping worldObjectMapping = new WorldObjectMapping();
     protected Dictionary<int, Action<object, WorldObjectDestroyedEventArgs>> woDestroyedEventSubscribers = new Dictionary<int, Action<object, WorldObjectDestroyedEventArgs>>();
     protected Dictionary<System.Type, Action<object, WorldObjectCreatedEventArgs>> woCreatedEventSubscribers = new Dictionary<System.Type, Action<object, WorldObjectCreatedEventArgs>>();
     private int rootGroupId = -1;

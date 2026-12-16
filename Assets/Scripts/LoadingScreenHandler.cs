@@ -51,7 +51,7 @@ public class LoadingScreenHandler : MonoBehaviour
     private float targetLoadingBarTime = 2f;
     private CanvasGroup centerCanvasGroup;
     private Coroutine loadingBarCoroutine;
-    private int eventsCount = 17;
+    private int eventsCount = 15;
     private int currentEventCount = 1;
     private float targetProgress;
     private bool hasCapturedSessionData;

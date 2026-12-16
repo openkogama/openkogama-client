@@ -9,9 +9,9 @@ namespace RTG
         private IEnumerable<GameObject> _targetObjects;
         private Vector3 _snapPivot;
         private bool _isActive;
-        private List<GameObject> _destinationObjects;
-        private GizmoObjectVertexSnapSettings _settings;
-        private List<GameObject> _visibleObjectBuffer;
+        private List<GameObject> _destinationObjects = new List<GameObject>();
+        private GizmoObjectVertexSnapSettings _settings = new GizmoObjectVertexSnapSettings();
+        private List<GameObject> _visibleObjectBuffer = new List<GameObject>();
 
         public override bool IsActive => _isActive;
         public override GizmoDragChannel DragChannel => GizmoDragChannel.Offset;

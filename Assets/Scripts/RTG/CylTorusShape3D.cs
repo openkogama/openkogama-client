@@ -6,11 +6,11 @@ namespace RTG
 {
     public class CylTorusShape3D : Shape3D
     {
-        private float _coreRadius;
-        private float _hrzRadius;
-        private float _vertRadius;
+        private float _coreRadius = 1f;
+        private float _hrzRadius = 1f;
+        private float _vertRadius = 1f;
         private Vector3 _center;
-        private Quaternion _rotation;
+        private Quaternion _rotation = Quaternion.identity;
         private TorusEpsilon _epsilon;
 
         public float CoreRadius { get => default; set { } }

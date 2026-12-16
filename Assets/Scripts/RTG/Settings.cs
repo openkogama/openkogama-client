@@ -7,10 +7,10 @@ namespace RTG
     public abstract class Settings
     {
         [SerializeField]
-        private bool _canBeDisplayed;
+        private bool _canBeDisplayed = true;
         [SerializeField]
         protected bool _isExpanded;
-        private string _foldoutLabel;
+        private string _foldoutLabel = "Settings";
 
         public bool CanBeDisplayed
         {

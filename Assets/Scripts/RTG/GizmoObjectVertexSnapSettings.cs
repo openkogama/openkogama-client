@@ -7,9 +7,9 @@ namespace RTG
     public class GizmoObjectVertexSnapSettings : Settings
     {
         [SerializeField]
-        private int _snapDestinationLayers;
+        private int _snapDestinationLayers = -1;
         [SerializeField]
-        private bool _canSnapToGrid;
+        private bool _canSnapToGrid = true;
         [SerializeField]
         private bool _canSnapToObjectVerts;
 

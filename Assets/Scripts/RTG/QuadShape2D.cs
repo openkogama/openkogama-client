@@ -6,7 +6,7 @@ namespace RTG
     public class QuadShape2D : Shape2D
     {
         private Vector2 _center;
-        private Vector2 _size;
+        private Vector2 _size = Vector2.one;
         private float _rotationDegrees;
         private QuadEpsilon _epsilon;
         private Shape2DPtContainMode _ptContainMode;

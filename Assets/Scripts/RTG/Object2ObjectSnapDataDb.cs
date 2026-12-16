@@ -6,7 +6,7 @@ namespace RTG
 {
     public class Object2ObjectSnapDataDb : Singleton<RTG.Object2ObjectSnapDataDb>
     {
-        private Dictionary<GameObject, Object2ObjectSnapData> _objectToSnapData;
+        private Dictionary<GameObject, Object2ObjectSnapData> _objectToSnapData = new Dictionary<GameObject, Object2ObjectSnapData>();
 
         public Object2ObjectSnapDataDb() { }
 

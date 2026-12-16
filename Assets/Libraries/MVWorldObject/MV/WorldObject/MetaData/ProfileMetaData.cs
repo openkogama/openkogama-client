@@ -12,7 +12,7 @@ namespace MV.WorldObject.MetaData
         protected readonly bool IsInitialized = true;
         public FirstTimeState FirstTimeState = new FirstTimeState();
         public ProfileHighlightState ProfileHighlightState = new ProfileHighlightState();
-        public ProfileSettingsState ProfileSettingsState;
+        public ProfileSettingsState ProfileSettingsState = new ProfileSettingsState();
         protected SerializeFlag serializeFlags = SerializeFlag.All;
 
         [Flags]

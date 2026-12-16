@@ -21,10 +21,10 @@ namespace RTG
         private bool _scaleConstraintEnabled;
         private Vector3 _minPositiveScale;
         private Vector3 _customWorldPivot;
-        private Dictionary<GameObject, Vector3> _objectToCustomLocalPivot;
-        private Dictionary<GameObject, ObjectRestrictions> _objectToRestrictions;
+        private Dictionary<GameObject, Vector3> _objectToCustomLocalPivot = new Dictionary<GameObject, Vector3>();
+        private Dictionary<GameObject, ObjectRestrictions> _objectToRestrictions = new Dictionary<GameObject, ObjectRestrictions>();
         [SerializeField]
-        private ObjectTransformGizmoSettings _settings;
+        private ObjectTransformGizmoSettings _settings = new ObjectTransformGizmoSettings();
         private ObjectTransformGizmoSettings _sharedSettings;
 
         public GizmoObjectTransformPivot TransformPivot => _transformPivot;
@@ -66,9 +66,9 @@ namespace RTG
 
         public class ObjectRestrictions
         {
-            private bool[] _moveAxesMask;
-            private bool[] _scaleAxesMask;
-            private HashSet<int> _handleMask;
+            private bool[] _moveAxesMask = new bool[3];
+            private bool[] _scaleAxesMask = new bool[3];
+            private HashSet<int> _handleMask = new HashSet<int>();
 
             public ObjectRestrictions() { }
 

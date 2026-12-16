@@ -9,25 +9,25 @@ namespace RTG
         [SerializeField]
         private UniversalGizmoSettingsCategory _displayCategory;
         [SerializeField]
-        private GizmoObjectVertexSnapSettings _mvVertexSnapSettings;
+        private GizmoObjectVertexSnapSettings _mvVertexSnapSettings = new GizmoObjectVertexSnapSettings();
         [SerializeField]
-        private GizmoLineSlider3DSettings[] _mvSglSliderSettings;
+        private GizmoLineSlider3DSettings[] _mvSglSliderSettings = new GizmoLineSlider3DSettings[6];
         [SerializeField]
-        private GizmoPlaneSlider3DSettings[] _mvDblSliderSettings;
+        private GizmoPlaneSlider3DSettings[] _mvDblSliderSettings = new GizmoPlaneSlider3DSettings[3];
         [SerializeField]
-        private float _rtCamRightSnapStep;
+        private float _rtCamRightSnapStep = 15f;
         [SerializeField]
-        private float _rtCamUpSnapStep;
+        private float _rtCamUpSnapStep = 15f;
         [SerializeField]
-        private GizmoPlaneSlider3DSettings[] _rtSliderSettings;
+        private GizmoPlaneSlider3DSettings[] _rtSliderSettings = new GizmoPlaneSlider3DSettings[3];
         [SerializeField]
-        private GizmoPlaneSlider2DSettings _rtCamLookSliderSettings;
+        private GizmoPlaneSlider2DSettings _rtCamLookSliderSettings = new GizmoPlaneSlider2DSettings();
         [SerializeField]
-        private float _scUniformSnapStep;
+        private float _scUniformSnapStep = 0.1f;
         [SerializeField]
-        private GizmoLineSlider3DSettings[] _scSglSliderSettings;
+        private GizmoLineSlider3DSettings[] _scSglSliderSettings = new GizmoLineSlider3DSettings[6];
         [SerializeField]
-        private GizmoPlaneSlider3DSettings[] _scDblSliderSettings;
+        private GizmoPlaneSlider3DSettings[] _scDblSliderSettings = new GizmoPlaneSlider3DSettings[3];
 
         public GizmoObjectVertexSnapSettings VertexSnapSettings => _mvVertexSnapSettings;
         public float MvLineSliderHoverEps => _mvSglSliderSettings[0].LineHoverEps;

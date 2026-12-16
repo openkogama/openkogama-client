@@ -11,7 +11,7 @@ namespace AdIntegration.InHouse
         private Action<InterstitialAdResult> interstitialCallback;
         private AdContext adContext;
         private bool timeoutAsEnabled;
-        private int timeoutSuccessDelay;
+        private int timeoutSuccessDelay = 20;
 
         public string RewardedAdNotAvailableText => TM._("Ads not set up for this build target.");
         public TimeSpan TimeSinceLastAd => TimeSpan.MaxValue;

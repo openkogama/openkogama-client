@@ -13,54 +13,54 @@ namespace RTG
         private GizmoLineSlider3D _mvNXSlider;
         private GizmoLineSlider3D _mvNYSlider;
         private GizmoLineSlider3D _mvNZSlider;
-        private GizmoLineSlider3DCollection _mvAxesSliders;
+        private GizmoLineSlider3DCollection _mvAxesSliders = new GizmoLineSlider3DCollection();
         private GizmoPlaneSlider3D _mvXYSlider;
         private GizmoPlaneSlider3D _mvYZSlider;
         private GizmoPlaneSlider3D _mvZXSlider;
-        private GizmoPlaneSlider3DCollection _mvDblSliders;
+        private GizmoPlaneSlider3DCollection _mvDblSliders = new GizmoPlaneSlider3DCollection();
         private bool _isMvVertexSnapEnabled;
         private GizmoCap2D _mvVertSnapCap;
-        private GizmoObjectVertexSnapDrag3D _mvVertexSnapDrag;
+        private GizmoObjectVertexSnapDrag3D _mvVertexSnapDrag = new GizmoObjectVertexSnapDrag3D();
         private Vector3 _mvPostVSnapPosRestore;
         private GizmoLineSlider2D _mvP2DModeXSlider;
         private GizmoLineSlider2D _mvP2DModeYSlider;
         private GizmoLineSlider2D _mvN2DModeXSlider;
         private GizmoLineSlider2D _mvN2DModeYSlider;
-        private GizmoLineSlider2DCollection _mv2DModeSliders;
+        private GizmoLineSlider2DCollection _mv2DModeSliders = new GizmoLineSlider2DCollection();
         private GizmoPlaneSlider2D _mv2DModeDblSlider;
         private GizmoPlaneSlider3D _rtXSlider;
         private GizmoPlaneSlider3D _rtYSlider;
         private GizmoPlaneSlider3D _rtZSlider;
-        private GizmoPlaneSlider3DCollection _rtAxesSliders;
+        private GizmoPlaneSlider3DCollection _rtAxesSliders = new GizmoPlaneSlider3DCollection();
         private GizmoCap3D _rtMidCap;
-        private GizmoDblAxisRotationDrag3D _rtCamXYRotationDrag;
+        private GizmoDblAxisRotationDrag3D _rtCamXYRotationDrag = new GizmoDblAxisRotationDrag3D();
         private GizmoPlaneSlider2D _rtCamLookSlider;
         private GizmoCap3D _scMidCap;
-        private GizmoUniformScaleDrag3D _scUnformScaleDrag;
-        private GizmoScaleGuide _scScaleGuide;
+        private GizmoUniformScaleDrag3D _scUnformScaleDrag = new GizmoUniformScaleDrag3D();
+        private GizmoScaleGuide _scScaleGuide = new GizmoScaleGuide();
         private IEnumerable<GameObject> _scScaleGuideTargetObjects;
         private bool _is2DModeEnabled;
         [SerializeField]
-        private UniversalGizmoSettings2D _settings2D;
+        private UniversalGizmoSettings2D _settings2D = new UniversalGizmoSettings2D();
         private UniversalGizmoSettings2D _sharedSettings2D;
         [SerializeField]
-        private UniversalGizmoSettings3D _settings3D;
+        private UniversalGizmoSettings3D _settings3D = new UniversalGizmoSettings3D();
         private UniversalGizmoSettings3D _sharedSettings3D;
         [SerializeField]
-        private UniversalGizmoLookAndFeel2D _lookAndFeel2D;
+        private UniversalGizmoLookAndFeel2D _lookAndFeel2D = new UniversalGizmoLookAndFeel2D();
         private UniversalGizmoLookAndFeel2D _sharedLookAndFeel2D;
         [SerializeField]
-        private UniversalGizmoLookAndFeel3D _lookAndFeel3D;
+        private UniversalGizmoLookAndFeel3D _lookAndFeel3D = new UniversalGizmoLookAndFeel3D();
         private UniversalGizmoLookAndFeel3D _sharedLookAndFeel3D;
         [SerializeField]
-        private UniversalGizmoHotkeys _hotkeys;
+        private UniversalGizmoHotkeys _hotkeys = new UniversalGizmoHotkeys();
         private UniversalGizmoHotkeys _sharedHotkeys;
         [SerializeField]
-        private bool _useSnapEnableHotkey;
+        private bool _useSnapEnableHotkey = true;
         [SerializeField]
         private bool _useVertSnapEnableHotkey;
         [SerializeField]
-        private bool _use2DModeEnableHotkey;
+        private bool _use2DModeEnableHotkey = true;
 
         public UniversalGizmoSettings2D Settings2D { get => default; }
 

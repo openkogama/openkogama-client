@@ -11,25 +11,25 @@ namespace RTG
         [SerializeField]
         private GizmoFillMode2D _fillMode;
         [SerializeField]
-        private float _length;
+        private float _length = 50f;
         [SerializeField]
-        private float _scale;
+        private float _scale = 1f;
         [SerializeField]
-        private float _boxThickness;
+        private float _boxThickness = 3f;
         [SerializeField]
-        private bool _isRotationArcVisible;
+        private bool _isRotationArcVisible = true;
         [SerializeField]
-        private Color _color;
+        private Color _color = Color.white;
         [SerializeField]
-        private Color _hoveredColor;
+        private Color _hoveredColor = new Color(0.96470594f, 0.9490197f, 0.19607845f, 1f);
         [SerializeField]
-        private Color _borderColor;
+        private Color _borderColor = Color.white;
         [SerializeField]
-        private Color _hoveredBorderColor;
+        private Color _hoveredBorderColor = new Color(0.96470594f, 0.9490197f, 0.19607845f, 1f);
         [SerializeField]
-        private GizmoRotationArc2DLookAndFeel _rotationArcLookAndFeel;
+        private GizmoRotationArc2DLookAndFeel _rotationArcLookAndFeel = new GizmoRotationArc2DLookAndFeel();
         [SerializeField]
-        private GizmoCap2DLookAndFeel _capLookAndFeel;
+        private GizmoCap2DLookAndFeel _capLookAndFeel = new GizmoCap2DLookAndFeel();
 
         public GizmoLine2DType LineType
         {

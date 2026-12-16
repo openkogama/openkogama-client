@@ -6,7 +6,7 @@ namespace RTG
 {
     public static class GUIEx
     {
-        private static Stack<Color> _colorStack;
+        private static Stack<Color> _colorStack = new Stack<Color>();
 
         static GUIEx() { }
 

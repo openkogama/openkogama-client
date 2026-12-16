@@ -13,27 +13,27 @@ namespace RTG
         [SerializeField]
         private GizmoFillMode3D _fillMode;
         [SerializeField]
-        private float _length;
+        private float _length = 5f;
         [SerializeField]
-        private float _scale;
+        private float _scale = 1f;
         [SerializeField]
-        private bool _useZoomFactor;
+        private bool _useZoomFactor = true;
         [SerializeField]
-        private float _boxHeight;
+        private float _boxHeight = 0.18f;
         [SerializeField]
-        private float _boxDepth;
+        private float _boxDepth = 0.18f;
         [SerializeField]
-        private float _cylinderRadius;
+        private float _cylinderRadius = 0.15f;
         [SerializeField]
-        private bool _isRotationArcVisible;
+        private bool _isRotationArcVisible = true;
         [SerializeField]
-        private GizmoRotationArc3DLookAndFeel _rotationArcLookAndFeel;
+        private GizmoRotationArc3DLookAndFeel _rotationArcLookAndFeel = new GizmoRotationArc3DLookAndFeel();
         [SerializeField]
-        private Color _color;
+        private Color _color = new Color(0.8588236f, 0.24313727f, 0.1137255f, 1f);
         [SerializeField]
-        private Color _hoveredColor;
+        private Color _hoveredColor = new Color(0.96470594f, 0.9490197f, 0.19607845f, 1f);
         [SerializeField]
-        private GizmoCap3DLookAndFeel _capLookAndFeel;
+        private GizmoCap3DLookAndFeel _capLookAndFeel = new GizmoCap3DLookAndFeel();
 
         public GizmoShadeMode ShadeMode
         {

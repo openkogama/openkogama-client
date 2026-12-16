@@ -7,8 +7,8 @@ namespace RTG
 {
     public class GizmoCap3DCollection
     {
-        private List<GizmoCap3D> _caps;
-        private Dictionary<int, GizmoCap3D> _handleIdToCap;
+        private List<GizmoCap3D> _caps = new List<GizmoCap3D>();
+        private Dictionary<int, GizmoCap3D> _handleIdToCap = new Dictionary<int, GizmoCap3D>();
 
         public int Count { get => default; }
         public GizmoCap3D this[int id] { get => default; }

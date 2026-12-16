@@ -9,7 +9,7 @@ namespace RTG
         [SerializeField]
         private UniversalGizmoSettingsCategory _inheritCategory;
         [SerializeField]
-        private UniversalGizmoSettingsType _inheritType;
+        private UniversalGizmoSettingsType _inheritType = UniversalGizmoSettingsType.LookAndFeel3D;
         [SerializeField]
         private UniversalGizmoSettingsCategory _displayCategory;
 

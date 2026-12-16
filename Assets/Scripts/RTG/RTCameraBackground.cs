@@ -9,8 +9,8 @@ namespace RTG
         [SerializeField]
         private CameraBackgroundSettings _bkSettings;
         [SerializeField]
-        private List<Camera> _renderIgnoreCameras;
-        private Dictionary<Camera, CameraBackgroundSettings> _cameraToBkSettings;
+        private List<Camera> _renderIgnoreCameras = new List<Camera>();
+        private Dictionary<Camera, CameraBackgroundSettings> _cameraToBkSettings = new Dictionary<Camera, CameraBackgroundSettings>();
 
         public CameraBackgroundSettings Settings => _bkSettings;
 

@@ -9,17 +9,17 @@ namespace RTG
         [SerializeField]
         private CameraPanMode _panMode;
         [SerializeField]
-        private float _standardPanSensitivity;
+        private float _standardPanSensitivity = 1f;
         [SerializeField]
-        private float _smoothPanSensitivity;
+        private float _smoothPanSensitivity = 0.7f;
         [SerializeField]
-        private float _smoothValue;
+        private float _smoothValue = 4f;
         [SerializeField]
         private bool _invertX;
         [SerializeField]
         private bool _invertY;
         [SerializeField]
-        private bool _isPanningEnabled;
+        private bool _isPanningEnabled = true;
 
         public CameraPanMode PanMode
         {

@@ -15,7 +15,7 @@ namespace RTG
         private GizmoOverrideColor _overrideFillColor;
         private GizmoOverrideColor _overrideBorderColor;
         private GizmoCap2DControllerData _controllerData;
-        private IGizmoCap2DController[] _controllers;
+        private IGizmoCap2DController[] _controllers = new IGizmoCap2DController[Enum.GetValues(typeof(GizmoCap2DType)).Length];
         private GizmoCap2DLookAndFeel _lookAndFeel;
         private GizmoCap2DLookAndFeel _sharedLookAndFeel;
 

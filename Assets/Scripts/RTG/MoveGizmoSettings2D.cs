@@ -7,9 +7,9 @@ namespace RTG
     public class MoveGizmoSettings2D : Settings
     {
         [SerializeField]
-        private GizmoPlaneSlider2DSettings _dblSliderSettings;
+        private GizmoPlaneSlider2DSettings _dblSliderSettings = new GizmoPlaneSlider2DSettings();
         [SerializeField]
-        private GizmoLineSlider2DSettings[] _sglSliderSettings;
+        private GizmoLineSlider2DSettings[] _sglSliderSettings = new GizmoLineSlider2DSettings[4];
 
         public float LineSliderHoverEps => _sglSliderSettings[0].LineHoverEps;
         public float BoxSliderHoverEps => _sglSliderSettings[0].BoxHoverEps;

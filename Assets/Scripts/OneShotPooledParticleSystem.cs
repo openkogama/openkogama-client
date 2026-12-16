@@ -16,7 +16,31 @@ public class OneShotPooledParticleSystem : MonoBehaviour
         return oneShotPooledParticleSystem.particles;
     }
 
-    public static ParticleSystem Instantiate(PoolEnums type, Vector3 position, Quaternion rotation, float? scale = default, Color? color = default) { return default; }
+    public static ParticleSystem Instantiate(PoolEnums type, Vector3 position, Quaternion rotation, float? scale = default, Color? color = default)
+    {
+        OneShotPooledParticleSystem oneShotPooledParticleSystem = PrefabPool.Instance.EnumPoolManager.Instantiate<OneShotPooledParticleSystem>(type);
+        oneShotPooledParticleSystem.type = type;
+        oneShotPooledParticleSystem.transform.localPosition = position;
+        oneShotPooledParticleSystem.transform.localRotation = rotation;
+        if (scale.HasValue)
+        {
+            oneShotPooledParticleSystem.particles.transform.localScale = Vector3.one * scale.Value;
+        }
+        if (color.HasValue)
+        {
+            ParticleSystem.ColorOverLifetimeModule colorOverLifetime = oneShotPooledParticleSystem.particles.colorOverLifetime;
+            GradientColorKey[] colorKeys = colorOverLifetime.color.gradient.colorKeys;
+            for (int i = 0; i < colorKeys.Length; i++)
+            {
+                colorKeys[i].color = color.Value;
+            }
+            Gradient gradient = new Gradient();
+            gradient.alphaKeys = colorOverLifetime.color.gradient.alphaKeys;
+            gradient.colorKeys = colorKeys;
+            colorOverLifetime.color = new ParticleSystem.MinMaxGradient(gradient);
+        }
+        return oneShotPooledParticleSystem.particles;
+    }
 
     private void OnValidate()
     {

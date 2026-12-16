@@ -7,7 +7,13 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Vehicles
 {
     public class HamsterWheelSettings : VehicleBaseSettings, IHandleSettingChanged
     {
-        public static readonly VehicleEnergyForVehicleSettingsConfig VehicleEnergyForVehicleSettingsConfig;
+        public static readonly VehicleEnergyForVehicleSettingsConfig VehicleEnergyForVehicleSettingsConfig = new VehicleEnergyForVehicleSettingsConfig
+        {
+            storageMinValue = 10,
+            storageMaxValue = 75,
+            consumptionMinValue = 2,
+            consumptionMaxValue = 11
+        };
 
         protected override Vector2 DefaultCanvasSize { get => default; }
 

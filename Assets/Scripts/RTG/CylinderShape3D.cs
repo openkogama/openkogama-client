@@ -7,9 +7,9 @@ namespace RTG
     public class CylinderShape3D : Shape3D
     {
         private Vector3 _baseCenter;
-        private float _radius;
-        private float _height;
-        private Quaternion _rotation;
+        private float _radius = 1f;
+        private float _height = 1f;
+        private Quaternion _rotation = Quaternion.identity;
         private CylinderEpsilon _epsilon;
 
         public Vector3 BaseCenter { get => default; set { } }

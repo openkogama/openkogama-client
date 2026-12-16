@@ -5,11 +5,11 @@ namespace RTG
 {
     public class SphereShape3D : Shape3D
     {
-        private float _radius;
+        private float _radius = 1f;
         private Vector3 _center;
-        private Quaternion _rotation;
+        private Quaternion _rotation = Quaternion.identity;
         private SphereEpsilon _epsilon;
-        private WireRenderDescriptor _wireRenderDesc;
+        private WireRenderDescriptor _wireRenderDesc = new WireRenderDescriptor();
 
         public float Radius { get => default; set { } }
         public float WireRadius { get => default; }
@@ -48,8 +48,8 @@ namespace RTG
         public class WireRenderDescriptor
         {
             private WireRenderMode _wireMode;
-            private int _numDetailAxialRings;
-            private int _numDetailSliceRings;
+            private int _numDetailAxialRings = 20;
+            private int _numDetailSliceRings = 20;
             private float _radiusAdd;
 
             public WireRenderMode WireMode

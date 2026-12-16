@@ -7,11 +7,11 @@ namespace RTG
     public class RightAngTriangle3D : Shape3D
     {
         private Vector3 _rightAngleCorner;
-        private float _XLength;
-        private float _YLength;
+        private float _XLength = 1f;
+        private float _YLength = 1f;
         private AxisSign _XLengthSign;
         private AxisSign _YLengthSign;
-        private Quaternion _rotation;
+        private Quaternion _rotation = Quaternion.identity;
         private TriangleEpsilon _epsilon;
         private Shape3DRaycastMode _raycastMode;
 

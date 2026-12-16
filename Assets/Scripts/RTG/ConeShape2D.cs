@@ -7,8 +7,8 @@ namespace RTG
     {
         private Vector2 _baseCenter;
         private float _rotationDegrees;
-        private float _baseRadius;
-        private float _height;
+        private float _baseRadius = 15f;
+        private float _height = 15f;
 
         public Vector2 BaseCenter { get => default; set { } }
         public Vector2 BaseLeft { get => default; set { } }

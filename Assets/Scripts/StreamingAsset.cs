@@ -117,8 +117,17 @@ public abstract class StreamingAsset : MonoBehaviour
         return text + text2;
     }
 
-    protected void Download_Cached(string url, UnityAction onAssetSetAction, WWWRequestPriority requestPriority) { }
-    protected void Download_NonCached(string url, UnityAction onAssetSetAction, WWWRequestPriority requestPriority) { }
+    protected void Download_Cached(string url, UnityAction onAssetSetAction, WWWRequestPriority requestPriority)
+    {
+        this.onAssetSetAction = (UnityAction)Delegate.Combine(this.onAssetSetAction, new UnityAction(OnAssetSet));
+        AsyncWWWManager.WWWRequest(new CachedAssetBundleRequest(AssetBundleUrl + url, OnDownloadFinished, requestPriority));
+    }
+
+    protected void Download_NonCached(string url, UnityAction onAssetSetAction, WWWRequestPriority requestPriority)
+    {
+        this.onAssetSetAction = (UnityAction)Delegate.Combine(this.onAssetSetAction, new UnityAction(OnAssetSet));
+        AsyncWWWManager.WWWRequest(new AssetBundleRequest(AssetBundleUrl + url, OnDownloadFinished, requestPriority));
+    }
 
     protected virtual void OnDestroy()
     {

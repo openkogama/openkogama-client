@@ -7,56 +7,56 @@ namespace RTG
     public class RTGizmosEngine : MonoSingleton<RTG.RTGizmosEngine>, IHoverableSceneEntityContainer
     {
         [SerializeField]
-        private EditorToolbar _mainToolbar;
+        private EditorToolbar _mainToolbar = new EditorToolbar();
         [SerializeField]
-        private GizmoEngineSettings _settings;
+        private GizmoEngineSettings _settings = new GizmoEngineSettings();
         private GizmosEnginePipelineStage _pipelineStage;
         private Gizmo _draggedGizmo;
         private bool _justReleasedDrag;
         private Gizmo _hoveredGizmo;
         private GizmoHoverInfo _gizmoHoverInfo;
-        private List<Gizmo> _gizmos;
-        private List<Camera> _renderCameras;
+        private List<Gizmo> _gizmos = new List<Gizmo>();
+        private List<Camera> _renderCameras = new List<Camera>();
         [SerializeField]
-        private MoveGizmoSettings2D _moveGizmoSettings2D;
+        private MoveGizmoSettings2D _moveGizmoSettings2D = new MoveGizmoSettings2D();
         [SerializeField]
-        private MoveGizmoSettings3D _moveGizmoSettings3D;
+        private MoveGizmoSettings3D _moveGizmoSettings3D = new MoveGizmoSettings3D();
         [SerializeField]
-        private MoveGizmoLookAndFeel2D _moveGizmoLookAndFeel2D;
+        private MoveGizmoLookAndFeel2D _moveGizmoLookAndFeel2D = new MoveGizmoLookAndFeel2D();
         [SerializeField]
-        private MoveGizmoLookAndFeel3D _moveGizmoLookAndFeel3D;
+        private MoveGizmoLookAndFeel3D _moveGizmoLookAndFeel3D = new MoveGizmoLookAndFeel3D();
         [SerializeField]
-        private MoveGizmoHotkeys _moveGizmoHotkeys;
+        private MoveGizmoHotkeys _moveGizmoHotkeys = new MoveGizmoHotkeys();
         [SerializeField]
-        private ObjectTransformGizmoSettings _objectMoveGizmoSettings;
+        private ObjectTransformGizmoSettings _objectMoveGizmoSettings = new ObjectTransformGizmoSettings();
         [SerializeField]
-        private RotationGizmoSettings3D _rotationGizmoSettings3D;
+        private RotationGizmoSettings3D _rotationGizmoSettings3D = new RotationGizmoSettings3D();
         [SerializeField]
-        private RotationGizmoLookAndFeel3D _rotationGizmoLookAndFeel3D;
+        private RotationGizmoLookAndFeel3D _rotationGizmoLookAndFeel3D = new RotationGizmoLookAndFeel3D();
         [SerializeField]
-        private ObjectTransformGizmoSettings _objectRotationGizmoSettings;
+        private ObjectTransformGizmoSettings _objectRotationGizmoSettings = new ObjectTransformGizmoSettings();
         [SerializeField]
-        private ScaleGizmoSettings3D _scaleGizmoSettings3D;
+        private ScaleGizmoSettings3D _scaleGizmoSettings3D = new ScaleGizmoSettings3D();
         [SerializeField]
-        private ScaleGizmoLookAndFeel3D _scaleGizmoLookAndFeel3D;
+        private ScaleGizmoLookAndFeel3D _scaleGizmoLookAndFeel3D = new ScaleGizmoLookAndFeel3D();
         [SerializeField]
-        private ScaleGizmoHotkeys _scaleGizmoHotkeys;
+        private ScaleGizmoHotkeys _scaleGizmoHotkeys = new ScaleGizmoHotkeys();
         [SerializeField]
-        private ObjectTransformGizmoSettings _objectScaleGizmoSettings;
+        private ObjectTransformGizmoSettings _objectScaleGizmoSettings = new ObjectTransformGizmoSettings();
         [SerializeField]
-        private UniversalGizmoConfig _universalGizmoConfig;
+        private UniversalGizmoConfig _universalGizmoConfig = new UniversalGizmoConfig();
         [SerializeField]
-        private UniversalGizmoSettings2D _universalGizmoSettings2D;
+        private UniversalGizmoSettings2D _universalGizmoSettings2D = new UniversalGizmoSettings2D();
         [SerializeField]
-        private UniversalGizmoSettings3D _universalGizmoSettings3D;
+        private UniversalGizmoSettings3D _universalGizmoSettings3D = new UniversalGizmoSettings3D();
         [SerializeField]
-        private UniversalGizmoLookAndFeel2D _universalGizmoLookAndFeel2D;
+        private UniversalGizmoLookAndFeel2D _universalGizmoLookAndFeel2D = new UniversalGizmoLookAndFeel2D();
         [SerializeField]
-        private UniversalGizmoLookAndFeel3D _universalGizmoLookAndFeel3D;
+        private UniversalGizmoLookAndFeel3D _universalGizmoLookAndFeel3D = new UniversalGizmoLookAndFeel3D();
         [SerializeField]
-        private UniversalGizmoHotkeys _universalGizmoHotkeys;
+        private UniversalGizmoHotkeys _universalGizmoHotkeys = new UniversalGizmoHotkeys();
         [SerializeField]
-        private ObjectTransformGizmoSettings _objectUniversalGizmoSettings;
+        private ObjectTransformGizmoSettings _objectUniversalGizmoSettings = new ObjectTransformGizmoSettings();
 
         public GizmoEngineSettings Settings => _settings;
         public GizmosEnginePipelineStage PipelineStage => _pipelineStage;

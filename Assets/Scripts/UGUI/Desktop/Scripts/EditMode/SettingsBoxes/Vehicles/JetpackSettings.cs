@@ -7,7 +7,13 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Vehicles
 {
     public class JetpackSettings : VehicleBaseSettings, IHandleSettingChanged
     {
-        public static readonly VehicleEnergyForVehicleSettingsConfig VehicleEnergyForVehicleSettingsConfig;
+        public static readonly VehicleEnergyForVehicleSettingsConfig VehicleEnergyForVehicleSettingsConfig = new VehicleEnergyForVehicleSettingsConfig
+        {
+            storageMinValue = 4,
+            storageMaxValue = 45,
+            consumptionMinValue = 1,
+            consumptionMaxValue = 8
+        };
 
         protected override Vector2 DefaultCanvasSize => new Vector2(689.5f, 600f);
 

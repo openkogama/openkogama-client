@@ -6,7 +6,7 @@ namespace RTG
 {
     public class ArcShape2D : Shape2D
     {
-        private BorderRenderDescriptor _borderRenderDesc;
+        private BorderRenderDescriptor _borderRenderDesc = new BorderRenderDescriptor();
         private Rect _rect;
         private bool _forceShortestArc;
         private float _radius;
@@ -15,8 +15,8 @@ namespace RTG
         private Vector2 _endPoint;
         private List<Vector2> _borderPoints;
         private float _degreeAngleFromStart;
-        private int _numBorderPoints;
-        private bool _areBorderPointsDirty;
+        private int _numBorderPoints = 100;
+        private bool _areBorderPointsDirty = true;
         private ArcEpsilon _epsilon;
 
         public float Radius { get => default; set { } }
@@ -55,7 +55,7 @@ namespace RTG
 
         public class BorderRenderDescriptor
         {
-            private BorderRenderFlags _borderFlags;
+            private BorderRenderFlags _borderFlags = BorderRenderFlags.All;
 
             public BorderRenderFlags BorderFlags
             {

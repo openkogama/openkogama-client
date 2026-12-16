@@ -5,8 +5,8 @@ namespace RTG
 {
     public static class PlaneIdHelper
     {
-        private static List<PlaneInfo> _planeInfo;
-        private static PlaneId[] _allPlaneIds;
+        private static List<PlaneInfo> _planeInfo = new List<PlaneInfo>();
+        private static PlaneId[] _allPlaneIds = new PlaneId[] { PlaneId.XY, PlaneId.ZX, PlaneId.YZ };
 
         public static PlaneId[] AllPlaneIds { get => default; }
 

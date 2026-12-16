@@ -7,23 +7,23 @@ namespace RTG
     public class GizmoLineSlider2DSettings
     {
         [SerializeField]
-        private float _lineHoverEps;
+        private float _lineHoverEps = 10f;
         [SerializeField]
-        private float _boxHoverEps;
+        private float _boxHoverEps = 10f;
         [SerializeField]
-        private float _offsetSnapStep;
+        private float _offsetSnapStep = 1f;
         [SerializeField]
-        private float _rotationSnapStep;
+        private float _rotationSnapStep = 15f;
         [SerializeField]
         private GizmoSnapMode _rotationSnapMode;
         [SerializeField]
-        private float _scaleSnapStep;
+        private float _scaleSnapStep = 0.1f;
         [SerializeField]
-        private float _offsetSensitivity;
+        private float _offsetSensitivity = 1f;
         [SerializeField]
-        private float _rotationSensitivity;
+        private float _rotationSensitivity = 0.45f;
         [SerializeField]
-        private float _scaleSensitivity;
+        private float _scaleSensitivity = 1f;
 
         public float LineHoverEps { get => default; set { } }
         public float BoxHoverEps { get => default; set { } }

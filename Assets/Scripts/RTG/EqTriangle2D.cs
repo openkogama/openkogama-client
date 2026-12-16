@@ -5,12 +5,12 @@ namespace RTG
 {
     public class EqTriangle2D : Shape2D
     {
-        private float _sideLength;
+        private float _sideLength = 1f;
         private float _rotationDegrees;
         private TriangleEpsilon _epsilon;
-        private Vector2[] _points;
+        private Vector2[] _points = new Vector2[3];
         private Vector2 _centroid;
-        private bool _arePointsDirty;
+        private bool _arePointsDirty = true;
 
         public float SideLength { get => default; set { } }
         public Vector2 Centroid { get => default; set { } }

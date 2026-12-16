@@ -4,7 +4,7 @@ using UnityEngine;
 public class AvatarInputControllerTouch : IAvatarInputController
 {
     private Vector3 direction;
-    private Quaternion rotation;
+    private Quaternion rotation = Quaternion.identity;
     private bool jump;
     private AvatarInputControllerTouchSettings settings;
     private static Camera mainCamera;

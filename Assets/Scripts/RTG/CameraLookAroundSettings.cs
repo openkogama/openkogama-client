@@ -9,17 +9,17 @@ namespace RTG
         [SerializeField]
         private CameraLookAroundMode _lookAroundMode;
         [SerializeField]
-        private float _standardLookAroundSensitivity;
+        private float _standardLookAroundSensitivity = 5f;
         [SerializeField]
-        private float _smoothLookAroundSensitivity;
+        private float _smoothLookAroundSensitivity = 5f;
         [SerializeField]
-        private float smoothValue;
+        private float smoothValue = 4f;
         [SerializeField]
         private bool _invertX;
         [SerializeField]
         private bool _invertY;
         [SerializeField]
-        private bool _isLookAroundEnabled;
+        private bool _isLookAroundEnabled = true;
 
         public CameraLookAroundMode LookAroundMode
         {

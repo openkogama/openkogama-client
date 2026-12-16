@@ -5,7 +5,7 @@ namespace RTG
 {
     public class GizmoRotationArc3D
     {
-        private ArcShape3D _arc;
+        private ArcShape3D _arc = new ArcShape3D();
 
         public float RotationAngle { get => default; set { } }
 

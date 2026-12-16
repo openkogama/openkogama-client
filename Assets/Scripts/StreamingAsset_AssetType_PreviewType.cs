@@ -51,7 +51,25 @@ public abstract class StreamingAsset<AssetType, PreviewType> : StreamingAsset
         }
     }
 
-    protected void DownloadWhenPossible() { }
+    protected void DownloadWhenPossible()
+    {
+        if (Urls.StreamingAssetUrlReady())
+        {
+            Urls.onStreamingAssetsUrlAvailable = (Urls.OnStreamingAssetsUrlAvailable)Delegate.Remove(Urls.onStreamingAssetsUrlAvailable, new Urls.OnStreamingAssetsUrlAvailable(DownloadWhenPossible));
+            if (useCache)
+            {
+                Download_Cached(url, onAssetSetAction, requestPriority);
+            }
+            else
+            {
+                Download_NonCached(url, onAssetSetAction, requestPriority);
+            }
+        }
+        else
+        {
+            Urls.onStreamingAssetsUrlAvailable = (Urls.OnStreamingAssetsUrlAvailable)Delegate.Combine(Urls.onStreamingAssetsUrlAvailable, new Urls.OnStreamingAssetsUrlAvailable(DownloadWhenPossible));
+        }
+    }
 
     protected override void OnDownloadFinished(UnityWebRequest www)
     {

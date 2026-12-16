@@ -6,7 +6,7 @@ namespace RTG
 {
     public static class Object2ObjectSnap
     {
-        private static List<GameObject> _nearbyObjectBuffer;
+        private static List<GameObject> _nearbyObjectBuffer = new List<GameObject>();
         private static Config _defaultConfig;
 
         public static int MaxSourceObjects => 100;

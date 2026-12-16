@@ -9,7 +9,7 @@ namespace UGUI.Framework.Scripts.Shared.VehicleUI
     {
         private const int BlinkingLimit = 19;
         private const int BlinkHeight = 4;
-        private static readonly Color WarningColor;
+        private static readonly Color WarningColor = Color.red;
         [SerializeField]
         private UnityEngine.UI.Text energyText;
         private bool isVisible;

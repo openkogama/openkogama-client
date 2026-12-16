@@ -7,8 +7,8 @@ namespace RTG
 {
     public class GizmoLineSlider3DCollection
     {
-        private List<GizmoLineSlider3D> _sliders;
-        private Dictionary<int, GizmoLineSlider3D> _handleIdToSlider;
+        private List<GizmoLineSlider3D> _sliders = new List<GizmoLineSlider3D>();
+        private Dictionary<int, GizmoLineSlider3D> _handleIdToSlider = new Dictionary<int, GizmoLineSlider3D>();
 
         public int Count { get => default; }
         public GizmoLineSlider3D this[int id] { get => default; }

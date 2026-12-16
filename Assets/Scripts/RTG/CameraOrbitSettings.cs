@@ -9,17 +9,17 @@ namespace RTG
         [SerializeField]
         private CameraOrbitMode _orbitMode;
         [SerializeField]
-        private float _standardOrbitSensitivity;
+        private float _standardOrbitSensitivity = 5f;
         [SerializeField]
-        private float _smoothOrbitSensitivity;
+        private float _smoothOrbitSensitivity = 5f;
         [SerializeField]
-        private float _smoothValue;
+        private float _smoothValue = 8f;
         [SerializeField]
         private bool _invertX;
         [SerializeField]
         private bool _invertY;
         [SerializeField]
-        private bool _isOrbitEnabled;
+        private bool _isOrbitEnabled = true;
 
         public CameraOrbitMode OrbitMode
         {

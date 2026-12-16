@@ -8,8 +8,8 @@ namespace Gamestrap
     [AddComponentMenu("UI/Gamestrap UI/Enhanced Gradient")]
     public class EnhancedGradientEffect : BaseMeshEffect
     {
-        public Color top;
-        public Color bottom;
+        public Color top = Color.white;
+        public Color bottom = Color.white;
 
         public EnhancedGradientEffect() { }
 

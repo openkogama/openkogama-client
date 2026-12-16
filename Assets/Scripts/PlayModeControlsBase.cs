@@ -13,7 +13,7 @@ public abstract class PlayModeControlsBase : MonoBehaviour
     private JoystickControllerStack joystickControllerStack;
     private PickupGUIFlags showingEquipableUI;
     private WaitForTicks waitForMs;
-    private bool testForLowFPS;
+    private bool testForLowFPS = true;
     private bool waitedUntilPlaying;
 
     protected PlayModeControlsBase() { }

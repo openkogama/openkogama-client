@@ -10,13 +10,22 @@ public class HoverCraftVisualization : VehicleVisualizationBase
     public ParticleSystem fire;
     public VehicleBlinker vehicleBlinker;
     private const bool DefaultUseThrusters = true;
-    private bool useThrusters;
-    public List<HoverCraftThruster> hoverCraftThrusters;
+    private bool useThrusters = true;
+    public List<HoverCraftThruster> hoverCraftThrusters = new List<HoverCraftThruster>();
     public const float DefaultThrusterSize = 0.872f;
     public const float MinThrusterSize = 0.2f;
     public const float MaxThrusterSize = 0.95f;
-    private float thrustersSize;
-    public static readonly ThrustersColor DefaultThrustersColor;
+    private float thrustersSize = 0.872f;
+    public static readonly ThrustersColor DefaultThrustersColor = new ThrustersColor
+    {
+        colors = new ThrustersColorColorKey[]
+        {
+            new ThrustersColorColorKey { color = new ColorRGB { r = 1f, g = 1f, b = 1f }, time = 0.1558862f },
+            new ThrustersColorColorKey { color = new ColorRGB { r = 0.098f, g = 1f, b = 0.961f }, time = 0.1911803f },
+            new ThrustersColorColorKey { color = new ColorRGB { r = 0f, g = 0.412f, b = 1f }, time = 0.2735332f },
+            new ThrustersColorColorKey { color = new ColorRGB { r = 0.184f, g = 0.392f, b = 0.745f }, time = 1f }
+        }
+    };
     private Gradient thrustersColor;
     public AudioSource moving;
     public float HoverPeriod = 0.8f;

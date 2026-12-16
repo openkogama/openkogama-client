@@ -5,10 +5,10 @@ namespace RTG
 {
     public class BoxShape3D : Shape3D
     {
-        private WireRenderDescriptor _wireRenderDesc;
-        private Vector3 _size;
+        private WireRenderDescriptor _wireRenderDesc = new WireRenderDescriptor();
+        private Vector3 _size = Vector3.one;
         private Vector3 _center;
-        private Quaternion _rotation;
+        private Quaternion _rotation = Quaternion.identity;
         private BoxEpsilon _epsilon;
 
         public Vector3 Size { get => default; set { } }
@@ -42,7 +42,7 @@ namespace RTG
 
         public class WireRenderDescriptor
         {
-            private float _cornerLinePercentage;
+            private float _cornerLinePercentage = 0.2f;
             private WireRenderMode _wireMode;
 
             public WireRenderMode WireMode

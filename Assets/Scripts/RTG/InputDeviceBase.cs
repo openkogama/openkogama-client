@@ -5,11 +5,11 @@ namespace RTG
 {
     public abstract class InputDeviceBase : IInputDevice
     {
-        private float _doubleTapDelay;
+        private float _doubleTapDelay = 0.5f;
         private float _lastTapTime;
         private bool _didDoubleTap;
-        private int _maxNumDeltaCaptures;
-        private InputDeviceDeltaCapture[] _deltaCaptures;
+        private int _maxNumDeltaCaptures = 50;
+        private InputDeviceDeltaCapture[] _deltaCaptures = new InputDeviceDeltaCapture[50];
 
         public bool DidDoubleTap => _didDoubleTap;
         public float DoubleTapDelay { get => default; set { } }

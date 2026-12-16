@@ -10,18 +10,18 @@ namespace RTG
         private bool _firingChanged2DEvent;
         private Vector3 _position3D;
         private Vector3 _localPosition3D;
-        private Quaternion _rotation3D;
-        private Quaternion _localRotation3D;
+        private Quaternion _rotation3D = Quaternion.identity;
+        private Quaternion _localRotation3D = Quaternion.identity;
         private Vector2 _position2D;
         private Vector2 _localPosition2D;
         private float _rotation2DDegrees;
-        private Quaternion _rotation2D;
+        private Quaternion _rotation2D = Quaternion.identity;
         private float _localRotation2DDegrees;
-        private Quaternion _localRotation2D;
-        private Vector3[] _axes3D;
-        private Vector2[] _axes2D;
+        private Quaternion _localRotation2D = Quaternion.identity;
+        private Vector3[] _axes3D = new Vector3[3];
+        private Vector2[] _axes2D = new Vector2[2];
         private GizmoTransform _parent;
-        private List<GizmoTransform> _children;
+        private List<GizmoTransform> _children = new List<GizmoTransform>();
 
         public bool CanChange3D { get => default; }
         public bool CanChange2D { get => default; }

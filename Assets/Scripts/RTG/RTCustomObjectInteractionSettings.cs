@@ -7,7 +7,7 @@ namespace RTG
     public class RTCustomObjectInteractionSettings : Settings
     {
         [SerializeField]
-        private Vector3 _noVolumeObjectSize;
+        private Vector3 _noVolumeObjectSize = Vector3.one * 0.5f;
 
         public Vector3 NoVolumeObjectSize { get => default; set { } }
 

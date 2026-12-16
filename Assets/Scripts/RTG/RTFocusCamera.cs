@@ -12,38 +12,38 @@ namespace RTG
         private Transform _targetTransform;
         [SerializeField]
         private float _fieldOfView;
-        private WorldTransformSnapshot _worldTransformSnapshot;
-        private CameraPrjSwitchTransition _prjSwitchTranstion;
+        private WorldTransformSnapshot _worldTransformSnapshot = new WorldTransformSnapshot();
+        private CameraPrjSwitchTransition _prjSwitchTranstion = new CameraPrjSwitchTransition();
         private bool _isDoingFocus;
         private IEnumerator _focusCrtn;
         private bool _isDoingRotationSwitch;
         private IEnumerator _genricCamTransformCrtn;
-        private bool _isObjectVisibilityDirty;
-        private List<GameObject> _visibleObjects;
-        private float _focusPointOffset;
+        private bool _isObjectVisibilityDirty = true;
+        private List<GameObject> _visibleObjects = new List<GameObject>();
+        private float _focusPointOffset = 5f;
         private Vector3 _lastFocusPoint;
-        private bool[] _moveDirFlags;
+        private bool[] _moveDirFlags = new bool[Enum.GetValues(typeof(MoveDirection)).Length];
         private float _currentAcceleration;
         [SerializeField]
-        private CameraSettings _settings;
+        private CameraSettings _settings = new CameraSettings();
         [SerializeField]
-        private CameraMoveSettings _moveSettings;
+        private CameraMoveSettings _moveSettings = new CameraMoveSettings();
         [SerializeField]
-        private CameraPanSettings _panSettings;
+        private CameraPanSettings _panSettings = new CameraPanSettings();
         [SerializeField]
-        private CameraLookAroundSettings _lookAroundSettings;
+        private CameraLookAroundSettings _lookAroundSettings = new CameraLookAroundSettings();
         [SerializeField]
-        private CameraOrbitSettings _orbitSettings;
+        private CameraOrbitSettings _orbitSettings = new CameraOrbitSettings();
         [SerializeField]
-        private CameraZoomSettings _zoomSettings;
+        private CameraZoomSettings _zoomSettings = new CameraZoomSettings();
         [SerializeField]
-        private CameraFocusSettings _focusSettings;
+        private CameraFocusSettings _focusSettings = new CameraFocusSettings();
         [SerializeField]
-        private CameraRotationSwitchSettings _rotationSwitchSettings;
+        private CameraRotationSwitchSettings _rotationSwitchSettings = new CameraRotationSwitchSettings();
         [SerializeField]
-        private CameraProjectionSwitchSettings _projectionSwitchSettings;
+        private CameraProjectionSwitchSettings _projectionSwitchSettings = new CameraProjectionSwitchSettings();
         [SerializeField]
-        private CameraHotkeys _hotkeys;
+        private CameraHotkeys _hotkeys = new CameraHotkeys();
 
         public Camera TargetCamera => _targetCamera;
         public bool IsDoingProjectionSwitch { get => default; }

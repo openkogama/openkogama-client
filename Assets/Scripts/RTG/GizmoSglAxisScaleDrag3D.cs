@@ -8,8 +8,8 @@ namespace RTG
         private float _accumSnapDrag;
         private WorkData _workData;
         private float _scale;
-        private float _relativeScale;
-        private float _totalScale;
+        private float _relativeScale = 1f;
+        private float _totalScale = 1f;
 
         public override GizmoDragChannel DragChannel => GizmoDragChannel.Scale;
         public int AxisIndex { get => default; }

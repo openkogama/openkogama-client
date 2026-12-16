@@ -6,12 +6,12 @@ namespace RTG
 {
     public class TorusShape3D : Shape3D
     {
-        private float _coreRadius;
-        private float _tubeRadius;
+        private float _coreRadius = 1f;
+        private float _tubeRadius = 1f;
         private Vector3 _center;
-        private Quaternion _rotation;
+        private Quaternion _rotation = Quaternion.identity;
         private TorusEpsilon _epsilon;
-        private WireRenderDescriptor _wireRenderDesc;
+        private WireRenderDescriptor _wireRenderDesc = new WireRenderDescriptor();
 
         public float CoreRadius { get => default; set { } }
         public float TubeRadius { get => default; set { } }
@@ -50,9 +50,9 @@ namespace RTG
 
         public class WireRenderDescriptor
         {
-            private WireRenderFlags _wireFlags;
-            private int _numTubeSlices;
-            private int _numAxialSlices;
+            private WireRenderFlags _wireFlags = WireRenderFlags.AxialSlices;
+            private int _numTubeSlices = 30;
+            private int _numAxialSlices = 30;
 
             public int NumTubeSlices { get => default; set { } }
             public int NumAxialSlices { get => default; set { } }

@@ -6,8 +6,8 @@ namespace RTG
 {
     public class Vec3Samples
     {
-        private int _maxNumSamples;
-        private List<Vector3> _samples;
+        private int _maxNumSamples = 2;
+        private List<Vector3> _samples = new List<Vector3>();
 
         public int NumSamples { get => default; }
         public int MaxNumSamples => _maxNumSamples;

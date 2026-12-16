@@ -47,8 +47,69 @@ public abstract class PickupItem : MonoBehaviour
 
     protected PickupItem() { }
 
-    public static GameObject InstantiatePickupItem(AvatarItemType type, int variantId) { return default; }
-    public void HolsterPickup(Transform targetHolsterTransform) { }
+    public static GameObject InstantiatePickupItem(AvatarItemType type, int variantId)
+    {
+        switch (type)
+        {
+        case AvatarItemType.LaserPointer:
+            return Instantiate(PrefabPool.Instance.AvatarItemLaserPointer);
+        case AvatarItemType.CenterGun:
+            return Instantiate(PrefabPool.Instance.AvatarItemCenterGun);
+        case AvatarItemType.ImpulseGun:
+            return Instantiate(PrefabPool.Instance.AvatarItemImpulseGun);
+        case AvatarItemType.Bazooka:
+            return Instantiate(PrefabPool.Instance.AvatarItemBazooka);
+        case AvatarItemType.Hand:
+            return Instantiate(PrefabPool.Instance.AvatarItemHand);
+        case AvatarItemType.RailGun:
+            return Instantiate(PrefabPool.Instance.AvatarItemRailGun);
+        case AvatarItemType.MeleeWeapon:
+            return InstantiateMeleeWeapon(variantId);
+        case AvatarItemType.Shotgun:
+            return Instantiate(PrefabPool.Instance.AvatarItemShotgun);
+        case AvatarItemType.Flamethrower:
+            return Instantiate(PrefabPool.Instance.AvatarItemFlamethrower);
+        case AvatarItemType.CubeGun:
+            return Instantiate(PrefabPool.Instance.AvatarItemCubeGun);
+        case AvatarItemType.SixShooter:
+            return Instantiate(PrefabPool.Instance.AvatarItemSixShooter);
+        case AvatarItemType.DoubleSixShooter:
+            return Instantiate(PrefabPool.Instance.AvatarItemDoubleSixShooter);
+        case AvatarItemType.CustomGun:
+            return Instantiate(PrefabPool.Instance.AvatarItemCustomGun);
+        case AvatarItemType.ThrowingStar:
+            return Instantiate(PrefabPool.Instance.AvatarItemThrowingStar);
+        case AvatarItemType.MultiThrowingStar:
+            return Instantiate(PrefabPool.Instance.AvatarItemMultiThrowingStar);
+        case AvatarItemType.Costume:
+            return Instantiate(PrefabPool.Instance.AvatarItemCostume);
+        case AvatarItemType.MouseGun:
+            return Instantiate(PrefabPool.Instance.AvatarItemMouseGun);
+        case AvatarItemType.CollectTheItemCollectable:
+            return Instantiate(PrefabPool.Instance.AvatarItemCollectTheItem);
+        case AvatarItemType.GrowthGun:
+            return Instantiate(PrefabPool.Instance.AvatarItemGrowthGun);
+        case AvatarItemType.SlapGun:
+            return Instantiate(PrefabPool.Instance.AvatarItemSlapGun);
+        case AvatarItemType.HealRay:
+            return Instantiate(PrefabPool.Instance.AvatarItemHealRay);
+        default:
+            return null;
+        }
+    }
+
+    public void HolsterPickup(Transform targetHolsterTransform)
+    {
+        if (!IsHolstered)
+        {
+            transform.SetParent(targetHolsterTransform, worldPositionStays: false);
+            transform.localPosition = holsterTransformOffset.localPosition;
+            transform.localRotation = holsterTransformOffset.localRotation;
+            transform.localScale = holsterTransformOffset.localScale;
+            IsHolstered = true;
+            OnHolstered();
+        }
+    }
 
     public void UnholsterPickup()
     {
@@ -178,6 +239,35 @@ public abstract class PickupItem : MonoBehaviour
         return result;
     }
 
-    public static GameObject CloneCubeModelInstance(MVCubeModelInstance cmb, bool forceVisible = false) { return default; }
-    private static GameObject InstantiateMeleeWeapon(int variantId) { return default; }
+    public static GameObject CloneCubeModelInstance(MVCubeModelInstance cmb, bool forceVisible = false)
+    {
+        GameObject gameObject = new GameObject(cmb.GameObject.name);
+        gameObject.transform.localScale = cmb.Transform.localScale;
+        foreach (KeyValuePair<IntVector, ChunkInstances.ChunkInstanceVariables> item in (IEnumerable)cmb.ChunkInstances)
+        {
+            GameObject chunkInstance = item.Value.gameObject;
+            GameObject gameObject2 = Instantiate(chunkInstance);
+            if (forceVisible)
+            {
+                gameObject2.SetActive(value: true);
+                gameObject2.GetComponent<MeshRenderer>().enabled = true;
+            }
+            gameObject2.GetComponent<Renderer>().material = MVGameControllerBase.MaterialLoader.CubeModelMaterial;
+            Collider[] componentsInChildren = gameObject2.GetComponentsInChildren<Collider>();
+            foreach (Collider collider in componentsInChildren)
+            {
+                collider.enabled = false;
+            }
+            gameObject2.transform.parent = gameObject.transform;
+            gameObject2.transform.localPosition = chunkInstance.transform.localPosition;
+            gameObject2.transform.localRotation = chunkInstance.transform.localRotation;
+            gameObject2.transform.localScale = chunkInstance.transform.localScale;
+        }
+        return gameObject;
+    }
+
+    private static GameObject InstantiateMeleeWeapon(int variantId)
+    {
+        return Instantiate((variantId == 1) ? PrefabPool.Instance.AvatarItemSword : PrefabPool.Instance.AvatarItemMeleeWeapon);
+    }
 }

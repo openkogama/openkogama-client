@@ -10,10 +10,10 @@ namespace RTG
         private float _accumSnapDrag1;
         private float _scale0;
         private float _scale1;
-        private float _relativeScale0;
-        private float _relativeScale1;
-        private float _totalScale0;
-        private float _totalScale1;
+        private float _relativeScale0 = 1f;
+        private float _relativeScale1 = 1f;
+        private float _totalScale0 = 1f;
+        private float _totalScale1 = 1f;
         private Vector3 _scaleDragAxis;
 
         public override GizmoDragChannel DragChannel => GizmoDragChannel.Scale;

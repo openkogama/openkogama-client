@@ -7,11 +7,11 @@ namespace RTG
     public class ObjectKeyRotationSettings : Settings
     {
         [SerializeField]
-        private float _xRotationStep;
+        private float _xRotationStep = 90f;
         [SerializeField]
-        private float _yRotationStep;
+        private float _yRotationStep = 90f;
         [SerializeField]
-        private float _zRotationStep;
+        private float _zRotationStep = 90f;
 
         public float XRotationStep { get => default; set { } }
         public float YRotationStep { get => default; set { } }

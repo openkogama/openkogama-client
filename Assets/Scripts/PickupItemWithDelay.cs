@@ -38,7 +38,11 @@ public abstract class PickupItemWithDelay : PickupItem, IUpdatecontrollerSubscri
 
     public override void TriggerBegin(int instigatorActorNr)
     {
-        if (isFiring)
+        if (MVGameControllerBase.WebPlayAsTouch)
+        {
+            triggerBegin = true;
+        }
+        else if (isFiring)
         {
             Debug.Log("Got TriggerStart, but were firing");
         }
@@ -50,6 +54,16 @@ public abstract class PickupItemWithDelay : PickupItem, IUpdatecontrollerSubscri
 
     public override void TriggerEnd()
     {
+        if (MVGameControllerBase.WebPlayAsTouch)
+        {
+            if (!triggerBegin)
+            {
+                return;
+            }
+            triggerBegin = false;
+            isFiring = true;
+            UpdateControllerUpdate();
+        }
         isFiring = false;
     }
 

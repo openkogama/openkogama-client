@@ -7,17 +7,17 @@ namespace RTG
     [Serializable]
     public class Gizmo
     {
-        private bool _isEnabled;
-        private GizmoHandleCollection _handles;
-        private GizmoBehaviourCollection _behaviours;
+        private bool _isEnabled = true;
+        private GizmoHandleCollection _handles = new GizmoHandleCollection();
+        private GizmoBehaviourCollection _behaviours = new GizmoBehaviourCollection();
         private GizmoHoverInfo _hoverInfo;
         private GizmoDragInfo _dragInfo;
         private IGizmoHandle _hoveredHandle;
-        private Priority _genericHoverPriority;
-        private Priority _hoverPriority3D;
-        private Priority _hoverPriority2D;
+        private Priority _genericHoverPriority = new Priority();
+        private Priority _hoverPriority3D = new Priority();
+        private Priority _hoverPriority2D = new Priority();
         private IGizmoDragSession _activeDragSession;
-        private GizmoTransform _transform;
+        private GizmoTransform _transform = new GizmoTransform();
         [NonSerialized]
         private MoveGizmo _moveGizmo;
         [NonSerialized]

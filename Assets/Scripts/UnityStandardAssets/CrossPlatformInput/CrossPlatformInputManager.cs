@@ -7,8 +7,8 @@ namespace UnityStandardAssets.CrossPlatformInput
     public static class CrossPlatformInputManager
     {
         private static VirtualInput activeInput;
-        private static readonly VirtualInput s_TouchInput;
-        private static readonly VirtualInput s_HardwareInput;
+        private static readonly VirtualInput s_TouchInput = new TouchInput();
+        private static readonly VirtualInput s_HardwareInput = new StandaloneInput();
 
         public static Vector3 mousePosition => activeInput.MousePosition();
 

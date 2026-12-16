@@ -6,10 +6,10 @@ namespace Sentry
     [Serializable]
     public class Context
     {
-        public App app;
-        public Gpu gpu;
-        public OperatingSystem os;
-        public Device device;
+        public App app = new App();
+        public Gpu gpu = new Gpu();
+        public OperatingSystem os = new OperatingSystem();
+        public Device device = new Device();
 
         public Context()
         {

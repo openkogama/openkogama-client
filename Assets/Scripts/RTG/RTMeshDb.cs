@@ -6,7 +6,7 @@ namespace RTG
 {
     public class RTMeshDb : Singleton<RTG.RTMeshDb>
     {
-        private Dictionary<Mesh, RTMesh> _meshes;
+        private Dictionary<Mesh, RTMesh> _meshes = new Dictionary<Mesh, RTMesh>();
 
         public RTMeshDb() { }
 

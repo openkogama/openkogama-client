@@ -7,11 +7,11 @@ namespace RTG
     public class ScaleGizmoSettings3D : Settings
     {
         [SerializeField]
-        private float _uniformSnapStep;
+        private float _uniformSnapStep = 0.1f;
         [SerializeField]
-        private GizmoLineSlider3DSettings[] _sglSliderSettings;
+        private GizmoLineSlider3DSettings[] _sglSliderSettings = new GizmoLineSlider3DSettings[6];
         [SerializeField]
-        private GizmoPlaneSlider3DSettings[] _dblSliderSettings;
+        private GizmoPlaneSlider3DSettings[] _dblSliderSettings = new GizmoPlaneSlider3DSettings[3];
 
         public float LineSliderHoverEps => _sglSliderSettings[0].LineHoverEps;
         public float BoxSliderHoverEps => _sglSliderSettings[0].BoxHoverEps;

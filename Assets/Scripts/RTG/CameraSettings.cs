@@ -7,7 +7,7 @@ namespace RTG
     public class CameraSettings : Settings
     {
         [SerializeField]
-        private bool _canProcessInput;
+        private bool _canProcessInput = true;
 
         public bool CanProcessInput
         {

@@ -8,7 +8,7 @@ namespace RTG
     public abstract class GizmoBehaviour : IGizmoBehaviour
     {
         protected Gizmo _gizmo;
-        protected bool _isEnabled;
+        protected bool _isEnabled = true;
 
         public Gizmo Gizmo => _gizmo;
         public bool IsEnabled => _isEnabled;

@@ -9,41 +9,41 @@ namespace RTG
         [SerializeField]
         private GizmoPlane3DType _planeType;
         [SerializeField]
-        private float _scale;
+        private float _scale = 1f;
         [SerializeField]
-        private bool _useZoomFactor;
+        private bool _useZoomFactor = true;
         [SerializeField]
-        private float _quadWidth;
+        private float _quadWidth = 1f;
         [SerializeField]
-        private float _quadHeight;
+        private float _quadHeight = 1f;
         [SerializeField]
-        private float _raTriangleXLength;
+        private float _raTriangleXLength = 1f;
         [SerializeField]
-        private float _raTriangleYLength;
+        private float _raTriangleYLength = 1f;
         [SerializeField]
-        private float _circleRadius;
+        private float _circleRadius = 0.5f;
         [SerializeField]
-        private float _borderBoxHeight;
+        private float _borderBoxHeight = 0.18f;
         [SerializeField]
-        private float _borderBoxDepth;
+        private float _borderBoxDepth = 0.18f;
         [SerializeField]
-        private float _borderTorusThickness;
+        private float _borderTorusThickness = 0.18f;
         [SerializeField]
-        private int _numBorderTorusWireAxialSlices;
+        private int _numBorderTorusWireAxialSlices = 5;
         [SerializeField]
-        private float _borderCylTorusWidth;
+        private float _borderCylTorusWidth = 0.18f;
         [SerializeField]
-        private float _borderCylTorusHeight;
+        private float _borderCylTorusHeight = 0.18f;
         [SerializeField]
-        private GizmoShadeMode _shadeMode;
+        private GizmoShadeMode _shadeMode = GizmoShadeMode.Flat;
         [SerializeField]
-        private Color _color;
+        private Color _color = Color.white;
         [SerializeField]
-        private Color _hoveredColor;
+        private Color _hoveredColor = new Color(0.96470594f, 0.9490197f, 0.19607845f, 1f);
         [SerializeField]
-        private Color _borderColor;
+        private Color _borderColor = Color.white;
         [SerializeField]
-        private Color _hoveredBorderColor;
+        private Color _hoveredBorderColor = new Color(0.96470594f, 0.9490197f, 0.19607845f, 1f);
         [SerializeField]
         private float _borderCircleCullAlphaScale;
         [SerializeField]
@@ -57,9 +57,9 @@ namespace RTG
         [SerializeField]
         private GizmoCircle3DBorderType _circleBorderType;
         [SerializeField]
-        private bool _isRotationArcVisible;
+        private bool _isRotationArcVisible = true;
         [SerializeField]
-        private GizmoRotationArc3DLookAndFeel _rotationArcLookAndFeel;
+        private GizmoRotationArc3DLookAndFeel _rotationArcLookAndFeel = new GizmoRotationArc3DLookAndFeel();
 
         public GizmoShadeMode ShadeMode
         {

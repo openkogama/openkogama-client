@@ -6,13 +6,13 @@ namespace RTG
 {
     public abstract class GizmoDragSession : IGizmoDragSession
     {
-        private List<GizmoTransform> _targetTransforms;
+        private List<GizmoTransform> _targetTransforms = new List<GizmoTransform>();
         protected Vector3 _totalDragOffset;
-        protected Quaternion _totalDragRotation;
-        protected Vector3 _totalDragScale;
+        protected Quaternion _totalDragRotation = Quaternion.identity;
+        protected Vector3 _totalDragScale = Vector3.one;
         protected Vector3 _relativeDragOffset;
-        protected Quaternion _relativeDragRotation;
-        protected Vector3 _relativeDragScale;
+        protected Quaternion _relativeDragRotation = Quaternion.identity;
+        protected Vector3 _relativeDragScale = Vector3.one;
 
         public int NumTargetTransforms { get => default; }
         public Vector3 TotalDragOffset { get => default; }

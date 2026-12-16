@@ -7,9 +7,9 @@ namespace RTG
     public class CameraBackgroundSettings : Settings
     {
         [SerializeField]
-        private Color _firstColor;
+        private Color _firstColor = new Color(0.2784314f, 0.2784314f, 0.2784314f, 1f);
         [SerializeField]
-        private Color _secondColor;
+        private Color _secondColor = Color.black;
         [SerializeField]
         private float _gradientOffset;
         [SerializeField]

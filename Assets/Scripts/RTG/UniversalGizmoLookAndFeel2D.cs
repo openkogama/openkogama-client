@@ -9,15 +9,15 @@ namespace RTG
         [SerializeField]
         private UniversalGizmoSettingsCategory _displayCategory;
         [SerializeField]
-        private GizmoPlaneSlider2DLookAndFeel _mvDblSliderLookAndFeel;
+        private GizmoPlaneSlider2DLookAndFeel _mvDblSliderLookAndFeel = new GizmoPlaneSlider2DLookAndFeel();
         [SerializeField]
-        private GizmoLineSlider2DLookAndFeel[] _mvSglSliderLookAndFeel;
+        private GizmoLineSlider2DLookAndFeel[] _mvSglSliderLookAndFeel = new GizmoLineSlider2DLookAndFeel[4];
         [SerializeField]
-        private bool _isMvDblSliderVisible;
+        private bool _isMvDblSliderVisible = true;
         [SerializeField]
-        private bool[] _mvSglSliderVis;
+        private bool[] _mvSglSliderVis = new bool[4];
         [SerializeField]
-        private bool[] _mvSglSliderCapVis;
+        private bool[] _mvSglSliderCapVis = new bool[4];
 
         public float MvScale => _mvSglSliderLookAndFeel[0].Scale;
         public float MvSliderLength => _mvSglSliderLookAndFeel[0].Length;

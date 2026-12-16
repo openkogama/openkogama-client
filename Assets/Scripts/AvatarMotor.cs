@@ -8,7 +8,7 @@ public class AvatarMotor : MVRigidBody
     public const float WalkSpeedDefaultBase = 8f;
     private const float AirAccelerationDefault = 3f;
     private float walkSpeed = 8f;
-    private float walkSpeedBase;
+    private float walkSpeedBase = 8f;
     private float speed;
     private AnimationCurve slopeSpeedMultiplier = new AnimationCurve(new Keyframe(-90f, 1f), new Keyframe(0f, 1f), new Keyframe(90f, 1f));
     private Vector3 velocityPrevFrame;

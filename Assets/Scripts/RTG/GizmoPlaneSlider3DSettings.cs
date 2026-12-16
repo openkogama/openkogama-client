@@ -7,39 +7,39 @@ namespace RTG
     public class GizmoPlaneSlider3DSettings
     {
         [SerializeField]
-        private float _areaHoverEps;
+        private float _areaHoverEps = 0.00001f;
         [SerializeField]
-        private float _extrudeHoverEps;
+        private float _extrudeHoverEps = 0.00001f;
         [SerializeField]
-        private float _borderLineHoverEps;
+        private float _borderLineHoverEps = 0.7f;
         [SerializeField]
-        private float _borderBoxHoverEps;
+        private float _borderBoxHoverEps = 0.7f;
         [SerializeField]
-        private float _borderTorusHoverEps;
+        private float _borderTorusHoverEps = 0.7f;
         [SerializeField]
         private bool _isCircleHoverCullEnabled;
         [SerializeField]
-        private float _offsetSnapStepRight;
+        private float _offsetSnapStepRight = 1f;
         [SerializeField]
-        private float _offsetSnapStepUp;
+        private float _offsetSnapStepUp = 1f;
         [SerializeField]
-        private float _rotationSnapStep;
+        private float _rotationSnapStep = 15f;
         [SerializeField]
         private GizmoSnapMode _rotationSnapMode;
         [SerializeField]
-        private GizmoDblAxisScaleMode _scaleMode;
+        private GizmoDblAxisScaleMode _scaleMode = GizmoDblAxisScaleMode.Proportional;
         [SerializeField]
-        private float _scaleSnapStepRight;
+        private float _scaleSnapStepRight = 0.1f;
         [SerializeField]
-        private float _scaleSnapStepUp;
+        private float _scaleSnapStepUp = 0.1f;
         [SerializeField]
-        private float _proportionalScaleSnapStep;
+        private float _proportionalScaleSnapStep = 0.1f;
         [SerializeField]
-        private float _offsetSensitivity;
+        private float _offsetSensitivity = 1f;
         [SerializeField]
-        private float _rotationSensitivity;
+        private float _rotationSensitivity = 0.45f;
         [SerializeField]
-        private float _scaleSensitivity;
+        private float _scaleSensitivity = 1f;
 
         public float AreaHoverEps { get => default; set { } }
         public float ExtrudeHoverEps { get => default; set { } }

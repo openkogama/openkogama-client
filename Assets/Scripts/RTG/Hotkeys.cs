@@ -7,8 +7,8 @@ namespace RTG
     [Serializable]
     public class Hotkeys
     {
-        private static List<KeyCode> _availableKeys;
-        private static List<string> _availableKeyNames;
+        private static List<KeyCode> _availableKeys = new List<KeyCode>();
+        private static List<string> _availableKeyNames = new List<string>();
         private const int _maxNumberOfKeys = 2;
         [SerializeField]
         private bool _isEnabled;
@@ -53,7 +53,21 @@ namespace RTG
         }
 
         public string Name => _name;
-        public KeyCode Key { get => default; set { } }
+
+        public KeyCode Key
+        {
+            get
+            {
+                return _key;
+            }
+            set
+            {
+                if (_availableKeys.Contains(value))
+                {
+                    _key = value;
+                }
+            }
+        }
 
         public bool LCmd
         {
@@ -151,9 +165,41 @@ namespace RTG
             }
         }
 
-        static Hotkeys() { }
-        public Hotkeys(string name) { }
-        public Hotkeys(string name, HotkeysStaticData staticData) { }
+        static Hotkeys()
+        {
+            _availableKeys.Add(KeyCode.Space);
+            _availableKeys.Add(KeyCode.Backspace);
+            _availableKeys.Add(KeyCode.Return);
+            _availableKeys.Add(KeyCode.Tab);
+            _availableKeys.Add(KeyCode.Delete);
+            _availableKeys.Add(KeyCode.LeftBracket);
+            _availableKeys.Add(KeyCode.RightBracket);
+            for (int i = (int)KeyCode.A; i <= (int)KeyCode.Z; i++)
+            {
+                _availableKeys.Add((KeyCode)i);
+            }
+            for (int j = (int)KeyCode.Alpha0; j <= (int)KeyCode.Alpha9; j++)
+            {
+                _availableKeys.Add((KeyCode)j);
+            }
+            _availableKeys.Add(KeyCode.None);
+            for (int k = 0; k < _availableKeys.Count; k++)
+            {
+                _availableKeyNames.Add(_availableKeys[k].ToString());
+            }
+        }
+
+        public Hotkeys(string name)
+        {
+            _name = name;
+            _staticData = new HotkeysStaticData { CanHaveMouseButtons = true };
+        }
+        
+        public Hotkeys(string name, HotkeysStaticData staticData)
+        {
+            _name = name;
+            _staticData = staticData;
+        }
 
         public static void EstablishPotentialOverlaps(List<Hotkeys> hotkeysCollection) { }
         public int GetNumModifiers() { return default; }

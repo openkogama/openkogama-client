@@ -9,7 +9,7 @@ namespace RTG
         [SerializeField]
         private CameraProjectionSwitchMode _switchMode;
         [SerializeField]
-        private float _transitionDurationInSeconds;
+        private float _transitionDurationInSeconds = 0.23f;
 
         public CameraProjectionSwitchMode SwitchMode
         {

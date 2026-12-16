@@ -19,8 +19,8 @@ namespace UGUI.Framework.Scripts.Shared.VehicleUI
         private const float BlinkingTime = 0.3f;
         private Color originalColor;
         private Color? currentColor;
-        private static readonly Color WarningColor;
-        private static readonly Color RefillColor;
+        private static readonly Color WarningColor = Color.red;
+        private static readonly Color RefillColor = Color.white;
 
         public VehicleEnergyMeter() { }
         static VehicleEnergyMeter() { }

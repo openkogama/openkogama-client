@@ -38,7 +38,7 @@ namespace AdIntegration.InHouse
         private UnityEngine.UI.Text whySeeingThisText;
         private GeneralPromotionType generalPromotionType = GeneralPromotionType.BlockedWithTimer;
         private float startTime;
-        private float secondsToWait;
+        private float secondsToWait = 20f;
         private bool finishedWaiting;
         private bool promotionShowsAd;
         private string startContinueText;

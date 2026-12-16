@@ -14,7 +14,7 @@ public class GameStatCounterManager
         GameStatCounterType.Flag,
         GameStatCounterType.TimeAttackFlag
     };
-    private Dictionary<GameStatCounterType, TeamsCounter> persistentStats;
+    private Dictionary<GameStatCounterType, TeamsCounter> persistentStats = new Dictionary<GameStatCounterType, TeamsCounter>();
     private HashSet<MVTeam> activeTeams = new HashSet<MVTeam>();
     protected Dictionary<GameStatCounterType, TeamsCounter> statTypeCounters = new Dictionary<GameStatCounterType, TeamsCounter>();
 

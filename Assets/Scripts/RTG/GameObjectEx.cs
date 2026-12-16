@@ -6,7 +6,7 @@ namespace RTG
 {
     public static class GameObjectEx
     {
-        private static List<Transform> _transformsChildren;
+        private static List<Transform> _transformsChildren = new List<Transform>();
 
         static GameObjectEx() { }
 

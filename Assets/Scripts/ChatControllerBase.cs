@@ -22,7 +22,7 @@ public abstract class ChatControllerBase : MonoBehaviour
     [SerializeField]
     private Color systemMessageColor;
     [SerializeField]
-    private Color warningColor;
+    private Color warningColor = Color.red;
     [SerializeField]
     private Color chatMessageColor;
     [SerializeField]
@@ -33,7 +33,7 @@ public abstract class ChatControllerBase : MonoBehaviour
     private Color friendNameColor;
     private readonly Queue<UnityEngine.UI.Text> lines = new Queue<UnityEngine.UI.Text>();
     private const int MaxLineCount = 50;
-    private bool promptRegisterForChat;
+    private bool promptRegisterForChat = true;
     protected bool chatLocked;
     private const bool HideChat = true;
 

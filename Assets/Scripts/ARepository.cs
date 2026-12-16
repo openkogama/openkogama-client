@@ -6,8 +6,8 @@ using UnityEngine.Events;
 public abstract class ARepository
 {
     public OnRepositoryChangeDelegate OnRepositoryChange;
-    public Dictionary<int, string> PlanetOwnershipTypes;
-    public Dictionary<object, object> itemIDToInventorySlotIndex;
+    public Dictionary<int, string> PlanetOwnershipTypes = new Dictionary<int, string>();
+    public Dictionary<object, object> itemIDToInventorySlotIndex = new Dictionary<object, object>();
 
     public delegate void OnRepositoryChangeDelegate(ARepository repository);
 

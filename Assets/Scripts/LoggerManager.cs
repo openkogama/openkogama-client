@@ -9,7 +9,7 @@ public class LoggerManager
     private Dictionary<string, Logger> loggers = new Dictionary<string, Logger>();
     private HashSet<string> interestingLoggers = new HashSet<string>();
     private bool appendAll = true;
-    private IAppender appender;
+    private IAppender appender = new UnityLogAppender();
 
     public static LoggerManager Instance
     {

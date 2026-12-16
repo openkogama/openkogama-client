@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Assets.Scripts.WorldObjectTypes.EditablePickupItem;
+using MV.Common;
 using MV.WorldObject;
 using UnityEngine;
 
@@ -229,18 +230,44 @@ namespace Assets.Scripts.WorldObjectTypes.CustomGun
 
         static CustomGunData() { }
 
-        public static Dictionary<object, object> DefaultData() { return default; }
+        public static Dictionary<object, object> DefaultData()
+        {
+            return new Dictionary<object, object>
+            {
+                { "itemData", DefaultItemData() },
+                { "itemType", (int)AvatarItemType.CustomGun }
+            };
+        }
 
         public static Dictionary<object, object> DefaultItemData()
         {
             return new Dictionary<object, object>(defaultItemValues);
         }
 
-        public static object DefaultValue(string key) { return default; }
-        public static Color DefaultColor(string colorKey) { return default; }
-        public static Vector3 DefaultVector3(string vectorKey) { return default; }
-        public static float MinValue(string key) { return default; }
-        public static float MaxValue(string key) { return default; }
+        public static object DefaultValue(string key)
+        {
+            return defaultItemValues.GetValueOrDefault(key);
+        }
+
+        public static Color DefaultColor(string colorKey)
+        {
+            return defaultItemValues.GetColorOrDefault(colorKey);
+        }
+
+        public static Vector3 DefaultVector3(string vectorKey)
+        {
+            return defaultItemValues.GetVector3OrDefault(vectorKey);
+        }
+
+        public static float MinValue(string key)
+        {
+            return minValues.GetValueOrDefault(key, 0f);
+        }
+
+        public static float MaxValue(string key)
+        {
+            return maxValues.GetValueOrDefault(key, float.PositiveInfinity);
+        }
 
         public static ValueTuple<float, float> MinMaxValue(string key)
         {

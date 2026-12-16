@@ -16,7 +16,7 @@ namespace RTG
         private int _trPrismIndex;
         private TriangPrismShape3D _trPrism;
         private GizmoCap3DControllerData _controllerData;
-        private IGizmoCap3DController[] _controllers;
+        private IGizmoCap3DController[] _controllers = new IGizmoCap3DController[Enum.GetValues(typeof(GizmoCap3DType)).Length];
         private GizmoTransform _transform;
         private GizmoOverrideColor _overrideColor;
         private GizmoCap3DLookAndFeel _lookAndFeel;

@@ -9,16 +9,16 @@ namespace RTG
         private GizmoPlaneSlider3D _xSlider;
         private GizmoPlaneSlider3D _ySlider;
         private GizmoPlaneSlider3D _zSlider;
-        private GizmoPlaneSlider3DCollection _axesSliders;
+        private GizmoPlaneSlider3DCollection _axesSliders = new GizmoPlaneSlider3DCollection();
         private GizmoCap3D _midCap;
-        private GizmoDblAxisRotationDrag3D _camXYRotationDrag;
+        private GizmoDblAxisRotationDrag3D _camXYRotationDrag = new GizmoDblAxisRotationDrag3D();
         private GizmoPlaneSlider2D _camLookSlider;
         [SerializeField]
-        private RotationGizmoSettings3D _settings3D;
+        private RotationGizmoSettings3D _settings3D = new RotationGizmoSettings3D();
         [SerializeField]
-        private RotationGizmoLookAndFeel3D _lookAndFeel3D;
+        private RotationGizmoLookAndFeel3D _lookAndFeel3D = new RotationGizmoLookAndFeel3D();
         [SerializeField]
-        private bool _useSnapEnableHotkey;
+        private bool _useSnapEnableHotkey = true;
         private RotationGizmoSettings3D _sharedSettings3D;
         private RotationGizmoLookAndFeel3D _sharedLookAndFeel3D;
 

@@ -8,8 +8,8 @@ namespace RTG
     {
         private const int _numWorldPoints = 8;
         private const int _numWorldPlanes = 6;
-        private Vector3[] _worldPoints;
-        private Plane[] _worldPlanes;
+        private Vector3[] _worldPoints = new Vector3[8];
+        private Plane[] _worldPlanes = new Plane[6];
         private Vector2 _farPlaneSize;
         private Vector2 _nearPlaneSize;
         private AABB _worldAABB;

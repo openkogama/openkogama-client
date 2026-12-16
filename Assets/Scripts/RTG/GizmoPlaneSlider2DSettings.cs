@@ -7,33 +7,33 @@ namespace RTG
     public class GizmoPlaneSlider2DSettings
     {
         [SerializeField]
-        private float _areaHoverEps;
+        private float _areaHoverEps = 0.00001f;
         [SerializeField]
-        private float _borderLineHoverEps;
+        private float _borderLineHoverEps = 7f;
         [SerializeField]
-        private float _thickBorderPolyHoverEps;
+        private float _thickBorderPolyHoverEps = 7f;
         [SerializeField]
-        private float _offsetSnapStepRight;
+        private float _offsetSnapStepRight = 1f;
         [SerializeField]
-        private float _offsetSnapStepUp;
+        private float _offsetSnapStepUp = 1f;
         [SerializeField]
-        private float _rotationSnapStep;
+        private float _rotationSnapStep = 15f;
         [SerializeField]
         private GizmoSnapMode _rotationSnapMode;
         [SerializeField]
-        private GizmoDblAxisScaleMode _scaleMode;
+        private GizmoDblAxisScaleMode _scaleMode = GizmoDblAxisScaleMode.Proportional;
         [SerializeField]
-        private float _scaleSnapStepRight;
+        private float _scaleSnapStepRight = 0.1f;
         [SerializeField]
-        private float _scaleSnapStepUp;
+        private float _scaleSnapStepUp = 0.1f;
         [SerializeField]
-        private float _proportionalScaleSnapStep;
+        private float _proportionalScaleSnapStep = 0.1f;
         [SerializeField]
-        private float _offsetSensitivity;
+        private float _offsetSensitivity = 1f;
         [SerializeField]
-        private float _rotationSensitivity;
+        private float _rotationSensitivity = 0.45f;
         [SerializeField]
-        private float _scaleSensitivity;
+        private float _scaleSensitivity = 1f;
 
         public float AreaHoverEps { get => default; set { } }
         public float BorderLineHoverEps { get => default; set { } }

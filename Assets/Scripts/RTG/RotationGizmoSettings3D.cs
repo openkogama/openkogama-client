@@ -7,13 +7,13 @@ namespace RTG
     public class RotationGizmoSettings3D : Settings
     {
         [SerializeField]
-        private float _camRightSnapStep;
+        private float _camRightSnapStep = 15f;
         [SerializeField]
-        private float _camUpSnapStep;
+        private float _camUpSnapStep = 15f;
         [SerializeField]
-        private GizmoPlaneSlider3DSettings[] _sliderSettings;
+        private GizmoPlaneSlider3DSettings[] _sliderSettings = new GizmoPlaneSlider3DSettings[3];
         [SerializeField]
-        private GizmoPlaneSlider2DSettings _camLookSliderSettings;
+        private GizmoPlaneSlider2DSettings _camLookSliderSettings = new GizmoPlaneSlider2DSettings();
 
         public float AxisLineHoverEps => _sliderSettings[0].BorderLineHoverEps;
         public float AxisTorusHoverEps => _sliderSettings[0].BorderTorusHoverEps;

@@ -13,43 +13,43 @@ namespace RTG
         [SerializeField]
         private GizmoShadeMode _shadeMode;
         [SerializeField]
-        private float _scale;
+        private float _scale = 1f;
         [SerializeField]
-        private bool _useZoomFactor;
+        private bool _useZoomFactor = true;
         [SerializeField]
-        private float _coneHeight;
+        private float _coneHeight = 1.65f;
         [SerializeField]
-        private float _coneRadius;
+        private float _coneRadius = 0.5f;
         [SerializeField]
-        private float _pyramidHeight;
+        private float _pyramidHeight = 1.65f;
         [SerializeField]
-        private float _pyramidWidth;
+        private float _pyramidWidth = 0.8f;
         [SerializeField]
-        private float _pyramidDepth;
+        private float _pyramidDepth = 0.8f;
         [SerializeField]
-        private float _boxWidth;
+        private float _boxWidth = 0.7f;
         [SerializeField]
-        private float _boxHeight;
+        private float _boxHeight = 0.7f;
         [SerializeField]
-        private float _boxDepth;
+        private float _boxDepth = 0.7f;
         [SerializeField]
-        private float _sphereRadius;
+        private float _sphereRadius = 0.45f;
         [SerializeField]
-        private float _trPrismWidth;
+        private float _trPrismWidth = 1f;
         [SerializeField]
-        private float _trPrismHeight;
+        private float _trPrismHeight = 1f;
         [SerializeField]
-        private float _trPrismDepth;
+        private float _trPrismDepth = 1f;
         [SerializeField]
         private bool _isSphereBorderVisible;
         [SerializeField]
-        private Color _sphereBorderColor;
+        private Color _sphereBorderColor = Color.white;
         [SerializeField]
-        private int _numSphereBorderPoints;
+        private int _numSphereBorderPoints = 100;
         [SerializeField]
-        private Color _color;
+        private Color _color = new Color(0.8588236f, 0.24313727f, 0.1137255f, 1f);
         [SerializeField]
-        private Color _hoveredColor;
+        private Color _hoveredColor = new Color(0.96470594f, 0.9490197f, 0.19607845f, 1f);
 
         public GizmoCap3DType CapType
         {

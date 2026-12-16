@@ -15,7 +15,7 @@ namespace AdIntegration.InHouse
         private GeneralPromotionAd generalPromotionAd;
         private Action<bool> callback;
         private bool timeoutAsEnabled;
-        private int timeoutSuccessDelay;
+        private int timeoutSuccessDelay = 30;
         private const int TimeoutInterstitial = 5;
 
         public bool Showing { get; private set; }

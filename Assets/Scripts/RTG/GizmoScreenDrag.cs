@@ -5,7 +5,7 @@ namespace RTG
     public abstract class GizmoScreenDrag : GizmoDragSession
     {
         private bool _isSnapEnabled;
-        private float _sensitivity;
+        private float _sensitivity = 1f;
         protected InputDeviceScreenDragSession _screenDragSession;
 
         public bool IsSnapEnabled

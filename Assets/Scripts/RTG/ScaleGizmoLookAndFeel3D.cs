@@ -8,21 +8,21 @@ namespace RTG
     public class ScaleGizmoLookAndFeel3D : Settings
     {
         [SerializeField]
-        private GizmoCap3DLookAndFeel _midCapLookAndFeel;
+        private GizmoCap3DLookAndFeel _midCapLookAndFeel = new GizmoCap3DLookAndFeel();
         [SerializeField]
-        private bool[] _sglSliderVis;
+        private bool[] _sglSliderVis = new bool[6];
         [SerializeField]
-        private bool[] _sglSliderCapVis;
+        private bool[] _sglSliderCapVis = new bool[6];
         [SerializeField]
-        private bool[] _dblSliderVis;
+        private bool[] _dblSliderVis = new bool[3];
         [SerializeField]
-        private GizmoScaleGuideLookAndFeel _scaleGuideLookAndFeel;
+        private GizmoScaleGuideLookAndFeel _scaleGuideLookAndFeel = new GizmoScaleGuideLookAndFeel();
         [SerializeField]
-        private bool _isScaleGuideVisible;
+        private bool _isScaleGuideVisible = true;
         [SerializeField]
-        private GizmoLineSlider3DLookAndFeel[] _sglSlidersLookAndFeel;
+        private GizmoLineSlider3DLookAndFeel[] _sglSlidersLookAndFeel = new GizmoLineSlider3DLookAndFeel[6];
         [SerializeField]
-        private GizmoPlaneSlider3DLookAndFeel[] _dblSlidersLookAndFeel;
+        private GizmoPlaneSlider3DLookAndFeel[] _dblSlidersLookAndFeel = new GizmoPlaneSlider3DLookAndFeel[3];
 
         public float Scale => _midCapLookAndFeel.Scale;
         public bool UseZoomFactor => _midCapLookAndFeel.UseZoomFactor;

@@ -7,13 +7,13 @@ namespace RTG
     public class CameraFocusSettings : Settings
     {
         [SerializeField]
-        private CameraFocusMode _focusMode;
+        private CameraFocusMode _focusMode = CameraFocusMode.Smooth;
         [SerializeField]
-        private float _constantSpeed;
+        private float _constantSpeed = 10f;
         [SerializeField]
-        private float _smoothTime;
+        private float _smoothTime = 1.5f;
         [SerializeField]
-        private float _focusDistanceAdd;
+        private float _focusDistanceAdd = 1.2f;
 
         public CameraFocusMode FocusMode
         {

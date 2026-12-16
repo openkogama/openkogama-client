@@ -7,8 +7,8 @@ namespace RTG
     public class RightAngTriangle2D : Shape2D
     {
         private Vector2 _rightAngleCorner;
-        private float _XLength;
-        private float _YLength;
+        private float _XLength = 1f;
+        private float _YLength = 1f;
         private float _rotationDegrees;
         private TriangleEpsilon _epsilon;
 

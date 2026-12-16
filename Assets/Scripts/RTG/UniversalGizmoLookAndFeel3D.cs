@@ -10,49 +10,49 @@ namespace RTG
         [SerializeField]
         private UniversalGizmoSettingsCategory _displayCategory;
         [SerializeField]
-        private GizmoCap2DLookAndFeel _mvVertSnapCapLookAndFeel;
+        private GizmoCap2DLookAndFeel _mvVertSnapCapLookAndFeel = new GizmoCap2DLookAndFeel();
         [SerializeField]
-        private bool[] _mvSglSliderVis;
+        private bool[] _mvSglSliderVis = new bool[6];
         [SerializeField]
-        private bool[] _mvSglSliderCapVis;
+        private bool[] _mvSglSliderCapVis = new bool[6];
         [SerializeField]
-        private bool[] _mvDblSliderVis;
+        private bool[] _mvDblSliderVis = new bool[3];
         [SerializeField]
-        private GizmoLineSlider3DLookAndFeel[] _mvSglSlidersLookAndFeel;
+        private GizmoLineSlider3DLookAndFeel[] _mvSglSlidersLookAndFeel = new GizmoLineSlider3DLookAndFeel[6];
         [SerializeField]
-        private GizmoPlaneSlider3DLookAndFeel[] _mvDblSlidersLookAndFeel;
+        private GizmoPlaneSlider3DLookAndFeel[] _mvDblSlidersLookAndFeel = new GizmoPlaneSlider3DLookAndFeel[3];
         [SerializeField]
-        private bool _isRtMidCapVisible;
+        private bool _isRtMidCapVisible = true;
         [SerializeField]
-        private GizmoCap3DLookAndFeel _rtMidCapLookAndFeel;
+        private GizmoCap3DLookAndFeel _rtMidCapLookAndFeel = new GizmoCap3DLookAndFeel();
         [SerializeField]
-        private bool[] _rtAxesVis;
+        private bool[] _rtAxesVis = new bool[3];
         [SerializeField]
-        private GizmoPlaneSlider3DLookAndFeel[] _rtAxesLookAndFeel;
+        private GizmoPlaneSlider3DLookAndFeel[] _rtAxesLookAndFeel = new GizmoPlaneSlider3DLookAndFeel[3];
         [SerializeField]
-        private bool _isRtCamLookSliderVisible;
+        private bool _isRtCamLookSliderVisible = true;
         [SerializeField]
-        private float _rtCamLookSliderRadiusOffset;
+        private float _rtCamLookSliderRadiusOffset = 0.65f;
         [SerializeField]
-        private GizmoPlaneSlider2DLookAndFeel _rtCamLookSliderLookAndFeel;
+        private GizmoPlaneSlider2DLookAndFeel _rtCamLookSliderLookAndFeel = new GizmoPlaneSlider2DLookAndFeel();
         [SerializeField]
-        private GizmoCap3DLookAndFeel _scMidCapLookAndFeel;
+        private GizmoCap3DLookAndFeel _scMidCapLookAndFeel = new GizmoCap3DLookAndFeel();
         [SerializeField]
-        private bool[] _scSglSliderVis;
+        private bool[] _scSglSliderVis = new bool[6];
         [SerializeField]
-        private bool[] _scSglSliderCapVis;
+        private bool[] _scSglSliderCapVis = new bool[6];
         [SerializeField]
-        private bool[] _scDblSliderVis;
+        private bool[] _scDblSliderVis = new bool[3];
         [SerializeField]
-        private bool _isScMidCapVisible;
+        private bool _isScMidCapVisible = true;
         [SerializeField]
-        private GizmoScaleGuideLookAndFeel _scScaleGuideLookAndFeel;
+        private GizmoScaleGuideLookAndFeel _scScaleGuideLookAndFeel = new GizmoScaleGuideLookAndFeel();
         [SerializeField]
-        private bool _isScScaleGuideVisible;
+        private bool _isScScaleGuideVisible = true;
         [SerializeField]
-        private GizmoLineSlider3DLookAndFeel[] _scSglSlidersLookAndFeel;
+        private GizmoLineSlider3DLookAndFeel[] _scSglSlidersLookAndFeel = new GizmoLineSlider3DLookAndFeel[6];
         [SerializeField]
-        private GizmoPlaneSlider3DLookAndFeel[] _scDblSlidersLookAndFeel;
+        private GizmoPlaneSlider3DLookAndFeel[] _scDblSlidersLookAndFeel = new GizmoPlaneSlider3DLookAndFeel[3];
 
         public float MvScale => _mvSglSlidersLookAndFeel[0].Scale;
         public bool MvUseZoomFactor => _mvSglSlidersLookAndFeel[0].UseZoomFactor;

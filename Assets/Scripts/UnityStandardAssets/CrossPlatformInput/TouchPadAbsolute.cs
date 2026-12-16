@@ -12,11 +12,11 @@ namespace UnityStandardAssets.CrossPlatformInput
         private CrossPlatformInputManager.VirtualAxis verticalVirtualAxis;
         private Vector2 previousInputPosition;
         private bool dragging;
-        private State state;
-        public string horizontalAxisName;
-        public string verticalAxisName;
-        public string onTouchButtonName;
-        private int fingerId;
+        private State state = State.FadingOut;
+        public string horizontalAxisName = "Horizontal";
+        public string verticalAxisName = "Vertical";
+        public string onTouchButtonName = "";
+        private int fingerId = -1;
 
         public State AxisState
         {

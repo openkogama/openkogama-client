@@ -6,15 +6,15 @@ namespace RTG
     [Serializable]
     public class CameraRotationSwitchSettings : Settings
     {
-        private static readonly float _minConstantDuration;
+        private static readonly float _minConstantDuration = 0.1f;
         [SerializeField]
-        private CameraRotationSwitchMode _switchMode;
+        private CameraRotationSwitchMode _switchMode = CameraRotationSwitchMode.Smooth;
         [SerializeField]
         private CameraRotationSwitchType _switchType;
         [SerializeField]
-        private float _constantSwitchDurationInSeconds;
+        private float _constantSwitchDurationInSeconds = 0.3f;
         [SerializeField]
-        private float _smoothValue;
+        private float _smoothValue = 8f;
 
         public CameraRotationSwitchMode SwitchMode
         {

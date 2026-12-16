@@ -6,8 +6,8 @@ using UnityEngine.UI;
 
 public class MessageBoxSettings : MonoBehaviour, IHandleSettingChanged
 {
-    private static readonly Vector2 NormalCanvasSize;
-    private static readonly Vector2 ColorEditingCanvasSize;
+    private static readonly Vector2 NormalCanvasSize = new Vector2(1270f, 1070f);
+    private static readonly Vector2 ColorEditingCanvasSize = new Vector2(800f, 750f);
     [Header("Base settings serialized fields")]
     [SerializeField]
     [Space(15f)]

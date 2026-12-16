@@ -31,7 +31,7 @@ namespace Assets.UGUI.Desktop.Scripts.EditMode.SettingsBoxes
         [SerializeField]
         protected SettingsSlider colorA;
         protected Dictionary<object, object> data;
-        protected string editingColorKey;
+        protected string editingColorKey = "";
         protected Dictionary<object, object> itemData;
 
         protected virtual Vector2 NormalEditingCanvasSize => new Vector2(600f, 860f);

@@ -6,10 +6,10 @@ namespace RTG
     public class TriangPrismShape3D : Shape3D
     {
         private Vector3 _baseCenter;
-        private float _width;
-        private float _height;
-        private float _depth;
-        private Quaternion _rotation;
+        private float _width = 1f;
+        private float _height = 1f;
+        private float _depth = 1f;
+        private Quaternion _rotation = Quaternion.identity;
         private PrismEpsilon _epsilon;
 
         public Vector3 BaseCenter { get => default; set { } }

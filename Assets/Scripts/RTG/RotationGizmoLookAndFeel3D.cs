@@ -7,19 +7,19 @@ namespace RTG
     public class RotationGizmoLookAndFeel3D : Settings
     {
         [SerializeField]
-        private bool _isMidCapVisible;
+        private bool _isMidCapVisible = true;
         [SerializeField]
-        private GizmoCap3DLookAndFeel _midCapLookAndFeel;
+        private GizmoCap3DLookAndFeel _midCapLookAndFeel = new GizmoCap3DLookAndFeel();
         [SerializeField]
-        private bool[] _axesVis;
+        private bool[] _axesVis = new bool[3];
         [SerializeField]
-        private GizmoPlaneSlider3DLookAndFeel[] _axesLookAndFeel;
+        private GizmoPlaneSlider3DLookAndFeel[] _axesLookAndFeel = new GizmoPlaneSlider3DLookAndFeel[3];
         [SerializeField]
-        private bool _isCamLookSliderVisible;
+        private bool _isCamLookSliderVisible = true;
         [SerializeField]
-        private float _camLookSliderRadiusOffset;
+        private float _camLookSliderRadiusOffset = 0.65f;
         [SerializeField]
-        private GizmoPlaneSlider2DLookAndFeel _camLookSliderLookAndFeel;
+        private GizmoPlaneSlider2DLookAndFeel _camLookSliderLookAndFeel = new GizmoPlaneSlider2DLookAndFeel();
 
         public float Scale => _midCapLookAndFeel.Scale;
         public float Radius => _midCapLookAndFeel.SphereRadius;

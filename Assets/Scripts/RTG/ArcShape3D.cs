@@ -6,7 +6,7 @@ namespace RTG
 {
     public class ArcShape3D : Shape3D
     {
-        private WireRenderDescriptor _wireRenderDesc;
+        private WireRenderDescriptor _wireRenderDesc = new WireRenderDescriptor();
         private Vector3 _startPoint;
         private Vector3 _endPoint;
         private Vector3 _origin;
@@ -16,8 +16,8 @@ namespace RTG
         private float _degreeAngleFromStart;
         private bool _forceShortestArc;
         private List<Vector3> _borderPoints;
-        private int _numBorderPoints;
-        private bool _areBorderPointsDirty;
+        private int _numBorderPoints = 100;
+        private bool _areBorderPointsDirty = true;
         private ArcEpsilon _epsilon;
         private Shape3DRaycastMode _raycastMode;
 
@@ -73,7 +73,7 @@ namespace RTG
 
         public class WireRenderDescriptor
         {
-            private WireRenderFlags _wireFlags;
+            private WireRenderFlags _wireFlags = WireRenderFlags.All;
 
             public WireRenderFlags WireFlags
             {

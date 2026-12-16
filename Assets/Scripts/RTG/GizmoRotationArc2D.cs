@@ -5,10 +5,10 @@ namespace RTG
 {
     public class GizmoRotationArc2D
     {
-        private ArcShape2D _arc;
+        private ArcShape2D _arc = new ArcShape2D();
         private ArcType _type;
         private PolygonShape2D _projectionPoly;
-        private int _numProjectedPoints;
+        private int _numProjectedPoints = 100;
 
         public float RotationAngle { get => default; set { } }
 

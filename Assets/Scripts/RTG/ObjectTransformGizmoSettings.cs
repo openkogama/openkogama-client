@@ -8,8 +8,8 @@ namespace RTG
     public class ObjectTransformGizmoSettings : Settings
     {
         [SerializeField]
-        private int _transformableLayers;
-        private HashSet<GameObject> _nonTransformableObjects;
+        private int _transformableLayers = -1;
+        private HashSet<GameObject> _nonTransformableObjects = new HashSet<GameObject>();
 
         public int TransformableLayers
         {

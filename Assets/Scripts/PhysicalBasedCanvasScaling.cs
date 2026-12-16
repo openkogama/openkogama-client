@@ -13,7 +13,7 @@ public class PhysicalBasedCanvasScaling : MonoBehaviour
     [SerializeField]
     private float baselineDPI = 400f;
     [SerializeField]
-    private Vector2 baseInchThresholds;
+    private Vector2 baseInchThresholds = new Vector2(5f, 3f);
     private float storedDPI;
     private Vector2 storedScreen;
 

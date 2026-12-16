@@ -6,7 +6,7 @@ namespace RTG
 {
     public static class ObjectVertexCollect
     {
-        private static List<Vector3> _hierarchyVertsCollectBuffer;
+        private static List<Vector3> _hierarchyVertsCollectBuffer = new List<Vector3>();
 
         static ObjectVertexCollect() { }
 

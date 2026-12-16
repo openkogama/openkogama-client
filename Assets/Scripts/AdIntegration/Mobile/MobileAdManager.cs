@@ -350,7 +350,7 @@ namespace Assets.Scripts.AdIntegration.Mobile
 
         private class ConsentAndCompliance
         {
-            private ConsentData consentData;
+            private ConsentData consentData = new ConsentData();
 
             public bool DoTagForChildDirectedTreatment => consentData.isChild && consentData.isAmerican;
             public bool TagForUnderAgeOfConsent => consentData.isChild && consentData.isEuropean;
@@ -386,8 +386,8 @@ namespace Assets.Scripts.AdIntegration.Mobile
         private class InternalAdManagerState
         {
             private bool isReady;
-            private InternalStateRewardedAd internalStateRewardedAds;
-            private InternalStateInterstitial internalStateInterstitial;
+            private InternalStateRewardedAd internalStateRewardedAds = new InternalStateRewardedAd();
+            private InternalStateInterstitial internalStateInterstitial = new InternalStateInterstitial();
 
             public TimeSpan TimeSinceLastAd => new TimeSpan(Math.Min(TimeSinceLastInterstitial.Ticks, TimeSinceLastRewarded.Ticks));
             public TimeSpan TimeSinceLastInterstitial => internalStateInterstitial.TimeSinceLastInterstitial;

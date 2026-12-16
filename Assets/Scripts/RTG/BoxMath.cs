@@ -6,9 +6,9 @@ namespace RTG
 {
     public static class BoxMath
     {
-        private static List<BoxFace> _allBoxFaces;
-        private static Vector3[] A;
-        private static Vector3[] B;
+        private static List<BoxFace> _allBoxFaces = new List<BoxFace>();
+        private static Vector3[] A = new Vector3[3];
+        private static Vector3[] B = new Vector3[3];
         private static float[,] R;
         private static float[,] absR;
 

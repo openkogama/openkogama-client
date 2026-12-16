@@ -6,11 +6,11 @@ namespace RTG
 {
     public class SceneTree
     {
-        private static float _nonMeshObjectSize;
-        private SphereTree<GameObject> _objectTree;
-        private List<SphereTreeNodeRayHit<GameObject>> _nodeHitBuffer;
-        private List<SphereTreeNode<GameObject>> _nodeBuffer;
-        private Dictionary<GameObject, SphereTreeNode<GameObject>> _objectToNode;
+        private static float _nonMeshObjectSize = 0.0001f;
+        private SphereTree<GameObject> _objectTree = new SphereTree<GameObject>();
+        private List<SphereTreeNodeRayHit<GameObject>> _nodeHitBuffer = new List<SphereTreeNodeRayHit<GameObject>>();
+        private List<SphereTreeNode<GameObject>> _nodeBuffer = new List<SphereTreeNode<GameObject>>();
+        private Dictionary<GameObject, SphereTreeNode<GameObject>> _objectToNode = new Dictionary<GameObject, SphereTreeNode<GameObject>>();
 
         public SceneTree() { }
         static SceneTree() { }

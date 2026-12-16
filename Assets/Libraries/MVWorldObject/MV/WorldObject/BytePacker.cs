@@ -11,7 +11,7 @@ namespace MV.WorldObject
     {
         private const int MaxCapacity = 2147483647;
         private const int DefaultCapacity = 32;
-        private List<byte> _buffer;
+        private List<byte> _buffer = new List<byte>();
         private int _position;
 
         public int Length => _buffer.Count;

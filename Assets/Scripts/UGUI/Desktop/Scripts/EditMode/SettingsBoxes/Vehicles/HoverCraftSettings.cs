@@ -9,8 +9,8 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Vehicles
 {
     public class HoverCraftSettings : VehicleBaseSettings, IHandleSettingChanged
     {
-        public static readonly Vector2 NormalEditingCanvasSize;
-        private static readonly Vector2 ColorEditingCanvasSize;
+        public static readonly Vector2 NormalEditingCanvasSize = new Vector2(690f, 950f);
+        private static readonly Vector2 ColorEditingCanvasSize = new Vector2(800f, 700f);
         public const string Health = "overrideHealth";
         public const string RandomLeaveVehicle = "randomLeaveVehicle";
         public const string Speed = "speed";
@@ -66,7 +66,13 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Vehicles
         [SerializeField]
         private SettingsSlider thrustersColorAlpha;
         private int editingThrusterColor = -1;
-        public static readonly VehicleEnergyForVehicleSettingsConfig VehicleEnergyForVehicleSettingsConfig;
+        public static readonly VehicleEnergyForVehicleSettingsConfig VehicleEnergyForVehicleSettingsConfig = new VehicleEnergyForVehicleSettingsConfig
+        {
+            storageMinValue = 10,
+            storageMaxValue = 110,
+            consumptionMinValue = 1,
+            consumptionMaxValue = 15
+        };
 
         protected override Vector2 DefaultCanvasSize => new Vector2(690f, 950f);
 

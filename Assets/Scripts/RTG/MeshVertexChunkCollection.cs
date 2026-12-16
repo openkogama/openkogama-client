@@ -9,7 +9,7 @@ namespace RTG
     public class MeshVertexChunkCollection : IEnumerable<RTG.MeshVertexChunk>
     {
         private Mesh _mesh;
-        private List<MeshVertexChunk> _vertexChunks;
+        private List<MeshVertexChunk> _vertexChunks = new List<MeshVertexChunk>();
 
         public MeshVertexChunk this[int chunkIndex] { get => default; }
         public int Count { get => default; }

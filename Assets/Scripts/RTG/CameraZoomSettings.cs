@@ -9,21 +9,21 @@ namespace RTG
         [SerializeField]
         private CameraZoomMode _zoomMode;
         [SerializeField]
-        private float _orthoStandardZoomSensitivity;
+        private float _orthoStandardZoomSensitivity = 10f;
         [SerializeField]
-        private float _perspStandardZoomSensitivity;
+        private float _perspStandardZoomSensitivity = 10f;
         [SerializeField]
-        private float _orthoSmoothZoomSensitivity;
+        private float _orthoSmoothZoomSensitivity = 5f;
         [SerializeField]
-        private float _perspSmoothZoomSensitivity;
+        private float _perspSmoothZoomSensitivity = 5f;
         [SerializeField]
-        private float _orthoZoomSmoothValue;
+        private float _orthoZoomSmoothValue = 5f;
         [SerializeField]
-        private float _perspZoomSmoothValue;
+        private float _perspZoomSmoothValue = 5f;
         [SerializeField]
         private bool _invertZoomAxis;
         [SerializeField]
-        private bool _isZoomEnabled;
+        private bool _isZoomEnabled = true;
 
         public CameraZoomMode ZoomMode
         {

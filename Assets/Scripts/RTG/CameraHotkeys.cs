@@ -7,23 +7,66 @@ namespace RTG
     public class CameraHotkeys : Settings
     {
         [SerializeField]
-        private Hotkeys _moveForward;
+        private Hotkeys _moveForward = new Hotkeys("Move forward")
+        {
+            Key = KeyCode.W,
+            UseStrictModifierCheck = false,
+            RMouseButton = true
+        };
         [SerializeField]
-        private Hotkeys _moveBack;
+        private Hotkeys _moveBack = new Hotkeys("Move back")
+        {
+            Key = KeyCode.S,
+            UseStrictModifierCheck = false,
+            RMouseButton = true
+        };
         [SerializeField]
-        private Hotkeys _strafeLeft;
+        private Hotkeys _strafeLeft = new Hotkeys("Strafe left")
+        {
+            Key = KeyCode.A,
+            UseStrictModifierCheck = false,
+            RMouseButton = true
+        };
         [SerializeField]
-        private Hotkeys _strafeRight;
+        private Hotkeys _strafeRight = new Hotkeys("Strafe right")
+        {
+            Key = KeyCode.D,
+            UseStrictModifierCheck = false,
+            RMouseButton = true
+        };
         [SerializeField]
-        private Hotkeys _moveUp;
+        private Hotkeys _moveUp = new Hotkeys("Move up")
+        {
+            Key = KeyCode.E,
+            UseStrictModifierCheck = false,
+            RMouseButton = true
+        };
         [SerializeField]
-        private Hotkeys _moveDown;
+        private Hotkeys _moveDown = new Hotkeys("Move down")
+        {
+            Key = KeyCode.Q,
+            UseStrictModifierCheck = false,
+            RMouseButton = true
+        };
         [SerializeField]
-        private Hotkeys _pan;
+        private Hotkeys _pan = new Hotkeys("Pan")
+        {
+            UseStrictModifierCheck = false,
+            MMouseButton = true
+        };
         [SerializeField]
-        private Hotkeys _lookAround;
+        private Hotkeys _lookAround = new Hotkeys("Look around")
+        {
+            UseStrictModifierCheck = false,
+            RMouseButton = true
+        };
         [SerializeField]
-        private Hotkeys _orbit;
+        private Hotkeys _orbit = new Hotkeys("Orbit")
+        {
+            UseStrictModifierCheck = false,
+            LAlt = true,
+            RMouseButton = true
+        };
 
         public Hotkeys MoveForward => _moveForward;
         public Hotkeys MoveBack => _moveBack;

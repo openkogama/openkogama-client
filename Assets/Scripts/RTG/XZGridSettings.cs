@@ -7,17 +7,17 @@ namespace RTG
     public class XZGridSettings : Settings
     {
         [SerializeField]
-        private bool _isVisible;
+        private bool _isVisible = true;
         [SerializeField]
-        private float _cellSizeX;
+        private float _cellSizeX = 1f;
         [SerializeField]
-        private float _cellSizeZ;
+        private float _cellSizeZ = 1f;
         [SerializeField]
         private float _yOffset;
         [SerializeField]
         private Vector3 _rotationAngles;
         [SerializeField]
-        private float _upDownStep;
+        private float _upDownStep = 1f;
 
         public bool IsVisible
         {

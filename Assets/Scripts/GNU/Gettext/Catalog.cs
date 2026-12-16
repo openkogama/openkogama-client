@@ -10,10 +10,10 @@ namespace GNU.Gettext
 {
     public class Catalog : IEnumerable<GNU.Gettext.CatalogEntry>
     {
-        private IDictionary<string, CatalogEntry> entriesDict;
-        private List<CatalogEntry> entriesList;
-        private List<CatalogDeletedEntry> deletedEntriesList;
-        private bool isOk;
+        private IDictionary<string, CatalogEntry> entriesDict = new Dictionary<string, CatalogEntry>();
+        private List<CatalogEntry> entriesList = new List<CatalogEntry>();
+        private List<CatalogDeletedEntry> deletedEntriesList = new List<CatalogDeletedEntry>();
+        private bool isOk = true;
         private bool isDirty;
         private string fileName;
         public const string PluralFormsHeader = "Plural-Forms";

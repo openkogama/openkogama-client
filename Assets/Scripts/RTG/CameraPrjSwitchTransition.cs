@@ -10,11 +10,11 @@ namespace RTG
         private IEnumerator _transitionCrtn;
         private MonoBehaviour _targetMono;
         private Camera _targetCamera;
-        private float _camFieldOfView;
+        private float _camFieldOfView = 60f;
         private Vector3 _camFocusPoint;
         private Vector3 _camRestorePosition;
         private Type _transitionType;
-        private float _durationInSeconds;
+        private float _durationInSeconds = 0.23f;
         private float _progress;
 
         public MonoBehaviour TargetMono { get => default; set { } }

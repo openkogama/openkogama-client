@@ -5,12 +5,12 @@ namespace RTG
 {
     public class EqTriangle3D : Shape3D
     {
-        private float _sideLength;
-        private Quaternion _rotation;
+        private float _sideLength = 1f;
+        private Quaternion _rotation = Quaternion.identity;
         private TriangleEpsilon _epsilon;
-        private Vector3[] _points;
+        private Vector3[] _points = new Vector3[3];
         private Vector3 _centroid;
-        private bool _arePointsDirty;
+        private bool _arePointsDirty = true;
 
         public float SideLength { get => default; set { } }
         public Vector3 Centroid { get => default; set { } }

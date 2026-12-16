@@ -12,7 +12,7 @@ public class MVMaterialRepository
     public bool allowDestructibleMaterialSelection;
     private readonly List<MVMaterial> materials = new List<MVMaterial>();
     private readonly MVMaterial noMaterial;
-    private readonly MVMaterial inAirMaterial;
+    private readonly MVMaterial inAirMaterial = new MVMaterial();
     private readonly PhysicalProperties physicalPropertiesDefault = new PhysicalProperties(0.43f, 0f, 1f, 20f, 0f);
 
     public static bool AllowDestructibleMaterialSelection

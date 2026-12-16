@@ -10,7 +10,7 @@ namespace UGUI.Desktop.Scripts.EditMode.Gizmo
         [SerializeField]
         private UnityEngine.UI.Text text;
         private Color originalTextColor;
-        private readonly Color selectedTextColor;
+        private readonly Color selectedTextColor = Color.grey;
         private UnityEngine.UI.Button button;
         private GradientEffect gradient;
         private ColorBlock originalColorBlock;

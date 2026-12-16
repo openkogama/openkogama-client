@@ -6,7 +6,7 @@ namespace RTG
     public abstract class GizmoPlaneDrag3D : GizmoDragSession
     {
         private bool _isSnapEnabled;
-        private float _sensitivity;
+        private float _sensitivity = 1f;
         protected InputDevicePlaneDragSession3D _planeDragSession;
 
         public bool IsSnapEnabled

@@ -6,7 +6,7 @@ namespace RTG
 {
     public class RTCameraViewports : Singleton<RTG.RTCameraViewports>
     {
-        private List<Camera> _cameras;
+        private List<Camera> _cameras = new List<Camera>();
 
         public Camera FocusCamera { get => default; }
         public int NumCameras { get => default; }

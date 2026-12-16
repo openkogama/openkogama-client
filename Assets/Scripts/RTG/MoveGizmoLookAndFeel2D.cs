@@ -8,15 +8,15 @@ namespace RTG
     public class MoveGizmoLookAndFeel2D : Settings
     {
         [SerializeField]
-        private GizmoPlaneSlider2DLookAndFeel _dblSliderLookAndFeel;
+        private GizmoPlaneSlider2DLookAndFeel _dblSliderLookAndFeel = new GizmoPlaneSlider2DLookAndFeel();
         [SerializeField]
-        private GizmoLineSlider2DLookAndFeel[] _sglSliderLookAndFeel;
+        private GizmoLineSlider2DLookAndFeel[] _sglSliderLookAndFeel = new GizmoLineSlider2DLookAndFeel[4];
         [SerializeField]
-        private bool _isDblSliderVisible;
+        private bool _isDblSliderVisible = true;
         [SerializeField]
-        private bool[] _sglSliderVis;
+        private bool[] _sglSliderVis = new bool[4];
         [SerializeField]
-        private bool[] _sglSliderCapVis;
+        private bool[] _sglSliderCapVis = new bool[4];
 
         public float Scale => _sglSliderLookAndFeel[0].Scale;
         public float SliderLength => _sglSliderLookAndFeel[0].Length;

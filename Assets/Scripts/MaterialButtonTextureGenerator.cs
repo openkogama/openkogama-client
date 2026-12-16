@@ -4,7 +4,7 @@ using UnityEngine;
 public class MaterialButtonTextureGenerator : MonoBehaviour
 {
     private const float PreviewCameraDepth = -2f;
-    public int previewResolution = 128;
+    public int previewResolution = 256;
     [SerializeField]
     private MeshRenderer meshRenderer;
     [SerializeField]

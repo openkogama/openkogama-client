@@ -8,13 +8,13 @@ namespace RTG
     public class RTScene : MonoSingleton<RTG.RTScene>
     {
         [SerializeField]
-        private SceneSettings _settings;
-        private List<IHoverableSceneEntityContainer> _hoverableSceneEntityContainers;
-        private SceneTree _sceneTree;
-        private HashSet<GameObject> _ignoredRootObjects;
-        private List<GameObject> _childrenAndSelfBuffer;
-        private List<GameObject> _rootGameObjectsBuffer;
-        private List<GameObjectRayHit> _objectHitBuffer;
+        private SceneSettings _settings = new SceneSettings();
+        private List<IHoverableSceneEntityContainer> _hoverableSceneEntityContainers = new List<IHoverableSceneEntityContainer>();
+        private SceneTree _sceneTree = new SceneTree();
+        private HashSet<GameObject> _ignoredRootObjects = new HashSet<GameObject>();
+        private List<GameObject> _childrenAndSelfBuffer = new List<GameObject>();
+        private List<GameObject> _rootGameObjectsBuffer = new List<GameObject>();
+        private List<GameObjectRayHit> _objectHitBuffer = new List<GameObjectRayHit>();
 
         public SceneSettings Settings => _settings;
 

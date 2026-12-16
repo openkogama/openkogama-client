@@ -7,7 +7,7 @@ namespace RTG
     public class SceneSettings : Settings
     {
         [SerializeField]
-        private ScenePhysicsMode _physicsMode;
+        private ScenePhysicsMode _physicsMode = ScenePhysicsMode.RTG;
 
         public ScenePhysicsMode PhysicsMode { get => default; set { } }
 

@@ -7,13 +7,13 @@ namespace RTG
     public class GizmoRotationArc3DLookAndFeel
     {
         [SerializeField]
-        private bool _useShortestRotation;
+        private bool _useShortestRotation = true;
         [SerializeField]
-        private GizmoRotationArcFillFlags _fillFlags;
+        private GizmoRotationArcFillFlags _fillFlags = (GizmoRotationArcFillFlags)3;
         [SerializeField]
-        private Color _color;
+        private Color _color = new Color(0.5f, 0.5f, 0.5f, 0.1f);
         [SerializeField]
-        private Color _borderColor;
+        private Color _borderColor = new Color(0.8f, 0.8f, 0.8f, 0.8f);
 
         public bool UseShortestRotation
         {

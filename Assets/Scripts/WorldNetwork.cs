@@ -5,8 +5,8 @@ using UnityEngine;
 
 public class WorldNetwork : World
 {
-    private Links links;
-    private ObjectLinks objectLinks;
+    private Links links = new Links();
+    private ObjectLinks objectLinks = new ObjectLinks();
 
     public MVWorldObjectClientManagerNetwork WorldObjectClientManagerNetwork => worldObjectClientManager;
     public RuntimeEventManagerNetwork RuntimeEventManagerNetwork => runtimeEventManagerNetwork;
