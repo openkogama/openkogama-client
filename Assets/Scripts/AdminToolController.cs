@@ -51,7 +51,12 @@ public class AdminToolController : MonoBehaviour
         public string BanDuration;
         public string BanDurationFormat;
 
-        public DefaultBan(string reason, string duration, string format) : this() { }
+        public DefaultBan(string reason, string duration, string format)
+        {
+            BanReason = reason;
+            BanDuration = duration;
+            BanDurationFormat = format;
+        }
     }
 
     public AdminToolController() { }

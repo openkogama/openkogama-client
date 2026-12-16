@@ -62,7 +62,11 @@ public class GUILoginHandler : MonoBehaviour
         public readonly int planetID;
         public readonly int profileID;
 
-        public PlanetData(int planet, int profile) : this() { }
+        public PlanetData(int planet, int profile)
+        {
+            planetID = planet;
+            profileID = profile;
+        }
     }
 
     public enum DevServerTarget

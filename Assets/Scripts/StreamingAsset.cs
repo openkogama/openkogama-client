@@ -47,17 +47,7 @@ public abstract class StreamingAsset : MonoBehaviour
 
     public static void ClearCache()
     {
-        foreach (UnityWebRequest cachedAssetBundle in cachedAssetBundles)
-        {
-            try
-            {
-                AssetBundle content = DownloadHandlerAssetBundle.GetContent(cachedAssetBundle);
-                content.Unload(unloadAllLoadedObjects: true);
-            }
-            catch (Exception ex)
-            {
-            }
-        }
+        AssetBundle.UnloadAllAssetBundles(unloadAllObjects: true);
         cachedAssetBundles.Clear();
         cachedAssetBundles.TrimExcess();
     }

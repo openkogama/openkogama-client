@@ -16,7 +16,11 @@ public static class BrowserCommGotoRequests
         public bool openInNewTab;
         public bool openInModal;
 
-        public Options(bool newTab = false, bool modalPopup = false) : this() { }
+        public Options(bool newTab = false, bool modalPopup = false)
+        {
+            openInNewTab = newTab;
+            openInModal = modalPopup;
+        }
     }
 
     public static void GotoPurchaseGold(bool newTab = false, bool modalPopup = false)

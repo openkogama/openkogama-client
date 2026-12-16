@@ -14,10 +14,11 @@ public struct AvatarModifierPackage
     private float lastTimeStamp;
     private AvatarModifierPackageType avatarModifierPackageType;
     private AvatarModifierPackageAdditionPolicy avatarModifierPackageAdditionPolicy;
-    public static string[] AvatarModifierPackageTypeLookupTable = new string[20]
+    public static string[] AvatarModifierPackageTypeLookupTable = new string[26]
     {
         "_None", "_Fire", "_Mutant", "_Sticky", "_Poison", "_WallJump", "_InstantDeath", "_NoFriction", "_FlamerBurn", "_Underwater",
-        "_Frozen", "_NinjaRun", "_Shrunken", "_WindFriction", "_DisableVehiclePickup", "_Enlarged", "_Shielded", "_SpawnProtection", "_RayHeal", "_TimeAttackFlagDebriefSlow"
+        "_Frozen", "_NinjaRun", "_Shrunken", "_WindFriction", "_DisableVehiclePickup", "_Enlarged", "_Shielded", "_SpawnProtection", "_RayHeal", "_TimeAttackFlagDebriefSlow",
+        "_Lethal", "_HealingMat", "_SlowMat", "_SpeedMat", "_CrumbleMat", "_RayHealEnemy"
     };
 
     public AvatarModifierPackageType AvatarModifierPackageType => avatarModifierPackageType;
@@ -48,10 +49,26 @@ public struct AvatarModifierPackage
         public AvatarModifierEffect avatarModifierEffect;
         public Func<float> value;
 
-        public AvatarModifier(AvatarModifierType avatarModifierType, AvatarModifierEffect avatarModifierEffect, Func<float> value) : this() { }
+        public AvatarModifier(AvatarModifierType avatarModifierType, AvatarModifierEffect avatarModifierEffect, Func<float> value)
+        {
+            this.avatarModifierType = avatarModifierType;
+            this.avatarModifierEffect = avatarModifierEffect;
+            this.value = value;
+        }
     }
 
-    public AvatarModifierPackage(AvatarModifierPackageType avatarModifierPackageType, AvatarModifierPackageAdditionPolicy avatarModifierPackageAdditionPolicy, float duration, AvatarModifier[] avatarModifiers, Dictionary<AvatarModifierPackageType, ModifierActions> actionsToTakeVsTypes = null, bool persist = false) : this() { }
+    public AvatarModifierPackage(AvatarModifierPackageType avatarModifierPackageType, AvatarModifierPackageAdditionPolicy avatarModifierPackageAdditionPolicy, float duration, AvatarModifier[] avatarModifiers, Dictionary<AvatarModifierPackageType, ModifierActions> actionsToTakeVsTypes = null, bool persist = false)
+    {
+        persistant = persist;
+        id = -1;
+        this.avatarModifierPackageType = avatarModifierPackageType;
+        this.avatarModifierPackageAdditionPolicy = avatarModifierPackageAdditionPolicy;
+        this.duration = duration;
+        this.avatarModifiers = avatarModifiers;
+        this.actionsToTakeVsTypes = actionsToTakeVsTypes;
+        timeStamp = Time.time;
+        lastTimeStamp = 0f;
+    }
     static AvatarModifierPackage() { }
 
     public bool IsEqualTo(AvatarModifierPackage other)

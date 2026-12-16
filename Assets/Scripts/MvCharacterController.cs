@@ -35,7 +35,11 @@ public abstract class MvCharacterController : MonoBehaviour
         public Vector3 Position => position;
         public bool Valid => valid;
 
-        public NoCollisionData(Vector3 pos, bool val) : this() { }
+        public NoCollisionData(Vector3 pos, bool val)
+        {
+            position = pos;
+            valid = val;
+        }
     }
 
     protected MvCharacterController() { }

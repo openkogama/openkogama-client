@@ -17,7 +17,11 @@ public class MVNetworkReporter : MVNetworkObject
         private Vector3 position;
         private byte[] rotation;
 
-        public SendTransformData(Vector3 position, byte[] rotation) : this() { }
+        public SendTransformData(Vector3 position, byte[] rotation)
+        {
+            this.position = position;
+            this.rotation = rotation;
+        }
 
         public bool Equals(SendTransformData other)
         {

@@ -4,5 +4,8 @@ public struct EditModeChangeArgs
 {
     public bool playInEditor;
 
-    public EditModeChangeArgs(bool state) : this() { }
+    public EditModeChangeArgs(bool state)
+    {
+        playInEditor = state;
+    }
 }
