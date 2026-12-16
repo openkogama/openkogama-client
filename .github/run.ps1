@@ -16,7 +16,14 @@ public static class Shot {
   [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] static extern void mouse_event(uint flags, int dx, int dy, uint data, UIntPtr extra);
   [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
+  [DllImport("user32.dll")] static extern uint MapVirtualKey(uint code, uint type);
   public static bool AllowScreen;
+  public static void Key(IntPtr h, byte vk, int hold) {
+    SetForegroundWindow(h); System.Threading.Thread.Sleep(200);
+    byte sc = (byte)MapVirtualKey(vk, 0);
+    keybd_event(vk, sc, 0, UIntPtr.Zero); System.Threading.Thread.Sleep(hold); keybd_event(vk, sc, 2, UIntPtr.Zero);
+  }
   public static void Click(IntPtr h, int x, int y) {
     var p = new POINT { X = x, Y = y }; ClientToScreen(h, ref p);
     SetForegroundWindow(h); System.Threading.Thread.Sleep(300);
@@ -142,6 +149,15 @@ if ($Mode -eq "play" -and -not $game.HasExited -and (Test-Path (Join-Path $Out "
     if ($found) { $point = $found.Split(' ') | ForEach-Object { [int]$_ }; [Shot]::Click($game.MainWindowHandle, $point[0], $point[1]) }
 }
 for ($i = 1; $i -le $Shots; $i++) { Start-Sleep 5; Save-Shot ("{0:00}-after" -f ($i + 1)) }
+$game.Refresh()
+if (-not $game.HasExited -and $game.MainWindowHandle -ne [IntPtr]::Zero) {
+    $h = $game.MainWindowHandle
+    [Shot]::Key($h, 0x57, 1500); Start-Sleep 1; Save-Shot "06-walk"
+    [Shot]::Key($h, 0x20, 100); Start-Sleep -Milliseconds 250; Save-Shot "07-jump"
+    Start-Sleep 2; Save-Shot "08-land"
+    [Shot]::Key($h, 0x1B, 100); Start-Sleep 2; Save-Shot "09-escape"
+    [Shot]::Key($h, 0x1B, 100); Start-Sleep 2; Save-Shot "10-back"
+}
 $exited = $game.HasExited
 Stop-Process -Id $game.Id -Force -ErrorAction SilentlyContinue
 Stop-Process -Id $serverProcess.Id -Force -ErrorAction SilentlyContinue
