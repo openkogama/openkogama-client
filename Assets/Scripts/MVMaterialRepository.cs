@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using MV.Common;
 using MV.WorldObject;
+using UnityEngine;
 
 public class MVMaterialRepository
 {
@@ -35,7 +37,29 @@ public class MVMaterialRepository
         inAirMaterial = new MVMaterial(MVPhysics.airPhysicalProperties, MaterialSound.None, AvatarModifierPackageType.None);
     }
 
-    public void InitializeMaterials(Dictionary<object, object> materialList) { }
+    public void InitializeMaterials(Dictionary<object, object> materialList)
+    {
+        bool flag = MVGameControllerBase.Game.LocalPlayer.SubscriptionRules.HasBenefit(SubscriptionBenefit.FreeBuildingMaterials);
+        foreach (byte key in materialList.Keys)
+        {
+            Dictionary<object, object> dictionary = (Dictionary<object, object>)materialList[key];
+            string name = dictionary[(byte)DBQueryKeys.MaterialName] as string;
+            string description = dictionary[(byte)DBQueryKeys.MaterialDescription] as string;
+            string path = dictionary[(byte)DBQueryKeys.MaterialPath] as string;
+            MaterialSound materialSound = (MaterialSound)dictionary[(byte)DBQueryKeys.MaterialSound];
+            AvatarModifierPackageType modifierPackageType = (AvatarModifierPackageType)dictionary[(byte)DBQueryKeys.AvatarModifierPackageType];
+            int priceGold = (int)dictionary[(byte)DBQueryKeys.MaterialUnlockPrice];
+            bool isUnlocked = flag || (bool)dictionary[(byte)DBQueryKeys.MaterialUnlocked];
+            float[] physicalProperties = (float[])dictionary[(byte)DBQueryKeys.MaterialPhysicalProperties];
+            AddMaterial(name, description, path, materialSound, modifierPackageType, priceGold, isUnlocked, physicalProperties, null);
+        }
+        MVMaterial material = GetMaterial(DEFAULT_MATERIAL_ID);
+        if (material.IsDestructible || !material.isUnlocked)
+        {
+            throw new Exception("Default material is invalid");
+        }
+        GenerateMaterialButtonTextures();
+    }
 
     public void Reset()
     {
@@ -69,7 +93,16 @@ public class MVMaterialRepository
         return false;
     }
 
-    public void GenerateMaterialButtonTextures() { }
+    public void GenerateMaterialButtonTextures()
+    {
+        MaterialButtonTextureGenerator materialButtonTextureGenerator = UnityEngine.Object.Instantiate(PrefabPool.Instance.MaterialButtonTextureGenerator);
+        foreach (MVMaterial material in materials)
+        {
+            material.RegenerateButtonTexture(materialButtonTextureGenerator);
+        }
+        UnityEngine.Object.Destroy(materialButtonTextureGenerator.gameObject);
+        IsButtonTexturesInitialized = true;
+    }
 
     public void AddMaterial(string name, string description, string path, MaterialSound materialSound, AvatarModifierPackageType modifierPackageType, int priceGold, bool isUnlocked, float[] physicalProperties, MaterialButtonTextureGenerator materialButtonTextureGenerator)
     {
@@ -94,6 +127,20 @@ public class MVMaterialRepository
         return materials[materialId].PhysicalProperties;
     }
 
-    public bool IsMaterialUnlocked(byte[] mats) { return default; }
-    public bool IsMaterialUnlocked(byte mat) { return default; }
+    public bool IsMaterialUnlocked(byte[] mats)
+    {
+        foreach (byte mat in mats)
+        {
+            if (!IsMaterialUnlocked(mat))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public bool IsMaterialUnlocked(byte mat)
+    {
+        return GetMaterial(mat).isUnlocked;
+    }
 }

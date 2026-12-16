@@ -28,7 +28,30 @@ public class MVWorldInventory
         runtimePrototypeCubeModel.UpdatePrototype(new BytePacker(worldInventoryData));
     }
 
-    public void OnUpdatePrototypeScaleEvent(int worldInventoryID, float scale) { }
+    public void OnUpdatePrototypeScaleEvent(int worldInventoryID, float scale)
+    {
+        RuntimePrototypeCubeModel runtimePrototypeCubeModel = runtimePrototypes[worldInventoryID];
+        runtimePrototypeCubeModel.PendingScaleUpdate = null;
+        runtimePrototypeCubeModel.Scale = scale;
+        List<MVCubeModelInstance> list = new List<MVCubeModelInstance>();
+        foreach (int instance in runtimePrototypeCubeModel.Instances)
+        {
+            MVCubeModelInstance mVCubeModelInstance = MVGameControllerBase.Game.World.WorldObjectClientManager.GetWorldObjectClient(instance) as MVCubeModelInstance;
+            if (mVCubeModelInstance != null)
+            {
+                list.Add(mVCubeModelInstance);
+            }
+        }
+        foreach (MVCubeModelInstance item in list)
+        {
+            item.Rebuild();
+        }
+        foreach (MVCubeModelInstance item2 in list)
+        {
+            item2.Scale = Vector3.one * scale;
+            item2.ObjectLinkTransparency();
+        }
+    }
 
     private void GenerateAllDirty(ref int counter)
     {

@@ -3,6 +3,8 @@ using System.Collections;
 using System.Collections.Generic;
 using MV.WorldObject;
 using UnityEngine;
+using UnityEngine.Rendering;
+using WorldObjectTypes.MVObjectTransparency;
 
 public class MVCubeModelBase : MVWorldObjectClient, ICubeModel, ICubeModelCollider
 {
@@ -159,7 +161,10 @@ public class MVCubeModelBase : MVWorldObjectClient, ICubeModel, ICubeModelCollid
         }
     }
 
-    private bool HasInstances() { return default; }
+    private bool HasInstances()
+    {
+        return prototypeCubeModel.InstancesCount > 1;
+    }
 
     public void RemoveCube(IntVector pos)
     {
@@ -304,7 +309,11 @@ public class MVCubeModelBase : MVWorldObjectClient, ICubeModel, ICubeModelCollid
         return transform.TransformPoint(GetBounds().center);
     }
 
-    public override void OnObjectLinkChanged(ObjectLinkChangeType changeType, ObjectLink objectLink) { }
+    public override void OnObjectLinkChanged(ObjectLinkChangeType changeType, ObjectLink objectLink)
+    {
+        ObjectLinkChanged(visible: true);
+        ObjectLinkTransparency();
+    }
 
     public void ObjectLinkChanged(bool visible)
     {
@@ -323,8 +332,51 @@ public class MVCubeModelBase : MVWorldObjectClient, ICubeModel, ICubeModelCollid
         }
     }
 
-    public void ObjectLinkTransparency() { }
-    private CurrentTransparencySettings CalculateCurrentTransparencySettings() { return default; }
+    public void ObjectLinkTransparency()
+    {
+        CurrentTransparencySettings currentTransparencySettings = CalculateCurrentTransparencySettings();
+        chunkInstances.SetTransparent(currentTransparencySettings.active);
+        foreach (KeyValuePair<IntVector, ChunkInstances.ChunkInstanceVariables> item in (IEnumerable)chunkInstances)
+        {
+            MeshRenderer renderer = item.Value.renderer;
+            if (currentTransparencySettings.active)
+            {
+                renderer.sharedMaterial = MVGameControllerBase.MaterialLoader.CubeModelMaterialTransp;
+                renderer.material.SetFloat(TransparencyShaderProperty, currentTransparencySettings.alphaToUse);
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+            }
+            else
+            {
+                renderer.sharedMaterial = MVGameControllerBase.MaterialLoader.CubeModelMaterial;
+                renderer.shadowCastingMode = ShadowCastingMode.On;
+            }
+        }
+    }
+
+    private CurrentTransparencySettings CalculateCurrentTransparencySettings()
+    {
+        CurrentTransparencySettings result = default(CurrentTransparencySettings);
+        result.alphaToUse = 0.9f;
+        if (beingEdited)
+        {
+            return result;
+        }
+        foreach (ObjectLink objectLinkRef in objectLinkRefs)
+        {
+            if (!objectLinkRef.isSet)
+            {
+                continue;
+            }
+            MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(objectLinkRef.objectConnectorWOID);
+            if (worldObjectClient != null && worldObjectClient.GetType() == typeof(MVObjectTransparency))
+            {
+                result.alphaToUse = ((MVObjectTransparency)worldObjectClient).Transparency;
+                result.active = result.alphaToUse > 0f;
+                return result;
+            }
+        }
+        return result;
+    }
 
     protected virtual void DirtyChunksRegeneratedHandler(HashSet<IntVector> chunksChanged)
     {
@@ -349,6 +401,21 @@ public class MVCubeModelBase : MVWorldObjectClient, ICubeModel, ICubeModelCollid
         runtimePrototypeCubeModel.DirtyChunksRegenerated = (Action<HashSet<IntVector>>)Delegate.Remove(runtimePrototypeCubeModel.DirtyChunksRegenerated, new Action<HashSet<IntVector>>(DirtyChunksRegeneratedHandler));
     }
 
-    public void UpdatePrototypeScale(float scale) { }
-    public void AddToChunkInstances(IntVector chunkPos, ChunkInstances.ChunkInstanceVariables civ) { }
+    public void UpdatePrototypeScale(float scale)
+    {
+        if (HasInstances())
+        {
+            prototypeCubeModel.PendingScaleUpdate = scale;
+            MakeUnique();
+        }
+        else
+        {
+            MVGameControllerBase.OperationRequests.UpdatePrototypeScale(prototypeCubeModel.PrototypeId, scale);
+        }
+    }
+
+    public void AddToChunkInstances(IntVector chunkPos, ChunkInstances.ChunkInstanceVariables civ)
+    {
+        chunkInstances.Add(this, chunkPos, civ);
+    }
 }

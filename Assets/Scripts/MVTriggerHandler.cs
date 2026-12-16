@@ -47,8 +47,48 @@ public class MVTriggerHandler : MonoBehaviour
         fixedUpdatedWasExecuted = true;
     }
 
-    private List<int> GetMissingKeysInDictionary(Dictionary<int, TriggerBoxEvents> keys, Dictionary<int, TriggerBoxEvents> dictionary) { return default; }
-    private void Update() { }
+    private List<int> GetMissingKeysInDictionary(Dictionary<int, TriggerBoxEvents>.KeyCollection keys, Dictionary<int, TriggerBoxEvents> dictionary)
+    {
+        List<int> list = new List<int>();
+        for (int i = 0; i < keys.Count; i++)
+        {
+            int num = keys.ElementAt(i);
+            if (!dictionary.ContainsKey(num))
+            {
+                list.Add(num);
+            }
+        }
+        return list;
+    }
+
+    private void Update()
+    {
+        if (!fixedUpdatedWasExecuted)
+        {
+            return;
+        }
+        fixedUpdatedWasExecuted = false;
+        wasResetThisFrame = false;
+        List<int> missingKeysInDictionary = GetMissingKeysInDictionary(triggerBoxEvents.Keys, newTriggerBoxEvents);
+        List<int> missingKeysInDictionary2 = GetMissingKeysInDictionary(newTriggerBoxEvents.Keys, triggerBoxEvents);
+        for (int i = 0; i < missingKeysInDictionary.Count; i++)
+        {
+            int key = missingKeysInDictionary[i];
+            triggerBoxEvents[key].OnMVTriggerExit(TriggingCollider);
+            triggerBoxEvents.Remove(key);
+        }
+        for (int j = 0; j < missingKeysInDictionary2.Count; j++)
+        {
+            int key2 = missingKeysInDictionary2[j];
+            triggerBoxEvents.Add(key2, newTriggerBoxEvents[key2]);
+            triggerBoxEvents[key2].OnMVTriggerEnter(TriggingCollider);
+            if (wasResetThisFrame)
+            {
+                break;
+            }
+        }
+        newTriggerBoxEvents.Clear();
+    }
 
     public void Reset()
     {

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using MV.WorldObject;
 using UnityEngine;
 
@@ -51,7 +52,17 @@ public class CubeModelChunk
 
     static CubeModelChunk() { }
 
-    public CubeModelChunk CloneGeometry(float scale) { return default; }
+    public CubeModelChunk CloneGeometry(float scale)
+    {
+        CubeModelChunk cubeModelChunk = new CubeModelChunk(chunkPos);
+        foreach (KeyValuePair<IntVector, Cell> cell in cells)
+        {
+            cubeModelChunk.cells.Add(cell.Key, cell.Value.Clone());
+        }
+        cubeModelChunk.cubeCount = cubeCount;
+        cubeModelChunk.RebuildChunk(scale);
+        return cubeModelChunk;
+    }
 
     public bool CompareGeometry(CubeModelChunk chunk)
     {
@@ -154,21 +165,160 @@ public class CubeModelChunk
         }
     }
 
-    public void Destroy() { }
-    public string Guids() { return default; }
-    public void RebuildChunk(float scale) { }
+    public void Destroy()
+    {
+        foreach (ChunkInstances.ChunkInstanceVariables value in instances.Values)
+        {
+            UnityEngine.Object.Destroy(value.gameObject);
+        }
+        sharedMeshData.Destroy();
+    }
+
+    public string Guids()
+    {
+        return instances.Keys.Aggregate("", (string s, Guid g) => s + g + " ");
+    }
+
+    public void RebuildChunk(float scale)
+    {
+        MeshData meshData = new MeshData();
+        triangleCount = RebuildMesh(cells, scale);
+        meshData.SetToMesh(ref sharedMeshData.mesh, ref sharedMeshData.material);
+        GetMeshBounds(ref meshBounds, cells);
+        UpdateInstances();
+    }
 
     public SharedMeshData GetMeshData()
     {
         return sharedMeshData;
     }
 
-    private void EvaluateReferenceCount(int oldReferenceCount, int newReferenceCount) { }
-    private void RevokeSharedMeshOnInstances() { }
-    private void RestoreSharedMeshOnInstances() { }
-    private void UpdateInstances() { }
-    public void SetInstanceDataRef(IntVector chunkPos, MVCubeModelBase cubeInstance) { }
-    private void ChunkInstancesChanged(object sender, ChunkInstancesChanged e) { }
+    private void EvaluateReferenceCount(int oldReferenceCount, int newReferenceCount)
+    {
+        if (oldReferenceCount == 0 && newReferenceCount > 0)
+        {
+            RebuildChunk(4f);
+            RestoreSharedMeshOnInstances();
+            Debug.Log("Loading mesh");
+        }
+        else if (oldReferenceCount > 0 && newReferenceCount == 0)
+        {
+            RevokeSharedMeshOnInstances();
+            Debug.Log("Unloading mesh");
+        }
+    }
+
+    private void RevokeSharedMeshOnInstances()
+    {
+        foreach (ChunkInstances.ChunkInstanceVariables value in instances.Values)
+        {
+            value.filter.sharedMesh = null;
+            value.renderer.sharedMaterial = null;
+            value.renderer.enabled = false;
+        }
+    }
+
+    private void RestoreSharedMeshOnInstances()
+    {
+        foreach (ChunkInstances.ChunkInstanceVariables value in instances.Values)
+        {
+            value.filter.sharedMesh = sharedMeshData.mesh;
+            value.renderer.sharedMaterial = sharedMeshData.material;
+        }
+    }
+
+    private void UpdateInstances()
+    {
+        List<Guid> list = new List<Guid>();
+        foreach (KeyValuePair<Guid, ChunkInstances.ChunkInstanceVariables> instance in instances)
+        {
+            if (instance.Value.gameObject != null)
+            {
+                if (!instance.Value.transparent)
+                {
+                    instance.Value.renderer.sharedMaterial = sharedMeshData.material;
+                }
+                MVGameControllerBase.WOCM.UpdateWorldBounds(meshBounds);
+            }
+            else
+            {
+                list.Add(instance.Key);
+            }
+        }
+        for (int num = list.Count - 1; num >= 0; num--)
+        {
+            instances.Remove(list[num]);
+        }
+        foreach (ChunkInstances.ChunkInstanceVariables value in instances.Values)
+        {
+            value.collider.size = meshBounds.size;
+            value.collider.center = meshBounds.center;
+        }
+    }
+
+    public void SetInstanceDataRef(IntVector chunkPos, MVCubeModelBase cubeInstance)
+    {
+        cubeInstance.ChunkInstances.Changed += ChunkInstancesChanged;
+        CubeModelChunkPrefab cubeModelChunkPrefab = UnityEngine.Object.Instantiate(PrefabPool.Instance.CubeModelChunkPrefab, cubeInstance.Transform, true);
+        cubeModelChunkPrefab.gameObject.name = name;
+        cubeModelChunkPrefab.MeshFilter.sharedMesh = sharedMeshData.mesh;
+        cubeModelChunkPrefab.MeshRenderer.sharedMaterial = sharedMeshData.material;
+        cubeModelChunkPrefab.transform.localPosition = Vector3.zero;
+        cubeModelChunkPrefab.transform.localRotation = Quaternion.identity;
+        cubeModelChunkPrefab.transform.localScale = Vector3.one;
+        cubeModelChunkPrefab.BoxCollider.size = meshBounds.size;
+        cubeModelChunkPrefab.BoxCollider.center = meshBounds.center;
+        cubeModelChunkPrefab.gameObject.layer = cubeInstance.GameObject.layer;
+        ChunkInstances.ChunkInstanceVariables chunkInstanceVariables = new ChunkInstances.ChunkInstanceVariables
+        {
+            guid = Guid.NewGuid(),
+            gameObject = cubeModelChunkPrefab.gameObject,
+            collider = cubeModelChunkPrefab.BoxCollider,
+            filter = cubeModelChunkPrefab.MeshFilter,
+            renderer = cubeModelChunkPrefab.MeshRenderer
+        };
+        instances.Add(chunkInstanceVariables.guid, chunkInstanceVariables);
+        cubeInstance.AddToChunkInstances(chunkPos, chunkInstanceVariables);
+    }
+
+    private void ChunkInstancesChanged(object sender, ChunkInstancesChanged e)
+    {
+        ChunkInstances chunkInstances = sender is MVCubeModelBase ? ((MVCubeModelBase)sender).ChunkInstances : (ChunkInstances)sender;
+        if (e.changeType == global::ChunkInstancesChanged.ChangeType.Clear)
+        {
+            chunkInstances.Changed -= ChunkInstancesChanged;
+            instances.Clear();
+            return;
+        }
+        if (e.chunkPos != chunkPos)
+        {
+            return;
+        }
+        switch (e.changeType)
+        {
+        case global::ChunkInstancesChanged.ChangeType.Added:
+        {
+            ChunkInstances.ChunkInstanceVariables chunk = chunkInstances.GetChunk(e.chunkPos);
+            if (!instances.TryAdd(chunk.guid, chunk))
+            {
+                instances[chunk.guid] = chunk;
+            }
+            break;
+        }
+        case global::ChunkInstancesChanged.ChangeType.Transparent:
+        case global::ChunkInstancesChanged.ChangeType.NotTransparent:
+        {
+            bool flag = e.changeType == global::ChunkInstancesChanged.ChangeType.Transparent;
+            ChunkInstances.ChunkInstanceVariables chunk2 = chunkInstances.GetChunk(e.chunkPos);
+            if (instances.TryGetValue(chunk2.guid, out ChunkInstances.ChunkInstanceVariables value) && value.transparent != flag)
+            {
+                value.transparent = flag;
+                instances[chunk2.guid] = value;
+            }
+            break;
+        }
+        }
+    }
 
     private void SetCubeVisibilityWithNeighbors(IntVector pos)
     {
@@ -371,7 +521,105 @@ public class CubeModelChunk
         }
     }
 
-    private static void GetMeshBounds(ref Bounds bounds, Dictionary<IntVector, Cell> cells) { }
-    private static int RebuildMesh(Dictionary<IntVector, Cell> cells, float scale) { return default; }
-    private static Vector2[] GetFaceUvs(Vector3[] faceVertices, Face face, float scale) { return default; }
+    private static void GetMeshBounds(ref Bounds bounds, Dictionary<IntVector, Cell> cells)
+    {
+        Vector3 min = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+        Vector3 max = new Vector3(float.MinValue, float.MinValue, float.MinValue);
+        foreach (KeyValuePair<IntVector, Cell> cell in cells)
+        {
+            if (cell.Value.cube.HiddenSides != 63)
+            {
+                Vector3 vector = Vector3.one / 2f;
+                Vector3 vector2 = cell.Key.ToVector3() + -vector;
+                Vector3 vector3 = cell.Key.ToVector3() + vector;
+                min.x = ((!(vector2.x < min.x)) ? min.x : vector2.x);
+                min.y = ((!(vector2.y < min.y)) ? min.y : vector2.y);
+                min.z = ((!(vector2.z < min.z)) ? min.z : vector2.z);
+                max.x = ((!(vector3.x < max.x)) ? vector3.x : max.x);
+                max.y = ((!(vector3.y < max.y)) ? vector3.y : max.y);
+                max.z = ((!(vector3.z < max.z)) ? vector3.z : max.z);
+                min.x = ((!(vector3.x < min.x)) ? min.x : vector3.x);
+                min.y = ((!(vector3.y < min.y)) ? min.y : vector3.y);
+                min.z = ((!(vector3.z < min.z)) ? min.z : vector3.z);
+                max.x = ((!(vector2.x < max.x)) ? vector2.x : max.x);
+                max.y = ((!(vector2.y < max.y)) ? vector2.y : max.y);
+                max.z = ((!(vector2.z < max.z)) ? vector2.z : max.z);
+            }
+        }
+        bounds.SetMinMax(min, max);
+    }
+
+    private static int RebuildMesh(Dictionary<IntVector, Cell> cells, float scale)
+    {
+        MeshDataPool.Reset();
+        int num = 0;
+        foreach (KeyValuePair<IntVector, Cell> cell in cells)
+        {
+            if (cell.Value.cube.HiddenSides == 63)
+            {
+                continue;
+            }
+            FaceData[] array = Cube.GenerateCubeFaces(cell.Value.cube, cell.Key, cells);
+            foreach (FaceData faceData in array)
+            {
+                int num2 = CubeBase.GetMaterial(cell.Value.cube, faceData.face);
+                if (num2 > 68)
+                {
+                    num2 = 24;
+                }
+                MeshDataPool.AddVertexRange(faceData.faceVertices);
+                Color materialColorData = TextureAtlasData.GetMaterialColorData(num2);
+                for (int i = 0; i < 4; i++)
+                {
+                    materialColorData.a = faceData.lightValues[i];
+                    MeshDataPool.AddColor(materialColorData);
+                }
+                MeshDataPool.AddUvRange(GetFaceUvs(faceData.faceVertices, faceData.face, scale));
+                int num3 = num * 4;
+                MeshDataPool.AddIndex(num3);
+                MeshDataPool.AddIndex(num3 + 3);
+                MeshDataPool.AddIndex(num3 + 2);
+                MeshDataPool.AddIndex(num3 + 2);
+                MeshDataPool.AddIndex(num3 + 1);
+                MeshDataPool.AddIndex(num3);
+                num++;
+            }
+        }
+        return num * 2;
+    }
+
+    private static Vector2[] GetFaceUvs(Vector3[] faceVertices, Face face, float scale)
+    {
+        Vector2[] array = new Vector2[4];
+        Vector2 vector = new Vector2(0.5f, 0.5f);
+        for (int i = 0; i < 4; i++)
+        {
+            switch (face)
+            {
+            case Face.Top:
+                array[i] = new Vector2(faceVertices[i].x, faceVertices[i].z);
+                break;
+            case Face.Bottom:
+                array[i] = new Vector2(0f - faceVertices[i].x, faceVertices[i].z);
+                vector.x = -0.5f;
+                break;
+            case Face.Front:
+                array[i] = new Vector2(faceVertices[i].x, faceVertices[i].y);
+                break;
+            case Face.Back:
+                array[i] = new Vector2(0f - faceVertices[i].x, faceVertices[i].y);
+                vector.x = -0.5f;
+                break;
+            case Face.Left:
+                array[i] = new Vector2(0f - faceVertices[i].z, faceVertices[i].y);
+                vector.x = -0.5f;
+                break;
+            case Face.Right:
+                array[i] = new Vector2(faceVertices[i].z, faceVertices[i].y);
+                break;
+            }
+            array[i] = (array[i] + vector) * (scale * 0.5f);
+        }
+        return array;
+    }
 }

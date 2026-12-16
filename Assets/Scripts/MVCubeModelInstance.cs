@@ -49,7 +49,10 @@ public class MVCubeModelInstance : MVCubeModelBase
         }
     }
 
-    private static void MVCubeModelBase_BeingEditedChanged(object sender, EditStateEventArgs e) { }
+    private static void MVCubeModelBase_BeingEditedChanged(object sender, EditStateEventArgs e)
+    {
+        ((MVCubeModelInstance)sender).ObjectLinkTransparency();
+    }
 
     public void SetCullDistanceBand(int distanceBandIndex)
     {
@@ -234,6 +237,22 @@ public class MVCubeModelInstance : MVCubeModelBase
         return true;
     }
 
-    public override void DrawTransformGizmo() { }
-    public void Rebuild() { }
+    public override void DrawTransformGizmo()
+    {
+        transformGizmo = gameObject.GetComponentInChildren<TransformGizmo>();
+        if (transformGizmo != null)
+        {
+            transformGizmo.Activate();
+        }
+        else
+        {
+            transformGizmo = UnityEngine.Object.Instantiate(PrefabPool.Instance.TransformGizmo, gameObject.transform);
+        }
+        transformGizmo.transform.localPosition = GetBounds().center;
+    }
+
+    public void Rebuild()
+    {
+        prototypeCubeModel.RebuildChunks();
+    }
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Assets.Scripts.ProfileSettings;
 using MV.WorldObject;
 using UnityEngine;
 
@@ -185,14 +186,196 @@ public class Cube : CubeBase
         return vertices;
     }
 
-    private static float CalculateAOLightCheap(Face face, int faceCornerIndex, Dictionary<IntVector, Cell> cells, IntVector cubePos, bool inside) { return default; }
-    private static float CalculateAOLightExpensive(Face face, int faceCornerIndex, Dictionary<IntVector, Cell> cells, IntVector cubePos, int[] cornerIndexToVertex, Vector3 normal) { return default; }
-    public static FaceData[] GenerateCubeFaces(Cube cube, IntVector cubePos, Dictionary<IntVector, Cell> cells) { return default; }
-    private static FaceData[] GenerateCubeFacesExpensive(Cube cube, IntVector cubePos, Dictionary<IntVector, Cell> cells) { return default; }
-    private static FaceData[] GenerateCubeFacesCheap(Cube cube, IntVector cubePos, Dictionary<IntVector, Cell> cells) { return default; }
-    private static FaceData GenerateFaceDataExpensive(Face face, IntVector cubePos, Dictionary<IntVector, Cell> cells) { return default; }
-    private static FaceData GenerateFaceDataCheap(Face face, IntVector cubePos, Dictionary<IntVector, Cell> cells, Func<int, bool> insideCheck) { return default; }
-    private static float CalculateAOBleed(FaceData faceData, int index) { return default; }
+    private static float CalculateAOLightCheap(Face face, int faceCornerIndex, Dictionary<IntVector, Cell> cells, IntVector cubePos, bool inside)
+    {
+        int num = 0;
+        IntVector[] array = SharedCubeFunctions.LightTestOffsets[faceCornerIndex + (int)face * 4];
+        for (int i = 0; i < 4; i++)
+        {
+            IntVector key = array[i] + cubePos;
+            if (inside)
+            {
+                key += SharedCubeFunctions.LightTestInwardsOffset[(int)face];
+            }
+            num += cells.TryGetValue(key, out Cell value) ? value.lightValue : 1;
+        }
+        return num * 0.25f;
+    }
+
+    private static float CalculateAOLightExpensive(Face face, int faceCornerIndex, Dictionary<IntVector, Cell> cells, IntVector cubePos, int[] cornerIndexToVertex, Vector3 normal)
+    {
+        int num = faceCornerIndex + (int)face * 4;
+        Vector3 vector = cornersBookkeeping[cornerIndexToVertex[faceCornerIndex]];
+        Vector3[] corners = new Vector3[8];
+        IntVector[] array = SharedCubeFunctions.LightTestOffsets[num];
+        IntVector intVector = SharedCubeFunctions.LightTestInwardsOffset[(int)face];
+        int[] array2 = SharedCubeFunctions.LightTestOppositeFaceCorners[(int)face];
+        int[] array3 = SharedCubeFunctions.LightTestSameFaceCorners[(int)face];
+        int num2 = SharedCubeFunctions.FaceHeightAxis[(int)face];
+        float num3 = SharedCubeFunctions.FaceDirectionScalar[(int)face];
+        float num4 = 0f;
+        for (int i = 0; i < 4; i++)
+        {
+            IntVector intVector2 = array[i];
+            if (!cells.TryGetValue(cubePos + intVector2, out Cell value))
+            {
+                continue;
+            }
+            CubeBase.GetCorners(value.cube, ref corners);
+            Face face2 = SharedCubeFunctions.LightTestNormalTargetFaces[num][i];
+            Vector3 vector2 = GetNormals(corners, face2)[SharedCubeFunctions.VertexIndexToFaceIndexes[(int)face2][array2[i]]];
+            Vector3 vector3 = intVector2.ToVector3();
+            Vector3 vector4 = vector3 + corners[array3[i]];
+            Vector3 vector5 = vector3 + corners[array2[i]];
+            Vector3 b = vector3 + corners[array2[(i + 1) % 4]];
+            Vector3 b2 = vector3 + corners[array2[(i + 3) % 4]];
+            float num5 = Mathf.Clamp01(Vector3.Distance(vector5, b));
+            float num6 = Mathf.Clamp01(Vector3.Distance(vector5, b2));
+            float num7 = 1f - Mathf.Clamp01(Vector3.Distance(vector, vector5));
+            float num8 = vector4[num2] * num3 - vector[num2] * num3;
+            float num9 = Mathf.Clamp01((Vector3.Dot(-vector2, normal) + 0.5f) * 2f);
+            float num10 = 1f - Mathf.Abs(vector4[(num2 + 1) % 3] - vector5[(num2 + 1) % 3]);
+            float num11 = 1f - Mathf.Abs(vector4[(num2 + 2) % 3] - vector5[(num2 + 2) % 3]);
+            float num12 = num11 * num10 * num8 * num5 * num6 * num7 * num9;
+            if (Mathf.Abs(intVector2.x) + Mathf.Abs(intVector2.y) + Mathf.Abs(intVector2.z) == 3)
+            {
+                Face face3 = SharedCubeFunctions.LightTestNormalSecondaryTargetFaces[num];
+                Vector3 vector6 = GetNormals(corners, face3)[SharedCubeFunctions.VertexIndexToFaceIndexes[(int)face3][array2[i]]];
+                num12 *= Mathf.Clamp01(Vector3.Dot(-vector6, normal) + 1f);
+            }
+            num4 += num12;
+        }
+        float num13 = 0f;
+        for (int j = 0; j < 4; j++)
+        {
+            IntVector intVector3 = array[j] + intVector;
+            if (intVector3 == IntVector.Zero || !cells.TryGetValue(cubePos + intVector3, out Cell value2))
+            {
+                continue;
+            }
+            CubeBase.GetCorners(value2.cube, ref corners);
+            Vector3 vector7 = intVector3.ToVector3();
+            Vector3 vector8 = vector7 + corners[array3[j]];
+            Vector3 vector9 = vector7 + corners[array2[j]];
+            float num14 = vector[num2] * num3;
+            float num15 = vector8[num2] * num3;
+            float num16 = vector9[num2] * num3;
+            if (num14 > num16 && num15 > num14)
+            {
+                Vector3 b3 = vector9 + Vector3.Project(vector - vector9, vector8 - vector9);
+                num13 += (1f - Mathf.Clamp01(Vector3.Distance(vector, b3))) * Mathf.Clamp01(Vector3.Distance(vector, vector8));
+            }
+            else if (num16 > num14)
+            {
+                num13 += 1f - Mathf.Clamp01(Vector3.Distance(vector, vector9));
+            }
+        }
+        return 1f - Mathf.Max(num4, num13) * 0.25f;
+    }
+
+    public static FaceData[] GenerateCubeFaces(Cube cube, IntVector cubePos, Dictionary<IntVector, Cell> cells)
+    {
+        CubeBase.GetCorners(cube, ref cornersBookkeeping);
+        if (ProfileSettingsManager.LightQualityLevel == (LightQualityLevel)2)
+        {
+            return GenerateCubeFacesExpensive(cube, cubePos, cells);
+        }
+        return GenerateCubeFacesCheap(cube, cubePos, cells);
+    }
+
+    private static FaceData[] GenerateCubeFacesExpensive(Cube cube, IntVector cubePos, Dictionary<IntVector, Cell> cells)
+    {
+        List<FaceData> list = new List<FaceData>();
+        for (int i = 0; i < 6; i++)
+        {
+            if ((cube.HiddenSides & (1 << i)) == 0)
+            {
+                list.Add(GenerateFaceDataExpensive((Face)i, cubePos, cells));
+            }
+        }
+        return list.ToArray();
+    }
+
+    private static FaceData[] GenerateCubeFacesCheap(Cube cube, IntVector cubePos, Dictionary<IntVector, Cell> cells)
+    {
+        List<FaceData> list = new List<FaceData>();
+        if ((cube.HiddenSides & 1) == 0)
+        {
+            list.Add(GenerateFaceDataCheap(Face.Top, cubePos, cells, (int i) => cornersBookkeeping[i].y < 0.5f));
+        }
+        if ((cube.HiddenSides & 2) == 0)
+        {
+            list.Add(GenerateFaceDataCheap(Face.Bottom, cubePos, cells, (int i) => cornersBookkeeping[i].y > -0.5f));
+        }
+        if ((cube.HiddenSides & 4) == 0)
+        {
+            list.Add(GenerateFaceDataCheap(Face.Front, cubePos, cells, (int i) => cornersBookkeeping[i].z > -0.5f));
+        }
+        if ((cube.HiddenSides & 8) == 0)
+        {
+            list.Add(GenerateFaceDataCheap(Face.Back, cubePos, cells, (int i) => cornersBookkeeping[i].z < 0.5f));
+        }
+        if ((cube.HiddenSides & 0x10) == 0)
+        {
+            list.Add(GenerateFaceDataCheap(Face.Left, cubePos, cells, (int i) => cornersBookkeeping[i].x > -0.5f));
+        }
+        if ((cube.HiddenSides & 0x20) == 0)
+        {
+            list.Add(GenerateFaceDataCheap(Face.Right, cubePos, cells, (int i) => cornersBookkeeping[i].x < 0.5f));
+        }
+        return list.ToArray();
+    }
+
+    private static FaceData GenerateFaceDataExpensive(Face face, IntVector cubePos, Dictionary<IntVector, Cell> cells)
+    {
+        FaceData faceData = new FaceData();
+        faceData.face = face;
+        int[] array = SharedCubeFunctions.FaceIndexToVertexIndexes[(int)face];
+        Vector3[] normals = GetNormals(cornersBookkeeping, face);
+        Vector3 vector = cubePos.ToVector3();
+        for (int i = 0; i < 4; i++)
+        {
+            faceData.faceVertices[i] = cornersBookkeeping[array[i]] + vector;
+        }
+        for (int j = 0; j < 4; j++)
+        {
+            faceData.lightValues[j] = CalculateAOLightExpensive(face, j, cells, cubePos, array, normals[j]);
+        }
+        for (int k = 0; k < 4; k++)
+        {
+            faceData.lightValues[k] = CalculateAOBleed(faceData, k);
+        }
+        return faceData;
+    }
+
+    private static FaceData GenerateFaceDataCheap(Face face, IntVector cubePos, Dictionary<IntVector, Cell> cells, Func<int, bool> insideCheck)
+    {
+        FaceData faceData = new FaceData();
+        faceData.face = face;
+        int[] array = SharedCubeFunctions.FaceIndexToVertexIndexes[(int)face];
+        Vector3 vector = cubePos.ToVector3();
+        for (int i = 0; i < 4; i++)
+        {
+            faceData.faceVertices[i] = cornersBookkeeping[array[i]] + vector;
+        }
+        for (int j = 0; j < 4; j++)
+        {
+            faceData.lightValues[j] = CalculateAOLightCheap(face, j, cells, cubePos, insideCheck(array[j]));
+        }
+        return faceData;
+    }
+
+    private static float CalculateAOBleed(FaceData faceData, int index)
+    {
+        float num = faceData.lightValues[index];
+        Vector3 a = faceData.faceVertices[index];
+        for (int i = 1; i < 4; i++)
+        {
+            int num2 = (index + i) % 4;
+            num = Mathf.Min(num, Mathf.Lerp(faceData.lightValues[num2], 1f, Vector3.Distance(a, faceData.faceVertices[num2])));
+        }
+        return num;
+    }
 
     public static Face GetFace(Vector3[] corners, Vector3[] triangleVertices)
     {
@@ -291,7 +474,23 @@ public class Cube : CubeBase
         cube.Corners = cornersBookkeeping;
     }
 
-    public static Edge GetEdge(GameObject gameObject, Cube cube, Face face, Vector3 pos, IntVector iVector) { return default; }
+    public static Edge GetEdge(GameObject gameObject, Cube cube, Face face, Vector3 pos, IntVector iVector)
+    {
+        float num = 1000f;
+        Edge result = Edge.None;
+        foreach (Edge value in Enum.GetValues(typeof(Edge)))
+        {
+            Vector3[] edgeVerticesWorld = GetEdgeVerticesWorld(gameObject, cube, face, value, iVector);
+            float distance = 1000f;
+            MathFunctions.DistancePointLine(pos, edgeVerticesWorld[0], edgeVerticesWorld[1], ref distance);
+            if (num > distance)
+            {
+                result = value;
+                num = distance;
+            }
+        }
+        return result;
+    }
 
     public static Vector3[] GetEdgeVerticesWorld(GameObject gameObject, Cube cube, Face face, Edge edge, IntVector iVector)
     {
@@ -492,8 +691,40 @@ public class Cube : CubeBase
         return CreateCubeCornersFromTopFace(cubeCorners, direction);
     }
 
-    public static Vector3[] GetNormals(Vector3[] corners, Face face) { return default; }
-    private static Vector3 GetDefaultNormal(Face face) { return default; }
+    public static Vector3[] GetNormals(Vector3[] corners, Face face)
+    {
+        Vector3[] array = new Vector3[4];
+        int[] array2 = SharedCubeFunctions.FaceIndexToVertexIndexes[(int)face];
+        for (int i = 0; i < 4; i++)
+        {
+            Vector3 vector = corners[array2[i]];
+            Vector3 vector2 = corners[array2[(i + 3) % 4]];
+            Vector3 vector3 = corners[array2[(i + 1) % 4]];
+            array[i] = Vector3.Cross(vector3 - vector, vector2 - vector).normalized;
+        }
+        return array;
+    }
+
+    private static Vector3 GetDefaultNormal(Face face)
+    {
+        switch (face)
+        {
+        case Face.Top:
+            return new Vector3(0f, 1f, 0f);
+        case Face.Bottom:
+            return new Vector3(0f, -1f, 0f);
+        case Face.Front:
+            return new Vector3(0f, 0f, -1f);
+        case Face.Back:
+            return new Vector3(0f, 0f, 1f);
+        case Face.Left:
+            return new Vector3(-1f, 0f, 0f);
+        case Face.Right:
+            return new Vector3(1f, 0f, 0f);
+        default:
+            throw new NotImplementedException();
+        }
+    }
 
     private static Vector3[] GetVertices(Vector3[] corners)
     {

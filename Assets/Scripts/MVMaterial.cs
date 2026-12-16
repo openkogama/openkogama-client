@@ -52,7 +52,31 @@ public class MVMaterial
         ButtonTexture = materialButtonTextureGenerator.TakePicture(Mesh);
     }
 
-    private void GenerateCube(int materialID) { }
+    private void GenerateCube(int materialID)
+    {
+        Mesh = new Mesh();
+        MeshDataPool.Reset();
+        Color materialColorData = TextureAtlasData.GetMaterialColorData(materialID);
+        int num = 0;
+        for (int i = 0; i < 6; i++)
+        {
+            num += 4;
+            AddVertices(i);
+            MeshDataPool.AddIndex(num - 4);
+            MeshDataPool.AddIndex(num - 3);
+            MeshDataPool.AddIndex(num - 2);
+            MeshDataPool.AddIndex(num - 3);
+            MeshDataPool.AddIndex(num - 1);
+            MeshDataPool.AddIndex(num - 2);
+            MeshDataPool.AddUvRange(TextureAtlasData.CubeUVs);
+            MeshDataPool.AddColorRepeated(materialColorData, 4);
+        }
+        Mesh.vertices = MeshDataPool.GetVertices();
+        Mesh.uv = MeshDataPool.GetUvs();
+        Mesh.triangles = MeshDataPool.GetIndices();
+        Mesh.colors = MeshDataPool.GetColors();
+        Mesh.RecalculateNormals();
+    }
 
     private void AddVertices(int direction)
     {

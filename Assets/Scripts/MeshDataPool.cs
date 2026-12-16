@@ -89,7 +89,13 @@ public class MeshDataPool
         VertexPos++;
     }
 
-    public static void AddVertexRange(Vector3[] vertices) { }
+    public static void AddVertexRange(Vector3[] vertices)
+    {
+        for (int i = 0; i < vertices.Length; i++)
+        {
+            AddVertex(vertices[i]);
+        }
+    }
 
     public static Vector3[] GetVertices()
     {
@@ -125,7 +131,13 @@ public class MeshDataPool
         ColorPos++;
     }
 
-    public static void AddColorRepeated(Color color, int nrOfRepetitions) { }
+    public static void AddColorRepeated(Color color, int nrOfRepetitions)
+    {
+        for (int i = 0; i < nrOfRepetitions; i++)
+        {
+            AddColor(color);
+        }
+    }
 
     public static Color[] GetColors()
     {

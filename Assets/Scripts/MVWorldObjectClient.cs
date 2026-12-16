@@ -988,9 +988,41 @@ public class MVWorldObjectClient : MVWorldObject
         }
     }
 
-    public void RotateAroundLocal(Vector3 pivot, RotationMode rotationMode, float angle) { }
-    private Vector3 GetLocalAxis(RotationMode rotationMode) { return default; }
-    public void ResetRotation() { }
+    public void RotateAroundLocal(Vector3 pivot, RotationMode rotationMode, float angle)
+    {
+        Quaternion rotation = transform.rotation;
+        transform.RotateAround(pivot, GetLocalAxis(rotationMode), angle);
+        Quaternion rotation2 = transform.rotation;
+        if (rotation != rotation2 && RotationChanged != null)
+        {
+            RotationChanged(this, new RotationChangedEventArgs(rotation2));
+        }
+    }
+
+    private Vector3 GetLocalAxis(RotationMode rotationMode)
+    {
+        switch (rotationMode)
+        {
+        case RotationMode.X:
+            return transform.right;
+        case RotationMode.Z:
+            return transform.forward;
+        default:
+            return transform.up;
+        }
+    }
+
+    public void ResetRotation()
+    {
+        Quaternion rotation = transform.rotation;
+        Vector3 worldPivot = WorldPivot;
+        transform.rotation = Quaternion.identity;
+        transform.position += worldPivot - WorldPivot;
+        if (rotation != Quaternion.identity && RotationChanged != null)
+        {
+            RotationChanged(this, new RotationChangedEventArgs(Quaternion.identity));
+        }
+    }
 
     public static void DestroyRecursive(MVWorldObjectClient wo)
     {

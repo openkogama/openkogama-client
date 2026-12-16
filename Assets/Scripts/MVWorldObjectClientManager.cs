@@ -88,7 +88,15 @@ public abstract class MVWorldObjectClientManager : IWorldObjectManager
             gameObjectIdToWorldObjectIdMap.Remove(wo.GameObject.GetInstanceID());
         }
 
-        public bool TryGetWorldObjectTypeFromObjectType(System.Type type, ref WorldObjectType worldObjectType) { return default; }
+        public bool TryGetWorldObjectTypeFromObjectType(System.Type type, ref WorldObjectType worldObjectType)
+        {
+            if (!typeWorldObjectTypeMap.ContainsKey(type))
+            {
+                return false;
+            }
+            worldObjectType = typeWorldObjectTypeMap[type];
+            return true;
+        }
 
         public bool TryGetWorldObjectIDFromGameObjectID(int goId, out int woID)
         {
@@ -107,8 +115,25 @@ public abstract class MVWorldObjectClientManager : IWorldObjectManager
             }
         }
 
-        private void AddWorldObjectToTypeWorldObjectTypeMap(System.Type type, WorldObjectType worldObjectType) { }
-        private void RemoveWorldObjectFromTypeWorldObjectTypeMap(System.Type type) { }
+        private void AddWorldObjectToTypeWorldObjectTypeMap(Type type, WorldObjectType worldObjectType)
+        {
+            if (typeWorldObjectTypeMap.ContainsKey(type))
+            {
+                Debug.LogError("Type already contained in typeWorldObjectTypeMap");
+                return;
+            }
+            typeWorldObjectTypeMap.Add(type, worldObjectType);
+        }
+
+        private void RemoveWorldObjectFromTypeWorldObjectTypeMap(Type type)
+        {
+            if (!typeWorldObjectTypeMap.ContainsKey(type))
+            {
+                Debug.LogError("Type not contained in typeWorldObjectTypeMap");
+                return;
+            }
+            typeWorldObjectTypeMap.Remove(type);
+        }
     }
 
     private class WOCMWorldObjectClientRef<T> : WorldObjectClientRef<T>
@@ -286,7 +311,28 @@ public abstract class MVWorldObjectClientManager : IWorldObjectManager
         return result;
     }
 
-    public List<MVWorldObjectClient> GetBlueprintWorldObjectsByType(System.Type type) { return default; }
+    public List<MVWorldObjectClient> GetBlueprintWorldObjectsByType(Type type)
+    {
+        WorldObjectType worldObjectType = WorldObjectType.Blueprint;
+        List<MVWorldObjectClient> list = new List<MVWorldObjectClient>();
+        HashSet<int> worldObjectTypeSet = worldObjectMapping.GetWorldObjectTypeSet(worldObjectType);
+        if (worldObjectTypeSet == null)
+        {
+            return list;
+        }
+        foreach (int item in worldObjectTypeSet)
+        {
+            if (!worldObjects.ContainsKey(item))
+            {
+                Debug.LogError("WorldObjectTypeSet contains id which is NOT in WorldObjects! This should never happen!");
+            }
+            else if (type.Equals(worldObjects[item].GetType()))
+            {
+                list.Add(worldObjects[item]);
+            }
+        }
+        return list;
+    }
 
     public bool GetUnmodifiedWorldObject(KoGaMaPackageClient koGaMaPackageClient, ref int worldObjectId)
     {
@@ -401,7 +447,17 @@ public abstract class MVWorldObjectClientManager : IWorldObjectManager
         return null;
     }
 
-    public static MVWorldObjectClient GetValidSpawnPoint() { return default; }
+    public static MVWorldObjectClient GetValidSpawnPoint()
+    {
+        List<MVWorldObjectClient> onlySpawnPointsForTeam = MVGameControllerBase.Game.TeamManager.GetOnlySpawnPointsForTeam(MVGameControllerBase.Game.LocalPlayer.Team);
+        if (onlySpawnPointsForTeam.Count > 0)
+        {
+            int index = UnityEngine.Random.Range(0, onlySpawnPointsForTeam.Count);
+            return onlySpawnPointsForTeam[index];
+        }
+        Debug.LogError("No valid SpawnPoint on planet...");
+        return null;
+    }
 
     private WorldObjectType GetSpawnPointTypeForNoneTeam()
     {
@@ -463,8 +519,25 @@ public abstract class MVWorldObjectClientManager : IWorldObjectManager
         }
     }
 
-    public void SubscribeWOCreatedEvent(System.Type type, Action<object, WorldObjectCreatedEventArgs> woCreatedEventHandler) { }
-    public void UnsubscribeWOCreatedEvent(System.Type type, Action<object, WorldObjectCreatedEventArgs> woCreatedEventHandler) { }
+    public void SubscribeWOCreatedEvent(Type type, Action<object, WorldObjectCreatedEventArgs> woCreatedEventHandler)
+    {
+        if (woCreatedEventSubscribers.ContainsKey(type))
+        {
+            woCreatedEventSubscribers[type] += woCreatedEventHandler;
+        }
+        else
+        {
+            woCreatedEventSubscribers[type] = woCreatedEventHandler;
+        }
+    }
+
+    public void UnsubscribeWOCreatedEvent(Type type, Action<object, WorldObjectCreatedEventArgs> woCreatedEventHandler)
+    {
+        if (woCreatedEventSubscribers.TryGetValue(type, out var value))
+        {
+            value = (Action<object, WorldObjectCreatedEventArgs>)Delegate.Remove(value, woCreatedEventHandler);
+        }
+    }
 
     public bool UnregisterWorldObject(int worldObjectId)
     {

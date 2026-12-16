@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using MV.WorldObject;
 using UnityEngine;
 
@@ -25,8 +26,31 @@ public class ChunkInstances : IEnumerator, IEnumerable
 
     public ChunkInstances() { }
 
-    public void Add(object sender, IntVector intVector, ChunkInstanceVariables chunkInstanceVariables) { }
-    public void SetTransparent(bool t) { }
+    public void Add(object sender, IntVector intVector, ChunkInstanceVariables chunkInstanceVariables)
+    {
+        chunkInstances.Add(intVector, chunkInstanceVariables);
+        if (Changed != null)
+        {
+            Changed(sender, new ChunkInstancesChanged(ChunkInstancesChanged.ChangeType.Added, intVector));
+        }
+    }
+
+    public void SetTransparent(bool t)
+    {
+        foreach (IntVector key in chunkInstances.Keys.ToList())
+        {
+            ChunkInstanceVariables value = chunkInstances[key];
+            if (value.transparent != t)
+            {
+                value.transparent = t;
+                chunkInstances[key] = value;
+                if (Changed != null)
+                {
+                    Changed(this, new ChunkInstancesChanged(t ? ChunkInstancesChanged.ChangeType.Transparent : ChunkInstancesChanged.ChangeType.NotTransparent, key));
+                }
+            }
+        }
+    }
 
     public void Remove(IntVector intVector)
     {
@@ -77,5 +101,8 @@ public class ChunkInstances : IEnumerator, IEnumerable
         chunkInstances.GetEnumerator().MoveNext();
     }
 
-    public string Guids() { return default; }
+    public string Guids()
+    {
+        return chunkInstances.Aggregate("", (string s, KeyValuePair<IntVector, ChunkInstanceVariables> c) => s + c.Value.guid + " ");
+    }
 }
