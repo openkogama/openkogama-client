@@ -9,12 +9,12 @@ public class PickupItemCostume : PickupItemEditable
     private TrailRenderer trailRenderer;
     private BoxCollider costumeTriggerCollider;
 
-    public override AvatarItemType Type { get => default; }
-    public override bool FirstPerson { get => default; }
-    public override bool GunMode { get => default; }
-    public override bool CanHolster { get => default; }
-    public override int MaxAmmo { get => default; }
-    public Color TrailColor { get => default; }
+    public override AvatarItemType Type => AvatarItemType.Costume;
+    public override bool FirstPerson => false;
+    public override bool GunMode => false;
+    public override bool CanHolster => false;
+    public override int MaxAmmo => 0;
+    public Color TrailColor => Configuration.trailColor;
 
     protected new CostumeConfiguration Configuration
     {

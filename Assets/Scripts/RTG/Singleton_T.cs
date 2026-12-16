@@ -7,9 +7,13 @@ namespace RTG
     {
         private static T _instance;
 
-        public static T Get { get => default; }
+        public static T Get => _instance;
 
         protected Singleton() { }
-        static Singleton() { }
+
+        static Singleton()
+        {
+            _instance = new T();
+        }
     }
 }

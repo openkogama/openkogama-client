@@ -13,7 +13,7 @@ namespace RTG
         private Vector2 _localPosition2D;
         private float _localRotation2D_Degrees;
 
-        public GizmoTransform Transform { get => default; }
+        public GizmoTransform Transform => _transform;
 
         public LocalGizmoTransformSnapshot() { }
 

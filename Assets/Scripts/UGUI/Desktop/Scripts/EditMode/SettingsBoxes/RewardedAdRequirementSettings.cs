@@ -15,6 +15,10 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes
         public RewardedAdRequirementSettings() { }
 
         public void Initialize(int woID, GameObject root) { }
-        public void OnSettingChanged(string key, object value) { }
+
+        public void OnSettingChanged(string key, object value)
+        {
+            settingsBase.OnSettingChanged(key, value);
+        }
     }
 }

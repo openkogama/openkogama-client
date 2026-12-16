@@ -21,36 +21,36 @@ namespace RTG
         [SerializeField]
         private GizmoPlaneSlider2DLookAndFeel _camLookSliderLookAndFeel;
 
-        public float Scale { get => default; }
-        public float Radius { get => default; }
-        public bool UseZoomFactor { get => default; }
+        public float Scale => _midCapLookAndFeel.Scale;
+        public float Radius => _midCapLookAndFeel.SphereRadius;
+        public bool UseZoomFactor => _midCapLookAndFeel.UseZoomFactor;
         public Color XBorderColor { get => default; }
         public Color YBorderColor { get => default; }
         public Color ZBorderColor { get => default; }
         public Color HoveredColor { get => default; }
-        public float AxisTorusThickness { get => default; }
-        public float AxisCylTorusWidth { get => default; }
-        public float AxisCylTorusHeight { get => default; }
-        public float AxisCullAlphaScale { get => default; }
-        public GizmoShadeMode ShadeMode { get => default; }
-        public GizmoCircle3DBorderType AxisBorderType { get => default; }
-        public GizmoFillMode3D AxisBorderFillMode { get => default; }
-        public int NumAxisTorusWireAxialSlices { get => default; }
+        public float AxisTorusThickness => _axesLookAndFeel[0].BorderTorusThickness;
+        public float AxisCylTorusWidth => _axesLookAndFeel[0].BorderCylTorusWidth;
+        public float AxisCylTorusHeight => _axesLookAndFeel[0].BorderCylTorusHeight;
+        public float AxisCullAlphaScale => _axesLookAndFeel[0].BorderCircleCullAlphaScale;
+        public GizmoShadeMode ShadeMode => _midCapLookAndFeel.ShadeMode;
+        public GizmoCircle3DBorderType AxisBorderType => _axesLookAndFeel[0].CircleBorderType;
+        public GizmoFillMode3D AxisBorderFillMode => _axesLookAndFeel[0].BorderFillMode;
+        public int NumAxisTorusWireAxialSlices => _axesLookAndFeel[0].NumBorderTorusWireAxialSlices;
         public Color RotationArcColor { get => default; }
         public Color RotationArcBorderColor { get => default; }
-        public bool UseShortestRotationArc { get => default; }
-        public bool IsRotationArcVisible { get => default; }
+        public bool UseShortestRotationArc => _axesLookAndFeel[0].RotationArcLookAndFeel.UseShortestRotation;
+        public bool IsRotationArcVisible => _axesLookAndFeel[0].IsRotationArcVisible;
         public Color MidCapColor { get => default; }
         public Color MidCapBorderColor { get => default; }
         public Color HoveredMidCapColor { get => default; }
-        public bool IsMidCapVisible { get => default; }
-        public bool IsMidCapBorderVisible { get => default; }
+        public bool IsMidCapVisible => _isMidCapVisible;
+        public bool IsMidCapBorderVisible => _midCapLookAndFeel.IsSphereBorderVisible;
         public float CamLookSliderRadiusOffset { get => default; }
         public Color CamLookSliderBorderColor { get => default; }
         public Color CamLookSliderHoveredBorderColor { get => default; }
-        public GizmoPolygon2DBorderType CamLookSliderPolyBorderType { get => default; }
-        public float CamLookSliderPolyBorderThickness { get => default; }
-        public bool IsCamLookSliderVisible { get => default; }
+        public GizmoPolygon2DBorderType CamLookSliderPolyBorderType => _camLookSliderLookAndFeel.PolygonBorderType;
+        public float CamLookSliderPolyBorderThickness => _camLookSliderLookAndFeel.BorderPolyThickness;
+        public bool IsCamLookSliderVisible => _isCamLookSliderVisible;
 
         public RotationGizmoLookAndFeel3D() { }
 
@@ -67,10 +67,20 @@ namespace RTG
         public void SetAxisTorusThickness(float thickness) { }
         public void SetAxisCylTorusWidth(float width) { }
         public void SetAxisCylTorusHeight(float height) { }
-        public void SetMidCapVisible(bool isVisible) { }
+
+        public void SetMidCapVisible(bool isVisible)
+        {
+            _isMidCapVisible = isVisible;
+        }
+
         public void SetMidCapColor(Color color) { }
         public void SetHoveredMidCapColor(Color color) { }
-        public void SetMidCapBorderVisible(bool isVisible) { }
+
+        public void SetMidCapBorderVisible(bool isVisible)
+        {
+            _midCapLookAndFeel.IsSphereBorderVisible = isVisible;
+        }
+
         public void SetMidCapBorderColor(Color color) { }
         public void SetAxisBorderColor(int axisIndex, Color color) { }
         public void SetHoveredColor(Color hoveredColor) { }
@@ -81,11 +91,28 @@ namespace RTG
         public void SetCamLookSliderRadiusOffset(float offset) { }
         public void SetCamLookSliderBorderColor(Color color) { }
         public void SetCamLookSliderHoveredBorderColor(Color color) { }
-        public void SetCamLookSliderVisible(bool isVisible) { }
-        public void SetCamLookSliderPolyBorderType(GizmoPolygon2DBorderType polyBorderType) { }
+
+        public void SetCamLookSliderVisible(bool isVisible)
+        {
+            _isCamLookSliderVisible = isVisible;
+        }
+
+        public void SetCamLookSliderPolyBorderType(GizmoPolygon2DBorderType polyBorderType)
+        {
+            _camLookSliderLookAndFeel.PolygonBorderType = polyBorderType;
+        }
+
         public void SetCamLookSliderPolyBorderThickness(float thickness) { }
         public void ConnectSliderLookAndFeel(GizmoPlaneSlider3D slider, int axisIndex) { }
-        public void ConnectMidCapLookAndFeel(GizmoCap3D cap) { }
-        public void ConnectCamLookSliderLookAndFeel(GizmoPlaneSlider2D slider) { }
+
+        public void ConnectMidCapLookAndFeel(GizmoCap3D cap)
+        {
+            cap.SharedLookAndFeel = _midCapLookAndFeel;
+        }
+
+        public void ConnectCamLookSliderLookAndFeel(GizmoPlaneSlider2D slider)
+        {
+            slider.SharedLookAndFeel = _camLookSliderLookAndFeel;
+        }
     }
 }

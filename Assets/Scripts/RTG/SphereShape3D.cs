@@ -14,10 +14,22 @@ namespace RTG
         public float Radius { get => default; set { } }
         public float WireRadius { get => default; }
         public Vector3 Center { get => default; set { } }
-        public Quaternion Rotation { get => default; set { } }
+
+        public Quaternion Rotation
+        {
+            get
+            {
+                return _rotation;
+            }
+            set
+            {
+                _rotation = value;
+            }
+        }
+
         public SphereEpsilon Epsilon { get => default; set { } }
         public float RadiusEps { get => default; set { } }
-        public WireRenderDescriptor WireRenderDesc { get => default; }
+        public WireRenderDescriptor WireRenderDesc => _wireRenderDesc;
         public Vector3 CentralAxis { get => default; }
         public Vector3 Right { get => default; }
         public Vector3 Up { get => default; }
@@ -40,10 +52,32 @@ namespace RTG
             private int _numDetailSliceRings;
             private float _radiusAdd;
 
-            public WireRenderMode WireMode { get => default; set { } }
+            public WireRenderMode WireMode
+            {
+                get
+                {
+                    return _wireMode;
+                }
+                set
+                {
+                    _wireMode = value;
+                }
+            }
+
             public int NumDetailAxialRings { get => default; set { } }
             public int NumDetailSliceRings { get => default; set { } }
-            public float RadiusAdd { get => default; set { } }
+
+            public float RadiusAdd
+            {
+                get
+                {
+                    return _radiusAdd;
+                }
+                set
+                {
+                    _radiusAdd = value;
+                }
+            }
 
             public WireRenderDescriptor() { }
         }

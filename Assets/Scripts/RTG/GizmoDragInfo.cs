@@ -17,16 +17,85 @@ namespace RTG
         private Quaternion _relativeRotation;
         private Vector3 _relativeScale;
 
-        public bool IsDragged { get => default; set { } }
-        public int HandleId { get => default; set { } }
+        public bool IsDragged
+        {
+            get
+            {
+                return _isDragged;
+            }
+            set
+            {
+                _isDragged = value;
+            }
+        }
+
+        public int HandleId
+        {
+            get
+            {
+                return _handleId;
+            }
+            set
+            {
+                _handleId = value;
+            }
+        }
+
         public Vector3 DragBeginPoint { get => default; set { } }
-        public GizmoDragChannel DragChannel { get => default; set { } }
-        public GizmoDimension HandleDimension { get => default; set { } }
+
+        public GizmoDragChannel DragChannel
+        {
+            get
+            {
+                return _dragChannel;
+            }
+            set
+            {
+                _dragChannel = value;
+            }
+        }
+
+        public GizmoDimension HandleDimension
+        {
+            get
+            {
+                return _handleDimension;
+            }
+            set
+            {
+                _handleDimension = value;
+            }
+        }
+
         public Vector3 TotalOffset { get => default; set { } }
-        public Quaternion TotalRotation { get => default; set { } }
+
+        public Quaternion TotalRotation
+        {
+            get
+            {
+                return _totalRotation;
+            }
+            set
+            {
+                _totalRotation = value;
+            }
+        }
+
         public Vector3 TotalScale { get => default; set { } }
         public Vector3 RelativeOffset { get => default; set { } }
-        public Quaternion RelativeRotation { get => default; set { } }
+
+        public Quaternion RelativeRotation
+        {
+            get
+            {
+                return _relativeRotation;
+            }
+            set
+            {
+                _relativeRotation = value;
+            }
+        }
+
         public Vector3 RelativeScale { get => default; set { } }
 
         public void Reset() { }

@@ -21,7 +21,12 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Doors
         public DoorSettings() { }
 
         public void Initialize(int woID, GameObject root) { }
-        public void OnSettingChanged(string key, object value) { }
+
+        public void OnSettingChanged(string key, object value)
+        {
+            settingsBase.OnSettingChanged(key, value);
+        }
+
         private Dictionary<object, object> ReadWorldObjectData(Dictionary<object, object> woData) { return default; }
     }
 }

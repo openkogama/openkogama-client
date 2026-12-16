@@ -31,7 +31,7 @@ namespace MV.WorldObject.AntiCheat
             private string name;
             private bool strictComparison;
 
-            public string Name { get => default; }
+            public string Name => name;
 
             public RegistryKey()
             {

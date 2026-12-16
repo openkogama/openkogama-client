@@ -35,7 +35,10 @@ public class GameMeterXP : GameMeterBase
         OnProgressUpdate(MVGameControllerBase.Game.LocalPlayer.XPProgressData);
     }
 
-    public override bool SetGameMeterVisibility() { return default; }
+    public override bool SetGameMeterVisibility()
+    {
+        return true;
+    }
 
     public override void UpdateValue()
     {

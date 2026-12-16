@@ -21,9 +21,21 @@ namespace RTG
         public float AreaEps { get => default; set { } }
         public float WireEps { get => default; set { } }
         public float ThickWireEps { get => default; set { } }
-        public bool IsClosed { get => default; }
-        public Shape2DPtContainMode PtContainMode { get => default; set { } }
-        public BorderRenderDescriptor BorderRenderDesc { get => default; }
+        public bool IsClosed => _isClosed;
+
+        public Shape2DPtContainMode PtContainMode
+        {
+            get
+            {
+                return _ptContainMode;
+            }
+            set
+            {
+                _ptContainMode = value;
+            }
+        }
+
+        public BorderRenderDescriptor BorderRenderDesc => _borderRenderDesc;
 
         public enum ThickBorderFillMode
         {
@@ -38,10 +50,43 @@ namespace RTG
             private Shape2DBorderDirection _direction;
             private ThickBorderFillMode _fillMode;
 
-            public Shape2DBorderType BorderType { get => default; set { } }
+            public Shape2DBorderType BorderType
+            {
+                get
+                {
+                    return _borderType;
+                }
+                set
+                {
+                    _borderType = value;
+                }
+            }
+
             public float Thickness { get => default; set { } }
-            public Shape2DBorderDirection Direction { get => default; set { } }
-            public ThickBorderFillMode FillMode { get => default; set { } }
+
+            public Shape2DBorderDirection Direction
+            {
+                get
+                {
+                    return _direction;
+                }
+                set
+                {
+                    _direction = value;
+                }
+            }
+
+            public ThickBorderFillMode FillMode
+            {
+                get
+                {
+                    return _fillMode;
+                }
+                set
+                {
+                    _fillMode = value;
+                }
+            }
 
             public BorderRenderDescriptor() { }
         }

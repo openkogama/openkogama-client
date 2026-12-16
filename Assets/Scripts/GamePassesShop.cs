@@ -737,8 +737,15 @@ public class GamePassesShop : MonoBehaviour
         TestTier();
     }
 
-    public void OnClickFreeTryAd() { }
-    public void OnClickFreeTrySubcribed() { }
+    public void OnClickFreeTryAd()
+    {
+        ShowAd();
+    }
+
+    public void OnClickFreeTrySubcribed()
+    {
+        PreviewTier();
+    }
 
     public void ShowGamePassShopInformationPopup()
     {

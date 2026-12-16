@@ -13,9 +13,9 @@ namespace RTG
         private float _relativeRotation;
         private float _totalRotation;
 
-        public override GizmoDragChannel DragChannel { get => default; }
-        public float RelativeRotation { get => default; }
-        public float TotalRotation { get => default; }
+        public override GizmoDragChannel DragChannel => GizmoDragChannel.Rotation;
+        public float RelativeRotation => _relativeRotation;
+        public float TotalRotation => _totalRotation;
         public Plane RotationPlane { get => default; }
 
         public struct WorkData

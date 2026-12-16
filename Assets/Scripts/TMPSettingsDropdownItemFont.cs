@@ -17,5 +17,9 @@ public class TMPSettingsDropdownItemFont : MonoBehaviour, StreamedTextMeshProFon
 
     private void Start() { }
     public void SetIndex(int index) { }
-    public void OnFontReceived(TMP_FontAsset fontAsset) { }
+
+    public void OnFontReceived(TMP_FontAsset fontAsset)
+    {
+        text.font = fontAsset;
+    }
 }

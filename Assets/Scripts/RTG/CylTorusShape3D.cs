@@ -19,7 +19,19 @@ namespace RTG
         public Vector3 Bottom { get => default; set { } }
         public Vector3 Top { get => default; set { } }
         public Vector3 Center { get => default; set { } }
-        public Quaternion Rotation { get => default; set { } }
+
+        public Quaternion Rotation
+        {
+            get
+            {
+                return _rotation;
+            }
+            set
+            {
+                _rotation = value;
+            }
+        }
+
         public Vector3 Right { get => default; }
         public Vector3 Up { get => default; }
         public Vector3 Look { get => default; }

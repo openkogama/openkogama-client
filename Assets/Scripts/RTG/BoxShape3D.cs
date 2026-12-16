@@ -28,7 +28,7 @@ namespace RTG
         public Vector3 Right { get => default; }
         public Vector3 Up { get => default; }
         public Vector3 Look { get => default; }
-        public WireRenderDescriptor WireRenderDesc { get => default; }
+        public WireRenderDescriptor WireRenderDesc => _wireRenderDesc;
         public static Vector3 ModelRight { get => default; }
         public static Vector3 ModelUp { get => default; }
         public static Vector3 ModelLook { get => default; }
@@ -45,7 +45,18 @@ namespace RTG
             private float _cornerLinePercentage;
             private WireRenderMode _wireMode;
 
-            public WireRenderMode WireMode { get => default; set { } }
+            public WireRenderMode WireMode
+            {
+                get
+                {
+                    return _wireMode;
+                }
+                set
+                {
+                    _wireMode = value;
+                }
+            }
+
             public float CornerLinePercentage { get => default; set { } }
 
             public WireRenderDescriptor() { }

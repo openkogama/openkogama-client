@@ -4,7 +4,7 @@ namespace GoogleMobileAds.Mediation.LiftoffMonetize.Api
 {
     public class LiftoffMonetizeRewardedVideoMediationExtras : LiftoffMonetizeMediationExtras
     {
-        public override string AndroidMediationExtraBuilderClassName { get => default; }
+        public override string AndroidMediationExtraBuilderClassName => "com.google.unity.mediation.liftoffmonetize.VungleUnityRewardedVideoExtrasBuilder";
 
         public LiftoffMonetizeRewardedVideoMediationExtras() { }
     }

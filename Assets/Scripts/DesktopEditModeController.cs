@@ -214,7 +214,10 @@ public class DesktopEditModeController : ModeControllerBase, IEditStateCommands,
         enterPlayModeOnceGuard = false;
     }
 
-    public IState GetCurrentState() { return default; }
+    public IState GetCurrentState()
+    {
+        return stateMachine.CurState;
+    }
 
     public void SetState(EditorEvent editorEvent)
     {

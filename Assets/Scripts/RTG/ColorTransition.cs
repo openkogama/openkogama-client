@@ -13,11 +13,34 @@ namespace RTG
         private float _elapsedTimeInSeconds;
         private bool _isActive;
 
-        public State TransitionState { get => default; }
-        public Color FadeInColor { get => default; set { } }
-        public Color FadeOutColor { get => default; set { } }
+        public State TransitionState => _state;
+
+        public Color FadeInColor
+        {
+            get
+            {
+                return _fadeInColor;
+            }
+            set
+            {
+                _fadeInColor = value;
+            }
+        }
+
+        public Color FadeOutColor
+        {
+            get
+            {
+                return _fadeOutColor;
+            }
+            set
+            {
+                _fadeOutColor = value;
+            }
+        }
+
         public float DurationInSeconds { get => default; set { } }
-        public bool IsActive { get => default; }
+        public bool IsActive => _isActive;
 
         public event ColorTransitionBeginHandler TransitionBegin;
         public event ColorTransitionEndHandler TransitionEnd;

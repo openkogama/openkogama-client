@@ -9,7 +9,17 @@ namespace RTG
         [SerializeField]
         private bool _enableGizmoSorting;
 
-        public bool EnableGizmoSorting { get => default; set { } }
+        public bool EnableGizmoSorting
+        {
+            get
+            {
+                return _enableGizmoSorting;
+            }
+            set
+            {
+                _enableGizmoSorting = value;
+            }
+        }
 
         public GizmoEngineSettings() { }
     }

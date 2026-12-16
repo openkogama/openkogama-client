@@ -32,35 +32,65 @@ namespace RTG
         private GizmoLineSlider2DLookAndFeel _sharedLookAndFeel;
 
         public Quaternion Rotation { get => default; }
-        public float RotationDegrees { get => default; }
+        public float RotationDegrees => _transform.Rotation2DDegrees;
         public Vector2 StartPosition { get => default; set { } }
-        public Vector2 Direction { get => default; }
+        public Vector2 Direction => _directionAxisMap.Axis;
         public Vector3 OffsetDragOrigin { get => default; set { } }
         public Vector3 ScaleDragOrigin { get => default; set { } }
         public int ScaleDragAxisIndex { get => default; set { } }
-        public int Cap2DHandleId { get => default; }
+        public int Cap2DHandleId => _cap2D.Handle.Id;
         public bool IsDragged { get => default; }
         public bool IsMoving { get => default; }
         public bool IsRotating { get => default; }
         public bool IsScaling { get => default; }
-        public bool Is2DCapVisible { get => default; }
-        public bool Is2DCapHoverable { get => default; }
+        public bool Is2DCapVisible => _cap2D.IsVisible;
+        public bool Is2DCapHoverable => _cap2D.IsHoverable;
         public Vector3 TotalDragOffset { get => default; }
         public Vector3 RelativeDragOffset { get => default; }
-        public float TotalDragRotation { get => default; }
-        public float RelativeDragRotation { get => default; }
-        public float TotalDragScale { get => default; }
-        public float RelativeDragScale { get => default; }
-        public GizmoOverrideColor OverrideFillColor { get => default; }
-        public GizmoOverrideColor OverrideBorderColor { get => default; }
+        public float TotalDragRotation => _rotationDrag.TotalRotation;
+        public float RelativeDragRotation => _rotationDrag.RelativeRotation;
+        public float TotalDragScale => _scaleDrag.TotalScale;
+        public float RelativeDragScale => _scaleDrag.RelativeScale;
+        public GizmoOverrideColor OverrideFillColor => _overrideFillColor;
+        public GizmoOverrideColor OverrideBorderColor => _overrideBorderColor;
         public GizmoLineSlider2DSettings Settings { get => default; }
-        public GizmoLineSlider2DSettings SharedSettings { get => default; set { } }
+
+        public GizmoLineSlider2DSettings SharedSettings
+        {
+            get
+            {
+                return _sharedSettings;
+            }
+            set
+            {
+                _sharedSettings = value;
+            }
+        }
+
         public GizmoLineSlider2DLookAndFeel LookAndFeel { get => default; }
-        public GizmoLineSlider2DLookAndFeel SharedLookAndFeel { get => default; set { } }
+
+        public GizmoLineSlider2DLookAndFeel SharedLookAndFeel
+        {
+            get
+            {
+                return _sharedLookAndFeel;
+            }
+            set
+            {
+                _sharedLookAndFeel = value;
+                SetupSharedLookAndFeel();
+            }
+        }
 
         public GizmoLineSlider2D(Gizmo gizmo, int handleId, int capHandleId) : base(default(Gizmo), default(int)) { }
 
-        public override void SetSnapEnabled(bool isEnabled) { }
+        public override void SetSnapEnabled(bool isEnabled)
+        {
+            _offsetDrag.IsSnapEnabled = isEnabled;
+            _rotationDrag.IsSnapEnabled = isEnabled;
+            _scaleDrag.IsSnapEnabled = isEnabled;
+        }
+
         public void Set2DCapVisible(bool isVisible) { }
         public void Set2DCapHoverable(bool isHoverable) { }
         public Vector2 GetRealDirection() { return default; }
@@ -69,9 +99,23 @@ namespace RTG
         public float GetRealBoxThickness() { return default; }
         public void MapDirection(int axisIndex, AxisSign axisSign) { }
         public void SetDirection(Vector2 directionAxis) { }
-        public void AddTargetTransform(GizmoTransform transform) { }
+
+        public void AddTargetTransform(GizmoTransform transform)
+        {
+            _offsetDrag.AddTargetTransform(transform);
+            _rotationDrag.AddTargetTransform(transform);
+            _scaleDrag.AddTargetTransform(transform);
+        }
+
         public void AddTargetTransform(GizmoTransform transform, GizmoDragChannel dragChannel) { }
-        public void RemoveTargetTransform(GizmoTransform transform) { }
+
+        public void RemoveTargetTransform(GizmoTransform transform)
+        {
+            _offsetDrag.RemoveTargetTransform(transform);
+            _rotationDrag.RemoveTargetTransform(transform);
+            _scaleDrag.RemoveTargetTransform(transform);
+        }
+
         public void RemoveTargetTransform(GizmoTransform transform, GizmoDragChannel dragChannel) { }
         public void SetDragChannel(GizmoDragChannel dragChannel) { }
         public override void Render(Camera camera) { }
@@ -85,6 +129,10 @@ namespace RTG
         private void OnGizmoHandleHoverExit(Gizmo gizmo, int handleId) { }
         private void OnGizmoHandleDragUpdate(Gizmo gizmo, int handleId) { }
         private void SetupSharedLookAndFeel() { }
-        private void OnGizmoPostEnabled(Gizmo gizmo) { }
+
+        private void OnGizmoPostEnabled(Gizmo gizmo)
+        {
+            Refresh();
+        }
     }
 }

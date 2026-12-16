@@ -12,9 +12,9 @@ namespace RTG
         private Vector3 _min;
         private Vector3 _max;
 
-        public IXZGrid ParentGrid { get => default; }
-        public int XIndex { get => default; }
-        public int ZIndex { get => default; }
+        public IXZGrid ParentGrid => _parentGrid;
+        public int XIndex => _xIndex;
+        public int ZIndex => _zIndex;
         public Vector3 Min { get => default; }
         public Vector3 Max { get => default; }
         public Vector3 Center { get => default; }

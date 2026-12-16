@@ -24,10 +24,21 @@ namespace RTG
 
         public Vector3 Position { get => default; set { } }
         public Quaternion Rotation { get => default; set { } }
-        public GizmoOverrideColor OverrideColor { get => default; }
+        public GizmoOverrideColor OverrideColor => _overrideColor;
         public IGizmoDragSession DragSession { get => default; set { } }
         public GizmoCap3DLookAndFeel LookAndFeel { get => default; }
-        public GizmoCap3DLookAndFeel SharedLookAndFeel { get => default; set { } }
+
+        public GizmoCap3DLookAndFeel SharedLookAndFeel
+        {
+            get
+            {
+                return _sharedLookAndFeel;
+            }
+            set
+            {
+                _sharedLookAndFeel = value;
+            }
+        }
 
         public GizmoCap3D(Gizmo gizmo, int handleId) : base(default(Gizmo), default(int)) { }
 
@@ -60,6 +71,10 @@ namespace RTG
         private void OnGizmoPreUpdateBegin(Gizmo gizmo) { }
         private void OnTransformChanged(GizmoTransform transform, GizmoTransform.ChangeData changeData) { }
         private void OnGizmoPostEnabled(Gizmo gizmo) { }
-        private void OnGizmoPostDisabled(Gizmo gizmo) { }
+
+        private void OnGizmoPostDisabled(Gizmo gizmo)
+        {
+            _overrideColor.IsActive = false;
+        }
     }
 }

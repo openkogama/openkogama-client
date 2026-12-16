@@ -13,7 +13,7 @@ namespace AdIntegration.InHouse
         private bool timeoutAsEnabled;
         private int timeoutSuccessDelay;
 
-        public string RewardedAdNotAvailableText { get => default; }
+        public string RewardedAdNotAvailableText => TM._("Ads not set up for this build target.");
         public TimeSpan TimeSinceLastAd => TimeSpan.MaxValue;
         public TimeSpan TimeSinceLastInterstitial => TimeSpan.MaxValue;
         public TimeSpan TimeSinceLastRewarded => TimeSpan.MaxValue;
@@ -28,7 +28,10 @@ namespace AdIntegration.InHouse
             timeoutSuccessDelay = config.AdTimeoutAsSuccessDelay;
         }
 
-        public bool HideFullscreen() { return default; }
+        public bool HideFullscreen()
+        {
+            return false;
+        }
 
         public void InitializeCallbackManager(IAdUIManager handler)
         {

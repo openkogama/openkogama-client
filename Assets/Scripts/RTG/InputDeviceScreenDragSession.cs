@@ -14,7 +14,7 @@ namespace RTG
         public Vector2 DragPoint { get => default; }
         public Vector2 DragDelta { get => default; }
         public Vector2 AccumDrag { get => default; }
-        public bool IsActive { get => default; }
+        public bool IsActive => _isActive;
 
         public InputDeviceScreenDragSession(IInputDevice inputDevice) { }
 

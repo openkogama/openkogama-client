@@ -14,11 +14,11 @@ namespace RTG
         private float _totalRotation0;
         private float _totalRotation1;
 
-        public override GizmoDragChannel DragChannel { get => default; }
-        public float RelativeRotation0 { get => default; }
-        public float RelativeRotation1 { get => default; }
-        public float TotalRotation0 { get => default; }
-        public float TotalRotation1 { get => default; }
+        public override GizmoDragChannel DragChannel => GizmoDragChannel.Rotation;
+        public float RelativeRotation0 => _relativeRotation0;
+        public float RelativeRotation1 => _relativeRotation1;
+        public float TotalRotation0 => _totalRotation0;
+        public float TotalRotation1 => _totalRotation1;
 
         public struct WorkData
         {
@@ -35,6 +35,12 @@ namespace RTG
 
         public void SetWorkData(WorkData workData) { }
         protected override void CalculateDragValues() { }
-        protected override void OnSessionEnd() { }
+
+        protected override void OnSessionEnd()
+        {
+            _accumSnapDrag0 = 0f;
+            _relativeRotation0 = 0f;
+            _totalRotation0 = 0f;
+        }
     }
 }

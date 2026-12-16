@@ -17,13 +17,20 @@ namespace RTG
         private GizmoPolygon2DBorderControllerData _controllerData;
         private IGizmoPolygon2DBorderController[] _controllers;
 
-        public bool IsVisible { get => default; }
-        public bool IsHoverable { get => default; }
+        public bool IsVisible => _isVisible;
+        public bool IsHoverable => _isHoverable;
 
         public GizmoPolygon2DBorder(GizmoPlaneSlider2D planeSlider, GizmoHandle targetHandle, PolygonShape2D targetPolygon) { }
 
         public void SetVisible(bool isVisible) { }
-        public void SetHoverable(bool isHoverable) { }
+
+        public void SetHoverable(bool isHoverable)
+        {
+            _isHoverable = isHoverable;
+            _targetHandle.Set2DShapeHoverable(_borderPolygonIndex, isHoverable);
+            _targetHandle.Set2DShapeHoverable(_thickBorderPolygonIndex, isHoverable);
+        }
+
         public void OnPolygonShapeChanged() { }
         public void Render(Camera camera) { }
         private void OnGizmoPreUpdateBegin(Gizmo gizmo) { }

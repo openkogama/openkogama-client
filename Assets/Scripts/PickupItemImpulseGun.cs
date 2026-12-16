@@ -36,8 +36,8 @@ public class PickupItemImpulseGun : PickupItem
     protected override bool IsAmmoDepleted => false;
     public override AvatarItemType Type => AvatarItemType.ImpulseGun;
     public override int Quantity => 0;
-    public override int MaxAmmo { get => default; }
-    public override bool HasUnlimitedAmmo { get => default; }
+    public override int MaxAmmo => 0;
+    public override bool HasUnlimitedAmmo => true;
 
     public override float ChargeState
     {

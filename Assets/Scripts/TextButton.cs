@@ -9,8 +9,8 @@ public class TextButton : MonoBehaviour
     [SerializeField]
     private UnityEngine.UI.Text text;
 
-    public UnityEngine.UI.Button Button { get => default; }
-    public UnityEngine.UI.Text Text { get => default; }
+    public UnityEngine.UI.Button Button => button;
+    public UnityEngine.UI.Text Text => text;
 
     public TextButton() { }
 

@@ -8,7 +8,7 @@ namespace RTG
     {
         private static readonly float _eqTriangleAltFactor;
 
-        public static float EqTriangleAltFactor { get => default; }
+        public static float EqTriangleAltFactor => _eqTriangleAltFactor;
 
         static TriangleMath() { }
 

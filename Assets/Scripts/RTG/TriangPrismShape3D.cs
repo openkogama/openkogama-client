@@ -22,7 +22,19 @@ namespace RTG
         public float Depth { get => default; set { } }
         public PrismEpsilon Epsilon { get => default; set { } }
         public float PtContainEps { get => default; set { } }
-        public Quaternion Rotation { get => default; set { } }
+
+        public Quaternion Rotation
+        {
+            get
+            {
+                return _rotation;
+            }
+            set
+            {
+                _rotation = value;
+            }
+        }
+
         public Vector3 CentralAxis { get => default; }
         public Vector3 Right { get => default; }
         public Vector3 Up { get => default; }

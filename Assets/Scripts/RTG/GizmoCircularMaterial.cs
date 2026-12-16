@@ -14,7 +14,19 @@ namespace RTG
         public Material TorusMaterial { get => default; }
         public Material CylindricalTorusMaterial { get => default; }
         public Material Material { get => default; }
-        public Type CircularType { get => default; set { } }
+
+        public Type CircularType
+        {
+            get
+            {
+                return _circularType;
+            }
+            set
+            {
+                _circularType = value;
+            }
+        }
+
         public bool IsLit { get => default; }
         public float LightIntensity { get => default; }
 

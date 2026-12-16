@@ -16,8 +16,30 @@ namespace RTG
         [SerializeField]
         private float _smoothValue;
 
-        public CameraRotationSwitchMode SwitchMode { get => default; set { } }
-        public CameraRotationSwitchType SwitchType { get => default; set { } }
+        public CameraRotationSwitchMode SwitchMode
+        {
+            get
+            {
+                return _switchMode;
+            }
+            set
+            {
+                _switchMode = value;
+            }
+        }
+
+        public CameraRotationSwitchType SwitchType
+        {
+            get
+            {
+                return _switchType;
+            }
+            set
+            {
+                _switchType = value;
+            }
+        }
+
         public float ConstantSwitchDurationInSeconds { get => default; set { } }
         public float SmoothValue { get => default; set { } }
 

@@ -17,7 +17,19 @@ namespace RTG
         public Vector3 Tip { get => default; set { } }
         public float BaseRadius { get => default; set { } }
         public float Height { get => default; set { } }
-        public Quaternion Rotation { get => default; set { } }
+
+        public Quaternion Rotation
+        {
+            get
+            {
+                return _rotation;
+            }
+            set
+            {
+                _rotation = value;
+            }
+        }
+
         public Vector3 CentralAxis { get => default; }
         public Vector3 Right { get => default; }
         public Vector3 Up { get => default; }
@@ -25,7 +37,7 @@ namespace RTG
         public ConeEpsilon Epsilon { get => default; set { } }
         public float HrzEps { get => default; set { } }
         public float VertEps { get => default; set { } }
-        public WireRenderDescriptor WireRenderDesc { get => default; }
+        public WireRenderDescriptor WireRenderDesc => _wireRenderDesc;
         public static Vector3 ModelRight { get => default; }
         public static Vector3 ModelUp { get => default; }
         public static Vector3 ModelLook { get => default; }
@@ -43,7 +55,18 @@ namespace RTG
             private int _numDetailAxialRings;
             private int _numDetailAxialSegments;
 
-            public WireRenderMode WireMode { get => default; set { } }
+            public WireRenderMode WireMode
+            {
+                get
+                {
+                    return _wireMode;
+                }
+                set
+                {
+                    _wireMode = value;
+                }
+            }
+
             public int NumDetailAxialRings { get => default; set { } }
             public int NumDetailAxialSegments { get => default; set { } }
 

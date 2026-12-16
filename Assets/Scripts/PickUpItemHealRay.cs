@@ -50,7 +50,7 @@ public class PickUpItemHealRay : PickupItem
     public override AvatarItemType Type => AvatarItemType.HealRay;
     public override int Quantity => Mathf.RoundToInt((float)currentAmmoLeft / (float)maxAmmoTime * 100f);
     public override int MaxAmmo { get => default; }
-    public override bool HasPercentageAmmo { get => default; }
+    public override bool HasPercentageAmmo => true;
 
     private struct RayCastData
     {

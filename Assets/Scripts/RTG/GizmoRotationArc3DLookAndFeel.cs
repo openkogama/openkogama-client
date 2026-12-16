@@ -15,10 +15,53 @@ namespace RTG
         [SerializeField]
         private Color _borderColor;
 
-        public bool UseShortestRotation { get => default; set { } }
-        public GizmoRotationArcFillFlags FillFlags { get => default; set { } }
-        public Color Color { get => default; set { } }
-        public Color BorderColor { get => default; set { } }
+        public bool UseShortestRotation
+        {
+            get
+            {
+                return _useShortestRotation;
+            }
+            set
+            {
+                _useShortestRotation = value;
+            }
+        }
+
+        public GizmoRotationArcFillFlags FillFlags
+        {
+            get
+            {
+                return _fillFlags;
+            }
+            set
+            {
+                _fillFlags = value;
+            }
+        }
+
+        public Color Color
+        {
+            get
+            {
+                return _color;
+            }
+            set
+            {
+                _color = value;
+            }
+        }
+
+        public Color BorderColor
+        {
+            get
+            {
+                return _borderColor;
+            }
+            set
+            {
+                _borderColor = value;
+            }
+        }
 
         public GizmoRotationArc3DLookAndFeel() { }
     }

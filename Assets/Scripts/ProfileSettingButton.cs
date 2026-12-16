@@ -23,7 +23,12 @@ public class ProfileSettingButton : MonoBehaviour
     public ProfileSettingButton() { }
 
     private void Start() { }
-    private int GetTextureQualityLimit() { return default; }
+
+    private int GetTextureQualityLimit()
+    {
+        return 2;
+    }
+
     public void OnClick() { }
     private void OnChange(object value) { }
     private object ProfileSettingValueToObj(int value) { return default; }

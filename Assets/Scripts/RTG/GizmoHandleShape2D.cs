@@ -8,9 +8,31 @@ namespace RTG
         private bool _isHoverable;
         private Shape2D _shape;
 
-        public Shape2D Shape { get => default; }
-        public bool IsVisible { get => default; set { } }
-        public bool IsHoverable { get => default; set { } }
+        public Shape2D Shape => _shape;
+
+        public bool IsVisible
+        {
+            get
+            {
+                return _isVisible;
+            }
+            set
+            {
+                _isVisible = value;
+            }
+        }
+
+        public bool IsHoverable
+        {
+            get
+            {
+                return _isHoverable;
+            }
+            set
+            {
+                _isHoverable = value;
+            }
+        }
 
         public GizmoHandleShape2D(Shape2D shape) { }
     }

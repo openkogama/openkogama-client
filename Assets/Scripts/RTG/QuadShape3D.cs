@@ -17,7 +17,19 @@ namespace RTG
         public Vector2 Size { get => default; set { } }
         public float Width { get => default; set { } }
         public float Height { get => default; set { } }
-        public Quaternion Rotation { get => default; set { } }
+
+        public Quaternion Rotation
+        {
+            get
+            {
+                return _rotation;
+            }
+            set
+            {
+                _rotation = value;
+            }
+        }
+
         public Vector3 Right { get => default; }
         public Vector3 Up { get => default; }
         public Vector3 Look { get => default; }
@@ -28,8 +40,20 @@ namespace RTG
         public float HeightEps { get => default; set { } }
         public float ExtrudeEps { get => default; set { } }
         public float WireEps { get => default; set { } }
-        public Shape3DRaycastMode RaycastMode { get => default; set { } }
-        public WireRenderDescriptor WireRenderDesc { get => default; }
+
+        public Shape3DRaycastMode RaycastMode
+        {
+            get
+            {
+                return _raycastMode;
+            }
+            set
+            {
+                _raycastMode = value;
+            }
+        }
+
+        public WireRenderDescriptor WireRenderDesc => _wireRenderDesc;
         public static Vector3 ModelRight { get => default; }
         public static Vector3 ModelUp { get => default; }
         public static Vector3 ModelLook { get => default; }
@@ -51,7 +75,17 @@ namespace RTG
         {
             private WireEdgeFlags _wireEdgeFlags;
 
-            public WireEdgeFlags WireEdgeFlags { get => default; set { } }
+            public WireEdgeFlags WireEdgeFlags
+            {
+                get
+                {
+                    return _wireEdgeFlags;
+                }
+                set
+                {
+                    _wireEdgeFlags = value;
+                }
+            }
 
             public WireRenderDescriptor() { }
         }

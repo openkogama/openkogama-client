@@ -13,7 +13,7 @@ namespace RTG
         private HashSet<int> _vertexIndexSet;
         private bool _isBuilt;
 
-        public bool IsBuilt { get => default; }
+        public bool IsBuilt => _isBuilt;
 
         public MeshTree(RTMesh mesh) { }
 

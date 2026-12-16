@@ -12,7 +12,7 @@ public class ShortcutHandlerDirect : MonoBehaviour
     [SerializeField]
     private ToggleStatHandlerBase toggleStatHandlerBase;
 
-    public KogamaControls KogamaControl { get => default; }
+    public KogamaControls KogamaControl => kogamaControl;
 
     public ShortcutHandlerDirect() { }
 
@@ -23,7 +23,11 @@ public class ShortcutHandlerDirect : MonoBehaviour
         toggleStatHandlerBase = GetComponent<ToggleStatHandlerBase>();
     }
 
-    protected virtual void Callback() { }
+    protected virtual void Callback()
+    {
+        toggleStatHandlerBase.Toggle();
+    }
+
     private void OnDestroy() { }
     public void RegisterShortcutKey() { }
     public void UnRegisterShortcutKey() { }

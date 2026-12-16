@@ -37,15 +37,61 @@ namespace RTG
         private ScaleGizmoSettings3D _sharedSettings3D;
         private ScaleGizmoHotkeys _sharedHotkeys;
 
-        public GizmoMultiAxisScaleMode MultiAxisScaleMode { get => default; }
+        public GizmoMultiAxisScaleMode MultiAxisScaleMode => _multiAxisScaleMode;
         public ScaleGizmoLookAndFeel3D LookAndFeel3D { get => default; }
         public ScaleGizmoSettings3D Settings3D { get => default; }
         public ScaleGizmoHotkeys Hotkeys { get => default; }
         public ScaleGizmoHotkeys SharedHotkeys { get => default; set { } }
-        public ScaleGizmoSettings3D SharedSettings3D { get => default; set { } }
-        public ScaleGizmoLookAndFeel3D SharedLookAndFeel3D { get => default; set { } }
-        public bool UseSnapEnableHotkey { get => default; set { } }
-        public bool UseMultiAxisScaleModeHotkey { get => default; set { } }
+
+        public ScaleGizmoSettings3D SharedSettings3D
+        {
+            get
+            {
+                return _sharedSettings3D;
+            }
+            set
+            {
+                _sharedSettings3D = value;
+                SetupSharedSettings();
+            }
+        }
+
+        public ScaleGizmoLookAndFeel3D SharedLookAndFeel3D
+        {
+            get
+            {
+                return _sharedLookAndFeel3D;
+            }
+            set
+            {
+                _sharedLookAndFeel3D = value;
+                SetupSharedLookAndFeel();
+            }
+        }
+
+        public bool UseSnapEnableHotkey
+        {
+            get
+            {
+                return _useSnapEnableHotkey;
+            }
+            set
+            {
+                _useSnapEnableHotkey = value;
+            }
+        }
+
+        public bool UseMultiAxisScaleModeHotkey
+        {
+            get
+            {
+                return _useMultiAxisScaleModeHotkey;
+            }
+            set
+            {
+                _useMultiAxisScaleModeHotkey = value;
+            }
+        }
 
         public ScaleGizmo() { }
 
@@ -53,9 +99,21 @@ namespace RTG
         public float GetZoomFactor(Vector3 position, Camera camera) { return default; }
         public bool OwnsHandle(int handleId) { return default; }
         public void SetAxesLinesHoverable(bool hoverable) { }
-        public void SetSnapEnabled(bool isEnabled) { }
+
+        public void SetSnapEnabled(bool isEnabled)
+        {
+            _unformScaleDrag.IsSnapEnabled = isEnabled;
+            _axesSliders.SetSnapEnabled(isEnabled);
+            _dblSliders.SetSnapEnabled(isEnabled);
+        }
+
         public void SetMultiAxisScaleMode(GizmoMultiAxisScaleMode scaleMode) { }
-        public void SetScaleGuideTargetObjects(IEnumerable<GameObject> targetObjects) { }
+
+        public void SetScaleGuideTargetObjects(IEnumerable<GameObject> targetObjects)
+        {
+            _scaleGuideTargetObjects = targetObjects;
+        }
+
         public override void OnGizmoEnabled() { }
         public override void OnAttached() { }
         public override void OnGizmoUpdateBegin() { }

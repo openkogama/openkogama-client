@@ -11,7 +11,7 @@ namespace WorldObjectTypes.MVDoor
         private MVCubeModelInstance editableCubeModel;
 
         public override MVWorldObjectDocumentationType DocumentationType { get => default; }
-        public MVDoor DoorLogic { get => default; }
+        public MVDoor DoorLogic => doorLogic;
 
         public MVDoorBlueprint(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
 

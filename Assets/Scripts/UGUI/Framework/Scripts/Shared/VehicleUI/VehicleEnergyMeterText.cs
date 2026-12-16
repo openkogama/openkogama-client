@@ -19,7 +19,7 @@ namespace UGUI.Framework.Scripts.Shared.VehicleUI
         private Color originalColor;
         private Vector3 originalTextPos;
 
-        public bool IsVisible { get => default; }
+        public bool IsVisible => isVisible;
 
         public VehicleEnergyMeterText() { }
         static VehicleEnergyMeterText() { }

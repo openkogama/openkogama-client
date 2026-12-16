@@ -41,14 +41,22 @@ public class Joystick : JoystickBase
     private void Awake() { }
     private void Update() { }
     private void OnEnable() { }
-    private void OnDisable() { }
+
+    private void OnDisable()
+    {
+        Reset();
+    }
 
     public override void OnDrag(PointerEventData data)
     {
         UpdateVirtualAxes(data.position);
     }
 
-    public override void OnPointerUp(PointerEventData data) { }
+    public override void OnPointerUp(PointerEventData data)
+    {
+        Reset();
+    }
+
     public override void OnPointerDown(PointerEventData data) { }
     private void CreateVirtualAxes() { }
     private void RegisterAxes() { }

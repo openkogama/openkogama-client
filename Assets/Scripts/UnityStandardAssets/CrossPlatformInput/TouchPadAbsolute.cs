@@ -18,7 +18,13 @@ namespace UnityStandardAssets.CrossPlatformInput
         public string onTouchButtonName;
         private int fingerId;
 
-        public State AxisState { set { } }
+        public State AxisState
+        {
+            set
+            {
+                state = value;
+            }
+        }
 
         [Flags]
         public enum State

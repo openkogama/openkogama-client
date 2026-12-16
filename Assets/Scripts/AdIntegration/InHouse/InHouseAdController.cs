@@ -42,6 +42,10 @@ namespace AdIntegration.InHouse
 
         public void ShowPromotionInterstitial(Action<bool> onPromotionFinished) { }
         private void ShowInHouseAd(Action<bool> onPromotionFinished, int timeout) { }
-        public void Pop() { }
+
+        public void Pop()
+        {
+            generalPromotionAd.Pop();
+        }
     }
 }

@@ -24,7 +24,10 @@ public class GameMeterShield : GameMeterBase
         OnProgressUpdate(MVGameControllerBase.SpawnRoleDataMediatorLocal.Shield.Value);
     }
 
-    public override bool SetGameMeterVisibility() { return default; }
+    public override bool SetGameMeterVisibility()
+    {
+        return true;
+    }
 
     public override void UpdateValue()
     {

@@ -14,7 +14,12 @@ namespace RTG
         public static float GetFrustumDistanceFromHeight(this Camera camera, float frustumHeight) { return default; }
         public static float GetFOVFromDistanceAndHeight(this Camera camera, float frustumHeight, float distance) { return default; }
         public static float GetFrustumWidthFromDistance(this Camera camera, float distance) { return default; }
-        public static float GetFrustumHeightFromDistance(this Camera camera, float distance) { return default; }
+
+        public static float GetFrustumHeightFromDistance(this Camera camera, float distance)
+        {
+            return 2f * distance * Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+        }
+
         public static AABB CalculateVolumeAABB(this Camera camera) { return default; }
         public static AABB CalculateFrustumAABB(this Camera camera) { return default; }
         public static AABB CalculateOrthoAABB(this Camera camera) { return default; }

@@ -21,7 +21,7 @@ public abstract class SimpleVehicleMotorBase : MVRigidBody
 
     protected MvCharacterController Controller => smoothController.Controller;
     public IVehicleCamera VehicleCamera { protected get; set; }
-    public override bool Grounded { get => default; }
+    public override bool Grounded => groundState.Grounded;
 
     protected SimpleVehicleMotorBase() { }
 

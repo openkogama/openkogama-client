@@ -18,8 +18,19 @@ namespace UGUI.Framework.Scripts.Shared.VehicleUI
         public VehicleUIController() { }
 
         private void Awake() { }
-        private void OnSpawnRoleModeChange(int i) { }
-        private void Start() { }
+
+        private void OnSpawnRoleModeChange(int i)
+        {
+            UpdateRigidBody();
+            UpdateUI();
+        }
+
+        private void Start()
+        {
+            UpdateRigidBody();
+            UpdateUI();
+        }
+
         private void UpdateRigidBody() { }
         private void OnIsInVehicleChange(bool value) { }
         private void OnSpeedOMeterShowHide(bool visible, float alpha) { }

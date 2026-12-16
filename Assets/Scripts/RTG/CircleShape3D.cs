@@ -14,7 +14,19 @@ namespace RTG
 
         public Vector3 Center { get => default; set { } }
         public float Radius { get => default; set { } }
-        public Quaternion Rotation { get => default; set { } }
+
+        public Quaternion Rotation
+        {
+            get
+            {
+                return _rotation;
+            }
+            set
+            {
+                _rotation = value;
+            }
+        }
+
         public Vector3 Right { get => default; }
         public Vector3 Up { get => default; }
         public Vector3 Look { get => default; }
@@ -23,7 +35,19 @@ namespace RTG
         public float RadiusEps { get => default; set { } }
         public float ExtrudeEps { get => default; set { } }
         public float WireEps { get => default; set { } }
-        public Shape3DRaycastMode RaycastMode { get => default; set { } }
+
+        public Shape3DRaycastMode RaycastMode
+        {
+            get
+            {
+                return _raycastMode;
+            }
+            set
+            {
+                _raycastMode = value;
+            }
+        }
+
         public static Vector3 ModelRight { get => default; }
         public static Vector3 ModelUp { get => default; }
         public static Vector3 ModelLook { get => default; }

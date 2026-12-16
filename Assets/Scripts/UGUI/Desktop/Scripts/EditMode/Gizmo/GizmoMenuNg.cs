@@ -49,13 +49,23 @@ namespace UGUI.Desktop.Scripts.EditMode.Gizmo
         public void Initialize(int id, Vector3 wp, EditorStateMachine esm) { }
         private void Update() { }
         private void Setup() { }
-        private void OnSpawnRoleActivated(int obj) { }
+
+        private void OnSpawnRoleActivated(int obj)
+        {
+            Pop();
+        }
+
         private void OnJoinChanged(MVJoinState obj) { }
         private void SetToScreenPoint() { }
         private void HandleCloningHotkey() { }
         public void Pop() { }
         private void OnDestroy() { }
-        private void PopWoDestroyed(object obj, WorldObjectDestroyedEventArgs args) { }
+
+        private void PopWoDestroyed(object obj, WorldObjectDestroyedEventArgs args)
+        {
+            Pop();
+        }
+
         private void Clone() { }
         private void CloneRoot() { }
         private bool CanClone() { return default; }

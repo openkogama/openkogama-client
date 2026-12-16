@@ -16,7 +16,19 @@ namespace RTG
         public Vector2 Centroid { get => default; set { } }
         public float Altitude { get => default; }
         public float CentroidAltitude { get => default; }
-        public float RotationDegrees { get => default; set { } }
+
+        public float RotationDegrees
+        {
+            get
+            {
+                return _rotationDegrees;
+            }
+            set
+            {
+                _rotationDegrees = value;
+            }
+        }
+
         public Quaternion Rotation { get => default; }
         public TriangleEpsilon Epsilon { get => default; set { } }
         public float AreaEps { get => default; set { } }

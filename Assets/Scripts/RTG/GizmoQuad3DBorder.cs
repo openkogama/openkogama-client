@@ -33,9 +33,9 @@ namespace RTG
         private GizmoQuad3DBorderControllerData _controllerData;
         private IGizmoQuad3DBorderController[] _controllers;
 
-        public bool IsVisible { get => default; }
-        public bool IsHoverable { get => default; }
-        public Gizmo Gizmo { get => default; }
+        public bool IsVisible => _isVisible;
+        public bool IsHoverable => _isHoverable;
+        public Gizmo Gizmo => _targetHandle.Gizmo;
 
         public GizmoQuad3DBorder(GizmoPlaneSlider3D planeSlider, GizmoHandle targetHandle, QuadShape3D targetQuad) { }
 

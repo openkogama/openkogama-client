@@ -21,7 +21,7 @@ public class SwitchThemeButton : MonoBehaviour
     private UnityEngine.UI.Button button;
     private Texture2D levelRequirementTextureAsset;
 
-    public UnityEngine.UI.Button Button { get => default; }
+    public UnityEngine.UI.Button Button => button;
 
     private int LevelRequirement
     {

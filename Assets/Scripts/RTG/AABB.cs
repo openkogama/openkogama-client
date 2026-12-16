@@ -10,7 +10,7 @@ namespace RTG
         private Vector3 _center;
         private bool _isValid;
 
-        public bool IsValid { get => default; }
+        public bool IsValid => _isValid;
         public Vector3 Center { get => default; set { } }
         public Vector3 Size { get => default; set { } }
         public Vector3 Extents { get => default; }

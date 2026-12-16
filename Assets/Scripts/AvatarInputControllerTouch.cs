@@ -23,7 +23,7 @@ public class AvatarInputControllerTouch : IAvatarInputController
         }
     }
 
-    public bool Jump { get => default; }
+    public bool Jump => jump;
 
     public AvatarInputControllerTouch() { }
 

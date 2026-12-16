@@ -31,18 +31,96 @@ namespace RTG
         [SerializeField]
         private GizmoCap2DLookAndFeel _capLookAndFeel;
 
-        public GizmoLine2DType LineType { get => default; set { } }
-        public GizmoFillMode2D FillMode { get => default; set { } }
+        public GizmoLine2DType LineType
+        {
+            get
+            {
+                return _lineType;
+            }
+            set
+            {
+                _lineType = value;
+            }
+        }
+
+        public GizmoFillMode2D FillMode
+        {
+            get
+            {
+                return _fillMode;
+            }
+            set
+            {
+                _fillMode = value;
+            }
+        }
+
         public float Length { get => default; set { } }
         public float Scale { get => default; set { } }
-        public GizmoCap2DLookAndFeel CapLookAndFeel { get => default; }
+        public GizmoCap2DLookAndFeel CapLookAndFeel => _capLookAndFeel;
         public float BoxThickness { get => default; set { } }
-        public bool IsRotationArcVisible { get => default; set { } }
-        public Color Color { get => default; set { } }
-        public Color HoveredColor { get => default; set { } }
-        public Color BorderColor { get => default; set { } }
-        public Color HoveredBorderColor { get => default; set { } }
-        public GizmoRotationArc2DLookAndFeel RotationArcLookAndFeel { get => default; }
+
+        public bool IsRotationArcVisible
+        {
+            get
+            {
+                return _isRotationArcVisible;
+            }
+            set
+            {
+                _isRotationArcVisible = value;
+            }
+        }
+
+        public Color Color
+        {
+            get
+            {
+                return _color;
+            }
+            set
+            {
+                _color = value;
+            }
+        }
+
+        public Color HoveredColor
+        {
+            get
+            {
+                return _hoveredColor;
+            }
+            set
+            {
+                _hoveredColor = value;
+            }
+        }
+
+        public Color BorderColor
+        {
+            get
+            {
+                return _borderColor;
+            }
+            set
+            {
+                _borderColor = value;
+            }
+        }
+
+        public Color HoveredBorderColor
+        {
+            get
+            {
+                return _hoveredBorderColor;
+            }
+            set
+            {
+                _hoveredBorderColor = value;
+            }
+        }
+
+        public GizmoRotationArc2DLookAndFeel RotationArcLookAndFeel => _rotationArcLookAndFeel;
 
         public GizmoLineSlider2DLookAndFeel() { }
     }

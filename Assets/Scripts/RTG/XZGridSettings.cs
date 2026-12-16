@@ -19,11 +19,34 @@ namespace RTG
         [SerializeField]
         private float _upDownStep;
 
-        public bool IsVisible { get => default; set { } }
+        public bool IsVisible
+        {
+            get
+            {
+                return _isVisible;
+            }
+            set
+            {
+                _isVisible = value;
+            }
+        }
+
         public float CellSizeX { get => default; set { } }
         public float CellSizeZ { get => default; set { } }
         public Vector3 RotationAngles { get => default; set { } }
-        public float YOffset { get => default; set { } }
+
+        public float YOffset
+        {
+            get
+            {
+                return _yOffset;
+            }
+            set
+            {
+                _yOffset = value;
+            }
+        }
+
         public float UpDownStep { get => default; set { } }
 
         public XZGridSettings() { }

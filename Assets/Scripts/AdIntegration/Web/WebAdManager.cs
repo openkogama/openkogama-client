@@ -32,7 +32,7 @@ namespace Assets.Scripts.AdIntegration.Web
         private float lastSeenRewardedAd;
 
         public EmbeddedSiteConfigData EmbeddedSiteConfig => siteData;
-        public bool EmbeddedSiteSDKAvailable { get => default; }
+        public bool EmbeddedSiteSDKAvailable => embeddedSiteSDKAvailable;
         public string RewardedAdNotAvailableText => TM._("Please ensure AdBlock is disabled, and be sure to watch the ad from start to finish.");
         public TimeSpan TimeSinceLastAd => new TimeSpan(Math.Min(TimeSinceLastInterstitial.Ticks, TimeSinceLastRewarded.Ticks));
         public TimeSpan TimeSinceLastInterstitial => DateTime.Now - prevInterstitialTime;
@@ -235,7 +235,11 @@ namespace Assets.Scripts.AdIntegration.Web
         }
 
         private void RewardAdSuccess() { }
-        private void OnInHouseRewardedAdShownCallback(RewardedAdResult obj) { }
+
+        private void OnInHouseRewardedAdShownCallback(RewardedAdResult obj)
+        {
+            RewardAdSuccess();
+        }
 
         private void WebCallbackAdAvailable(bool ok, string jsonData)
         {

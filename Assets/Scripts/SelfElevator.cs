@@ -166,7 +166,11 @@ public class SelfElevator
     static SelfElevator() { }
 
     internal bool IsUserInAdminGroup() { return default; }
-    internal bool IsRunAsAdmin() { return default; }
+
+    internal bool IsRunAsAdmin()
+    {
+        return false;
+    }
 
     internal bool IsProcessElevated()
     {

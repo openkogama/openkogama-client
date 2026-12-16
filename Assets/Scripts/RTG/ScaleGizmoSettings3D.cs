@@ -13,17 +13,17 @@ namespace RTG
         [SerializeField]
         private GizmoPlaneSlider3DSettings[] _dblSliderSettings;
 
-        public float LineSliderHoverEps { get => default; }
-        public float BoxSliderHoverEps { get => default; }
-        public float CylinderSliderHoverEps { get => default; }
-        public float XSnapStep { get => default; }
-        public float YSnapStep { get => default; }
-        public float ZSnapStep { get => default; }
-        public float XYSnapStep { get => default; }
-        public float YZSnapStep { get => default; }
-        public float ZXSnapStep { get => default; }
-        public float UniformSnapStep { get => default; }
-        public float DragSensitivity { get => default; }
+        public float LineSliderHoverEps => _sglSliderSettings[0].LineHoverEps;
+        public float BoxSliderHoverEps => _sglSliderSettings[0].BoxHoverEps;
+        public float CylinderSliderHoverEps => _sglSliderSettings[0].CylinderHoverEps;
+        public float XSnapStep => _sglSliderSettings[0].ScaleSnapStep;
+        public float YSnapStep => _sglSliderSettings[1].ScaleSnapStep;
+        public float ZSnapStep => _sglSliderSettings[2].ScaleSnapStep;
+        public float XYSnapStep => _dblSliderSettings[0].ProportionalScaleSnapStep;
+        public float YZSnapStep => _dblSliderSettings[1].ProportionalScaleSnapStep;
+        public float ZXSnapStep => _dblSliderSettings[2].ProportionalScaleSnapStep;
+        public float UniformSnapStep => _uniformSnapStep;
+        public float DragSensitivity => _sglSliderSettings[0].ScaleSensitivity;
 
         public ScaleGizmoSettings3D() { }
 

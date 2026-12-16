@@ -11,7 +11,17 @@ namespace RTG
         private int _transformableLayers;
         private HashSet<GameObject> _nonTransformableObjects;
 
-        public int TransformableLayers { get => default; set { } }
+        public int TransformableLayers
+        {
+            get
+            {
+                return _transformableLayers;
+            }
+            set
+            {
+                _transformableLayers = value;
+            }
+        }
 
         public ObjectTransformGizmoSettings() { }
 

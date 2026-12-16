@@ -62,7 +62,18 @@ public class TouchEditModeController : ModeControllerBase, IEditStateCommands, I
     public EditorStateMachine EditModeStateMachine { get; set; }
     public bool IsInPlayInEditMode => isInPlayInEditMode;
     public PlayerShopInventoryRepository PlayerShopInventoryRepository { get; set; }
-    public Action<EditModeChangeArgs> EditModeChange { get => default; set { } }
+
+    public Action<EditModeChangeArgs> EditModeChange
+    {
+        get
+        {
+            return editModeChange;
+        }
+        set
+        {
+            editModeChange = value;
+        }
+    }
 
     public TouchEditModeController() { }
 

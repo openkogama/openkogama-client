@@ -10,9 +10,9 @@ namespace RTG
         private float _hitEnter;
         private Vector3 _hitNormal;
 
-        public int HitTriangleIndex { get => default; }
+        public int HitTriangleIndex => _hitTriangleIndex;
         public Vector3 HitPoint { get => default; }
-        public float HitEnter { get => default; }
+        public float HitEnter => _hitEnter;
         public Vector3 HitNormal { get => default; }
 
         public MeshRayHit(Ray ray, int hitTriangleIndex, float hitEnter, Vector3 hitNormal) { }

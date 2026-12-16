@@ -12,7 +12,7 @@ namespace RTG
         private Quaternion _localRotation;
         private Vector3 _localScale;
 
-        public Transform Transform { get => default; }
+        public Transform Transform => _transform;
 
         public LocalTransformSnapshot() { }
 

@@ -460,7 +460,11 @@ namespace Assets.Scripts.AdIntegration.Mobile
             interstitialTimeoutAfterRewardedAd = config.InterstitialTimeoutAfterRewardedAd;
         }
 
-        public bool HideFullscreen() { return default; }
+        public bool HideFullscreen()
+        {
+            return false;
+        }
+
         public void Initialize() { }
 
         public void InitializeCallbackManager(IAdUIManager adUIManager)

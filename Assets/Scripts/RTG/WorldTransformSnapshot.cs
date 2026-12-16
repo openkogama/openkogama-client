@@ -10,12 +10,24 @@ namespace RTG
         private Vector3 _worldScale;
 
         public Vector3 WorldPosition { get => default; }
-        public Quaternion WorldRotation { get => default; }
+        public Quaternion WorldRotation => _worldRotation;
         public Vector3 WorldScale { get => default; }
 
         public WorldTransformSnapshot() { }
 
-        public void Snaphot(Transform transform) { }
-        public bool SameAs(Transform transform) { return default; }
+        public void Snaphot(Transform transform)
+        {
+            if (transform != null)
+            {
+                _worldPosition = transform.position;
+                _worldRotation = transform.rotation;
+                _worldScale = transform.lossyScale;
+            }
+        }
+
+        public bool SameAs(Transform transform)
+        {
+            return _worldPosition == transform.position && _worldRotation == transform.rotation && _worldScale == transform.lossyScale;
+        }
     }
 }

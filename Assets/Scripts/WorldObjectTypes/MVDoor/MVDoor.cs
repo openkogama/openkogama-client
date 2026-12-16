@@ -22,14 +22,14 @@ namespace WorldObjectTypes.MVDoor
         private bool storedReverseOpenDirection;
 
         public IInputSignalReceiver InputSignalReceiver { get; private set; }
-        public override bool HasInputConnector { get => default; }
-        public override bool HasOutputConnector { get => default; }
+        public override bool HasInputConnector => true;
+        public override bool HasOutputConnector => false;
         public DoorConfiguration DoorConfig { get => default; }
         public DoorType DoorType => doorConfig.doorType;
-        public MVDoorObject DoorObject { get => default; }
+        public MVDoorObject DoorObject => doorObject;
         public override Vector3 InputConnectorOffset => new Vector3(0.125f, -0.0625f, -1.439f);
         public override Quaternion InputConnectorRotation { get => default; }
-        protected override bool HasVisualsInPlaymode { get => default; }
+        protected override bool HasVisualsInPlaymode => true;
         private bool IsOpen { get => default; set { } }
         public MVDoorBlueprint DoorBlueprint { get; set; }
 

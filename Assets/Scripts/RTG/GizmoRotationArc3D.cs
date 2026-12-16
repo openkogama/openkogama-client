@@ -8,7 +8,18 @@ namespace RTG
         private ArcShape3D _arc;
 
         public float RotationAngle { get => default; set { } }
-        public float Radius { get => default; set { } }
+
+        public float Radius
+        {
+            get
+            {
+                return _arc.Radius;
+            }
+            set
+            {
+                _arc.Radius = value;
+            }
+        }
 
         public GizmoRotationArc3D() { }
 

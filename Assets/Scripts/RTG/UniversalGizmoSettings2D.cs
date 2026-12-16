@@ -13,12 +13,23 @@ namespace RTG
         [SerializeField]
         private GizmoLineSlider2DSettings[] _mvSglSliderSettings;
 
-        public float MvLineSliderHoverEps { get => default; }
-        public float MvBoxSliderHoverEps { get => default; }
-        public float MvXSnapStep { get => default; }
-        public float MvYSnapStep { get => default; }
-        public float MvDragSensitivity { get => default; }
-        public UniversalGizmoSettingsCategory DisplayCategory { get => default; set { } }
+        public float MvLineSliderHoverEps => _mvSglSliderSettings[0].LineHoverEps;
+        public float MvBoxSliderHoverEps => _mvSglSliderSettings[0].BoxHoverEps;
+        public float MvXSnapStep => _mvDblSliderSettings.OffsetSnapStepRight;
+        public float MvYSnapStep => _mvDblSliderSettings.OffsetSnapStepUp;
+        public float MvDragSensitivity => _mvDblSliderSettings.OffsetSensitivity;
+
+        public UniversalGizmoSettingsCategory DisplayCategory
+        {
+            get
+            {
+                return _displayCategory;
+            }
+            set
+            {
+                _displayCategory = value;
+            }
+        }
 
         public UniversalGizmoSettings2D() { }
 
@@ -28,7 +39,12 @@ namespace RTG
         public void SetMvYSnapStep(float snapStep) { }
         public void SetMvDragSensitivity(float sensitivity) { }
         public void ConnectMvSliderSettings(GizmoLineSlider2D slider, int axisIndex, AxisSign axisSign) { }
-        public void ConnectMvDblSliderSettings(GizmoPlaneSlider2D slider) { }
+
+        public void ConnectMvDblSliderSettings(GizmoPlaneSlider2D slider)
+        {
+            slider.SharedSettings = _mvDblSliderSettings;
+        }
+
         public void Inherit(MoveGizmoSettings2D settings) { }
         private GizmoLineSlider2DSettings GetMvSliderSettings(int axisIndex, AxisSign axisSign) { return default; }
     }

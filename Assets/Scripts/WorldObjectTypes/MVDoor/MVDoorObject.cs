@@ -25,7 +25,7 @@ namespace WorldObjectTypes.MVDoor
         [SerializeField]
         private StreamedAudioClipManual trapDoorOpenSoundStream;
 
-        public TriggerBoxEvents TriggerBoxEvents { get => default; }
+        public TriggerBoxEvents TriggerBoxEvents => triggerBoxEvents;
 
         public MVDoorObject() { }
 

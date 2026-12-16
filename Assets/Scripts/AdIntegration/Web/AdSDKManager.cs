@@ -12,7 +12,7 @@ namespace Assets.Scripts.AdIntegration.Web
         private bool wasInitializedSuccessfully;
 
         public System.Type AdSDKType { get => default; }
-        public bool WasInitializedSuccessfully { get => default; }
+        public bool WasInitializedSuccessfully => wasInitializedSuccessfully;
         public string RewardedAdNotAvailableText => TM._("Unable to display rewarded ad. Please try again later.");
         public TimeSpan TimeSinceLastAd => new TimeSpan(Math.Min(TimeSinceLastInterstitial.Ticks, TimeSinceLastRewarded.Ticks));
         public TimeSpan TimeSinceLastInterstitial => TimeSpan.MaxValue;
@@ -71,7 +71,10 @@ namespace Assets.Scripts.AdIntegration.Web
             throw new NotImplementedException();
         }
 
-        public bool HideFullscreen() { return default; }
+        public bool HideFullscreen()
+        {
+            return false;
+        }
 
         public void InitializeCallbackManager(IAdUIManager handler)
         {

@@ -6,12 +6,19 @@ namespace RTG
     {
         private IInputDevice _inputDevice;
 
-        public IInputDevice Device { get => default; }
-        public InputDeviceType DeviceType { get => default; }
+        public IInputDevice Device => _inputDevice;
+        public InputDeviceType DeviceType => _inputDevice.DeviceType;
 
         public RTInputDevice() { }
 
-        public void Update_SystemCall() { }
-        private void Awake() { }
+        public void Update_SystemCall()
+        {
+            _inputDevice.Update();
+        }
+
+        private void Awake()
+        {
+            _inputDevice = new MouseInputDevice();
+        }
     }
 }

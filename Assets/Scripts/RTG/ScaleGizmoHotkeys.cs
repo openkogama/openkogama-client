@@ -9,7 +9,7 @@ namespace RTG
         [SerializeField]
         private Hotkeys _changeMultiAxisMode;
 
-        public Hotkeys ChangeMultiAxisMode { get => default; }
+        public Hotkeys ChangeMultiAxisMode => _changeMultiAxisMode;
 
         public ScaleGizmoHotkeys() { }
     }

@@ -9,7 +9,18 @@ namespace RTG
         private float _distance;
 
         public Vector2 Normal { get => default; set { } }
-        public float Distance { get => default; set { } }
+
+        public float Distance
+        {
+            get
+            {
+                return _distance;
+            }
+            set
+            {
+                _distance = value;
+            }
+        }
 
         public Plane2D(Vector2 normal, float distance) { }
         public Plane2D(Vector2 normal, Vector2 pointOnPlane) { }

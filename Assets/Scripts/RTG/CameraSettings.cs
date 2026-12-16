@@ -9,7 +9,17 @@ namespace RTG
         [SerializeField]
         private bool _canProcessInput;
 
-        public bool CanProcessInput { get => default; set { } }
+        public bool CanProcessInput
+        {
+            get
+            {
+                return _canProcessInput;
+            }
+            set
+            {
+                _canProcessInput = value;
+            }
+        }
 
         public CameraSettings() { }
     }

@@ -8,7 +8,7 @@ namespace UGUI.Framework.Scripts.Shared.VehicleUI
         [SerializeField]
         private RectTransform rectTransform;
 
-        public RectTransform RectTransform { get => default; }
+        public RectTransform RectTransform => rectTransform;
 
         protected VehicleMeterBase() { }
 

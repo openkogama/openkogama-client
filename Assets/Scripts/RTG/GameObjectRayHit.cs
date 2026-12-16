@@ -13,12 +13,12 @@ namespace RTG
         private Plane _hitPlane;
         private MeshRayHit _meshRayHit;
 
-        public GameObject HitObject { get => default; }
+        public GameObject HitObject => _hitObject;
         public Vector3 HitPoint { get => default; }
-        public float HitEnter { get => default; }
+        public float HitEnter => _hitEnter;
         public Vector3 HitNormal { get => default; }
         public Plane HitPlane { get => default; }
-        public MeshRayHit MeshRayHit { get => default; }
+        public MeshRayHit MeshRayHit => _meshRayHit;
 
         public GameObjectRayHit(Ray hitRay, UnityEngine.RaycastHit hit3D) { }
         public GameObjectRayHit(Ray hitRay, RaycastHit2D hit2D) { }

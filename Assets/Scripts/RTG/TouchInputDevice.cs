@@ -7,9 +7,9 @@ namespace RTG
     {
         private int _maxNumberOfTouches;
 
-        public int MaxNumberOfTouches { get => default; }
+        public int MaxNumberOfTouches => _maxNumberOfTouches;
         public int TouchCount { get => default; }
-        public override InputDeviceType DeviceType { get => default; }
+        public override InputDeviceType DeviceType => InputDeviceType.Touch;
 
         public TouchInputDevice(int maxNumberOfTouches) { }
 

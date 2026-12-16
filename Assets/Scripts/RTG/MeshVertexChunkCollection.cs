@@ -20,9 +20,9 @@ namespace RTG
             private int _YIndex;
             private int _ZIndex;
 
-            public int XIndex { get => default; }
-            public int YIndex { get => default; }
-            public int ZIndex { get => default; }
+            public int XIndex => _XIndex;
+            public int YIndex => _YIndex;
+            public int ZIndex => _ZIndex;
 
             public VertexChunkIndices(int xIndex, int yIndex, int zIndex) : this() { }
         }

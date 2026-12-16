@@ -20,9 +20,43 @@ namespace RTG
         public float YLength { get => default; set { } }
         public float RealXLength { get => default; }
         public float RealYLength { get => default; }
-        public AxisSign XLengthSign { get => default; set { } }
-        public AxisSign YLengthSign { get => default; set { } }
-        public Quaternion Rotation { get => default; set { } }
+
+        public AxisSign XLengthSign
+        {
+            get
+            {
+                return _XLengthSign;
+            }
+            set
+            {
+                _XLengthSign = value;
+            }
+        }
+
+        public AxisSign YLengthSign
+        {
+            get
+            {
+                return _YLengthSign;
+            }
+            set
+            {
+                _YLengthSign = value;
+            }
+        }
+
+        public Quaternion Rotation
+        {
+            get
+            {
+                return _rotation;
+            }
+            set
+            {
+                _rotation = value;
+            }
+        }
+
         public Vector3 Right { get => default; }
         public Vector3 Up { get => default; }
         public Vector3 Look { get => default; }
@@ -32,7 +66,19 @@ namespace RTG
         public float AreaEps { get => default; set { } }
         public float ExtrudeEps { get => default; set { } }
         public float WireEps { get => default; set { } }
-        public Shape3DRaycastMode RaycastMode { get => default; set { } }
+
+        public Shape3DRaycastMode RaycastMode
+        {
+            get
+            {
+                return _raycastMode;
+            }
+            set
+            {
+                _raycastMode = value;
+            }
+        }
+
         public static Vector3 ModelRight { get => default; }
         public static Vector3 ModelUp { get => default; }
         public static Vector3 ModelLook { get => default; }

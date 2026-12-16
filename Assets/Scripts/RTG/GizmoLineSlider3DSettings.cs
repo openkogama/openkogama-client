@@ -32,7 +32,19 @@ namespace RTG
         public float CylinderHoverEps { get => default; set { } }
         public float OffsetSnapStep { get => default; set { } }
         public float RotationSnapStep { get => default; set { } }
-        public GizmoSnapMode RotationSnapMode { get => default; set { } }
+
+        public GizmoSnapMode RotationSnapMode
+        {
+            get
+            {
+                return _rotationSnapMode;
+            }
+            set
+            {
+                _rotationSnapMode = value;
+            }
+        }
+
         public float ScaleSnapStep { get => default; set { } }
         public float OffsetSensitivity { get => default; set { } }
         public float RotationSensitivity { get => default; set { } }

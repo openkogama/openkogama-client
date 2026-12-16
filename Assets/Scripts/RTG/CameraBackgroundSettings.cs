@@ -15,10 +15,43 @@ namespace RTG
         [SerializeField]
         private bool _isVisible;
 
-        public Color FirstColor { get => default; set { } }
-        public Color SecondColor { get => default; set { } }
+        public Color FirstColor
+        {
+            get
+            {
+                return _firstColor;
+            }
+            set
+            {
+                _firstColor = value;
+            }
+        }
+
+        public Color SecondColor
+        {
+            get
+            {
+                return _secondColor;
+            }
+            set
+            {
+                _secondColor = value;
+            }
+        }
+
         public float GradientOffset { get => default; set { } }
-        public bool IsVisible { get => default; set { } }
+
+        public bool IsVisible
+        {
+            get
+            {
+                return _isVisible;
+            }
+            set
+            {
+                _isVisible = value;
+            }
+        }
 
         public CameraBackgroundSettings() { }
     }

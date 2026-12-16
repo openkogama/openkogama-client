@@ -8,7 +8,7 @@ namespace RTG
         private int _handleId;
         private List<int> _scaleDragAxisIndices;
 
-        public int HandleId { get => default; }
+        public int HandleId => _handleId;
         public List<int> ScaleDragAxisIndices { get => default; }
 
         public GizmoScalerHandle(int handleId, IEnumerable<int> scaleDragAxisIndices) { }

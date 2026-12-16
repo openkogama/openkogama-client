@@ -10,7 +10,18 @@ namespace RTG
         private GizmoScaleGuideLookAndFeel _sharedLookAndFeel;
 
         public GizmoScaleGuideLookAndFeel LookAndFeel { get => default; }
-        public GizmoScaleGuideLookAndFeel SharedLookAndFeel { get => default; set { } }
+
+        public GizmoScaleGuideLookAndFeel SharedLookAndFeel
+        {
+            get
+            {
+                return _sharedLookAndFeel;
+            }
+            set
+            {
+                _sharedLookAndFeel = value;
+            }
+        }
 
         public GizmoScaleGuide() { }
 

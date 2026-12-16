@@ -19,7 +19,10 @@ public class GameMeterHealth : GameMeterBase
 
     public GameMeterHealth() { }
 
-    public override bool SetGameMeterVisibility() { return default; }
+    public override bool SetGameMeterVisibility()
+    {
+        return true;
+    }
 
     public override void UpdateValue()
     {

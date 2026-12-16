@@ -8,7 +8,7 @@ namespace RTG
         private Vector3 _frameDelta;
         private Vector3 _mousePosInLastFrame;
 
-        public override InputDeviceType DeviceType { get => default; }
+        public override InputDeviceType DeviceType => InputDeviceType.Mouse;
 
         public MouseInputDevice() { }
 

@@ -12,7 +12,7 @@ namespace RTG
         private List<Camera> _renderIgnoreCameras;
         private Dictionary<Camera, CameraBackgroundSettings> _cameraToBkSettings;
 
-        public CameraBackgroundSettings Settings { get => default; }
+        public CameraBackgroundSettings Settings => _bkSettings;
 
         public RTCameraBackground() { }
 

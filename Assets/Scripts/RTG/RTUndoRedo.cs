@@ -13,7 +13,7 @@ namespace RTG
         private List<ActionGroup> _actionGroupStack;
         private int _stackPointer;
 
-        public bool IsEnabled { get => default; }
+        public bool IsEnabled => _isEnabled;
         public int ActionLimit { get => default; set { } }
 
         public event UndoStartHandler UndoStart;
@@ -31,7 +31,11 @@ namespace RTG
 
         public RTUndoRedo() { }
 
-        public void SetEnabled(bool isEnabled) { }
+        public void SetEnabled(bool isEnabled)
+        {
+            _isEnabled = isEnabled;
+        }
+
         public void ClearActions() { }
         public void RecordAction(IUndoRedoAction action) { }
         public void Update_SystemCall() { }

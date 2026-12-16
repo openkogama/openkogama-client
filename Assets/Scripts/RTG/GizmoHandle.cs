@@ -16,12 +16,12 @@ namespace RTG
         private List<GizmoHandleShape3D> _3DShapes;
         private List<GizmoHandleShape2D> _2DShapes;
 
-        public int Id { get => default; }
-        public Gizmo Gizmo { get => default; }
+        public int Id => _id;
+        public Gizmo Gizmo => _gizmo;
         public IGizmoDragSession DragSession { get; set; }
-        public Priority GenericHoverPriority { get => default; }
-        public Priority HoverPriority2D { get => default; }
-        public Priority HoverPriority3D { get => default; }
+        public Priority GenericHoverPriority => _genericHoverPriority;
+        public Priority HoverPriority2D => _hoverPriority2D;
+        public Priority HoverPriority3D => _hoverPriority3D;
         public int Num3DShapes { get => default; }
         public int Num2DShapes { get => default; }
         public bool Has3DShapes { get => default; }

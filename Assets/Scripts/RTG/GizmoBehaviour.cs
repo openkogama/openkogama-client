@@ -10,8 +10,8 @@ namespace RTG
         protected Gizmo _gizmo;
         protected bool _isEnabled;
 
-        public Gizmo Gizmo { get => default; }
-        public bool IsEnabled { get => default; }
+        public Gizmo Gizmo => _gizmo;
+        public bool IsEnabled => _isEnabled;
 
         protected GizmoBehaviour() { }
 
@@ -24,7 +24,12 @@ namespace RTG
         public virtual void OnEnabled() { }
         public virtual void OnDisabled() { }
         public virtual void OnGizmoHandlePicked(int handleId) { }
-        public virtual bool OnGizmoCanBeginDrag(int handleId) { return default; }
+
+        public virtual bool OnGizmoCanBeginDrag(int handleId)
+        {
+            return true;
+        }
+
         public virtual void OnGizmoAttemptHandleDragBegin(int handleId) { }
         public virtual void OnGizmoDragBegin(int handleId) { }
         public virtual void OnGizmoDragUpdate(int handleId) { }

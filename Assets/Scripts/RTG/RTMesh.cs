@@ -13,15 +13,20 @@ namespace RTG
         private AABB _aabb;
         private MeshTree _meshTree;
 
-        public int NumTriangles { get => default; }
-        public Mesh UnityMesh { get => default; }
+        public int NumTriangles => _numTriangles;
+        public Mesh UnityMesh => _unityMesh;
         public AABB AABB { get => default; }
-        public bool IsTreeBuilt { get => default; }
+        public bool IsTreeBuilt => _meshTree.IsBuilt;
 
         public RTMesh(Mesh unityMesh) { }
 
         public static RTMesh Create(Mesh unityMesh) { return default; }
-        public void BuildTree() { }
+
+        public void BuildTree()
+        {
+            _meshTree.Build();
+        }
+
         public void SetDirty() { }
         public MeshTriangle GetTriangle(int triangleIndex) { return default; }
         public MeshRayHit Raycast(Ray ray, Matrix4x4 meshTransform) { return default; }

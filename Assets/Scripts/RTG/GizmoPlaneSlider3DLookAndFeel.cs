@@ -61,10 +61,44 @@ namespace RTG
         [SerializeField]
         private GizmoRotationArc3DLookAndFeel _rotationArcLookAndFeel;
 
-        public GizmoShadeMode ShadeMode { get => default; set { } }
-        public GizmoPlane3DType PlaneType { get => default; set { } }
+        public GizmoShadeMode ShadeMode
+        {
+            get
+            {
+                return _shadeMode;
+            }
+            set
+            {
+                _shadeMode = value;
+            }
+        }
+
+        public GizmoPlane3DType PlaneType
+        {
+            get
+            {
+                return _planeType;
+            }
+            set
+            {
+                _planeType = value;
+            }
+        }
+
         public float Scale { get => default; set { } }
-        public bool UseZoomFactor { get => default; set { } }
+
+        public bool UseZoomFactor
+        {
+            get
+            {
+                return _useZoomFactor;
+            }
+            set
+            {
+                _useZoomFactor = value;
+            }
+        }
+
         public float QuadWidth { get => default; set { } }
         public float QuadHeight { get => default; set { } }
         public float RATriangleXLength { get => default; set { } }
@@ -77,17 +111,128 @@ namespace RTG
         public float BorderCylTorusWidth { get => default; set { } }
         public float BorderCylTorusHeight { get => default; set { } }
         public int NumBorderTorusWireAxialSlices { get => default; set { } }
-        public Color Color { get => default; set { } }
-        public Color HoveredColor { get => default; set { } }
-        public Color BorderColor { get => default; set { } }
-        public Color HoveredBorderColor { get => default; set { } }
-        public GizmoShadeMode BorderShadeMode { get => default; set { } }
-        public GizmoFillMode3D BorderFillMode { get => default; set { } }
-        public GizmoQuad3DBorderType QuadBorderType { get => default; set { } }
-        public GizmoCircle3DBorderType CircleBorderType { get => default; set { } }
-        public GizmoRATriangle3DBorderType RATriangleBorderType { get => default; set { } }
-        public bool IsRotationArcVisible { get => default; set { } }
-        public GizmoRotationArc3DLookAndFeel RotationArcLookAndFeel { get => default; }
+
+        public Color Color
+        {
+            get
+            {
+                return _color;
+            }
+            set
+            {
+                _color = value;
+            }
+        }
+
+        public Color HoveredColor
+        {
+            get
+            {
+                return _hoveredColor;
+            }
+            set
+            {
+                _hoveredColor = value;
+            }
+        }
+
+        public Color BorderColor
+        {
+            get
+            {
+                return _borderColor;
+            }
+            set
+            {
+                _borderColor = value;
+            }
+        }
+
+        public Color HoveredBorderColor
+        {
+            get
+            {
+                return _hoveredBorderColor;
+            }
+            set
+            {
+                _hoveredBorderColor = value;
+            }
+        }
+
+        public GizmoShadeMode BorderShadeMode
+        {
+            get
+            {
+                return _borderShadeMode;
+            }
+            set
+            {
+                _borderShadeMode = value;
+            }
+        }
+
+        public GizmoFillMode3D BorderFillMode
+        {
+            get
+            {
+                return _borderFillMode;
+            }
+            set
+            {
+                _borderFillMode = value;
+            }
+        }
+
+        public GizmoQuad3DBorderType QuadBorderType
+        {
+            get
+            {
+                return _quadBorderType;
+            }
+            set
+            {
+                _quadBorderType = value;
+            }
+        }
+
+        public GizmoCircle3DBorderType CircleBorderType
+        {
+            get
+            {
+                return _circleBorderType;
+            }
+            set
+            {
+                _circleBorderType = value;
+            }
+        }
+
+        public GizmoRATriangle3DBorderType RATriangleBorderType
+        {
+            get
+            {
+                return _raTriangleBorderType;
+            }
+            set
+            {
+                _raTriangleBorderType = value;
+            }
+        }
+
+        public bool IsRotationArcVisible
+        {
+            get
+            {
+                return _isRotationArcVisible;
+            }
+            set
+            {
+                _isRotationArcVisible = value;
+            }
+        }
+
+        public GizmoRotationArc3DLookAndFeel RotationArcLookAndFeel => _rotationArcLookAndFeel;
 
         public GizmoPlaneSlider3DLookAndFeel() { }
     }

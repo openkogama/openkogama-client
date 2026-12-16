@@ -16,7 +16,7 @@ namespace RTG
         private List<GameObject> _rootGameObjectsBuffer;
         private List<GameObjectRayHit> _objectHitBuffer;
 
-        public SceneSettings Settings { get => default; }
+        public SceneSettings Settings => _settings;
 
         public RTScene() { }
 
@@ -24,10 +24,27 @@ namespace RTG
         public void OnGameObjectWillBeDestroyed(GameObject gameObject) { }
         public AABB CalculateBounds() { return default; }
         public bool IsAnySceneEntityHovered() { return default; }
-        public void RegisterHoverableSceneEntityContainer(IHoverableSceneEntityContainer container) { }
-        public bool IsAnyUIElementHovered() { return default; }
+
+        public void RegisterHoverableSceneEntityContainer(IHoverableSceneEntityContainer container)
+        {
+            if (!_hoverableSceneEntityContainers.Contains(container))
+            {
+                _hoverableSceneEntityContainers.Add(container);
+            }
+        }
+
+        public bool IsAnyUIElementHovered()
+        {
+            return GetHoveredUIElements().Count != 0;
+        }
+
         public List<RaycastResult> GetHoveredUIElements() { return default; }
-        public GameObject[] GetSceneObjects() { return default; }
+
+        public GameObject[] GetSceneObjects()
+        {
+            return FindObjectsByType<GameObject>(FindObjectsSortMode.None);
+        }
+
         public bool OverlapBox(OBB obb, List<GameObject> gameObjects) { return default; }
         public bool OverlapBox(OBB obb, SceneOverlapFilter overlapFilter, List<GameObject> gameObjects) { return default; }
         public SceneRaycastHit Raycast(Ray ray, SceneRaycastPrecision rtRaycastPrecision, SceneRaycastFilter raycastFilter) { return default; }

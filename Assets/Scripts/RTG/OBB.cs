@@ -11,11 +11,23 @@ namespace RTG
         private Quaternion _rotation;
         private bool _isValid;
 
-        public bool IsValid { get => default; }
+        public bool IsValid => _isValid;
         public Vector3 Center { get => default; set { } }
         public Vector3 Size { get => default; set { } }
         public Vector3 Extents { get => default; }
-        public Quaternion Rotation { get => default; set { } }
+
+        public Quaternion Rotation
+        {
+            get
+            {
+                return _rotation;
+            }
+            set
+            {
+                _rotation = value;
+            }
+        }
+
         public Matrix4x4 RotationMatrix { get => default; }
         public Vector3 Right { get => default; }
         public Vector3 Up { get => default; }

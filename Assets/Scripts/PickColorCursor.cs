@@ -43,7 +43,10 @@ public class PickColorCursor
         paintCursor.GetCellCursor(selectedCube.iLocalPos).SetCursorCube(selectedCube.iLocalPos, targetCubeModel.GameObject);
     }
 
-    public void Remove() { }
+    public void Remove()
+    {
+        paintCursor.Remove();
+    }
 
     public void UnlockMaterialToRemove()
     {

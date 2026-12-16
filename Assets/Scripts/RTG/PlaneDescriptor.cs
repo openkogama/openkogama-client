@@ -9,14 +9,14 @@ namespace RTG
         private AxisDescriptor _firstAxisDescriptor;
         private AxisDescriptor _secondAxisDescriptor;
 
-        public PlaneId Id { get => default; }
-        public PlaneQuadrantId Quadrant { get => default; }
-        public AxisSign FirstAxisSign { get => default; }
-        public AxisSign SecondAxisSign { get => default; }
-        public int FirstAxisIndex { get => default; }
-        public int SecondAxisIndex { get => default; }
-        public AxisDescriptor FirstAxisDescriptor { get => default; }
-        public AxisDescriptor SecondAxisDescriptor { get => default; }
+        public PlaneId Id => _id;
+        public PlaneQuadrantId Quadrant => _quadrant;
+        public AxisSign FirstAxisSign => _firstAxisDescriptor.Sign;
+        public AxisSign SecondAxisSign => _secondAxisDescriptor.Sign;
+        public int FirstAxisIndex => _firstAxisDescriptor.Index;
+        public int SecondAxisIndex => _secondAxisDescriptor.Index;
+        public AxisDescriptor FirstAxisDescriptor => _firstAxisDescriptor;
+        public AxisDescriptor SecondAxisDescriptor => _secondAxisDescriptor;
 
         public PlaneDescriptor(PlaneId planeId, PlaneQuadrantId planeQuadrant) : this() { }
     }

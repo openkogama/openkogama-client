@@ -70,5 +70,9 @@ public class TouchPlayModeController : ModeControllerBase, IPlayModeUI, IActivat
     public void LeaveEditPlayMode() { }
     public void SetPixelPerfect(bool pixelPerfect) { }
     public void SetUIReady() { }
-    public void OpenInventoryAtItem(UIPushOption pushOption, AccessoryDataClient displayShopItems) { }
+
+    public void OpenInventoryAtItem(UIPushOption pushOption, AccessoryDataClient displayShopItems)
+    {
+        accessoryShopController.OpenInventoryAtItem(pushOption, displayShopItems);
+    }
 }

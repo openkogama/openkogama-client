@@ -25,15 +25,15 @@ namespace RTG
         [SerializeField]
         private Hotkeys _orbit;
 
-        public Hotkeys MoveForward { get => default; }
-        public Hotkeys MoveBack { get => default; }
-        public Hotkeys StrafeLeft { get => default; }
-        public Hotkeys StrafeRight { get => default; }
-        public Hotkeys MoveUp { get => default; }
-        public Hotkeys MoveDown { get => default; }
-        public Hotkeys Pan { get => default; }
-        public Hotkeys LookAround { get => default; }
-        public Hotkeys Orbit { get => default; }
+        public Hotkeys MoveForward => _moveForward;
+        public Hotkeys MoveBack => _moveBack;
+        public Hotkeys StrafeLeft => _strafeLeft;
+        public Hotkeys StrafeRight => _strafeRight;
+        public Hotkeys MoveUp => _moveUp;
+        public Hotkeys MoveDown => _moveDown;
+        public Hotkeys Pan => _pan;
+        public Hotkeys LookAround => _lookAround;
+        public Hotkeys Orbit => _orbit;
 
         public CameraHotkeys() { }
     }

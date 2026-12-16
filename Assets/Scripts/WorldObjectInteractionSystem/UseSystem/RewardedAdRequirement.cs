@@ -19,8 +19,8 @@ namespace WorldObjectInteractionSystem.UseSystem
         private readonly RewardedCheckNoCost checkNoCost;
         private readonly bool hasCheckNoCost;
 
-        public override bool IsInputBlocking { get => default; }
-        public override bool IsInputBlockingNow { get => default; }
+        public override bool IsInputBlocking => true;
+        public override bool IsInputBlockingNow => currentlyInAd;
         public override GameObject GameObject => displayGO;
 
         public RewardedAdRequirement(GameObject root) { }
@@ -30,7 +30,11 @@ namespace WorldObjectInteractionSystem.UseSystem
 
         ~RewardedAdRequirement() { }
         public override UseGUIResult GetCanUseGUIResult() { return default; }
-        public override UseRequirementType GetRequirementType() { return default; }
+
+        public override UseRequirementType GetRequirementType()
+        {
+            return UseRequirementType.RewardedAd;
+        }
 
         public override int GetRequirementValue()
         {

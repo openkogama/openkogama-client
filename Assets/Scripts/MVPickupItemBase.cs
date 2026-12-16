@@ -133,7 +133,10 @@ public class MVPickupItemBase : MVLogicObject, IPickupStateHandler, IUpdatecontr
         return true;
     }
 
-    protected virtual bool CheckCanUse() { return default; }
+    protected virtual bool CheckCanUse()
+    {
+        return true;
+    }
 
     private bool DoPickup(int instigatorWOID)
     {

@@ -58,44 +58,56 @@ namespace RTG
         [SerializeField]
         private ObjectTransformGizmoSettings _objectUniversalGizmoSettings;
 
-        public GizmoEngineSettings Settings { get => default; }
-        public GizmosEnginePipelineStage PipelineStage { get => default; }
+        public GizmoEngineSettings Settings => _settings;
+        public GizmosEnginePipelineStage PipelineStage => _pipelineStage;
         public Camera RenderStageCamera { get => default; }
         public bool HasHoveredSceneEntity { get => default; }
         public bool IsAnyGizmoHovered { get => default; }
-        public Gizmo HoveredGizmo { get => default; }
-        public Gizmo DraggedGizmo { get => default; }
-        public bool JustReleasedDrag { get => default; }
+        public Gizmo HoveredGizmo => _hoveredGizmo;
+        public Gizmo DraggedGizmo => _draggedGizmo;
+        public bool JustReleasedDrag => _justReleasedDrag;
         public int NumRenderCameras { get => default; }
-        public MoveGizmoSettings2D MoveGizmoSettings2D { get => default; }
-        public MoveGizmoSettings3D MoveGizmoSettings3D { get => default; }
-        public MoveGizmoLookAndFeel2D MoveGizmoLookAndFeel2D { get => default; }
-        public MoveGizmoLookAndFeel3D MoveGizmoLookAndFeel3D { get => default; }
-        public MoveGizmoHotkeys MoveGizmoHotkeys { get => default; }
-        public ObjectTransformGizmoSettings ObjectMoveGizmoSettings { get => default; }
-        public RotationGizmoSettings3D RotationGizmoSettings3D { get => default; }
-        public RotationGizmoLookAndFeel3D RotationGizmoLookAndFeel3D { get => default; }
-        public ObjectTransformGizmoSettings ObjectRotationGizmoSettings { get => default; }
-        public ScaleGizmoSettings3D ScaleGizmoSettings3D { get => default; }
-        public ScaleGizmoLookAndFeel3D ScaleGizmoLookAndFeel3D { get => default; }
-        public ScaleGizmoHotkeys ScaleGizmoHotkeys { get => default; }
-        public ObjectTransformGizmoSettings ObjectScaleGizmoSettings { get => default; }
-        public UniversalGizmoSettings2D UniversalGizmoSettings2D { get => default; }
-        public UniversalGizmoSettings3D UniversalGizmoSettings3D { get => default; }
-        public UniversalGizmoLookAndFeel2D UniversalGizmoLookAndFeel2D { get => default; }
-        public UniversalGizmoLookAndFeel3D UniversalGizmoLookAndFeel3D { get => default; }
-        public UniversalGizmoHotkeys UniversalGizmoHotkeys { get => default; }
-        public ObjectTransformGizmoSettings ObjectUniversalGizmoSettings { get => default; }
+        public MoveGizmoSettings2D MoveGizmoSettings2D => _moveGizmoSettings2D;
+        public MoveGizmoSettings3D MoveGizmoSettings3D => _moveGizmoSettings3D;
+        public MoveGizmoLookAndFeel2D MoveGizmoLookAndFeel2D => _moveGizmoLookAndFeel2D;
+        public MoveGizmoLookAndFeel3D MoveGizmoLookAndFeel3D => _moveGizmoLookAndFeel3D;
+        public MoveGizmoHotkeys MoveGizmoHotkeys => _moveGizmoHotkeys;
+        public ObjectTransformGizmoSettings ObjectMoveGizmoSettings => _objectMoveGizmoSettings;
+        public RotationGizmoSettings3D RotationGizmoSettings3D => _rotationGizmoSettings3D;
+        public RotationGizmoLookAndFeel3D RotationGizmoLookAndFeel3D => _rotationGizmoLookAndFeel3D;
+        public ObjectTransformGizmoSettings ObjectRotationGizmoSettings => _objectRotationGizmoSettings;
+        public ScaleGizmoSettings3D ScaleGizmoSettings3D => _scaleGizmoSettings3D;
+        public ScaleGizmoLookAndFeel3D ScaleGizmoLookAndFeel3D => _scaleGizmoLookAndFeel3D;
+        public ScaleGizmoHotkeys ScaleGizmoHotkeys => _scaleGizmoHotkeys;
+        public ObjectTransformGizmoSettings ObjectScaleGizmoSettings => _objectScaleGizmoSettings;
+        public UniversalGizmoSettings2D UniversalGizmoSettings2D => _universalGizmoSettings2D;
+        public UniversalGizmoSettings3D UniversalGizmoSettings3D => _universalGizmoSettings3D;
+        public UniversalGizmoLookAndFeel2D UniversalGizmoLookAndFeel2D => _universalGizmoLookAndFeel2D;
+        public UniversalGizmoLookAndFeel3D UniversalGizmoLookAndFeel3D => _universalGizmoLookAndFeel3D;
+        public UniversalGizmoHotkeys UniversalGizmoHotkeys => _universalGizmoHotkeys;
+        public ObjectTransformGizmoSettings ObjectUniversalGizmoSettings => _objectUniversalGizmoSettings;
 
         public event GizmoEngineCanDoHoverUpdateHandler CanDoHoverUpdate;
 
         public RTGizmosEngine() { }
 
-        public void AddRenderCamera(Camera camera) { }
+        public void AddRenderCamera(Camera camera)
+        {
+            if (!_renderCameras.Contains(camera))
+            {
+                _renderCameras.Add(camera);
+            }
+        }
+
         public bool IsRenderCamera(Camera camera) { return default; }
         public void RemoveRenderCamera(Camera camera) { }
         public Gizmo CreateGizmo() { return default; }
-        public void RemoveGizmo(Gizmo gizmo) { }
+
+        public void RemoveGizmo(Gizmo gizmo)
+        {
+            UnregisterGizmo(gizmo);
+        }
+
         public MoveGizmo CreateMoveGizmo() { return default; }
         public ObjectTransformGizmo CreateObjectMoveGizmo() { return default; }
         public RotationGizmo CreateRotationGizmo() { return default; }
@@ -111,7 +123,16 @@ namespace RTG
         private void RegisterGizmo(Gizmo gizmo) { }
         private void UnregisterGizmo(Gizmo gizmo) { }
         private void OnGUI() { }
-        private void OnGizmoDragBegin(Gizmo gizmo, int handleId) { }
-        private void OnGizmoDragEnd(Gizmo gizmo, int handleId) { }
+
+        private void OnGizmoDragBegin(Gizmo gizmo, int handleId)
+        {
+            _draggedGizmo = gizmo;
+        }
+
+        private void OnGizmoDragEnd(Gizmo gizmo, int handleId)
+        {
+            _draggedGizmo = null;
+            _justReleasedDrag = true;
+        }
     }
 }

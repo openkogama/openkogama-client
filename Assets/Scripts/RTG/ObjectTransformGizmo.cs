@@ -27,19 +27,42 @@ namespace RTG
         private ObjectTransformGizmoSettings _settings;
         private ObjectTransformGizmoSettings _sharedSettings;
 
-        public GizmoObjectTransformPivot TransformPivot { get => default; }
-        public bool IsTransformPivotPermanent { get => default; }
-        public GizmoSpace TransformSpace { get => default; }
-        public bool IsTransformSpacePermanent { get => default; }
-        public Channels TransformChannelFlags { get => default; }
+        public GizmoObjectTransformPivot TransformPivot => _transformPivot;
+        public bool IsTransformPivotPermanent => _isTransformPivotPermanent;
+        public GizmoSpace TransformSpace => _transformSpace;
+        public bool IsTransformSpacePermanent => _isTransformSpacePermanent;
+        public Channels TransformChannelFlags => _transformChannelFlags;
         public bool CanAffectPosition { get => default; }
         public bool CanAffectRotation { get => default; }
         public bool CanAffectScale { get => default; }
         public Vector3 CustomWorldPivot { get => default; }
-        public bool ScaleConstraintEnabled { get => default; set { } }
+
+        public bool ScaleConstraintEnabled
+        {
+            get
+            {
+                return _scaleConstraintEnabled;
+            }
+            set
+            {
+                _scaleConstraintEnabled = value;
+            }
+        }
+
         public Vector3 MinPositiveScale { get => default; set { } }
         public ObjectTransformGizmoSettings Settings { get => default; }
-        public ObjectTransformGizmoSettings SharedSettings { get => default; set { } }
+
+        public ObjectTransformGizmoSettings SharedSettings
+        {
+            get
+            {
+                return _sharedSettings;
+            }
+            set
+            {
+                _sharedSettings = value;
+            }
+        }
 
         public class ObjectRestrictions
         {
@@ -81,8 +104,17 @@ namespace RTG
 
         public override void OnAttached() { }
         public override void OnDetached() { }
-        public void MakeTransformSpacePermanent() { }
-        public void MakeTransformPivotPermanent() { }
+
+        public void MakeTransformSpacePermanent()
+        {
+            _isTransformSpacePermanent = true;
+        }
+
+        public void MakeTransformPivotPermanent()
+        {
+            _isTransformPivotPermanent = true;
+        }
+
         public bool ContainsRestrictionsForObject(GameObject targetObject) { return default; }
         public void RegisterObjectRestrictions(GameObject targetObject, ObjectRestrictions restrictions) { }
         public void RegisterObjectRestrictions(List<GameObject> targetObjects, ObjectRestrictions restrictions) { }
@@ -104,7 +136,13 @@ namespace RTG
         public int GetNumTransformableParentObjects() { return default; }
         public void RefreshPosition() { }
         public void RefreshRotation() { }
-        public void RefreshPositionAndRotation() { }
+
+        public void RefreshPositionAndRotation()
+        {
+            RefreshPosition();
+            RefreshRotation();
+        }
+
         public override void OnGizmoDragBegin(int handleId) { }
         public override void OnGizmoDragUpdate(int handleId) { }
         public override void OnGizmoDragEnd(int handleId) { }

@@ -9,7 +9,7 @@ namespace RTG
         private static List<GameObject> _nearbyObjectBuffer;
         private static Config _defaultConfig;
 
-        public static int MaxSourceObjects { get => default; }
+        public static int MaxSourceObjects => 100;
         public static Config DefaultConfig { get => default; }
 
         [Flags]
@@ -36,11 +36,11 @@ namespace RTG
             private float _snapDistance;
             private SnapFailReson _failReason;
 
-            public bool Success { get => default; }
+            public bool Success => _success;
             public Vector3 SnapPivot { get => default; }
             public Vector3 SnapDestination { get => default; }
-            public float SnapDistance { get => default; }
-            public SnapFailReson FailReason { get => default; }
+            public float SnapDistance => _snapDistance;
+            public SnapFailReson FailReason => _failReason;
 
             public SnapResult(SnapFailReson failReson) : this() { }
             public SnapResult(Vector3 snapPivot, Vector3 snapDestination, float snapDistance) : this() { }

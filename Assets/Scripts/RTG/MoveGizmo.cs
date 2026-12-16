@@ -57,14 +57,106 @@ namespace RTG
         public MoveGizmoLookAndFeel2D LookAndFeel2D { get => default; }
         public MoveGizmoLookAndFeel3D LookAndFeel3D { get => default; }
         public MoveGizmoHotkeys Hotkeys { get => default; }
-        public MoveGizmoSettings2D SharedSettings2D { get => default; set { } }
-        public MoveGizmoSettings3D SharedSettings3D { get => default; set { } }
-        public MoveGizmoLookAndFeel2D SharedLookAndFeel2D { get => default; set { } }
-        public MoveGizmoLookAndFeel3D SharedLookAndFeel3D { get => default; set { } }
-        public MoveGizmoHotkeys SharedHotkeys { get => default; set { } }
-        public bool UseSnapEnableHotkey { get => default; set { } }
-        public bool UseVertSnapEnableHotkey { get => default; set { } }
-        public bool Use2DModeEnableHotkey { get => default; set { } }
+
+        public MoveGizmoSettings2D SharedSettings2D
+        {
+            get
+            {
+                return _sharedSettings2D;
+            }
+            set
+            {
+                _sharedSettings2D = value;
+                SetupSharedSettings();
+            }
+        }
+
+        public MoveGizmoSettings3D SharedSettings3D
+        {
+            get
+            {
+                return _sharedSettings3D;
+            }
+            set
+            {
+                _sharedSettings3D = value;
+                SetupSharedSettings();
+            }
+        }
+
+        public MoveGizmoLookAndFeel2D SharedLookAndFeel2D
+        {
+            get
+            {
+                return _sharedLookAndFeel2D;
+            }
+            set
+            {
+                _sharedLookAndFeel2D = value;
+                SetupSharedLookAndFeel();
+            }
+        }
+
+        public MoveGizmoLookAndFeel3D SharedLookAndFeel3D
+        {
+            get
+            {
+                return _sharedLookAndFeel3D;
+            }
+            set
+            {
+                _sharedLookAndFeel3D = value;
+                SetupSharedLookAndFeel();
+            }
+        }
+
+        public MoveGizmoHotkeys SharedHotkeys
+        {
+            get
+            {
+                return _sharedHotkeys;
+            }
+            set
+            {
+                _sharedHotkeys = value;
+            }
+        }
+
+        public bool UseSnapEnableHotkey
+        {
+            get
+            {
+                return _useSnapEnableHotkey;
+            }
+            set
+            {
+                _useSnapEnableHotkey = value;
+            }
+        }
+
+        public bool UseVertSnapEnableHotkey
+        {
+            get
+            {
+                return _useVertSnapEnableHotkey;
+            }
+            set
+            {
+                _useVertSnapEnableHotkey = value;
+            }
+        }
+
+        public bool Use2DModeEnableHotkey
+        {
+            get
+            {
+                return _use2DModeEnableHotkey;
+            }
+            set
+            {
+                _use2DModeEnableHotkey = value;
+            }
+        }
 
         public enum VertexSnapState
         {
@@ -83,7 +175,12 @@ namespace RTG
         public void SetSnapEnabled(bool isEnabled) { }
         public void SetVertexSnapEnabled(bool isEnabled) { }
         public void Set2DModeEnabled(bool isEnabled) { }
-        public void SetVertexSnapTargetObjects(IEnumerable<GameObject> targetObjects) { }
+
+        public void SetVertexSnapTargetObjects(IEnumerable<GameObject> targetObjects)
+        {
+            _vertexSnapDrag.SetTargetObjects(targetObjects);
+        }
+
         public override void OnAttached() { }
         public override void OnDetached() { }
         public override void OnEnabled() { }

@@ -10,7 +10,7 @@ namespace RTG
         private Vector3 _scale;
 
         public Vector3 Position { get => default; }
-        public Quaternion Rotation { get => default; }
+        public Quaternion Rotation => _rotation;
         public Vector3 Scale { get => default; }
 
         public MeshTransform(Vector3 position, Quaternion rotation, Vector3 scale) { }

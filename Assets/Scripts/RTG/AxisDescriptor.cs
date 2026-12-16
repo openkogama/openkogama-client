@@ -7,8 +7,8 @@ namespace RTG
         private AxisSign _sign;
         private int _index;
 
-        public AxisSign Sign { get => default; }
-        public int Index { get => default; }
+        public AxisSign Sign => _sign;
+        public int Index => _index;
         public bool IsPositive { get => default; }
         public bool IsNegative { get => default; }
 

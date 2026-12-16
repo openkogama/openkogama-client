@@ -85,7 +85,10 @@ public class SendMessageControl : MonoBehaviour
         mVPlayerContainer.OnPlayerListChanged = (Action)Delegate.Combine(mVPlayerContainer.OnPlayerListChanged, new Action(ChangeTeamChatColor));
     }
 
-    public void InitializeToSayChat(bool sayChatVisible) { }
+    public void InitializeToSayChat(bool sayChatVisible)
+    {
+        ActivateSayChat(sayChatVisible);
+    }
 
     private void OnDestroy()
     {

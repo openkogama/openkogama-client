@@ -34,7 +34,7 @@ namespace Assets.Scripts.Pickups
         private ObscuredFloat initialFOV;
         private ObscuredFloat initialMouseSensitivity;
 
-        public override AvatarItemType Type { get => default; }
+        public override AvatarItemType Type => AvatarItemType.CustomGun;
 
         protected new CustomGunConfiguration Configuration
         {

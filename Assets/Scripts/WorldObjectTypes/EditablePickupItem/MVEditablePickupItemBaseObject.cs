@@ -8,7 +8,7 @@ namespace Assets.Scripts.WorldObjectTypes.EditablePickupItem
         [SerializeField]
         private Transform cubeModelParent;
 
-        public Transform CubeModelParent { get => default; }
+        public Transform CubeModelParent => cubeModelParent;
 
         public MVEditablePickupItemBaseObject() { }
     }

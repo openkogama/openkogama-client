@@ -15,7 +15,18 @@ namespace RTG
         [SerializeField]
         private float _focusDistanceAdd;
 
-        public CameraFocusMode FocusMode { get => default; set { } }
+        public CameraFocusMode FocusMode
+        {
+            get
+            {
+                return _focusMode;
+            }
+            set
+            {
+                _focusMode = value;
+            }
+        }
+
         public float ConstantSpeed { get => default; set { } }
         public float SmoothTime { get => default; set { } }
         public float FocusDistanceAdd { get => default; set { } }

@@ -22,11 +22,22 @@ namespace RTG
         public Vector2 Position { get => default; set { } }
         public Quaternion Rotation { get => default; }
         public float RotationDegrees { get => default; set { } }
-        public GizmoOverrideColor OverrideFillColor { get => default; }
-        public GizmoOverrideColor OverrideBorderColor { get => default; }
+        public GizmoOverrideColor OverrideFillColor => _overrideFillColor;
+        public GizmoOverrideColor OverrideBorderColor => _overrideBorderColor;
         public IGizmoDragSession DragSession { get => default; set { } }
         public GizmoCap2DLookAndFeel LookAndFeel { get => default; }
-        public GizmoCap2DLookAndFeel SharedLookAndFeel { get => default; set { } }
+
+        public GizmoCap2DLookAndFeel SharedLookAndFeel
+        {
+            get
+            {
+                return _sharedLookAndFeel;
+            }
+            set
+            {
+                _sharedLookAndFeel = value;
+            }
+        }
 
         public GizmoCap2D(Gizmo gizmo, int handleId) : base(default(Gizmo), default(int)) { }
 

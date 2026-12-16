@@ -13,8 +13,8 @@ namespace RTG
         private GizmoObjectVertexSnapSettings _settings;
         private List<GameObject> _visibleObjectBuffer;
 
-        public override bool IsActive { get => default; }
-        public override GizmoDragChannel DragChannel { get => default; }
+        public override bool IsActive => _isActive;
+        public override GizmoDragChannel DragChannel => GizmoDragChannel.Offset;
         public Vector3 SnapPivot { get => default; }
         public GizmoObjectVertexSnapSettings Settings { set { } }
 
@@ -23,7 +23,13 @@ namespace RTG
         public void SetTargetObjects(IEnumerable<GameObject> targetObjects) { }
         public bool SelectSnapPivotPoint(Gizmo gizmo) { return default; }
         protected override bool DoBeginSession() { return default; }
-        protected override bool DoUpdateSession() { return default; }
+
+        protected override bool DoUpdateSession()
+        {
+            GatherDestinationObjects();
+            return true;
+        }
+
         protected override void DoEndSession() { }
         protected override void CalculateDragValues() { }
         protected bool GetWorldPointClosestToInputDevice(Camera focusCamera, IEnumerable<GameObject> gameObjects, out Vector3 point) { point = default; return default; }

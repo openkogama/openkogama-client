@@ -39,17 +39,117 @@ namespace RTG
 
         public static List<KeyCode> AvailableKeys { get => default; }
         public static List<string> AvailableKeyNames { get => default; }
-        public bool IsEnabled { get => default; set { } }
-        public string Name { get => default; }
+
+        public bool IsEnabled
+        {
+            get
+            {
+                return _isEnabled;
+            }
+            set
+            {
+                _isEnabled = value;
+            }
+        }
+
+        public string Name => _name;
         public KeyCode Key { get => default; set { } }
-        public bool LCmd { get => default; set { } }
-        public bool LAlt { get => default; set { } }
-        public bool LShift { get => default; set { } }
-        public bool LMouseButton { get => default; set { } }
-        public bool RMouseButton { get => default; set { } }
-        public bool MMouseButton { get => default; set { } }
-        public bool UseStrictMouseCheck { get => default; set { } }
-        public bool UseStrictModifierCheck { get => default; set { } }
+
+        public bool LCmd
+        {
+            get
+            {
+                return _lCmd;
+            }
+            set
+            {
+                _lCmd = value;
+            }
+        }
+
+        public bool LAlt
+        {
+            get
+            {
+                return _lAlt;
+            }
+            set
+            {
+                _lAlt = value;
+            }
+        }
+
+        public bool LShift
+        {
+            get
+            {
+                return _lShift;
+            }
+            set
+            {
+                _lShift = value;
+            }
+        }
+
+        public bool LMouseButton
+        {
+            get
+            {
+                return _lMouseBtn;
+            }
+            set
+            {
+                _lMouseBtn = value;
+            }
+        }
+
+        public bool RMouseButton
+        {
+            get
+            {
+                return _rMouseBtn;
+            }
+            set
+            {
+                _rMouseBtn = value;
+            }
+        }
+
+        public bool MMouseButton
+        {
+            get
+            {
+                return _mMouseBtn;
+            }
+            set
+            {
+                _mMouseBtn = value;
+            }
+        }
+
+        public bool UseStrictMouseCheck
+        {
+            get
+            {
+                return _useStrictMouseCheck;
+            }
+            set
+            {
+                _useStrictMouseCheck = value;
+            }
+        }
+
+        public bool UseStrictModifierCheck
+        {
+            get
+            {
+                return _useStrictModifierCheck;
+            }
+            set
+            {
+                _useStrictModifierCheck = value;
+            }
+        }
 
         static Hotkeys() { }
         public Hotkeys(string name) { }

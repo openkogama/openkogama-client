@@ -38,9 +38,33 @@ namespace RTG
         private GizmoPlaneSlider2DLookAndFeel _sharedLookAndFeel;
 
         public GizmoPlaneSlider2DSettings Settings { get => default; }
-        public GizmoPlaneSlider2DSettings SharedSettings { get => default; set { } }
+
+        public GizmoPlaneSlider2DSettings SharedSettings
+        {
+            get
+            {
+                return _sharedSettings;
+            }
+            set
+            {
+                _sharedSettings = value;
+            }
+        }
+
         public GizmoPlaneSlider2DLookAndFeel LookAndFeel { get => default; }
-        public GizmoPlaneSlider2DLookAndFeel SharedLookAndFeel { get => default; set { } }
+
+        public GizmoPlaneSlider2DLookAndFeel SharedLookAndFeel
+        {
+            get
+            {
+                return _sharedLookAndFeel;
+            }
+            set
+            {
+                _sharedLookAndFeel = value;
+            }
+        }
+
         public Vector2 Position { get => default; set { } }
         public Vector2 PolyCenter { get => default; }
         public Quaternion Rotation { get => default; }
@@ -48,20 +72,20 @@ namespace RTG
         public Vector2 Right { get => default; }
         public Vector2 Up { get => default; }
         public Vector3 OffsetDragOrigin { get => default; set { } }
-        public GizmoDragChannel DragChannel { get => default; }
+        public GizmoDragChannel DragChannel => _dragChannel;
         public Vector3 ScaleDragOrigin { get => default; set { } }
         public int ScaleDragAxisIndexRight { get => default; set { } }
         public int ScaleDragAxisIndexUp { get => default; set { } }
         public Vector3 TotalDragOffset { get => default; }
         public Vector3 RelativeDragOffset { get => default; }
-        public float TotalDragRotation { get => default; }
-        public float RelativeDragRotation { get => default; }
-        public float TotalDragScaleRight { get => default; }
-        public float RelativeDragScaleRight { get => default; }
-        public float TotalDragScaleUp { get => default; }
-        public float RelativeDragScaleUp { get => default; }
-        public bool IsBorderVisible { get => default; }
-        public bool IsBorderHoverable { get => default; }
+        public float TotalDragRotation => _rotationDrag.TotalRotation;
+        public float RelativeDragRotation => _rotationDrag.RelativeRotation;
+        public float TotalDragScaleRight => _scaleDrag.TotalScale0;
+        public float RelativeDragScaleRight => _scaleDrag.RelativeScale0;
+        public float TotalDragScaleUp => _scaleDrag.TotalScale1;
+        public float RelativeDragScaleUp => _scaleDrag.RelativeScale1;
+        public bool IsBorderVisible => _isBorderVisible;
+        public bool IsBorderHoverable => _isBorderHoverable;
         public bool IsDragged { get => default; }
         public bool IsMoving { get => default; }
         public bool IsRotating { get => default; }
@@ -71,7 +95,14 @@ namespace RTG
 
         public void SetBorderVisible(bool isVisible) { }
         public void SetBorderHoverable(bool isHoverable) { }
-        public override void SetSnapEnabled(bool isEnabled) { }
+
+        public override void SetSnapEnabled(bool isEnabled)
+        {
+            _offsetDrag.IsSnapEnabled = isEnabled;
+            _rotationDrag.IsSnapEnabled = isEnabled;
+            _scaleDrag.IsSnapEnabled = isEnabled;
+        }
+
         public void SetPolyCwPoints(List<Vector2> cwPoints, bool isClosed) { }
         public void MakePolySphereBorder(Vector3 sphereCenter, float sphereRadius, int numPoints, Camera camera) { }
         public float GetRealQuadWidth() { return default; }
@@ -80,14 +111,34 @@ namespace RTG
         public float GetRealCircleRadius() { return default; }
         public Vector2 GetRealExtentPoint(Shape2DExtentPoint extentPt) { return default; }
         public void SetDragChannel(GizmoDragChannel dragChannel) { }
-        public void AddTargetTransform(GizmoTransform transform) { }
+
+        public void AddTargetTransform(GizmoTransform transform)
+        {
+            _offsetDrag.AddTargetTransform(transform);
+            _rotationDrag.AddTargetTransform(transform);
+            _scaleDrag.AddTargetTransform(transform);
+        }
+
         public void AddTargetTransform(GizmoTransform transform, GizmoDragChannel dragChannel) { }
-        public void RemoveTargetTransform(GizmoTransform transform) { }
+
+        public void RemoveTargetTransform(GizmoTransform transform)
+        {
+            _offsetDrag.RemoveTargetTransform(transform);
+            _rotationDrag.RemoveTargetTransform(transform);
+            _scaleDrag.RemoveTargetTransform(transform);
+        }
+
         public void RemoveTargetTransform(GizmoTransform transform, GizmoDragChannel dragChannel) { }
         public override void Render(Camera camera) { }
         public void Refresh() { }
         protected override void OnVisibilityStateChanged() { }
-        protected override void OnHoverableStateChanged() { }
+
+        protected override void OnHoverableStateChanged()
+        {
+            Handle.Set2DShapeHoverable(_quadIndex, IsHoverable);
+            Handle.Set2DShapeHoverable(_circleIndex, IsHoverable);
+        }
+
         private void OnGizmoPreUpdateBegin(Gizmo gizmo) { }
         private void OnTransformChanged(GizmoTransform transform, GizmoTransform.ChangeData changeData) { }
         private void OnGizmoAttemptHandleDragBegin(Gizmo gizmo, int handleId) { }

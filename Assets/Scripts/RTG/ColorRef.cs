@@ -7,7 +7,17 @@ namespace RTG
     {
         private Color _value;
 
-        public Color Value { get => default; set { } }
+        public Color Value
+        {
+            get
+            {
+                return _value;
+            }
+            set
+            {
+                _value = value;
+            }
+        }
 
         public ColorRef() { }
         public ColorRef(Color color) { }

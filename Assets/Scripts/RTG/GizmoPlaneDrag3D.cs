@@ -9,7 +9,18 @@ namespace RTG
         private float _sensitivity;
         protected InputDevicePlaneDragSession3D _planeDragSession;
 
-        public bool IsSnapEnabled { get => default; set { } }
+        public bool IsSnapEnabled
+        {
+            get
+            {
+                return _isSnapEnabled;
+            }
+            set
+            {
+                _isSnapEnabled = value;
+            }
+        }
+
         public float Sensitivity { get => default; set { } }
         public override bool IsActive { get => default; }
 
@@ -18,7 +29,12 @@ namespace RTG
         protected override bool DoBeginSession() { return default; }
         protected override bool DoUpdateSession() { return default; }
         protected override void DoEndSession() { }
-        protected bool CanSnap() { return default; }
+
+        protected bool CanSnap()
+        {
+            return _isSnapEnabled;
+        }
+
         protected abstract Plane CalculateDragPlane();
     }
 }

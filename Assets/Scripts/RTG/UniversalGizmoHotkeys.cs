@@ -11,8 +11,8 @@ namespace RTG
         [SerializeField]
         private Hotkeys _enableVertexSnapping;
 
-        public Hotkeys Enable2DMode { get => default; }
-        public Hotkeys EnableVertexSnapping { get => default; }
+        public Hotkeys Enable2DMode => _enable2DMode;
+        public Hotkeys EnableVertexSnapping => _enableVertexSnapping;
 
         public UniversalGizmoHotkeys() { }
     }

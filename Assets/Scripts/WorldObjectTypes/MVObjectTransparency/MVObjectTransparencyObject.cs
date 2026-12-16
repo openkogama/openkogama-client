@@ -8,7 +8,7 @@ namespace WorldObjectTypes.MVObjectTransparency
         [SerializeField]
         private ObjectTransparency objectTransparency;
 
-        public ObjectTransparency ObjectTransparency { get => default; }
+        public ObjectTransparency ObjectTransparency => objectTransparency;
 
         public MVObjectTransparencyObject() { }
     }

@@ -9,9 +9,9 @@ namespace RTG
         private static List<GameObjectType> _allObjectTypes;
         private static GameObjectType _allCombined;
 
-        public static int NumTypes { get => default; }
+        public static int NumTypes => _numTypes;
         public static GameObjectType[] AllObjectTypes { get => default; }
-        public static GameObjectType AllCombined { get => default; }
+        public static GameObjectType AllCombined => _allCombined;
 
         static GameObjectTypeHelper() { }
 

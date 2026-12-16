@@ -36,26 +36,50 @@ namespace RTG
         public Vector3 DragRotationAxis { get => default; }
         public int ScaleDragAxisIndex { get => default; set { } }
         public Vector3 StartPosition { get => default; set { } }
-        public GizmoDragChannel DragChannel { get => default; }
+        public GizmoDragChannel DragChannel => _dragChannel;
         public bool IsDragged { get => default; }
         public bool IsMoving { get => default; }
         public bool IsRotating { get => default; }
         public bool IsScaling { get => default; }
-        public bool Is3DCapVisible { get => default; }
-        public bool Is3DCapHoverable { get => default; }
-        public int Cap3DHandleId { get => default; }
+        public bool Is3DCapVisible => _cap3D.IsVisible;
+        public bool Is3DCapHoverable => _cap3D.IsHoverable;
+        public int Cap3DHandleId => _cap3D.Handle.Id;
         public Vector3 TotalDragOffset { get => default; }
         public Vector3 RelativeDragOffset { get => default; }
-        public float TotalDragRotation { get => default; }
-        public float RelativeDragRotation { get => default; }
-        public float TotalDragScale { get => default; }
-        public float RelativeDragScale { get => default; }
-        public GizmoOverrideColor OverrideColor { get => default; }
-        public GizmoOverrideColor Cap3DOverrideColor { get => default; }
+        public float TotalDragRotation => _rotationDrag.TotalRotation;
+        public float RelativeDragRotation => _rotationDrag.RelativeRotation;
+        public float TotalDragScale => _scaleDrag.TotalScale;
+        public float RelativeDragScale => _scaleDrag.RelativeScale;
+        public GizmoOverrideColor OverrideColor => _overrideColor;
+        public GizmoOverrideColor Cap3DOverrideColor => _cap3D.OverrideColor;
         public GizmoLineSlider3DSettings Settings { get => default; }
-        public GizmoLineSlider3DSettings SharedSettings { get => default; set { } }
+
+        public GizmoLineSlider3DSettings SharedSettings
+        {
+            get
+            {
+                return _sharedSettings;
+            }
+            set
+            {
+                _sharedSettings = value;
+            }
+        }
+
         public GizmoLineSlider3DLookAndFeel LookAndFeel { get => default; }
-        public GizmoLineSlider3DLookAndFeel SharedLookAndFeel { get => default; set { } }
+
+        public GizmoLineSlider3DLookAndFeel SharedLookAndFeel
+        {
+            get
+            {
+                return _sharedLookAndFeel;
+            }
+            set
+            {
+                _sharedLookAndFeel = value;
+                SetupSharedLookAndFeel();
+            }
+        }
 
         public GizmoLineSlider3D(Gizmo gizmo, int handleId, int capHandleId) : base(default(Gizmo), default(int)) { }
 
@@ -63,7 +87,14 @@ namespace RTG
         public bool IsScalerHandleRegistered(int handleId, int scaleDragAxisIndex) { return default; }
         public void RegisterScalerHandle(int handleId, IEnumerable<int> scaleDragAxisIndices) { }
         public void UnregisterScalerHandle(int handleId) { }
-        public override void SetSnapEnabled(bool isEnabled) { }
+
+        public override void SetSnapEnabled(bool isEnabled)
+        {
+            _offsetDrag.IsSnapEnabled = isEnabled;
+            _rotationDrag.IsSnapEnabled = isEnabled;
+            _scaleDrag.IsSnapEnabled = isEnabled;
+        }
+
         public void Set3DCapVisible(bool isVisible) { }
         public void Set3DCapHoverable(bool isHoverable) { }
         public void SetZoomFactorTransform(GizmoTransform transform) { }
@@ -82,9 +113,23 @@ namespace RTG
         public void UnmapDragRotationAxis() { }
         public void SetDirection(Vector3 directionAxis) { }
         public void SetDragRotationAxis(Vector3 rotationAxis) { }
-        public void AddTargetTransform(GizmoTransform transform) { }
+
+        public void AddTargetTransform(GizmoTransform transform)
+        {
+            _offsetDrag.AddTargetTransform(transform);
+            _rotationDrag.AddTargetTransform(transform);
+            _scaleDrag.AddTargetTransform(transform);
+        }
+
         public void AddTargetTransform(GizmoTransform transform, GizmoDragChannel dragChannel) { }
-        public void RemoveTargetTransform(GizmoTransform transform) { }
+
+        public void RemoveTargetTransform(GizmoTransform transform)
+        {
+            _offsetDrag.RemoveTargetTransform(transform);
+            _rotationDrag.RemoveTargetTransform(transform);
+            _scaleDrag.RemoveTargetTransform(transform);
+        }
+
         public void RemoveTargetTransform(GizmoTransform transform, GizmoDragChannel dragChannel) { }
         public void SetDragChannel(GizmoDragChannel dragChannel) { }
         public void ApplyZoomFactor(Camera camera) { }
@@ -96,8 +141,18 @@ namespace RTG
         private void OnGizmoAttemptHandleDragBegin(Gizmo gizmo, int handleId) { }
         private void OnTransformChanged(GizmoTransform transform, GizmoTransform.ChangeData changeData) { }
         private void OnGizmoHandleHoverEnter(Gizmo gizmo, int handleId) { }
-        private void OnGizmoPostEnabled(Gizmo gizmo) { }
-        private void OnGizmoPostDisabled(Gizmo gizmo) { }
+
+        private void OnGizmoPostEnabled(Gizmo gizmo)
+        {
+            Refresh();
+        }
+
+        private void OnGizmoPostDisabled(Gizmo gizmo)
+        {
+            _overrideColor.IsActive = false;
+            _cap3D.OverrideColor.IsActive = false;
+        }
+
         private void OnGizmoHandleHoverExit(Gizmo gizmo, int handleId) { }
         private void SetupSharedLookAndFeel() { }
     }

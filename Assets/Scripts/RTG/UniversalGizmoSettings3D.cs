@@ -29,39 +29,50 @@ namespace RTG
         [SerializeField]
         private GizmoPlaneSlider3DSettings[] _scDblSliderSettings;
 
-        public GizmoObjectVertexSnapSettings VertexSnapSettings { get => default; }
-        public float MvLineSliderHoverEps { get => default; }
-        public float MvBoxSliderHoverEps { get => default; }
-        public float MvCylinderSliderHoverEps { get => default; }
-        public float MvXSnapStep { get => default; }
-        public float MvYSnapStep { get => default; }
-        public float MvZSnapStep { get => default; }
-        public float MvDragSensitivity { get => default; }
-        public float RtAxisLineHoverEps { get => default; }
-        public float RtAxisTorusHoverEps { get => default; }
-        public float RtCamLookLineHoverEps { get => default; }
-        public float RtCamLookThickHoverEps { get => default; }
+        public GizmoObjectVertexSnapSettings VertexSnapSettings => _mvVertexSnapSettings;
+        public float MvLineSliderHoverEps => _mvSglSliderSettings[0].LineHoverEps;
+        public float MvBoxSliderHoverEps => _mvSglSliderSettings[0].BoxHoverEps;
+        public float MvCylinderSliderHoverEps => _mvSglSliderSettings[0].CylinderHoverEps;
+        public float MvXSnapStep => _mvSglSliderSettings[0].OffsetSnapStep;
+        public float MvYSnapStep => _mvSglSliderSettings[1].OffsetSnapStep;
+        public float MvZSnapStep => _mvSglSliderSettings[2].OffsetSnapStep;
+        public float MvDragSensitivity => _mvSglSliderSettings[0].OffsetSensitivity;
+        public float RtAxisLineHoverEps => _rtSliderSettings[0].BorderLineHoverEps;
+        public float RtAxisTorusHoverEps => _rtSliderSettings[0].BorderTorusHoverEps;
+        public float RtCamLookLineHoverEps => _rtCamLookSliderSettings.BorderLineHoverEps;
+        public float RtCamLookThickHoverEps => _rtCamLookSliderSettings.ThickBorderPolyHoverEps;
         public bool RtCanHoverCulledPixels { get => default; }
-        public GizmoSnapMode RtSnapMode { get => default; }
-        public float RtXSnapStep { get => default; }
-        public float RtYSnapStep { get => default; }
-        public float RtZSnapStep { get => default; }
-        public float RtCamRightSnapStep { get => default; }
-        public float RtCamUpSnapStep { get => default; }
-        public float RtCamLookSnapStep { get => default; }
-        public float RtDragSensitivity { get => default; }
-        public float ScLineSliderHoverEps { get => default; }
-        public float ScBoxSliderHoverEps { get => default; }
-        public float ScCylinderSliderHoverEps { get => default; }
-        public float ScXSnapStep { get => default; }
-        public float ScYSnapStep { get => default; }
-        public float ScZSnapStep { get => default; }
-        public float ScXYSnapStep { get => default; }
-        public float ScYZSnapStep { get => default; }
-        public float ScZXSnapStep { get => default; }
-        public float ScUniformSnapStep { get => default; }
-        public float ScDragSensitivity { get => default; }
-        public UniversalGizmoSettingsCategory DisplayCategory { get => default; set { } }
+        public GizmoSnapMode RtSnapMode => _rtSliderSettings[0].RotationSnapMode;
+        public float RtXSnapStep => _rtSliderSettings[0].RotationSnapStep;
+        public float RtYSnapStep => _rtSliderSettings[1].RotationSnapStep;
+        public float RtZSnapStep => _rtSliderSettings[2].RotationSnapStep;
+        public float RtCamRightSnapStep => _rtCamRightSnapStep;
+        public float RtCamUpSnapStep => _rtCamUpSnapStep;
+        public float RtCamLookSnapStep => _rtCamLookSliderSettings.RotationSnapStep;
+        public float RtDragSensitivity => _rtSliderSettings[0].RotationSensitivity;
+        public float ScLineSliderHoverEps => _scSglSliderSettings[0].LineHoverEps;
+        public float ScBoxSliderHoverEps => _scSglSliderSettings[0].BoxHoverEps;
+        public float ScCylinderSliderHoverEps => _scSglSliderSettings[0].CylinderHoverEps;
+        public float ScXSnapStep => _scSglSliderSettings[0].ScaleSnapStep;
+        public float ScYSnapStep => _scSglSliderSettings[1].ScaleSnapStep;
+        public float ScZSnapStep => _scSglSliderSettings[2].ScaleSnapStep;
+        public float ScXYSnapStep => _scDblSliderSettings[0].ProportionalScaleSnapStep;
+        public float ScYZSnapStep => _scDblSliderSettings[1].ProportionalScaleSnapStep;
+        public float ScZXSnapStep => _scDblSliderSettings[2].ProportionalScaleSnapStep;
+        public float ScUniformSnapStep => _scUniformSnapStep;
+        public float ScDragSensitivity => _scSglSliderSettings[0].ScaleSensitivity;
+
+        public UniversalGizmoSettingsCategory DisplayCategory
+        {
+            get
+            {
+                return _displayCategory;
+            }
+            set
+            {
+                _displayCategory = value;
+            }
+        }
 
         public UniversalGizmoSettings3D() { }
 
@@ -89,7 +100,12 @@ namespace RTG
         public void SetRtSnapMode(GizmoSnapMode snapMode) { }
         public void SetRtDragSensitivity(float sensitivity) { }
         public void ConnectRtSliderSettings(GizmoPlaneSlider3D slider, int axisIndex) { }
-        public void ConnectRtCamLookSliderSettings(GizmoPlaneSlider2D slider) { }
+
+        public void ConnectRtCamLookSliderSettings(GizmoPlaneSlider2D slider)
+        {
+            slider.SharedSettings = _rtCamLookSliderSettings;
+        }
+
         public void Inherit(RotationGizmoSettings3D settings) { }
         public void SetScLineSliderHoverEps(float eps) { }
         public void SetScBoxSliderHoverEps(float eps) { }

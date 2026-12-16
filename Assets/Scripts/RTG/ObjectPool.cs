@@ -12,7 +12,18 @@ namespace RTG
         private List<GameObject> _pooledObjects;
         private Transform _pooledParent;
 
-        public GrowMode PoolGrowMode { get => default; set { } }
+        public GrowMode PoolGrowMode
+        {
+            get
+            {
+                return _growMode;
+            }
+            set
+            {
+                _growMode = value;
+            }
+        }
+
         public int GrowAmount { get => default; set { } }
 
         public enum GrowMode

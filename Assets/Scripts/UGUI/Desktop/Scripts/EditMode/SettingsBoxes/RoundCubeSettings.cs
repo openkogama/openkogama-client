@@ -19,7 +19,12 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes
         public RoundCubeSettings() { }
 
         public void Initialize(int woID, GameObject root) { }
-        public void OnSettingChanged(string key, object value) { }
+
+        public void OnSettingChanged(string key, object value)
+        {
+            settingsBase.OnSettingChanged(key, value);
+        }
+
         public void SliderChanged() { }
         public void OnInputFieldChanged() { }
         private int GetMinutes(string value) { return default; }

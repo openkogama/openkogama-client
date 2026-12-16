@@ -11,7 +11,18 @@ namespace RTG
         [SerializeField]
         private float _transitionDurationInSeconds;
 
-        public CameraProjectionSwitchMode SwitchMode { get => default; set { } }
+        public CameraProjectionSwitchMode SwitchMode
+        {
+            get
+            {
+                return _switchMode;
+            }
+            set
+            {
+                _switchMode = value;
+            }
+        }
+
         public float TransitionDurationInSeconds { get => default; set { } }
 
         public CameraProjectionSwitchSettings() { }

@@ -125,8 +125,15 @@ public class SpawnRoleSelectionElement : DefaultSpawnRoleSelectionElement
         }
     }
 
-    public void OnPressFreePlayAd() { }
-    public void OnPressFreePlaySubscriber() { }
+    public void OnPressFreePlayAd()
+    {
+        ShowAd();
+    }
+
+    public void OnPressFreePlaySubscriber()
+    {
+        PreviewTier();
+    }
 
     public void OnPressLockedPlay()
     {

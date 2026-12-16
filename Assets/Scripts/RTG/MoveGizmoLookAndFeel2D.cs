@@ -18,17 +18,17 @@ namespace RTG
         [SerializeField]
         private bool[] _sglSliderCapVis;
 
-        public float Scale { get => default; }
-        public float SliderLength { get => default; }
-        public float BoxSliderThickness { get => default; }
-        public float SliderArrowCapHeight { get => default; }
-        public float SliderArrowCapBaseRadius { get => default; }
-        public float SliderQuadCapWidth { get => default; }
-        public float SliderQuadCapHeight { get => default; }
-        public float SliderCircleCapRadius { get => default; }
-        public float DblSliderQuadWidth { get => default; }
-        public float DblSliderQuadHeight { get => default; }
-        public float DblSliderCircleRadius { get => default; }
+        public float Scale => _sglSliderLookAndFeel[0].Scale;
+        public float SliderLength => _sglSliderLookAndFeel[0].Length;
+        public float BoxSliderThickness => _sglSliderLookAndFeel[0].BoxThickness;
+        public float SliderArrowCapHeight => _sglSliderLookAndFeel[0].CapLookAndFeel.ArrowHeight;
+        public float SliderArrowCapBaseRadius => _sglSliderLookAndFeel[0].CapLookAndFeel.ArrowBaseRadius;
+        public float SliderQuadCapWidth => _sglSliderLookAndFeel[0].CapLookAndFeel.QuadWidth;
+        public float SliderQuadCapHeight => _sglSliderLookAndFeel[0].CapLookAndFeel.QuadHeight;
+        public float SliderCircleCapRadius => _sglSliderLookAndFeel[0].CapLookAndFeel.CircleRadius;
+        public float DblSliderQuadWidth => _dblSliderLookAndFeel.QuadWidth;
+        public float DblSliderQuadHeight => _dblSliderLookAndFeel.QuadHeight;
+        public float DblSliderCircleRadius => _dblSliderLookAndFeel.CircleRadius;
         public Color XColor { get => default; }
         public Color YColor { get => default; }
         public Color XBorderColor { get => default; }
@@ -37,21 +37,26 @@ namespace RTG
         public Color DblSliderBorderColor { get => default; }
         public Color DblSliderHoveredColor { get => default; }
         public Color DblSliderHoveredBorderColor { get => default; }
-        public bool IsDblSliderVisible { get => default; }
+        public bool IsDblSliderVisible => _isDblSliderVisible;
         public Color SliderHoveredColor { get => default; }
         public Color SliderHoveredBorderColor { get => default; }
-        public GizmoFillMode2D SliderFillMode { get => default; }
-        public GizmoFillMode2D SliderCapFillMode { get => default; }
-        public GizmoFillMode2D DblSliderFillMode { get => default; }
-        public GizmoCap2DType SliderCapType { get => default; }
-        public GizmoLine2DType SliderLineType { get => default; }
-        public GizmoPlane2DType DblSliderPlaneType { get => default; }
+        public GizmoFillMode2D SliderFillMode => _sglSliderLookAndFeel[0].FillMode;
+        public GizmoFillMode2D SliderCapFillMode => _sglSliderLookAndFeel[0].CapLookAndFeel.FillMode;
+        public GizmoFillMode2D DblSliderFillMode => _dblSliderLookAndFeel.FillMode;
+        public GizmoCap2DType SliderCapType => _sglSliderLookAndFeel[0].CapLookAndFeel.CapType;
+        public GizmoLine2DType SliderLineType => _sglSliderLookAndFeel[0].LineType;
+        public GizmoPlane2DType DblSliderPlaneType => _dblSliderLookAndFeel.PlaneType;
 
         public MoveGizmoLookAndFeel2D() { }
 
         public bool IsDblSliderPlaneTypeAllowed(GizmoPlane2DType planeType) { return default; }
         public List<Enum> GetAllowedDblSliderPlaneTypes() { return default; }
-        public void SetDblSliderVisible(bool isVisible) { }
+
+        public void SetDblSliderVisible(bool isVisible)
+        {
+            _isDblSliderVisible = isVisible;
+        }
+
         public bool IsSliderVisible(int axisIndex, AxisSign axisSign) { return default; }
         public bool IsPositiveSliderVisible(int axisIndex) { return default; }
         public bool IsNegativeSliderVisible(int axisIndex) { return default; }
@@ -65,7 +70,12 @@ namespace RTG
         public void SetSliderHoveredFillColor(Color color) { }
         public void SetSliderHoveredBorderColor(Color color) { }
         public void SetSliderFillMode(GizmoFillMode2D fillMode) { }
-        public void SetDblSliderFillMode(GizmoFillMode2D fillMode) { }
+
+        public void SetDblSliderFillMode(GizmoFillMode2D fillMode)
+        {
+            _dblSliderLookAndFeel.FillMode = fillMode;
+        }
+
         public void SetSliderCapFillMode(GizmoFillMode2D fillMode) { }
         public void SetSliderLineType(GizmoLine2DType lineType) { }
         public void SetBoxSliderThickness(float thickness) { }
@@ -76,7 +86,12 @@ namespace RTG
         public void SetSliderQuadCapWidth(float width) { }
         public void SetSliderQuadCapHeight(float height) { }
         public void SetSliderCircleCapRadius(float radius) { }
-        public void SetDblSliderPlaneType(GizmoPlane2DType sliderType) { }
+
+        public void SetDblSliderPlaneType(GizmoPlane2DType sliderType)
+        {
+            _dblSliderLookAndFeel.PlaneType = sliderType;
+        }
+
         public void SetDblSliderQuadWidth(float width) { }
         public void SetDblSliderQuadHeight(float height) { }
         public void SetDblSliderCircleRadius(float radius) { }
@@ -86,7 +101,12 @@ namespace RTG
         public void SetDblSliderHoveredBorderColor(Color color) { }
         public void SetScale(float scale) { }
         public void ConnectSliderLookAndFeel(GizmoLineSlider2D slider, int axisIndex, AxisSign axisSign) { }
-        public void ConnectDblSliderLookAndFeel(GizmoPlaneSlider2D slider) { }
+
+        public void ConnectDblSliderLookAndFeel(GizmoPlaneSlider2D slider)
+        {
+            slider.SharedLookAndFeel = _dblSliderLookAndFeel;
+        }
+
         private GizmoLineSlider2DLookAndFeel GetSliderLookAndFeel(int axisIndex, AxisSign axisSign) { return default; }
     }
 }

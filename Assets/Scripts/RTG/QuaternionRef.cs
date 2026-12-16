@@ -7,7 +7,17 @@ namespace RTG
     {
         private Quaternion _value;
 
-        public Quaternion Value { get => default; set { } }
+        public Quaternion Value
+        {
+            get
+            {
+                return _value;
+            }
+            set
+            {
+                _value = value;
+            }
+        }
 
         public QuaternionRef() { }
         public QuaternionRef(Quaternion quat) { }

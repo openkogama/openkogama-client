@@ -16,7 +16,7 @@ public class ContextMenuController : MonoBehaviour, IHandlePointerDownOnContextM
     [SerializeField]
     private SettingsFactory settingsFactory;
 
-    public ContextMenu CurrentContextMenu { get => default; }
+    public ContextMenu CurrentContextMenu => currentContextMenu;
     public bool MouseDown => rightClickGizmoSelect;
 
     public ContextMenuController() { }

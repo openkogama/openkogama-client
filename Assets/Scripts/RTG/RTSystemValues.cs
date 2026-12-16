@@ -11,7 +11,7 @@ namespace RTG
         public static Color GridLineColor { get => default; }
         public static Color HoveredAxisColor { get => default; }
         public static Color CenterAxisColor { get => default; }
-        public static float AxisAlpha { get => default; }
+        public static float AxisAlpha => 0.3f;
         public static Color CameraBkGradientFirstColor { get => default; }
         public static Color CameraBkGradientSecondColor { get => default; }
         public static Color GuideFillColor { get => default; }

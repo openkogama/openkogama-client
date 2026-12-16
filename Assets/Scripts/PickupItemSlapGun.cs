@@ -17,11 +17,11 @@ public class PickupItemSlapGun : PickupItemWithDelay
 
     public override AvatarItemType Type => AvatarItemType.SlapGun;
     public override bool CanUnequip => false;
-    public override bool FirstPerson { get => default; }
-    public override bool GunMode { get => default; }
+    public override bool FirstPerson => false;
+    public override bool GunMode => false;
     public override int Quantity => 0;
-    public override int MaxAmmo { get => default; }
-    public override bool HasUnlimitedAmmo { get => default; }
+    public override int MaxAmmo => 0;
+    public override bool HasUnlimitedAmmo => true;
     public override bool CanHolster => false;
 
     public PickupItemSlapGun() { }

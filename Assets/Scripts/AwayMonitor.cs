@@ -32,7 +32,7 @@ public class AwayMonitor
         }
     }
 
-    public System.DateTime LatestMouseMoveTime { get => default; }
+    public System.DateTime LatestMouseMoveTime => latestMouseMoveTime;
 
     private enum State
     {

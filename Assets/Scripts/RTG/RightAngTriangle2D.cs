@@ -15,7 +15,19 @@ namespace RTG
         public Vector2 RightAngleCorner { get => default; set { } }
         public float XLength { get => default; set { } }
         public float YLength { get => default; set { } }
-        public float RotationDegrees { get => default; set { } }
+
+        public float RotationDegrees
+        {
+            get
+            {
+                return _rotationDegrees;
+            }
+            set
+            {
+                _rotationDegrees = value;
+            }
+        }
+
         public Vector2 Right { get => default; }
         public Vector2 Up { get => default; }
         public TriangleEpsilon Epsilon { get => default; set { } }

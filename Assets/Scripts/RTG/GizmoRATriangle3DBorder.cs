@@ -15,14 +15,20 @@ namespace RTG
         private GizmoRATriangle3DBorderControllerData _controllerData;
         private IGizmoRATriangle3DBorderController[] _controllers;
 
-        public bool IsVisible { get => default; }
-        public bool IsHoverable { get => default; }
-        public Gizmo Gizmo { get => default; }
+        public bool IsVisible => _isVisible;
+        public bool IsHoverable => _isHoverable;
+        public Gizmo Gizmo => _targetHandle.Gizmo;
 
         public GizmoRATriangle3DBorder(GizmoPlaneSlider3D planeSlider, GizmoHandle targetHandle, RightAngTriangle3D targetRiangle) { }
 
         public void SetVisible(bool isVisible) { }
-        public void SetHoverable(bool isHoverable) { }
+
+        public void SetHoverable(bool isHoverable)
+        {
+            _isHoverable = isHoverable;
+            _targetHandle.Set3DShapeHoverable(_borderTriangleIndex, isHoverable);
+        }
+
         public float GetZoomFactor(Camera camera) { return default; }
         public void OnTriangleShapeChanged() { }
         public void Render(Camera camera) { }

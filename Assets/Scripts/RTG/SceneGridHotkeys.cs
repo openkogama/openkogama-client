@@ -12,9 +12,9 @@ namespace RTG
         private Hotkeys _gridDown;
         private Hotkeys _snapToCursorPickPoint;
 
-        public Hotkeys GridUp { get => default; }
-        public Hotkeys GridDown { get => default; }
-        public Hotkeys SnapToCursorPickPoint { get => default; }
+        public Hotkeys GridUp => _gridUp;
+        public Hotkeys GridDown => _gridDown;
+        public Hotkeys SnapToCursorPickPoint => _snapToCursorPickPoint;
 
         public SceneGridHotkeys() { }
     }

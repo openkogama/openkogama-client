@@ -46,12 +46,47 @@ namespace RTG
         public float BorderLineHoverEps { get => default; set { } }
         public float BorderBoxHoverEps { get => default; set { } }
         public float BorderTorusHoverEps { get => default; set { } }
-        public bool IsCircleHoverCullEnabled { get => default; set { } }
+
+        public bool IsCircleHoverCullEnabled
+        {
+            get
+            {
+                return _isCircleHoverCullEnabled;
+            }
+            set
+            {
+                _isCircleHoverCullEnabled = value;
+            }
+        }
+
         public float OffsetSnapStepRight { get => default; set { } }
         public float OffsetSnapStepUp { get => default; set { } }
         public float RotationSnapStep { get => default; set { } }
-        public GizmoSnapMode RotationSnapMode { get => default; set { } }
-        public GizmoDblAxisScaleMode ScaleMode { get => default; set { } }
+
+        public GizmoSnapMode RotationSnapMode
+        {
+            get
+            {
+                return _rotationSnapMode;
+            }
+            set
+            {
+                _rotationSnapMode = value;
+            }
+        }
+
+        public GizmoDblAxisScaleMode ScaleMode
+        {
+            get
+            {
+                return _scaleMode;
+            }
+            set
+            {
+                _scaleMode = value;
+            }
+        }
+
         public float ScaleSnapStepRight { get => default; set { } }
         public float ScaleSnapStepUp { get => default; set { } }
         public float ProportionalScaleSnapStep { get => default; set { } }

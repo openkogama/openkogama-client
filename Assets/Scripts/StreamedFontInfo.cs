@@ -9,7 +9,17 @@ public class StreamedFontInfo : MonoBehaviour
     [SerializeField]
     protected string url = "NOT SET";
 
-    public string Url { get => default; set { } }
+    public string Url
+    {
+        get
+        {
+            return url;
+        }
+        set
+        {
+            url = value;
+        }
+    }
 
     public StreamedFontInfo() { }
 }

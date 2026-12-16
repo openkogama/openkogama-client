@@ -13,14 +13,52 @@ namespace RTG
         [SerializeField]
         private bool _canSnapToObjectVerts;
 
-        public int SnapDestinationLayers { get => default; set { } }
-        public bool CanSnapToGrid { get => default; set { } }
-        public bool CanSnapToObjectVerts { get => default; set { } }
+        public int SnapDestinationLayers
+        {
+            get
+            {
+                return _snapDestinationLayers;
+            }
+            set
+            {
+                _snapDestinationLayers = value;
+            }
+        }
+
+        public bool CanSnapToGrid
+        {
+            get
+            {
+                return _canSnapToGrid;
+            }
+            set
+            {
+                _canSnapToGrid = value;
+            }
+        }
+
+        public bool CanSnapToObjectVerts
+        {
+            get
+            {
+                return _canSnapToObjectVerts;
+            }
+            set
+            {
+                _canSnapToObjectVerts = value;
+            }
+        }
 
         public GizmoObjectVertexSnapSettings() { }
 
         public bool IsLayerSnapDestination(int objectLayer) { return default; }
         public void SetLayerSnapDestination(int objectLayer, bool isSnapDestination) { }
-        public void Transfer(GizmoObjectVertexSnapSettings destination) { }
+
+        public void Transfer(GizmoObjectVertexSnapSettings destination)
+        {
+            destination._snapDestinationLayers = _snapDestinationLayers;
+            destination._canSnapToGrid = _canSnapToGrid;
+            destination._canSnapToObjectVerts = _canSnapToObjectVerts;
+        }
     }
 }

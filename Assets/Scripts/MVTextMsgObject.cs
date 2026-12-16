@@ -31,9 +31,9 @@ public class MVTextMsgObject : ObjectPrefab, StreamedTextMeshProFont.IReceiver
 
     public GameObject VisualObject => visualObject;
     public GameObject TextMessageParentObject { get => default; }
-    public TextMeshProUGUI TextMesh { get => default; }
-    public RoundedRectangle Background { get => default; }
-    public StreamedTextMeshProFontList FontList { get => default; }
+    public TextMeshProUGUI TextMesh => textMesh;
+    public RoundedRectangle Background => background;
+    public StreamedTextMeshProFontList FontList => fontList;
 
     public MVTextMsgObject() { }
 
@@ -44,7 +44,12 @@ public class MVTextMsgObject : ObjectPrefab, StreamedTextMeshProFont.IReceiver
     private Vector2 CalculateSizeDeltas() { return default; }
     public void SetFontIndex(int fontIndex) { }
     public void SetFontStyle(bool isSet, FontStyles style) { }
-    public void SetFontHasOutline(bool hasOutline) { }
+
+    public void SetFontHasOutline(bool hasOutline)
+    {
+        storedFontHasOutline = hasOutline;
+    }
+
     private IEnumerator TimeoutRoutine() { return default; }
     public void OnFontReceived(TMP_FontAsset fontAsset) { }
     private IEnumerator FullFadeInAnimation(TMP_FontAsset fontAsset = null) { return default; }

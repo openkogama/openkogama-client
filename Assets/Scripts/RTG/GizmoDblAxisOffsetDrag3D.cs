@@ -9,7 +9,7 @@ namespace RTG
         private float _accumSnapDrag1;
         private WorkData _workData;
 
-        public override GizmoDragChannel DragChannel { get => default; }
+        public override GizmoDragChannel DragChannel => GizmoDragChannel.Offset;
 
         public struct WorkData
         {
@@ -25,6 +25,10 @@ namespace RTG
         public void SetWorkData(WorkData workData) { }
         protected override Plane CalculateDragPlane() { return default; }
         protected override void CalculateDragValues() { }
-        protected override void OnSessionEnd() { }
+
+        protected override void OnSessionEnd()
+        {
+            _accumSnapDrag0 = 0f;
+        }
     }
 }

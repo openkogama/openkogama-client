@@ -24,5 +24,8 @@ public class JoystickForwardingButton : JoystickBase
         isDragging = false;
     }
 
-    private void OnDisable() { }
+    private void OnDisable()
+    {
+        isDragging = false;
+    }
 }

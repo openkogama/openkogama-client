@@ -17,14 +17,38 @@ namespace RTG
 
         public Vector2 Center { get => default; set { } }
         public float Radius { get => default; set { } }
-        public float RotationDegrees { get => default; set { } }
+
+        public float RotationDegrees
+        {
+            get
+            {
+                return _rotationDegrees;
+            }
+            set
+            {
+                _rotationDegrees = value;
+            }
+        }
+
         public Vector2 Right { get => default; }
         public Vector2 Up { get => default; }
         public CircleEpsilon Epsilon { get => default; set { } }
         public float RadiusEps { get => default; set { } }
         public float WireEps { get => default; set { } }
         public int NumBorderPoints { get => default; set { } }
-        public Shape2DPtContainMode PtContainMode { get => default; set { } }
+
+        public Shape2DPtContainMode PtContainMode
+        {
+            get
+            {
+                return _ptContainMode;
+            }
+            set
+            {
+                _ptContainMode = value;
+            }
+        }
+
         public static Vector2 ModelRight { get => default; }
         public static Vector2 ModelUp { get => default; }
         public static Vector2 ModelCenter { get => default; }

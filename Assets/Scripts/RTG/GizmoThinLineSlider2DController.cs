@@ -6,7 +6,12 @@ namespace RTG
     {
         public GizmoThinLineSlider2DController(GizmoLineSlider2DControllerData controllerData) : base(default(GizmoLineSlider2DControllerData)) { }
 
-        public override void UpdateHandles() { }
+        public override void UpdateHandles()
+        {
+            _data.SliderHandle.Set2DShapeVisible(_data.QuadIndex, false);
+            _data.SliderHandle.Set2DShapeVisible(_data.SegmentIndex, _data.Slider.IsVisible);
+        }
+
         public override void UpdateEpsilons() { }
         public override void UpdateTransforms() { }
     }

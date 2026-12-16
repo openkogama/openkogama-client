@@ -9,7 +9,7 @@ namespace RTG
         private Vector3 _origin;
         private Vector3 _delta;
 
-        public int Id { get => default; }
+        public int Id => _id;
         public Vector3 Origin { get => default; }
         public Vector3 Delta { get => default; }
 

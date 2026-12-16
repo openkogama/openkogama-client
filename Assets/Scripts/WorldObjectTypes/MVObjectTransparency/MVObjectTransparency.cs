@@ -10,10 +10,10 @@ namespace WorldObjectTypes.MVObjectTransparency
         private readonly ObjectTransparency goObjectTransparency;
 
         public override MVWorldObjectDocumentationType DocumentationType => MVWorldObjectDocumentationType.ModelTransparency;
-        public override bool HasInputConnector { get => default; }
-        public override bool HasOutputConnector { get => default; }
-        public override bool HasObjectConnector { get => default; }
-        protected override bool HasVisualsInPlaymode { get => default; }
+        public override bool HasInputConnector => true;
+        public override bool HasOutputConnector => false;
+        public override bool HasObjectConnector => true;
+        protected override bool HasVisualsInPlaymode => false;
         public IInputSignalReceiver InputSignalReceiver { get; private set; }
         public bool ShowingOutline { get; private set; }
         public float Transparency { get; private set; }

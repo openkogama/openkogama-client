@@ -15,11 +15,23 @@ namespace RTG
         [SerializeField]
         private int _activeTabIndex;
 
-        public int ActiveTabIndex { get => default; }
+        public int ActiveTabIndex => _activeTabIndex;
         public EditorToolbarTab ActiveTab { get => default; }
-        public Color ActiveTabColor { get => default; set { } }
+
+        public Color ActiveTabColor
+        {
+            get
+            {
+                return _activeTabColor;
+            }
+            set
+            {
+                _activeTabColor = value;
+            }
+        }
+
         public int NumTabsPerRow { get => default; set { } }
-        public int NumTabs { get => default; }
+        public int NumTabs => _tabs.Length;
 
         public EditorToolbar(EditorToolbarTab[] tabs, int numTabsPerRow, Color activeTabColor) { }
 

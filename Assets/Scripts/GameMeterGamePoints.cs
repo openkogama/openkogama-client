@@ -26,7 +26,7 @@ public class GameMeterGamePoints : GameMeterBase
     private int gamePointsToInstantiate;
     private float createGamePointTime;
 
-    public override GameMeterType GameMeterType { get => default; }
+    public override GameMeterType GameMeterType => GameMeterType.GamePoints;
 
     public GameMeterGamePoints() { }
 
@@ -35,7 +35,12 @@ public class GameMeterGamePoints : GameMeterBase
     public override void UpdateValue() { }
     public override bool SetGameMeterVisibility() { return default; }
     private void OnDestroy() { }
-    private void OnDisable() { }
+
+    private void OnDisable()
+    {
+        StopAllGainEffects();
+    }
+
     private void Update() { }
     private void OnPlayerPlanetDataUpdated() { }
     private void OnFakeGainEffect(int newGamePoints) { }

@@ -55,5 +55,8 @@ public class SprayCursor
         };
     }
 
-    public void UnlockMaterialToRemove() { }
+    public void UnlockMaterialToRemove()
+    {
+        ModelCursor.ShowUnlockMaterialNotification(false, NotificationLifetime.Low);
+    }
 }

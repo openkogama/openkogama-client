@@ -17,10 +17,54 @@ namespace RTG
         [SerializeField]
         private float _axisLength;
 
-        public bool UseZoomFactor { get => default; set { } }
-        public Color XAxisColor { get => default; set { } }
-        public Color YAxisColor { get => default; set { } }
-        public Color ZAxisColor { get => default; set { } }
+        public bool UseZoomFactor
+        {
+            get
+            {
+                return _useZoomFactor;
+            }
+            set
+            {
+                _useZoomFactor = value;
+            }
+        }
+
+        public Color XAxisColor
+        {
+            get
+            {
+                return _xAxisColor;
+            }
+            set
+            {
+                _xAxisColor = value;
+            }
+        }
+
+        public Color YAxisColor
+        {
+            get
+            {
+                return _yAxisColor;
+            }
+            set
+            {
+                _yAxisColor = value;
+            }
+        }
+
+        public Color ZAxisColor
+        {
+            get
+            {
+                return _zAxisColor;
+            }
+            set
+            {
+                _zAxisColor = value;
+            }
+        }
+
         public float AxisLength { get => default; set { } }
 
         public GizmoScaleGuideLookAndFeel() { }

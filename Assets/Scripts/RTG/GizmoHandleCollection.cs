@@ -11,7 +11,7 @@ namespace RTG
         private List<IGizmoHandle> _handles;
         private Dictionary<int, IGizmoHandle> _idToHandle;
 
-        public Gizmo Gizmo { get => default; }
+        public Gizmo Gizmo => _gizmo;
         public int Count { get => default; }
         public IGizmoHandle this[int index] { get => default; }
 

@@ -8,7 +8,7 @@ public class LethalModifier : AvatarModifier
     public ParticleSystem lethalParticles;
     private bool isDeactivating;
 
-    public override AvatarModifierPackageType ModifierType { get => default; }
+    public override AvatarModifierPackageType ModifierType => AvatarModifierPackageType.Lethal;
 
     public LethalModifier() { }
 

@@ -19,9 +19,9 @@ namespace RTG
 
         public MonoBehaviour TargetMono { get => default; set { } }
         public Camera TargetCamera { get => default; set { } }
-        public Type TransitionType { get => default; }
+        public Type TransitionType => _transitionType;
         public float DurationInSeconds { get => default; set { } }
-        public float Progress { get => default; }
+        public float Progress => _progress;
         public float CamFieldOfView { get => default; set { } }
         public Vector3 CamFocusPoint { get => default; set { } }
         public bool IsActive { get => default; }

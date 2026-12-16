@@ -24,9 +24,44 @@ namespace RTG
 
         public RotationGizmoSettings3D Settings3D { get => default; }
         public RotationGizmoLookAndFeel3D LookAndFeel3D { get => default; }
-        public RotationGizmoSettings3D SharedSettings3D { get => default; set { } }
-        public RotationGizmoLookAndFeel3D SharedLookAndFeel3D { get => default; set { } }
-        public bool UseSnapEnableHotkey { get => default; set { } }
+
+        public RotationGizmoSettings3D SharedSettings3D
+        {
+            get
+            {
+                return _sharedSettings3D;
+            }
+            set
+            {
+                _sharedSettings3D = value;
+                SetupSharedSettings();
+            }
+        }
+
+        public RotationGizmoLookAndFeel3D SharedLookAndFeel3D
+        {
+            get
+            {
+                return _sharedLookAndFeel3D;
+            }
+            set
+            {
+                _sharedLookAndFeel3D = value;
+                SetupSharedLookAndFeel();
+            }
+        }
+
+        public bool UseSnapEnableHotkey
+        {
+            get
+            {
+                return _useSnapEnableHotkey;
+            }
+            set
+            {
+                _useSnapEnableHotkey = value;
+            }
+        }
 
         public RotationGizmo() { }
 

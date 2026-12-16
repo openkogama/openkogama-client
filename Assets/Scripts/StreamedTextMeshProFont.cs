@@ -13,7 +13,10 @@ public class StreamedTextMeshProFont : StreamingAsset<TMP_FontAsset, TMP_FontAss
 
     public StreamedTextMeshProFont() { }
 
-    public virtual void Initialize(IReceiver receiver) { }
+    public virtual void Initialize(IReceiver receiver)
+    {
+        this.receiver = receiver;
+    }
 
     protected override void OnAssetSet()
     {

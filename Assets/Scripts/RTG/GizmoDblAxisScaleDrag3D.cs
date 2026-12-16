@@ -16,13 +16,13 @@ namespace RTG
         private float _totalScale1;
         private Vector3 _scaleDragAxis;
 
-        public override GizmoDragChannel DragChannel { get => default; }
+        public override GizmoDragChannel DragChannel => GizmoDragChannel.Scale;
         public int AxisIndex0 { get => default; }
         public int AxisIndex1 { get => default; }
-        public float RelativeScale0 { get => default; }
-        public float RelativeScale1 { get => default; }
-        public float TotalScale0 { get => default; }
-        public float TotalScale1 { get => default; }
+        public float RelativeScale0 => _relativeScale0;
+        public float RelativeScale1 => _relativeScale1;
+        public float TotalScale0 => _totalScale0;
+        public float TotalScale1 => _totalScale1;
 
         public struct WorkData
         {

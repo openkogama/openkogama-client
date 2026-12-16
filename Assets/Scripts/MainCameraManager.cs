@@ -69,7 +69,7 @@ public class MainCameraManager : MonoBehaviour
     public ProtectedTransform ProtectedTransform => protectedTransform;
     public Vector3 FireDirection => transform.forward;
     public Vector3 FireOrigin => transform.position + transform.forward * CurrentCamera.cameraRadius;
-    public PostProcessingManager PostProcessingManager { get => default; }
+    public PostProcessingManager PostProcessingManager => postProcessingManager;
 
     public bool BlueModeEnabled
     {

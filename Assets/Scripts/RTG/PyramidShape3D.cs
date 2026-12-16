@@ -15,7 +15,19 @@ namespace RTG
 
         public Vector3 BaseCenter { get => default; set { } }
         public Vector3 Tip { get => default; set { } }
-        public Quaternion Rotation { get => default; set { } }
+
+        public Quaternion Rotation
+        {
+            get
+            {
+                return _rotation;
+            }
+            set
+            {
+                _rotation = value;
+            }
+        }
+
         public float BaseWidth { get => default; set { } }
         public float BaseDepth { get => default; set { } }
         public float Height { get => default; set { } }

@@ -25,7 +25,7 @@ namespace RTG
 
         public bool CanChange3D { get => default; }
         public bool CanChange2D { get => default; }
-        public GizmoTransform Parent { get => default; }
+        public GizmoTransform Parent => _parent;
         public int NumChildren { get => default; }
         public List<GizmoTransform> Children { get => default; }
         public Vector3 Right3D { get => default; }
@@ -36,12 +36,12 @@ namespace RTG
         public Vector3 Position3D { get => default; set { } }
         public Vector2 Position2D { get => default; set { } }
         public Quaternion Rotation3D { get => default; set { } }
-        public Quaternion Rotation2D { get => default; }
+        public Quaternion Rotation2D => _rotation2D;
         public float Rotation2DDegrees { get => default; set { } }
         public Vector3 LocalPosition3D { get => default; set { } }
         public Vector2 LocalPosition2D { get => default; set { } }
         public Quaternion LocalRotation3D { get => default; set { } }
-        public Quaternion LocalRotation2D { get => default; }
+        public Quaternion LocalRotation2D => _localRotation2D;
         public float LocalRotation2DDegrees { get => default; set { } }
 
         public event GizmoEntityTransformChangedHandler Changed;
@@ -90,12 +90,24 @@ namespace RTG
         public Plane GetPlane3D(PlaneId planeId, PlaneQuadrantId planeQuadrantId) { return default; }
         public Plane GetPlane3D(PlaneDescriptor planeDesc) { return default; }
         private void ChangePosition3D(Vector3 position) { }
-        private void ChangePosition2D(Vector2 position) { }
+
+        private void ChangePosition2D(Vector2 position)
+        {
+            _position2D = position;
+            OnPosition2DChanged();
+        }
+
         private void ChangeRotation3D(Quaternion rotation) { }
         private void ChangeRotation2D(float rotation) { }
         private void ChangeRotation2D(Quaternion rotation) { }
         private void ChangeLocalPosition3D(Vector3 localPosition) { }
-        private void ChangeLocalPosition2D(Vector2 localPosition) { }
+
+        private void ChangeLocalPosition2D(Vector2 localPosition)
+        {
+            _localPosition2D = localPosition;
+            OnLocalPosition2DChanged();
+        }
+
         private void ChangeLocalRotation3D(Quaternion localRotation) { }
         private void ChangeLocalRotation2D(float localRotation) { }
         private void ChangeLocalRotation2D(Quaternion localRotation) { }

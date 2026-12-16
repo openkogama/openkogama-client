@@ -63,18 +63,114 @@ namespace RTG
         private bool _use2DModeEnableHotkey;
 
         public UniversalGizmoSettings2D Settings2D { get => default; }
-        public UniversalGizmoSettings2D SharedSettings2D { get => default; set { } }
+
+        public UniversalGizmoSettings2D SharedSettings2D
+        {
+            get
+            {
+                return _sharedSettings2D;
+            }
+            set
+            {
+                _sharedSettings2D = value;
+                SetupSharedSettings();
+            }
+        }
+
         public UniversalGizmoSettings3D Settings3D { get => default; }
-        public UniversalGizmoSettings3D SharedSettings3D { get => default; set { } }
+
+        public UniversalGizmoSettings3D SharedSettings3D
+        {
+            get
+            {
+                return _sharedSettings3D;
+            }
+            set
+            {
+                _sharedSettings3D = value;
+                SetupSharedSettings();
+            }
+        }
+
         public UniversalGizmoLookAndFeel2D LookAndFeel2D { get => default; }
-        public UniversalGizmoLookAndFeel2D SharedLookAndFeel2D { get => default; set { } }
+
+        public UniversalGizmoLookAndFeel2D SharedLookAndFeel2D
+        {
+            get
+            {
+                return _sharedLookAndFeel2D;
+            }
+            set
+            {
+                _sharedLookAndFeel2D = value;
+                SetupSharedLookAndFeel();
+            }
+        }
+
         public UniversalGizmoLookAndFeel3D LookAndFeel3D { get => default; }
-        public UniversalGizmoLookAndFeel3D SharedLookAndFeel3D { get => default; set { } }
+
+        public UniversalGizmoLookAndFeel3D SharedLookAndFeel3D
+        {
+            get
+            {
+                return _sharedLookAndFeel3D;
+            }
+            set
+            {
+                _sharedLookAndFeel3D = value;
+                SetupSharedLookAndFeel();
+            }
+        }
+
         public UniversalGizmoHotkeys Hotkeys { get => default; }
-        public UniversalGizmoHotkeys SharedHotkeys { get => default; set { } }
-        public bool UseSnapEnableHotkey { get => default; set { } }
-        public bool UseVertSnapEnableHotkey { get => default; set { } }
-        public bool Use2DModeEnableHotkey { get => default; set { } }
+
+        public UniversalGizmoHotkeys SharedHotkeys
+        {
+            get
+            {
+                return _sharedHotkeys;
+            }
+            set
+            {
+                _sharedHotkeys = value;
+            }
+        }
+
+        public bool UseSnapEnableHotkey
+        {
+            get
+            {
+                return _useSnapEnableHotkey;
+            }
+            set
+            {
+                _useSnapEnableHotkey = value;
+            }
+        }
+
+        public bool UseVertSnapEnableHotkey
+        {
+            get
+            {
+                return _useVertSnapEnableHotkey;
+            }
+            set
+            {
+                _useVertSnapEnableHotkey = value;
+            }
+        }
+
+        public bool Use2DModeEnableHotkey
+        {
+            get
+            {
+                return _use2DModeEnableHotkey;
+            }
+            set
+            {
+                _use2DModeEnableHotkey = value;
+            }
+        }
 
         public enum MvVertexSnapState
         {
@@ -102,10 +198,20 @@ namespace RTG
         public void SetSnapEnabled(bool isEnabled) { }
         public void SetMvVertexSnapEnabled(bool isEnabled) { }
         public void Set2DModeEnabled(bool isEnabled) { }
-        public void SetMvVertexSnapTargetObjects(IEnumerable<GameObject> targetObjects) { }
+
+        public void SetMvVertexSnapTargetObjects(IEnumerable<GameObject> targetObjects)
+        {
+            _mvVertexSnapDrag.SetTargetObjects(targetObjects);
+        }
+
         public void SetMvAxesLinesHoverable(bool hoverable) { }
         public void SetRtMidCapHoverable(bool hoverable) { }
-        public void SetScaleGuideTargetObjects(IEnumerable<GameObject> targetObjects) { }
+
+        public void SetScaleGuideTargetObjects(IEnumerable<GameObject> targetObjects)
+        {
+            _scScaleGuideTargetObjects = targetObjects;
+        }
+
         public override void OnAttached() { }
         public override void OnDetached() { }
         public override void OnEnabled() { }
@@ -125,7 +231,14 @@ namespace RTG
         private void OnGizmoTransformChanged(GizmoTransform transform, GizmoTransform.ChangeData changeData) { }
         private void Hide2DModeHandles() { }
         private void UpdateRtCamLookSlider(Camera camera) { }
-        private void SetMoveHandlesVisible(bool visible) { }
+
+        private void SetMoveHandlesVisible(bool visible)
+        {
+            _mvDblSliders.SetVisible(visible, true);
+            _mvAxesSliders.SetVisible(visible);
+            _mvAxesSliders.Set3DCapsVisible(visible);
+        }
+
         private void SetRotationHandlesVisible(bool visible) { }
         private void SetScaleHandlesVisible(bool visible) { }
     }

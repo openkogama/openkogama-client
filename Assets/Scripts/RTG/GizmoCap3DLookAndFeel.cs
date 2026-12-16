@@ -51,11 +51,56 @@ namespace RTG
         [SerializeField]
         private Color _hoveredColor;
 
-        public GizmoCap3DType CapType { get => default; set { } }
-        public GizmoFillMode3D FillMode { get => default; set { } }
-        public GizmoShadeMode ShadeMode { get => default; set { } }
+        public GizmoCap3DType CapType
+        {
+            get
+            {
+                return _capType;
+            }
+            set
+            {
+                _capType = value;
+            }
+        }
+
+        public GizmoFillMode3D FillMode
+        {
+            get
+            {
+                return _fillMode;
+            }
+            set
+            {
+                _fillMode = value;
+            }
+        }
+
+        public GizmoShadeMode ShadeMode
+        {
+            get
+            {
+                return _shadeMode;
+            }
+            set
+            {
+                _shadeMode = value;
+            }
+        }
+
         public float Scale { get => default; set { } }
-        public bool UseZoomFactor { get => default; set { } }
+
+        public bool UseZoomFactor
+        {
+            get
+            {
+                return _useZoomFactor;
+            }
+            set
+            {
+                _useZoomFactor = value;
+            }
+        }
+
         public float ConeHeight { get => default; set { } }
         public float ConeRadius { get => default; set { } }
         public float PyramidHeight { get => default; set { } }
@@ -68,16 +113,62 @@ namespace RTG
         public float TrPrismWidth { get => default; set { } }
         public float TrPrismHeight { get => default; set { } }
         public float TrPrismDepth { get => default; set { } }
-        public bool IsSphereBorderVisible { get => default; set { } }
-        public Color SphereBorderColor { get => default; set { } }
+
+        public bool IsSphereBorderVisible
+        {
+            get
+            {
+                return _isSphereBorderVisible;
+            }
+            set
+            {
+                _isSphereBorderVisible = value;
+            }
+        }
+
+        public Color SphereBorderColor
+        {
+            get
+            {
+                return _sphereBorderColor;
+            }
+            set
+            {
+                _sphereBorderColor = value;
+            }
+        }
+
         public int NumSphereBorderPoints { get => default; set { } }
-        public Color Color { get => default; set { } }
-        public Color HoveredColor { get => default; set { } }
-        public static float DefaultConeHeight { get => default; }
-        public static float DefaultConeRadius { get => default; }
-        public static float DefaultPyramidHeight { get => default; }
-        public static float DefaultPyramidWidth { get => default; }
-        public static float DefaultPyramidDepth { get => default; }
+
+        public Color Color
+        {
+            get
+            {
+                return _color;
+            }
+            set
+            {
+                _color = value;
+            }
+        }
+
+        public Color HoveredColor
+        {
+            get
+            {
+                return _hoveredColor;
+            }
+            set
+            {
+                _hoveredColor = value;
+            }
+        }
+
+        public static float DefaultConeHeight => 1.65f;
+        public static float DefaultConeRadius => 0.5f;
+        public static float DefaultPyramidHeight => 1.65f;
+        public static float DefaultPyramidWidth => 0.8f;
+        public static float DefaultPyramidDepth => 0.8f;
 
         public GizmoCap3DLookAndFeel() { }
     }

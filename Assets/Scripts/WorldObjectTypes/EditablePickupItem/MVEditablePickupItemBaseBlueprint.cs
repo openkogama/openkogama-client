@@ -15,10 +15,10 @@ namespace Assets.Scripts.WorldObjectTypes.EditablePickupItem
         private int cubeModelId;
         private int cubeModelPid;
 
-        public MVEditablePickupItemBase ItemBase { get => default; }
-        public int CubeModelId { get => default; }
+        public MVEditablePickupItemBase ItemBase => itemBase;
+        public int CubeModelId => cubeModelId;
         public int CubeModelPid => cubeModelPid;
-        protected virtual float CubeModelScale { get => default; }
+        protected virtual float CubeModelScale => 0.3f;
 
         public MVEditablePickupItemBaseBlueprint(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(Dictionary<int, MVWorldObjectClient>)) { }
 

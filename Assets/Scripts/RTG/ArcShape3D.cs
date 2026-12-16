@@ -22,7 +22,21 @@ namespace RTG
         private Shape3DRaycastMode _raycastMode;
 
         public float Radius { get => default; set { } }
-        public bool ForceShortestArc { get => default; set { } }
+
+        public bool ForceShortestArc
+        {
+            get
+            {
+                return _forceShortestArc;
+            }
+            set
+            {
+                _forceShortestArc = value;
+                CalculateEndPoint();
+                _areBorderPointsDirty = true;
+            }
+        }
+
         public float DegreeAngleFromStart { get => default; set { } }
         public float AbsDegreeAngleFromStart { get => default; }
         public int NumBorderPoints { get => default; set { } }
@@ -35,8 +49,19 @@ namespace RTG
         public float AreaEps { get => default; set { } }
         public float ExtrudeEps { get => default; set { } }
         public float WireEps { get => default; set { } }
-        public WireRenderDescriptor WireRenderDesc { get => default; }
-        public Shape3DRaycastMode RaycastMode { get => default; set { } }
+        public WireRenderDescriptor WireRenderDesc => _wireRenderDesc;
+
+        public Shape3DRaycastMode RaycastMode
+        {
+            get
+            {
+                return _raycastMode;
+            }
+            set
+            {
+                _raycastMode = value;
+            }
+        }
 
         public enum WireRenderFlags
         {
@@ -50,7 +75,17 @@ namespace RTG
         {
             private WireRenderFlags _wireFlags;
 
-            public WireRenderFlags WireFlags { get => default; set { } }
+            public WireRenderFlags WireFlags
+            {
+                get
+                {
+                    return _wireFlags;
+                }
+                set
+                {
+                    _wireFlags = value;
+                }
+            }
 
             public WireRenderDescriptor() { }
         }

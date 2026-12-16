@@ -14,7 +14,7 @@ public class ProfileSettingsMenu : LobbyFlowMenu
     private SettingsSlider mouseSensitivitySlider;
     private IEnumerator mouseSenseSetRoutine;
 
-    protected override LobbyFlowMenuType MenuType { get => default; }
+    protected override LobbyFlowMenuType MenuType => LobbyFlowMenuType.Settings;
 
     public ProfileSettingsMenu() { }
 
@@ -25,6 +25,11 @@ public class ProfileSettingsMenu : LobbyFlowMenu
     public override void GoToPreviousMenu() { }
     public void MouseSensitivityChanged() { }
     private IEnumerator MouseSetRoutine() { return default; }
-    public void ResetProfileSettings() { }
+
+    public void ResetProfileSettings()
+    {
+        ProfileSettingsManager.ResetToDefaultValues();
+    }
+
     protected override void OnDestroy() { }
 }

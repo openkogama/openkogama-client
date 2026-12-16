@@ -8,8 +8,29 @@ namespace RTG
         private bool _isActive;
         private Color _color;
 
-        public bool IsActive { get => default; set { } }
-        public Color Color { get => default; set { } }
+        public bool IsActive
+        {
+            get
+            {
+                return _isActive;
+            }
+            set
+            {
+                _isActive = value;
+            }
+        }
+
+        public Color Color
+        {
+            get
+            {
+                return _color;
+            }
+            set
+            {
+                _color = value;
+            }
+        }
 
         public GizmoOverrideColor() { }
     }

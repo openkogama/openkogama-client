@@ -21,14 +21,58 @@ namespace RTG
         [SerializeField]
         private bool _isOrbitEnabled;
 
-        public CameraOrbitMode OrbitMode { get => default; set { } }
+        public CameraOrbitMode OrbitMode
+        {
+            get
+            {
+                return _orbitMode;
+            }
+            set
+            {
+                _orbitMode = value;
+            }
+        }
+
         public float StandardOrbitSensitivity { get => default; set { } }
         public float SmoothOrbitSensitivity { get => default; set { } }
         public float OrbitSensitivity { get => default; }
         public float SmoothValue { get => default; set { } }
-        public bool InvertX { get => default; set { } }
-        public bool InvertY { get => default; set { } }
-        public bool IsOrbitEnabled { get => default; set { } }
+
+        public bool InvertX
+        {
+            get
+            {
+                return _invertX;
+            }
+            set
+            {
+                _invertX = value;
+            }
+        }
+
+        public bool InvertY
+        {
+            get
+            {
+                return _invertY;
+            }
+            set
+            {
+                _invertY = value;
+            }
+        }
+
+        public bool IsOrbitEnabled
+        {
+            get
+            {
+                return _isOrbitEnabled;
+            }
+            set
+            {
+                _isOrbitEnabled = value;
+            }
+        }
 
         public CameraOrbitSettings() { }
     }

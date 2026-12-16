@@ -10,15 +10,15 @@ namespace RTG
         private bool _isVisible;
         private bool _isHoverable;
 
-        protected GizmoHandle Handle { get => default; }
-        public Gizmo Gizmo { get => default; }
-        public int HandleId { get => default; }
-        public bool IsVisible { get => default; }
-        public bool IsHoverable { get => default; }
+        protected GizmoHandle Handle => _handle;
+        public Gizmo Gizmo => _gizmo;
+        public int HandleId => _handle.Id;
+        public bool IsVisible => _isVisible;
+        public bool IsHoverable => _isHoverable;
         public bool IsHovered { get => default; }
-        public Priority HoverPriority3D { get => default; }
-        public Priority HoverPriority2D { get => default; }
-        public Priority GenericHoverPriority { get => default; }
+        public Priority HoverPriority3D => _handle.HoverPriority3D;
+        public Priority HoverPriority2D => _handle.HoverPriority2D;
+        public Priority GenericHoverPriority => _handle.GenericHoverPriority;
 
         public GizmoCap(Gizmo gizmo, int handleId) { }
 

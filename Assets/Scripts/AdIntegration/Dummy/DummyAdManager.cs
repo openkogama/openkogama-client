@@ -14,12 +14,12 @@ namespace AdIntegration.Dummy
         private bool timeoutAsEnabled;
         private int timeoutSuccessDelay = 30;
 
-        public string RewardedAdNotAvailableText { get => default; }
+        public string RewardedAdNotAvailableText => TM._("Ads not set up for this build target.");
         public TimeSpan TimeSinceLastAd => TimeSpan.MaxValue;
         public TimeSpan TimeSinceLastInterstitial => TimeSpan.MaxValue;
         public TimeSpan TimeSinceLastRewarded => TimeSpan.MaxValue;
-        public bool ReadyForRewardedAdRequest { get => default; }
-        public bool ReadyForInterstitialAdRequest { get => default; }
+        public bool ReadyForRewardedAdRequest => true;
+        public bool ReadyForInterstitialAdRequest => true;
 
         public DummyAdManager() { }
 

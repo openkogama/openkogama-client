@@ -87,8 +87,15 @@ public class TierUnlockDetailsPopup : MonoBehaviour
         }
     }
 
-    public void OnClickFreeTryAd() { }
-    public void OnClickFreeTrySubscriber() { }
+    public void OnClickFreeTryAd()
+    {
+        ShowAd();
+    }
+
+    public void OnClickFreeTrySubscriber()
+    {
+        PreviewTier();
+    }
 
     private void OnEnable()
     {

@@ -27,7 +27,7 @@ public class PickupItemFlamethrower : PickupItem
     public override AvatarItemType Type => AvatarItemType.Flamethrower;
     public override int Quantity => Mathf.RoundToInt((float)currentFuel / (float)maxFuelTime * 100f);
     public override int MaxAmmo => CalculateMaxAmmo((int)(float)maxFuelTime);
-    public override bool HasPercentageAmmo { get => default; }
+    public override bool HasPercentageAmmo => true;
 
     public PickupItemFlamethrower() { }
 

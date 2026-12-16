@@ -16,10 +16,10 @@ namespace RTG
 
         public int NumTargetTransforms { get => default; }
         public Vector3 TotalDragOffset { get => default; }
-        public Quaternion TotalDragRotation { get => default; }
+        public Quaternion TotalDragRotation => _totalDragRotation;
         public Vector3 TotalDragScale { get => default; }
         public Vector3 RelativeDragOffset { get => default; }
-        public Quaternion RelativeDragRotation { get => default; }
+        public Quaternion RelativeDragRotation => _relativeDragRotation;
         public Vector3 RelativeDragScale { get => default; }
         public abstract bool IsActive { get; }
         public abstract GizmoDragChannel DragChannel { get; }

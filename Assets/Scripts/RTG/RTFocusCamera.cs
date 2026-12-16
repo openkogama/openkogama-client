@@ -45,13 +45,13 @@ namespace RTG
         [SerializeField]
         private CameraHotkeys _hotkeys;
 
-        public Camera TargetCamera { get => default; }
+        public Camera TargetCamera => _targetCamera;
         public bool IsDoingProjectionSwitch { get => default; }
-        public CameraPrjSwitchTransition.Type PrjSwitchTransitionType { get => default; }
-        public bool IsDoingRotationSwitch { get => default; }
-        public float PrjSwitchProgress { get => default; }
-        public float PrjSwitchDurationInSeconds { get => default; }
-        public bool IsDoingFocus { get => default; }
+        public CameraPrjSwitchTransition.Type PrjSwitchTransitionType => _prjSwitchTranstion.TransitionType;
+        public bool IsDoingRotationSwitch => _isDoingRotationSwitch;
+        public float PrjSwitchProgress => _prjSwitchTranstion.Progress;
+        public float PrjSwitchDurationInSeconds => _projectionSwitchSettings.TransitionDurationInSeconds;
+        public bool IsDoingFocus => _isDoingFocus;
         public Vector3 WorldPosition { get => default; set { } }
         public Quaternion WorldRotation { get => default; set { } }
         public Vector3 Right { get => default; }
@@ -63,16 +63,16 @@ namespace RTG
         public bool IsMovingRight { get => default; }
         public bool IsMovingUp { get => default; }
         public bool IsMovingDown { get => default; }
-        public CameraSettings Settings { get => default; }
-        public CameraMoveSettings MoveSettings { get => default; }
-        public CameraPanSettings PanSettings { get => default; }
-        public CameraLookAroundSettings LookAroundSettings { get => default; }
-        public CameraOrbitSettings OrbitSettings { get => default; }
-        public CameraZoomSettings ZoomSettings { get => default; }
-        public CameraFocusSettings FocusSettings { get => default; }
-        public CameraRotationSwitchSettings RotationSwitchSettings { get => default; }
-        public CameraProjectionSwitchSettings ProjectionSwitchSettings { get => default; }
-        public CameraHotkeys Hotkeys { get => default; }
+        public CameraSettings Settings => _settings;
+        public CameraMoveSettings MoveSettings => _moveSettings;
+        public CameraPanSettings PanSettings => _panSettings;
+        public CameraLookAroundSettings LookAroundSettings => _lookAroundSettings;
+        public CameraOrbitSettings OrbitSettings => _orbitSettings;
+        public CameraZoomSettings ZoomSettings => _zoomSettings;
+        public CameraFocusSettings FocusSettings => _focusSettings;
+        public CameraRotationSwitchSettings RotationSwitchSettings => _rotationSwitchSettings;
+        public CameraProjectionSwitchSettings ProjectionSwitchSettings => _projectionSwitchSettings;
+        public CameraHotkeys Hotkeys => _hotkeys;
 
         public event CameraProjectionSwitchBeginHandler PrjSwitchTransitionBegin;
         public event CameraProjectionSwitchUpdateHandler PrjSwitchTransitionUpdate;
@@ -93,22 +93,67 @@ namespace RTG
         public RTFocusCamera() { }
 
         public bool IsViewportHoveredByDevice() { return default; }
-        public void SetTargetCamera(Camera camera) { }
+
+        public void SetTargetCamera(Camera camera)
+        {
+            if (camera == null || (Application.isPlaying && (_isDoingFocus || _prjSwitchTranstion.TransitionType != CameraPrjSwitchTransition.Type.None || _isDoingRotationSwitch)))
+            {
+                return;
+            }
+            _targetCamera = camera;
+            _targetTransform = camera.transform;
+            _fieldOfView = _targetCamera.fieldOfView;
+            SetFocusPoint(GetFocusPoint());
+            AdjustOrthoSizeForFocusPt();
+            _isObjectVisibilityDirty = true;
+        }
+
         public void SetFieldOfView(float fov) { }
-        public void SetObjectVisibilityDirty() { }
+
+        public void SetObjectVisibilityDirty()
+        {
+            _isObjectVisibilityDirty = true;
+        }
+
         public void GetVisibleObjects(List<GameObject> visibleObjects) { }
         public void PerformRotationSwitch(Quaternion targetRotation) { }
         public void PerformProjectionSwitch() { }
         public void Focus(List<GameObject> gameObjects) { }
         public void Focus(AABB focusAABB) { }
         public void Update_SystemCall() { }
-        private void Awake() { }
-        private void Start() { }
+
+        private void Awake()
+        {
+            if (_targetCamera == null)
+            {
+                Debug.Break();
+                Debug.LogError("RTCamera: No target camera was specified.");
+                return;
+            }
+            SetTargetCamera(_targetCamera);
+            _worldTransformSnapshot.Snaphot(_targetTransform);
+            _prjSwitchTranstion.TransitionBegin += OnPrjSwitchTransitionBegin;
+            _prjSwitchTranstion.TransitionUpdate += OnPrjSwitchTransitionUpate;
+            _prjSwitchTranstion.TransitionEnd += OnPrjSwitchTransitionEnd;
+        }
+
+        private void Start()
+        {
+            _lastFocusPoint = GetFocusPoint();
+            SetFocusPoint(_lastFocusPoint);
+            AdjustOrthoSizeForFocusPt();
+        }
+
         private void HandleMouseAndKeyboardInput() { }
         private bool CanUseMouseScrollWheel() { return default; }
         private bool CanCameraProcessInput() { return default; }
         private void Zoom(float zoomAmount) { }
-        private Vector3 GetFocusPoint() { return default; }
+
+        private Vector3 GetFocusPoint()
+        {
+            return _targetTransform.position + _targetTransform.forward * _focusPointOffset;
+        }
+
         private float CalculateScrollZoomAmount(float deviceScroll) { return default; }
         private void Pan(Vector2 panAmount) { }
         public void LookAround(float degreesLocalX, float degreesWorldY) { }
@@ -120,8 +165,17 @@ namespace RTG
         private Vector2 CalculatePanAmount(float deviceAxisX, float deviceAxisY) { return default; }
         private void StopCamTransform() { }
         private void StopFocus() { }
-        private void SetFocusPoint(Vector3 focusPoint) { }
-        private void AdjustOrthoSizeForFocusPt() { }
+
+        private void SetFocusPoint(Vector3 focusPoint)
+        {
+            _focusPointOffset = (focusPoint - _targetTransform.position).magnitude;
+        }
+
+        private void AdjustOrthoSizeForFocusPt()
+        {
+            _targetCamera.orthographicSize = Mathf.Max(0.0001f, _targetCamera.GetFrustumHeightFromDistance(_focusPointOffset) * 0.5f);
+        }
+
         private IEnumerator DoSmoothPan(float deviceAxisX, float deviceAxisY) { return default; }
         private IEnumerator DoSmoothLookAround(float deviceAxisX, float deviceAxisY) { return default; }
         private IEnumerator DoSmoothOrbit(float deviceAxisX, float deviceAxisY) { return default; }

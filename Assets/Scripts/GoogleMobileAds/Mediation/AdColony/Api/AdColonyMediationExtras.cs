@@ -8,8 +8,8 @@ namespace GoogleMobileAds.Mediation.AdColony.Api
         public const string ShowPrePopupKey = "show_pre_popup";
         public const string ShowPostPopupKey = "show_post_popup";
 
-        public override string AndroidMediationExtraBuilderClassName { get => default; }
-        public override string IOSMediationExtraBuilderClassName { get => default; }
+        public override string AndroidMediationExtraBuilderClassName => "com.google.unity.mediation.adcolony.AdColonyUnityExtrasBuilder";
+        public override string IOSMediationExtraBuilderClassName => "AdColonyExtrasBuilder";
 
         public AdColonyMediationExtras() { }
 

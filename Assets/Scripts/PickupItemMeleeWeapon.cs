@@ -11,12 +11,12 @@ public class PickupItemMeleeWeapon : PickupItemEditable
     private IEnumerator checkHitCoroutine;
     private bool isUnequipped;
 
-    public override AvatarItemType Type { get => default; }
-    public override bool FirstPerson { get => default; }
-    public override bool GunMode { get => default; }
-    public override int MaxAmmo { get => default; }
-    public Color TrailColor { get => default; }
-    public Color HitEffectColor { get => default; }
+    public override AvatarItemType Type => AvatarItemType.MeleeWeapon;
+    public override bool FirstPerson => false;
+    public override bool GunMode => false;
+    public override int MaxAmmo => 0;
+    public Color TrailColor => Configuration.trailColor;
+    public Color HitEffectColor => Configuration.hitEffectColor;
 
     protected new MeleeWeaponConfiguration Configuration
     {

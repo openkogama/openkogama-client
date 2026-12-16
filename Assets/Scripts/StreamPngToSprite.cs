@@ -12,7 +12,7 @@ public class StreamPngToSprite : MonoBehaviour
     public Action OnDownloadFinish;
     private bool currentlyDownloading;
 
-    public RawImage RawImage { get => default; }
+    public RawImage RawImage => rawImage;
 
     public StreamPngToSprite() { }
 

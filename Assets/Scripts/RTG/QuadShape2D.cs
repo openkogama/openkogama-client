@@ -19,7 +19,19 @@ namespace RTG
         public float Width { get => default; set { } }
         public float Height { get => default; set { } }
         public QuadEpsilon Epsilon { get => default; set { } }
-        public Shape2DPtContainMode PtContainMode { get => default; set { } }
+
+        public Shape2DPtContainMode PtContainMode
+        {
+            get
+            {
+                return _ptContainMode;
+            }
+            set
+            {
+                _ptContainMode = value;
+            }
+        }
+
         public Vector2 SizeEps { get => default; set { } }
         public float WidthEps { get => default; set { } }
         public float HeightEps { get => default; set { } }

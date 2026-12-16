@@ -25,15 +25,48 @@ namespace RTG
         [SerializeField]
         private bool _isZoomEnabled;
 
-        public CameraZoomMode ZoomMode { get => default; set { } }
+        public CameraZoomMode ZoomMode
+        {
+            get
+            {
+                return _zoomMode;
+            }
+            set
+            {
+                _zoomMode = value;
+            }
+        }
+
         public float OrthoStandardZoomSensitivity { get => default; set { } }
         public float PerspStandardZoomSensitivity { get => default; set { } }
         public float OrthoSmoothZoomSensitivity { get => default; set { } }
         public float PerspSmoothZoomSensitivity { get => default; set { } }
         public float OrthoZoomSmoothValue { get => default; set { } }
         public float PerspZoomSmoothValue { get => default; set { } }
-        public bool InvertZoomAxis { get => default; set { } }
-        public bool IsZoomEnabled { get => default; set { } }
+
+        public bool InvertZoomAxis
+        {
+            get
+            {
+                return _invertZoomAxis;
+            }
+            set
+            {
+                _invertZoomAxis = value;
+            }
+        }
+
+        public bool IsZoomEnabled
+        {
+            get
+            {
+                return _isZoomEnabled;
+            }
+            set
+            {
+                _isZoomEnabled = value;
+            }
+        }
 
         public CameraZoomSettings() { }
 

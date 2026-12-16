@@ -11,8 +11,31 @@ namespace RTG
         private int _numProjectedPoints;
 
         public float RotationAngle { get => default; set { } }
-        public ArcType Type { get => default; set { } }
-        public PolygonShape2D ProjectionPoly { get => default; set { } }
+
+        public ArcType Type
+        {
+            get
+            {
+                return _type;
+            }
+            set
+            {
+                _type = value;
+            }
+        }
+
+        public PolygonShape2D ProjectionPoly
+        {
+            get
+            {
+                return _projectionPoly;
+            }
+            set
+            {
+                _projectionPoly = value;
+            }
+        }
+
         public int NumProjectedPoints { get => default; set { } }
 
         public enum ArcType

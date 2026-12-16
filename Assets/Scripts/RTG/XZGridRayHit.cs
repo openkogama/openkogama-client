@@ -11,9 +11,9 @@ namespace RTG
         private Vector3 _hitNormal;
         private Plane _hitPlane;
 
-        public XZGridCell HitCell { get => default; }
+        public XZGridCell HitCell => _hitCell;
         public Vector3 HitPoint { get => default; }
-        public float HitEnter { get => default; }
+        public float HitEnter => _hitEnter;
         public Vector3 HitNormal { get => default; }
         public Plane HitPlane { get => default; }
 

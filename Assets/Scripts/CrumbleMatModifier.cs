@@ -8,7 +8,7 @@ public class CrumbleMatModifier : AvatarModifier
     public ParticleSystem CrumbleParticles;
     private bool isDeactivating;
 
-    public override AvatarModifierPackageType ModifierType { get => default; }
+    public override AvatarModifierPackageType ModifierType => AvatarModifierPackageType.CrumbleMat;
 
     public CrumbleMatModifier() { }
 

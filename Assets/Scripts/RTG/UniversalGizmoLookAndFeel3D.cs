@@ -54,127 +54,138 @@ namespace RTG
         [SerializeField]
         private GizmoPlaneSlider3DLookAndFeel[] _scDblSlidersLookAndFeel;
 
-        public float MvScale { get => default; }
-        public bool MvUseZoomFactor { get => default; }
-        public float MvSliderLength { get => default; }
-        public float MvBoxSliderHeight { get => default; }
-        public float MvBoxSliderDepth { get => default; }
-        public float MvCylinderSliderRadius { get => default; }
-        public float MvSliderBoxCapWidth { get => default; }
-        public float MvSliderBoxCapHeight { get => default; }
-        public float MvSliderBoxCapDepth { get => default; }
-        public float MvSliderConeCapHeight { get => default; }
-        public float MvSliderConeCapBaseRadius { get => default; }
-        public float MvSliderPyramidCapWidth { get => default; }
-        public float MvSliderPyramidCapHeight { get => default; }
-        public float MvSliderPyramidCapDepth { get => default; }
-        public float MvSliderTriPrismCapWidth { get => default; }
-        public float MvSliderTriPrismCapHeight { get => default; }
-        public float MvSliderTriPrismCapDepth { get => default; }
-        public float MvSliderSphereCapRadius { get => default; }
-        public GizmoFillMode3D MvSliderFillMode { get => default; }
-        public GizmoFillMode3D MvSliderCapFillMode { get => default; }
-        public GizmoCap3DType MvSliderCapType { get => default; }
-        public GizmoShadeMode MvSliderShadeMode { get => default; }
-        public GizmoShadeMode MvSliderCapShadeMode { get => default; }
-        public GizmoLine3DType MvSliderLineType { get => default; }
+        public float MvScale => _mvSglSlidersLookAndFeel[0].Scale;
+        public bool MvUseZoomFactor => _mvSglSlidersLookAndFeel[0].UseZoomFactor;
+        public float MvSliderLength => _mvSglSlidersLookAndFeel[0].Length;
+        public float MvBoxSliderHeight => _mvSglSlidersLookAndFeel[0].BoxHeight;
+        public float MvBoxSliderDepth => _mvSglSlidersLookAndFeel[0].BoxDepth;
+        public float MvCylinderSliderRadius => _mvSglSlidersLookAndFeel[0].CylinderRadius;
+        public float MvSliderBoxCapWidth => _mvSglSlidersLookAndFeel[0].CapLookAndFeel.BoxWidth;
+        public float MvSliderBoxCapHeight => _mvSglSlidersLookAndFeel[0].CapLookAndFeel.BoxHeight;
+        public float MvSliderBoxCapDepth => _mvSglSlidersLookAndFeel[0].CapLookAndFeel.BoxDepth;
+        public float MvSliderConeCapHeight => _mvSglSlidersLookAndFeel[0].CapLookAndFeel.ConeHeight;
+        public float MvSliderConeCapBaseRadius => _mvSglSlidersLookAndFeel[0].CapLookAndFeel.ConeRadius;
+        public float MvSliderPyramidCapWidth => _mvSglSlidersLookAndFeel[0].CapLookAndFeel.PyramidWidth;
+        public float MvSliderPyramidCapHeight => _mvSglSlidersLookAndFeel[0].CapLookAndFeel.PyramidHeight;
+        public float MvSliderPyramidCapDepth => _mvSglSlidersLookAndFeel[0].CapLookAndFeel.PyramidDepth;
+        public float MvSliderTriPrismCapWidth => _mvSglSlidersLookAndFeel[0].CapLookAndFeel.TrPrismWidth;
+        public float MvSliderTriPrismCapHeight => _mvSglSlidersLookAndFeel[0].CapLookAndFeel.TrPrismHeight;
+        public float MvSliderTriPrismCapDepth => _mvSglSlidersLookAndFeel[0].CapLookAndFeel.TrPrismDepth;
+        public float MvSliderSphereCapRadius => _mvSglSlidersLookAndFeel[0].CapLookAndFeel.SphereRadius;
+        public GizmoFillMode3D MvSliderFillMode => _mvSglSlidersLookAndFeel[0].FillMode;
+        public GizmoFillMode3D MvSliderCapFillMode => _mvSglSlidersLookAndFeel[0].CapLookAndFeel.FillMode;
+        public GizmoCap3DType MvSliderCapType => _mvSglSlidersLookAndFeel[0].CapLookAndFeel.CapType;
+        public GizmoShadeMode MvSliderShadeMode => _mvSglSlidersLookAndFeel[0].ShadeMode;
+        public GizmoShadeMode MvSliderCapShadeMode => _mvSglSlidersLookAndFeel[0].CapLookAndFeel.ShadeMode;
+        public GizmoLine3DType MvSliderLineType => _mvSglSlidersLookAndFeel[0].LineType;
         public Color MvPXColor { get => default; }
         public Color MvNXColor { get => default; }
         public Color MvPYColor { get => default; }
         public Color MvNYColor { get => default; }
         public Color MvPZColor { get => default; }
         public Color MvNZColor { get => default; }
-        public float MvDblSliderSize { get => default; }
-        public float MvDblSliderBorderBoxHeight { get => default; }
-        public float MvDblSliderBorderBoxDepth { get => default; }
+        public float MvDblSliderSize => _mvDblSlidersLookAndFeel[0].QuadWidth;
+        public float MvDblSliderBorderBoxHeight => _mvDblSlidersLookAndFeel[0].BorderBoxHeight;
+        public float MvDblSliderBorderBoxDepth => _mvDblSlidersLookAndFeel[0].BorderBoxDepth;
         public float MvDblSliderFillAlpha { get => default; }
-        public GizmoShadeMode MvDblSliderBorderShadeMode { get => default; }
-        public GizmoQuad3DBorderType MvDblSliderBorderType { get => default; }
-        public GizmoFillMode3D MvDblSliderBorderFillMode { get => default; }
-        public float MvVertSnapCapQuadWidth { get => default; }
-        public float MvVertSnapCapQuadHeight { get => default; }
-        public float MvVertSnapCapCircleRadius { get => default; }
+        public GizmoShadeMode MvDblSliderBorderShadeMode => _mvDblSlidersLookAndFeel[0].BorderShadeMode;
+        public GizmoQuad3DBorderType MvDblSliderBorderType => _mvDblSlidersLookAndFeel[0].QuadBorderType;
+        public GizmoFillMode3D MvDblSliderBorderFillMode => _mvDblSlidersLookAndFeel[0].BorderFillMode;
+        public float MvVertSnapCapQuadWidth => _mvVertSnapCapLookAndFeel.QuadWidth;
+        public float MvVertSnapCapQuadHeight => _mvVertSnapCapLookAndFeel.QuadHeight;
+        public float MvVertSnapCapCircleRadius => _mvVertSnapCapLookAndFeel.CircleRadius;
         public Color MvVertSnapCapColor { get => default; }
         public Color MvVertSnapCapBorderColor { get => default; }
         public Color MvVertSnapCapHoveredColor { get => default; }
         public Color MvVertSnapCapHoveredBorderColor { get => default; }
-        public GizmoFillMode2D MvVertSnapCapFillMode { get => default; }
-        public GizmoCap2DType MvVertSnapCapType { get => default; }
+        public GizmoFillMode2D MvVertSnapCapFillMode => _mvVertSnapCapLookAndFeel.FillMode;
+        public GizmoCap2DType MvVertSnapCapType => _mvVertSnapCapLookAndFeel.CapType;
         public Color MvHoveredColor { get => default; }
-        public float RtScale { get => default; }
-        public float RtRadius { get => default; }
-        public bool RtUseZoomFactor { get => default; }
+        public float RtScale => _rtMidCapLookAndFeel.Scale;
+        public float RtRadius => _rtMidCapLookAndFeel.SphereRadius;
+        public bool RtUseZoomFactor => _rtMidCapLookAndFeel.UseZoomFactor;
         public Color RtXBorderColor { get => default; }
         public Color RtYBorderColor { get => default; }
         public Color RtZBorderColor { get => default; }
         public Color RtHoveredColor { get => default; }
-        public float RtAxisTorusThickness { get => default; }
-        public float RtAxisCylTorusWidth { get => default; }
-        public float RtAxisCylTorusHeight { get => default; }
-        public float RtAxisCullAlphaScale { get => default; }
-        public GizmoShadeMode RtShadeMode { get => default; }
-        public GizmoCircle3DBorderType RtAxisBorderType { get => default; }
-        public GizmoFillMode3D RtAxisBorderFillMode { get => default; }
-        public int RtNumAxisTorusWireAxialSlices { get => default; }
+        public float RtAxisTorusThickness => _rtAxesLookAndFeel[0].BorderTorusThickness;
+        public float RtAxisCylTorusWidth => _rtAxesLookAndFeel[0].BorderCylTorusWidth;
+        public float RtAxisCylTorusHeight => _rtAxesLookAndFeel[0].BorderCylTorusHeight;
+        public float RtAxisCullAlphaScale => _rtAxesLookAndFeel[0].BorderCircleCullAlphaScale;
+        public GizmoShadeMode RtShadeMode => _rtMidCapLookAndFeel.ShadeMode;
+        public GizmoCircle3DBorderType RtAxisBorderType => _rtAxesLookAndFeel[0].CircleBorderType;
+        public GizmoFillMode3D RtAxisBorderFillMode => _rtAxesLookAndFeel[0].BorderFillMode;
+        public int RtNumAxisTorusWireAxialSlices => _rtAxesLookAndFeel[0].NumBorderTorusWireAxialSlices;
         public Color RtRotationArcColor { get => default; }
         public Color RtRotationArcBorderColor { get => default; }
-        public bool RtUseShortestRotationArc { get => default; }
-        public bool IsRtRotationArcVisible { get => default; }
+        public bool RtUseShortestRotationArc => _rtAxesLookAndFeel[0].RotationArcLookAndFeel.UseShortestRotation;
+        public bool IsRtRotationArcVisible => _rtAxesLookAndFeel[0].IsRotationArcVisible;
         public Color RtMidCapColor { get => default; }
         public Color RtHoveredMidCapColor { get => default; }
-        public bool IsRtMidCapVisible { get => default; }
-        public bool IsRtMidCapBorderVisible { get => default; }
+        public bool IsRtMidCapVisible => _isRtMidCapVisible;
+        public bool IsRtMidCapBorderVisible => _rtMidCapLookAndFeel.IsSphereBorderVisible;
         public float RtCamLookSliderRadiusOffset { get => default; }
         public Color RtCamLookSliderBorderColor { get => default; }
         public Color RtCamLookSliderHoveredBorderColor { get => default; }
-        public GizmoPolygon2DBorderType RtCamLookSliderPolyBorderType { get => default; }
-        public float RtCamLookSliderPolyBorderThickness { get => default; }
-        public bool IsRtCamLookSliderVisible { get => default; }
-        public float ScScale { get => default; }
-        public bool ScUseZoomFactor { get => default; }
-        public float ScSliderLength { get => default; }
-        public float ScBoxSliderHeight { get => default; }
-        public float ScBoxSliderDepth { get => default; }
-        public float ScCylinderSliderRadius { get => default; }
-        public float ScSliderBoxCapWidth { get => default; }
-        public float ScSliderBoxCapHeight { get => default; }
-        public float ScSliderBoxCapDepth { get => default; }
-        public float ScSliderConeCapHeight { get => default; }
-        public float ScSliderConeCapBaseRadius { get => default; }
-        public float ScSliderPyramidCapWidth { get => default; }
-        public float ScSliderPyramidCapHeight { get => default; }
-        public float ScSliderPyramidCapDepth { get => default; }
-        public float ScSliderTriPrismCapWidth { get => default; }
-        public float ScSliderTriPrismCapHeight { get => default; }
-        public float ScSliderTriPrismCapDepth { get => default; }
-        public float ScSliderSphereCapRadius { get => default; }
-        public GizmoFillMode3D ScSliderFillMode { get => default; }
-        public GizmoFillMode3D ScSliderCapFillMode { get => default; }
-        public GizmoCap3DType ScSliderCapType { get => default; }
-        public GizmoShadeMode ScSliderShadeMode { get => default; }
-        public GizmoShadeMode ScSliderCapShadeMode { get => default; }
-        public GizmoLine3DType ScSliderLineType { get => default; }
+        public GizmoPolygon2DBorderType RtCamLookSliderPolyBorderType => _rtCamLookSliderLookAndFeel.PolygonBorderType;
+        public float RtCamLookSliderPolyBorderThickness => _rtCamLookSliderLookAndFeel.BorderPolyThickness;
+        public bool IsRtCamLookSliderVisible => _isRtCamLookSliderVisible;
+        public float ScScale => _scMidCapLookAndFeel.Scale;
+        public bool ScUseZoomFactor => _scMidCapLookAndFeel.UseZoomFactor;
+        public float ScSliderLength => _scSglSlidersLookAndFeel[0].Length;
+        public float ScBoxSliderHeight => _scSglSlidersLookAndFeel[0].BoxHeight;
+        public float ScBoxSliderDepth => _scSglSlidersLookAndFeel[0].BoxDepth;
+        public float ScCylinderSliderRadius => _scSglSlidersLookAndFeel[0].CylinderRadius;
+        public float ScSliderBoxCapWidth => _scSglSlidersLookAndFeel[0].CapLookAndFeel.BoxWidth;
+        public float ScSliderBoxCapHeight => _scSglSlidersLookAndFeel[0].CapLookAndFeel.BoxHeight;
+        public float ScSliderBoxCapDepth => _scSglSlidersLookAndFeel[0].CapLookAndFeel.BoxDepth;
+        public float ScSliderConeCapHeight => _scSglSlidersLookAndFeel[0].CapLookAndFeel.ConeHeight;
+        public float ScSliderConeCapBaseRadius => _scSglSlidersLookAndFeel[0].CapLookAndFeel.ConeRadius;
+        public float ScSliderPyramidCapWidth => _scSglSlidersLookAndFeel[0].CapLookAndFeel.PyramidWidth;
+        public float ScSliderPyramidCapHeight => _scSglSlidersLookAndFeel[0].CapLookAndFeel.PyramidHeight;
+        public float ScSliderPyramidCapDepth => _scSglSlidersLookAndFeel[0].CapLookAndFeel.PyramidDepth;
+        public float ScSliderTriPrismCapWidth => _scSglSlidersLookAndFeel[0].CapLookAndFeel.TrPrismWidth;
+        public float ScSliderTriPrismCapHeight => _scSglSlidersLookAndFeel[0].CapLookAndFeel.TrPrismHeight;
+        public float ScSliderTriPrismCapDepth => _scSglSlidersLookAndFeel[0].CapLookAndFeel.TrPrismDepth;
+        public float ScSliderSphereCapRadius => _scSglSlidersLookAndFeel[0].CapLookAndFeel.SphereRadius;
+        public GizmoFillMode3D ScSliderFillMode => _scSglSlidersLookAndFeel[0].FillMode;
+        public GizmoFillMode3D ScSliderCapFillMode => _scSglSlidersLookAndFeel[0].CapLookAndFeel.FillMode;
+        public GizmoCap3DType ScSliderCapType => _scSglSlidersLookAndFeel[0].CapLookAndFeel.CapType;
+        public GizmoShadeMode ScSliderShadeMode => _scSglSlidersLookAndFeel[0].ShadeMode;
+        public GizmoShadeMode ScSliderCapShadeMode => _scSglSlidersLookAndFeel[0].CapLookAndFeel.ShadeMode;
+        public GizmoLine3DType ScSliderLineType => _scSglSlidersLookAndFeel[0].LineType;
         public Color ScPXColor { get => default; }
         public Color ScNXColor { get => default; }
         public Color ScPYColor { get => default; }
         public Color ScNYColor { get => default; }
         public Color ScPZColor { get => default; }
         public Color ScNZColor { get => default; }
-        public float ScDblSliderSize { get => default; }
+        public float ScDblSliderSize => _scDblSlidersLookAndFeel[0].RATriangleXLength;
         public float ScDblSliderFillAlpha { get => default; }
-        public float ScMidCapBoxWidth { get => default; }
-        public float ScMidCapBoxHeight { get => default; }
-        public float ScMidCapBoxDepth { get => default; }
-        public float ScMidCapSphereRadius { get => default; }
-        public GizmoCap3DType ScMidCapType { get => default; }
-        public GizmoShadeMode ScMidCapShadeMode { get => default; }
-        public GizmoFillMode3D ScMidCapFillMode { get => default; }
-        public bool IsScMidCapVisible { get => default; }
+        public float ScMidCapBoxWidth => _scMidCapLookAndFeel.BoxWidth;
+        public float ScMidCapBoxHeight => _scMidCapLookAndFeel.BoxHeight;
+        public float ScMidCapBoxDepth => _scMidCapLookAndFeel.BoxDepth;
+        public float ScMidCapSphereRadius => _scMidCapLookAndFeel.SphereRadius;
+        public GizmoCap3DType ScMidCapType => _scMidCapLookAndFeel.CapType;
+        public GizmoShadeMode ScMidCapShadeMode => _scMidCapLookAndFeel.ShadeMode;
+        public GizmoFillMode3D ScMidCapFillMode => _scMidCapLookAndFeel.FillMode;
+        public bool IsScMidCapVisible => _isScMidCapVisible;
         public Color ScMidCapColor { get => default; }
         public Color ScHoveredColor { get => default; }
-        public bool IsScScaleGuideVisible { get => default; }
-        public float ScScaleGuideAxisLength { get => default; }
-        public UniversalGizmoSettingsCategory DisplayCategory { get => default; set { } }
+        public bool IsScScaleGuideVisible => _isScScaleGuideVisible;
+        public float ScScaleGuideAxisLength => _scScaleGuideLookAndFeel.AxisLength;
+
+        public UniversalGizmoSettingsCategory DisplayCategory
+        {
+            get
+            {
+                return _displayCategory;
+            }
+            set
+            {
+                _displayCategory = value;
+            }
+        }
 
         public UniversalGizmoLookAndFeel3D() { }
 
@@ -183,8 +194,17 @@ namespace RTG
         public void SetMvVertSnapCapType(GizmoCap2DType capType) { }
         public void SetMvVertSnapCapQuadWidth(float width) { }
         public void SetMvVertSnapCapQuadHeight(float height) { }
-        public void SetMvVertSnapCapCircleRadius(float radius) { }
-        public void SetMvVertSnapCapFillMode(GizmoFillMode2D fillMode) { }
+
+        public void SetMvVertSnapCapCircleRadius(float radius)
+        {
+            _mvVertSnapCapLookAndFeel.CircleRadius = radius;
+        }
+
+        public void SetMvVertSnapCapFillMode(GizmoFillMode2D fillMode)
+        {
+            _mvVertSnapCapLookAndFeel.FillMode = fillMode;
+        }
+
         public void SetMvVertSnapCapColor(Color color) { }
         public void SetMvVertSnapCapBorderColor(Color color) { }
         public void SetMvVertSnapCapHoveredColor(Color color) { }
@@ -238,7 +258,12 @@ namespace RTG
         public void SetMvSliderSphereCapRadius(float radius) { }
         public void ConnectMvSliderLookAndFeel(GizmoLineSlider3D slider, int axisIndex, AxisSign axisSign) { }
         public void ConnectMvDblSliderLookAndFeel(GizmoPlaneSlider3D dblSlider, PlaneId planeId) { }
-        public void ConnectMvVertSnapCapLookAndFeel(GizmoCap2D vertSnapCap) { }
+
+        public void ConnectMvVertSnapCapLookAndFeel(GizmoCap2D vertSnapCap)
+        {
+            vertSnapCap.SharedLookAndFeel = _mvVertSnapCapLookAndFeel;
+        }
+
         public void Inherit(MoveGizmoLookAndFeel3D lookAndFeel) { }
         private GizmoLineSlider3DLookAndFeel GetMvSglSliderLookAndFeel(int axisIndex, AxisSign axisSign) { return default; }
         private GizmoPlaneSlider3DLookAndFeel GetMvDblSliderLookAndFeel(PlaneId planeId) { return default; }
@@ -255,10 +280,20 @@ namespace RTG
         public void SetRtAxisTorusThickness(float thickness) { }
         public void SetRtAxisCylTorusWidth(float width) { }
         public void SetRtAxisCylTorusHeight(float height) { }
-        public void SetRtMidCapVisible(bool isVisible) { }
+
+        public void SetRtMidCapVisible(bool isVisible)
+        {
+            _isRtMidCapVisible = isVisible;
+        }
+
         public void SetRtMidCapColor(Color color) { }
         public void SetRtHoveredMidCapColor(Color color) { }
-        public void SetRtMidCapBorderVisible(bool isVisible) { }
+
+        public void SetRtMidCapBorderVisible(bool isVisible)
+        {
+            _rtMidCapLookAndFeel.IsSphereBorderVisible = isVisible;
+        }
+
         public void SetRtMidCapBorderColor(Color color) { }
         public void SetRtAxisBorderColor(int axisIndex, Color color) { }
         public void SetRtHoveredColor(Color hoveredColor) { }
@@ -269,14 +304,37 @@ namespace RTG
         public void SetRtCamLookSliderRadiusOffset(float offset) { }
         public void SetRtCamLookSliderBorderColor(Color color) { }
         public void SetRtCamLookSliderHoveredBorderColor(Color color) { }
-        public void SetRtCamLookSliderVisible(bool isVisible) { }
-        public void SetRtCamLookSliderPolyBorderType(GizmoPolygon2DBorderType polyBorderType) { }
+
+        public void SetRtCamLookSliderVisible(bool isVisible)
+        {
+            _isRtCamLookSliderVisible = isVisible;
+        }
+
+        public void SetRtCamLookSliderPolyBorderType(GizmoPolygon2DBorderType polyBorderType)
+        {
+            _rtCamLookSliderLookAndFeel.PolygonBorderType = polyBorderType;
+        }
+
         public void SetRtCamLookSliderPolyBorderThickness(float thickness) { }
         public void ConnectRtSliderLookAndFeel(GizmoPlaneSlider3D slider, int axisIndex) { }
-        public void ConnectRtMidCapLookAndFeel(GizmoCap3D cap) { }
-        public void ConnectRtCamLookSliderLookAndFeel(GizmoPlaneSlider2D slider) { }
+
+        public void ConnectRtMidCapLookAndFeel(GizmoCap3D cap)
+        {
+            cap.SharedLookAndFeel = _rtMidCapLookAndFeel;
+        }
+
+        public void ConnectRtCamLookSliderLookAndFeel(GizmoPlaneSlider2D slider)
+        {
+            slider.SharedLookAndFeel = _rtCamLookSliderLookAndFeel;
+        }
+
         public void Inherit(RotationGizmoLookAndFeel3D lookAndFeel) { }
-        public void SetScScaleGuideVisible(bool isVisible) { }
+
+        public void SetScScaleGuideVisible(bool isVisible)
+        {
+            _isScScaleGuideVisible = isVisible;
+        }
+
         public bool IsScDblSliderVisible(PlaneId planeId) { return default; }
         public void SetScDblSliderVisible(PlaneId planeId, bool isVisible) { }
         public bool IsScSliderVisible(int axisIndex, AxisSign axisSign) { return default; }
@@ -302,18 +360,33 @@ namespace RTG
         public void SetScAxisColor(int axisIndex, Color color) { }
         public void SetScDblSliderFillAlpha(float alpha) { }
         public void SetScMidCapColor(Color color) { }
-        public void SetScMidCapVisible(bool visible) { }
+
+        public void SetScMidCapVisible(bool visible)
+        {
+            _isScMidCapVisible = visible;
+        }
+
         public void SetScHoveredColor(Color hoveredColor) { }
         public void SetScSliderShadeMode(GizmoShadeMode shadeMode) { }
         public void SetScSliderCapShadeMode(GizmoShadeMode shadeMode) { }
-        public void SetScMidCapShadeMode(GizmoShadeMode shadeMode) { }
+
+        public void SetScMidCapShadeMode(GizmoShadeMode shadeMode)
+        {
+            _scMidCapLookAndFeel.ShadeMode = shadeMode;
+        }
+
         public void SetScSliderCapType(GizmoCap3DType capType) { }
         public void SetScMidCapType(GizmoCap3DType capType) { }
         public bool IsScMidCapTypeAllowed(GizmoCap3DType capType) { return default; }
         public List<Enum> GetAllowedScMidCapTypes() { return default; }
         public void SetScSliderFillMode(GizmoFillMode3D fillMode) { }
         public void SetScSliderCapFillMode(GizmoFillMode3D fillMode) { }
-        public void SetScMidCapFillMode(GizmoFillMode3D fillMode) { }
+
+        public void SetScMidCapFillMode(GizmoFillMode3D fillMode)
+        {
+            _scMidCapLookAndFeel.FillMode = fillMode;
+        }
+
         public void SetScSliderBoxCapWidth(float width) { }
         public void SetScSliderBoxCapHeight(float height) { }
         public void SetScSliderBoxCapDepth(float depth) { }
@@ -332,9 +405,19 @@ namespace RTG
         public void SetScMidCapSphereRadius(float radius) { }
         public void SetScDblSliderSize(float size) { }
         public void ConnectScSliderLookAndFeel(GizmoLineSlider3D slider, int axisIndex, AxisSign axisSign) { }
-        public void ConnectScMidCapLookAndFeel(GizmoCap3D cap) { }
+
+        public void ConnectScMidCapLookAndFeel(GizmoCap3D cap)
+        {
+            cap.SharedLookAndFeel = _scMidCapLookAndFeel;
+        }
+
         public void ConnectScDblSliderLookAndFeel(GizmoPlaneSlider3D slider, PlaneId planeId) { }
-        public void ConnectScGizmoScaleGuideLookAndFeel(GizmoScaleGuide scaleGuide) { }
+
+        public void ConnectScGizmoScaleGuideLookAndFeel(GizmoScaleGuide scaleGuide)
+        {
+            scaleGuide.SharedLookAndFeel = _scScaleGuideLookAndFeel;
+        }
+
         public void Inherit(ScaleGizmoLookAndFeel3D lookAndFeel) { }
         private GizmoLineSlider3DLookAndFeel GetScSglSliderLookAndFeel(int axisIndex, AxisSign axisSign) { return default; }
         private GizmoPlaneSlider3DLookAndFeel GetScDblSliderLookAndFeel(PlaneId planeId) { return default; }

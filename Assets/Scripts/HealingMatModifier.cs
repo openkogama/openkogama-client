@@ -8,7 +8,7 @@ public class HealingMatModifier : AvatarModifier
     public ParticleSystem healingParticles;
     private bool isDeactivating;
 
-    public override AvatarModifierPackageType ModifierType { get => default; }
+    public override AvatarModifierPackageType ModifierType => AvatarModifierPackageType.HealingMat;
 
     public HealingMatModifier() { }
 

@@ -12,10 +12,32 @@ namespace RTG
         protected bool _isExpanded;
         private string _foldoutLabel;
 
-        public bool CanBeDisplayed { get => default; set { } }
+        public bool CanBeDisplayed
+        {
+            get
+            {
+                return _canBeDisplayed;
+            }
+            set
+            {
+                _canBeDisplayed = value;
+            }
+        }
+
         public bool UsesFoldout { get; set; }
         public string FoldoutLabel { get => default; set { } }
-        public bool IsExpanded { get => default; set { } }
+
+        public bool IsExpanded
+        {
+            get
+            {
+                return _isExpanded;
+            }
+            set
+            {
+                _isExpanded = value;
+            }
+        }
 
         protected Settings() { }
     }

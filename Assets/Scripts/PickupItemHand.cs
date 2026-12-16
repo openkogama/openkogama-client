@@ -10,12 +10,12 @@ public class PickupItemHand : PickupItemWithDelay
     public float pushRadius = 3f;
 
     public override AvatarItemType Type => AvatarItemType.Hand;
-    public override bool FirstPerson { get => default; }
-    public override bool GunMode { get => default; }
+    public override bool FirstPerson => false;
+    public override bool GunMode => false;
     public override bool CanUnequip => false;
     public override bool CanHolster => false;
-    public override int MaxAmmo { get => default; }
-    public override bool HasUnlimitedAmmo { get => default; }
+    public override int MaxAmmo => 0;
+    public override bool HasUnlimitedAmmo => true;
     public override int Quantity => 0;
 
     public PickupItemHand() { }

@@ -11,7 +11,7 @@ namespace RTG
         private int _maxNumDeltaCaptures;
         private InputDeviceDeltaCapture[] _deltaCaptures;
 
-        public bool DidDoubleTap { get => default; }
+        public bool DidDoubleTap => _didDoubleTap;
         public float DoubleTapDelay { get => default; set { } }
         public abstract InputDeviceType DeviceType { get; }
 

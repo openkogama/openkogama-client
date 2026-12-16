@@ -29,14 +29,14 @@ namespace RTG
         [NonSerialized]
         private ObjectTransformGizmo _objectTransformGizmo;
 
-        public static int InputDeviceDragButtonIndex { get => default; }
+        public static int InputDeviceDragButtonIndex => 0;
         public int NumHandles { get => default; }
         public Camera FocusCamera { get => default; }
-        public bool IsEnabled { get => default; }
-        public Priority GenericHoverPriority { get => default; }
-        public Priority HoverPriority3D { get => default; }
-        public Priority HoverPriority2D { get => default; }
-        public GizmoTransform Transform { get => default; }
+        public bool IsEnabled => _isEnabled;
+        public Priority GenericHoverPriority => _genericHoverPriority;
+        public Priority HoverPriority3D => _hoverPriority3D;
+        public Priority HoverPriority2D => _hoverPriority2D;
+        public GizmoTransform Transform => _transform;
         public GizmoHoverInfo HoverInfo { get => default; }
         public bool IsHovered { get => default; }
         public int HoverHandleId { get => default; }
@@ -54,11 +54,11 @@ namespace RTG
         public Vector3 RelativeDragOffset { get => default; }
         public Quaternion RelativeDragRotation { get => default; }
         public Vector3 RelativeDragScale { get => default; }
-        public MoveGizmo MoveGizmo { get => default; }
-        public RotationGizmo RotationGizmo { get => default; }
-        public ScaleGizmo ScaleGizmo { get => default; }
-        public UniversalGizmo UniversalGizmo { get => default; }
-        public ObjectTransformGizmo ObjectTransformGizmo { get => default; }
+        public MoveGizmo MoveGizmo => _moveGizmo;
+        public RotationGizmo RotationGizmo => _rotationGizmo;
+        public ScaleGizmo ScaleGizmo => _scaleGizmo;
+        public UniversalGizmo UniversalGizmo => _universalGizmo;
+        public ObjectTransformGizmo ObjectTransformGizmo => _objectTransformGizmo;
 
         public event GizmoPostEnabledHandler PostEnabled;
         public event GizmoPostDisabledHandler PostDisabled;

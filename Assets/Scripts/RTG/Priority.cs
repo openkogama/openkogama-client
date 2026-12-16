@@ -6,14 +6,33 @@ namespace RTG
     {
         private int _priority;
 
-        public int Value { get => default; set { } }
-        public static int Lowest { get => default; }
-        public static int Highest { get => default; }
+        public int Value
+        {
+            get
+            {
+                return _priority;
+            }
+            set
+            {
+                _priority = value;
+            }
+        }
+
+        public static int Lowest => int.MaxValue;
+        public static int Highest => int.MinValue;
 
         public Priority() { }
 
-        public void MakeLowest() { }
-        public void MakeHighest() { }
+        public void MakeLowest()
+        {
+            _priority = int.MaxValue;
+        }
+
+        public void MakeHighest()
+        {
+            _priority = int.MinValue;
+        }
+
         public void MakeLowerThan(Priority priority) { }
         public void MakeHigherThan(Priority priority) { }
         public override int GetHashCode() { return default; }

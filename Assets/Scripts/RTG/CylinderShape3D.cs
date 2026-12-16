@@ -17,7 +17,19 @@ namespace RTG
         public Vector3 Center { get => default; set { } }
         public float Radius { get => default; set { } }
         public float Height { get => default; set { } }
-        public Quaternion Rotation { get => default; set { } }
+
+        public Quaternion Rotation
+        {
+            get
+            {
+                return _rotation;
+            }
+            set
+            {
+                _rotation = value;
+            }
+        }
+
         public CylinderEpsilon Epsilon { get => default; set { } }
         public float RadiusEps { get => default; set { } }
         public float VertEps { get => default; set { } }

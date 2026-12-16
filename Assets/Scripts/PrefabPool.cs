@@ -468,7 +468,7 @@ public class PrefabPool : MonoBehaviour
     public ObjectPrefab DoorPrefab => doorPrefab;
     public TriggerCubePrefab TriggerCubePrefab => triggerCubePrefab;
     public MVObjectTransparencyObject MVObjectTransparencyPrefab => mvObjectTransparencyPrefab;
-    public GameObject MuzzleEditNodePrefab { get => default; }
+    public GameObject MuzzleEditNodePrefab => muzzleEditNodePrefab;
     public Material GhostMarkerMaterial => ghostMarkerMaterial;
     public Material ObjectHiddenMaterial => objectHiddenMaterial;
     public SentryGunBeam IceBeamObject => iceBeamObject;
@@ -488,7 +488,7 @@ public class PrefabPool : MonoBehaviour
     public MVPickupItemBaseObject AvatarMutantPrefab => avatarMutantPrefab;
     public MVPickupItemBaseObject AvatarShotgunPrefab => avatarShotgunPrefab;
     public MVPickupItemBaseObject AvatarSwordPrefab => avatarSwordPrefab;
-    public MVPickupItemBaseObject AvatarMeleeWeaponPrefab { get => default; }
+    public MVPickupItemBaseObject AvatarMeleeWeaponPrefab => avatarMeleeWeaponPrefab;
     public MVPickupItemBaseObject AvatarFlamethrowerPrefab => avatarFlamethrowerPrefab;
     public MVPickupItemBaseObject AvatarCubeGunPrefab => avatarCubeGunPrefab;
     public MVPickupItemBaseObject AvatarNinjaRunPrefab => avatarNinjaRunPrefab;
@@ -501,8 +501,8 @@ public class PrefabPool : MonoBehaviour
     public MVPickupItemBaseObject AvatarMousePackPrefab => avatarMousePackPrefab;
     public MVPickupItemBaseObject AvatarGrowthPackPrefab => avatarGrowthPackPrefab;
     public MVPickupItemBaseObject AvatarHealRayPrefab => avatarHealRayPrefab;
-    public MVPickupItemBaseObject AvatarCostumePrefab { get => default; }
-    public MVPickupItemBaseObject AvatarCustomGunPrefab { get => default; }
+    public MVPickupItemBaseObject AvatarCostumePrefab => avatarCostumePrefab;
+    public MVPickupItemBaseObject AvatarCustomGunPrefab => avatarCustomGunPrefab;
     public GameObject AvatarItemCenterGun => avatarItemCenterGun;
     public GameObject AvatarItemImpulseGun => avatarItemImpulseGun;
     public GameObject AvatarItemLaserPointer => avatarItemLaserPointer;

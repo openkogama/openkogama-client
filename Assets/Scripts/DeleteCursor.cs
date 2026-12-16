@@ -34,5 +34,8 @@ public class DeleteCursor
         deleteCursor.Remove();
     }
 
-    public void UnlockMaterialToRemove() { }
+    public void UnlockMaterialToRemove()
+    {
+        ModelCursor.ShowUnlockMaterialNotification(false, NotificationLifetime.Low);
+    }
 }

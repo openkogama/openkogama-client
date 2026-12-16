@@ -26,7 +26,22 @@ namespace RTG
         public static List<GameObject> GetAllChildren(this GameObject gameObject) { return default; }
         public static List<GameObject> GetAllChildrenAndSelf(this GameObject gameObject) { return default; }
         public static void GetAllChildrenAndSelf(this GameObject gameObject, List<GameObject> childrenAndSelf) { }
-        public static Mesh GetMesh(this GameObject gameObject) { return default; }
+
+        public static Mesh GetMesh(this GameObject gameObject)
+        {
+            MeshFilter component = gameObject.GetComponent<MeshFilter>();
+            if (component != null && component.sharedMesh != null)
+            {
+                return component.sharedMesh;
+            }
+            SkinnedMeshRenderer component2 = gameObject.GetComponent<SkinnedMeshRenderer>();
+            if (component2 != null && component2.sharedMesh != null)
+            {
+                return component2.sharedMesh;
+            }
+            return null;
+        }
+
         public static Renderer GetMeshRenderer(this GameObject gameObject) { return default; }
         public static Sprite GetSprite(this GameObject gameObject) { return default; }
     }

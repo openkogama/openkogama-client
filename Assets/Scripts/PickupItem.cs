@@ -30,12 +30,12 @@ public abstract class PickupItem : MonoBehaviour
     public virtual Color CrossHairColor => Color.green;
     public virtual float ChargeState => 0f;
     public virtual bool FirstPerson => firstPersonTransform != null;
-    public virtual bool GunMode { get => default; }
+    public virtual bool GunMode => true;
     public virtual bool IsHandEquippable => handTransform != null;
     public virtual bool ThirdPersonGunMode => IsHandEquippable && !FirstPerson && GunMode;
     public virtual bool CanHolster => true;
     public virtual bool HasUnlimitedAmmo => owner.HasUnlimitedAmmo;
-    public virtual bool HasPercentageAmmo { get => default; }
+    public virtual bool HasPercentageAmmo => false;
     public virtual bool CanUnequip => true;
     protected virtual bool IsAmmoDepleted => Quantity <= 0 && !HasUnlimitedAmmo;
     public bool IsHolstered { get; private set; }

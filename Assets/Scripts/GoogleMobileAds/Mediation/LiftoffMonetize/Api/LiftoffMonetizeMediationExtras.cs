@@ -9,7 +9,7 @@ namespace GoogleMobileAds.Mediation.LiftoffMonetize.Api
         public const string UserIdKey = "user_id";
         public const string SoundEnabledKey = "sound_enabled";
 
-        public override string IOSMediationExtraBuilderClassName { get => default; }
+        public override string IOSMediationExtraBuilderClassName => "LiftoffMonetizeExtrasBuilder";
 
         public LiftoffMonetizeMediationExtras() { }
 

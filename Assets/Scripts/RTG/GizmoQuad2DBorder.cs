@@ -15,13 +15,19 @@ namespace RTG
         private GizmoQuad2DBorderControllerData _controllerData;
         private IGizmoQuad2DBorderController[] _controllers;
 
-        public bool IsVisible { get => default; }
-        public bool IsHoverable { get => default; }
+        public bool IsVisible => _isVisible;
+        public bool IsHoverable => _isHoverable;
 
         public GizmoQuad2DBorder(GizmoPlaneSlider2D planeSlider, GizmoHandle targetHandle, QuadShape2D targetQuad) { }
 
         public void SetVisible(bool isVisible) { }
-        public void SetHoverable(bool isHoverable) { }
+
+        public void SetHoverable(bool isHoverable)
+        {
+            _isHoverable = isHoverable;
+            _targetHandle.Set2DShapeHoverable(_borderQuadIndex, isHoverable);
+        }
+
         public void OnQuadShapeChanged() { }
         public void Render(Camera camera) { }
         private void OnGizmoPreUpdateBegin(Gizmo gizmo) { }

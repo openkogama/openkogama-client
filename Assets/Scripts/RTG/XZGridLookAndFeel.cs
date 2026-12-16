@@ -11,8 +11,29 @@ namespace RTG
         [SerializeField]
         private bool _useCellFading;
 
-        public Color LineColor { get => default; set { } }
-        public bool UseCellFading { get => default; set { } }
+        public Color LineColor
+        {
+            get
+            {
+                return _lineColor;
+            }
+            set
+            {
+                _lineColor = value;
+            }
+        }
+
+        public bool UseCellFading
+        {
+            get
+            {
+                return _useCellFading;
+            }
+            set
+            {
+                _useCellFading = value;
+            }
+        }
 
         public XZGridLookAndFeel() { }
     }

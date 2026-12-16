@@ -225,7 +225,10 @@ public abstract class MVGameControllerBase : MonoBehaviour, IUpdatecontrollerSub
 
     protected MVGameControllerBase() { }
 
-    public static bool IsInCorrectInventory(bool insidePlayerInventory) { return default; }
+    public static bool IsInCorrectInventory(bool insidePlayerInventory)
+    {
+        return insidePlayerInventory;
+    }
 
     protected virtual void Awake()
     {

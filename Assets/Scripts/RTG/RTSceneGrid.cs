@@ -21,10 +21,22 @@ namespace RTG
         public Vector3 Normal { get => default; }
         public Plane WorldPlane { get => default; }
         public Matrix4x4 WorldMatrix { get => default; }
-        public float YOffset { get => default; set { } }
-        public SceneGridHotkeys Hotkeys { get => default; }
-        public XZGridSettings Settings { get => default; }
-        public XZGridLookAndFeel LookAndFeel { get => default; }
+
+        public float YOffset
+        {
+            get
+            {
+                return _settings.YOffset;
+            }
+            set
+            {
+                _settings.YOffset = value;
+            }
+        }
+
+        public SceneGridHotkeys Hotkeys => _hotkeys;
+        public XZGridSettings Settings => _settings;
+        public XZGridLookAndFeel LookAndFeel => _lookAndFeel;
 
         private enum SnapToPointMode
         {
@@ -34,7 +46,11 @@ namespace RTG
 
         public RTSceneGrid() { }
 
-        public void Initialize_SystemCall() { }
+        public void Initialize_SystemCall()
+        {
+            MonoSingleton<RTInputDevice>.Get.Device.DoubleTap += OnInputDeviceDoubleTap;
+        }
+
         public bool IsRenderIgnoreCamera(Camera camera) { return default; }
         public void AddRenderIgnoreCamera(Camera camera) { }
         public void RemoveRenderIgnoreCamera(Camera camera) { }

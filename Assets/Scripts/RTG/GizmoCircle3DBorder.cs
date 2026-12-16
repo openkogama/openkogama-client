@@ -19,14 +19,22 @@ namespace RTG
         private GizmoCircle3DBorderControllerData _controllerData;
         private IGizmoCircle3DBorderController[] _controllers;
 
-        public bool IsVisible { get => default; }
-        public bool IsHoverable { get => default; }
-        public Gizmo Gizmo { get => default; }
+        public bool IsVisible => _isVisible;
+        public bool IsHoverable => _isHoverable;
+        public Gizmo Gizmo => _targetHandle.Gizmo;
 
         public GizmoCircle3DBorder(GizmoPlaneSlider3D planeSlider, GizmoHandle targetHandle, CircleShape3D targetCircle) { }
 
         public void SetVisible(bool isVisible) { }
-        public void SetHoverable(bool isHoverable) { }
+
+        public void SetHoverable(bool isHoverable)
+        {
+            _isHoverable = isHoverable;
+            _targetHandle.Set3DShapeHoverable(_borderCircleIndex, isHoverable);
+            _targetHandle.Set3DShapeHoverable(_borderTorusIndex, isHoverable);
+            _targetHandle.Set3DShapeHoverable(_borderCylTorusIndex, isHoverable);
+        }
+
         public float GetZoomFactor(Camera camera) { return default; }
         public float GetRealTorusThickness(float zoomFactor) { return default; }
         public float GetRealCylTorusWidth(float zoomFactor) { return default; }

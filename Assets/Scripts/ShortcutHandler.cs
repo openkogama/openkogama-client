@@ -13,7 +13,7 @@ public class ShortcutHandler : MonoBehaviour
     [SerializeField]
     private UnityEngine.UI.Button button;
 
-    public KogamaControls KogamaControl { get => default; }
+    public KogamaControls KogamaControl => kogamaControl;
 
     public ShortcutHandler() { }
 

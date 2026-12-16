@@ -13,9 +13,41 @@ namespace RTG
         [SerializeField]
         private UniversalGizmoSettingsCategory _displayCategory;
 
-        public UniversalGizmoSettingsCategory InheritCategory { get => default; set { } }
-        public UniversalGizmoSettingsType InheritType { get => default; set { } }
-        public UniversalGizmoSettingsCategory DisplayCategory { get => default; set { } }
+        public UniversalGizmoSettingsCategory InheritCategory
+        {
+            get
+            {
+                return _inheritCategory;
+            }
+            set
+            {
+                _inheritCategory = value;
+            }
+        }
+
+        public UniversalGizmoSettingsType InheritType
+        {
+            get
+            {
+                return _inheritType;
+            }
+            set
+            {
+                _inheritType = value;
+            }
+        }
+
+        public UniversalGizmoSettingsCategory DisplayCategory
+        {
+            get
+            {
+                return _displayCategory;
+            }
+            set
+            {
+                _displayCategory = value;
+            }
+        }
 
         public UniversalGizmoConfig() { }
     }

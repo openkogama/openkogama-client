@@ -21,9 +21,9 @@ public class PickupItemCollectTheItem : PickupItem
     private bool shouldSpawnInstanceOnUnequip = true;
 
     public override AvatarItemType Type => AvatarItemType.CollectTheItemCollectable;
-    public override bool FirstPerson { get => default; }
-    public override bool GunMode { get => default; }
-    public override int MaxAmmo { get => default; }
+    public override bool FirstPerson => false;
+    public override bool GunMode => false;
+    public override int MaxAmmo => 0;
 
     public PickupItemCollectTheItem() { }
 

@@ -20,7 +20,21 @@ namespace RTG
         private ArcEpsilon _epsilon;
 
         public float Radius { get => default; set { } }
-        public bool ForceShortestArc { get => default; set { } }
+
+        public bool ForceShortestArc
+        {
+            get
+            {
+                return _forceShortestArc;
+            }
+            set
+            {
+                _forceShortestArc = value;
+                CalculateEndPoint();
+                _areBorderPointsDirty = true;
+            }
+        }
+
         public float DegreeAngleFromStart { get => default; set { } }
         public float AbsDegreeAngleFromStart { get => default; }
         public Vector2 Origin { get => default; set { } }
@@ -29,7 +43,7 @@ namespace RTG
         public Vector2 EndPoint { get => default; }
         public ArcEpsilon Epsilon { get => default; set { } }
         public float AreaEps { get => default; set { } }
-        public BorderRenderDescriptor BorderRenderDesc { get => default; }
+        public BorderRenderDescriptor BorderRenderDesc => _borderRenderDesc;
 
         public enum BorderRenderFlags
         {
@@ -43,7 +57,17 @@ namespace RTG
         {
             private BorderRenderFlags _borderFlags;
 
-            public BorderRenderFlags BorderFlags { get => default; set { } }
+            public BorderRenderFlags BorderFlags
+            {
+                get
+                {
+                    return _borderFlags;
+                }
+                set
+                {
+                    _borderFlags = value;
+                }
+            }
 
             public BorderRenderDescriptor() { }
         }

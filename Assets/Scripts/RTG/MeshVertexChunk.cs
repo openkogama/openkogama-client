@@ -13,7 +13,7 @@ namespace RTG
         private Mesh _mesh;
 
         public Vector3 this[int vertexIndex] { get => default; }
-        public Mesh Mesh { get => default; }
+        public Mesh Mesh => _mesh;
         public int VertexCount { get => default; }
         public AABB ModelSpaceAABB { get => default; }
 

@@ -18,7 +18,7 @@ namespace RTG
         public Vector3 DragPoint { get => default; }
         public Vector3 DragDelta { get => default; }
         public Vector3 AccumDrag { get => default; }
-        public bool IsActive { get => default; }
+        public bool IsActive => _isActive;
 
         public InputDevicePlaneDragSession3D(IInputDevice inputDevice, Camera raycastCamera) { }
 
