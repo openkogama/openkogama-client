@@ -107,7 +107,18 @@ public class SentryGunScript : MonoBehaviour
         glowPlaneRenderer.material.SetColor("_TintColor", color);
     }
 
-    private void SetSound(SentryGunBeamType beamType) { }
+    private void SetSound(SentryGunBeamType beamType)
+    {
+        switch (beamType)
+        {
+        case SentryGunBeamType.FireBeam:
+            audioSource.clip = audioClipFireBeamStream.Clip;
+            break;
+        case SentryGunBeamType.IceBeam:
+            audioSource.clip = audioClipIceBeamStream.Clip;
+            break;
+        }
+    }
 
     private void LateUpdate()
     {

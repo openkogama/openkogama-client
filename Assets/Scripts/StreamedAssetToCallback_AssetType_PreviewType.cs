@@ -7,7 +7,9 @@ public class StreamedAssetToCallback<AssetType, PreviewType> : StreamingAsset<As
 {
     public Action<AssetType> onAssetSet;
 
-    public StreamedAssetToCallback() { }
+    public StreamedAssetToCallback()
+    {
+    }
 
     protected override void OnAssetSet()
     {

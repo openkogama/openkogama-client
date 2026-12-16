@@ -27,7 +27,7 @@ internal class ESAddObjectLink : ESStateBase
         }
         else
         {
-            Debug.LogError("Should not happen - object links can only be added when starting from object-connector");
+            Debug.LogWarning("Should not happen - object links can only be added when starting from object-connector");
             esm.PopState();
         }
     }

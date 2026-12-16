@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Assets.Scripts.WorldObjectTypes.EditablePickupItem;
 using MV.Common;
 using MV.WorldObject;
 using UGUI.Desktop.Scripts.EditMode.SettingsBoxes;
@@ -400,7 +401,15 @@ public class SettingsFactory : MonoBehaviour
         respawnSettings.Initialize(woID, gameObject);
     }
 
-    public void CreateChangeScaleSettings(int woID) { }
+    public void CreateChangeScaleSettings(int woID)
+    {
+        CubeModelPopup cubeModelPopup = Object.Instantiate(changeScaleSettingsPrefab);
+        cubeModelPopup.Initialize(21, woID);
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Push(cubeModelPopup.gameObject, UIPushOption.Blocking, null, UIGroupFlags.InventoryUI);
+        });
+    }
 
     private void CreateBlueprintSettings(int woID)
     {
@@ -429,7 +438,25 @@ public class SettingsFactory : MonoBehaviour
         movablesSettings.Initialize(woID, gameObject);
     }
 
-    private void CreateEditablePickupItemsSettings(int woID) { }
+    private void CreateEditablePickupItemsSettings(int woID)
+    {
+        MVEditablePickupItemBase itemBase = ((MVEditablePickupItemBaseBlueprint)MVGameControllerBase.WOCM.GetWorldObjectClient(woID)).ItemBase;
+        switch (itemBase.Type)
+        {
+        case AvatarItemType.MeleeWeapon:
+            MeleeWeaponSettings meleeWeaponSettings = Object.Instantiate(meleeSettingsPrefab);
+            meleeWeaponSettings.Initialize(itemBase.Id, gameObject);
+            break;
+        case AvatarItemType.CustomGun:
+            CustomGunSettings customGunSettings = Object.Instantiate(customGunSettingsPrefab);
+            customGunSettings.Initialize(itemBase.Id, gameObject);
+            break;
+        case AvatarItemType.Costume:
+            CostumeSettings costumeSettings = Object.Instantiate(costumeSettingsPrefab);
+            costumeSettings.Initialize(itemBase.Id, gameObject);
+            break;
+        }
+    }
 
     private void OnValidate()
     {

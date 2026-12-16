@@ -17,8 +17,47 @@ public class TertiaryNotificationUI : MonoBehaviour
 
     public TertiaryNotificationUI() { }
 
-    public void Initialize(Notification n, NotificationLifetime l, bool usesIcon) { }
-    private IEnumerator NotificationAnimation() { return default; }
-    private void OnDisable() { }
-    private void OnDestroy() { }
+    public void Initialize(Notification n, NotificationLifetime l, bool usesIcon)
+    {
+        notification = n;
+        lifetime = l;
+        if (icon != null)
+        {
+            icon.gameObject.SetActive(usesIcon);
+        }
+        canvasGroup = GetComponent<CanvasGroup>();
+        canvasGroup.alpha = 0f;
+        LayoutRebuilder.ForceRebuildLayoutImmediate(n.GetComponent<RectTransform>());
+        StartCoroutine(NotificationAnimation());
+    }
+
+    private IEnumerator NotificationAnimation()
+    {
+        float fadeTime = 0f;
+        while (fadeTime < TARGET_FADEIN_TIME)
+        {
+            fadeTime += Time.deltaTime;
+            canvasGroup.alpha = Mathf.Lerp(0f, 1f, MathFunctions.SmoothInverseLerp(0f, TARGET_FADEIN_TIME, fadeTime));
+            yield return null;
+        }
+        yield return new WaitForSeconds((float)lifetime - TARGET_FADEOUT_TIME);
+        fadeTime = 0f;
+        while (fadeTime <= TARGET_FADEOUT_TIME)
+        {
+            fadeTime += Time.deltaTime;
+            canvasGroup.alpha = Mathf.Lerp(1f, 0f, MathFunctions.SmoothInverseLerp(0f, TARGET_FADEOUT_TIME, fadeTime));
+            yield return null;
+        }
+        UnityEngine.Object.Destroy(notification.gameObject);
+    }
+
+    private void OnDisable()
+    {
+        UnityEngine.Object.Destroy(notification.gameObject);
+    }
+
+    private void OnDestroy()
+    {
+        StopAllCoroutines();
+    }
 }

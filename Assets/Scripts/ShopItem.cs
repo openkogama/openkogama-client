@@ -27,7 +27,18 @@ public class ShopItem
         slotPosition = (int)((Dictionary<object, object>)outData[key])[(byte)DBQueryKeys.PositionIndex];
     }
 
-    public ShopItem(InventoryItem inventoryItem) { }
+    public ShopItem(InventoryItem inventoryItem)
+    {
+        itemID = inventoryItem.itemID;
+        itemCategoryID = inventoryItem.itemCategoryID;
+        itemTypeID = inventoryItem.itemTypeID;
+        name = inventoryItem.name;
+        description = inventoryItem.description;
+        data = inventoryItem.data;
+        resellable = inventoryItem.resellable;
+        priceGold = inventoryItem.priceGold;
+        slotPosition = inventoryItem.slotPosition;
+    }
 
     public void ApplyLocalDescriptionOverride(MVWorldObjectDocumentationType t)
     {

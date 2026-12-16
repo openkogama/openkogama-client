@@ -19,5 +19,12 @@ public class SelectTeamButton : MonoBehaviour
         }
     }
 
-    public void ShowTeamMenu() { }
+    public void ShowTeamMenu()
+    {
+        TeamMenu newTeamMenu = UnityEngine.Object.Instantiate(teamMenuPrefab);
+        ExecuteEvents.ExecuteHierarchy(base.gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Push(newTeamMenu.gameObject, UIPushOption.HideAll | UIPushOption.InvisibleBlocker, null);
+        });
+    }
 }

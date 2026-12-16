@@ -15,8 +15,20 @@ public class TMPSettingsDropdownItemFont : MonoBehaviour, StreamedTextMeshProFon
 
     public TMPSettingsDropdownItemFont() { }
 
-    private void Start() { }
-    public void SetIndex(int index) { }
+    private void Start()
+    {
+        if (!isIndexSetAfterStart)
+        {
+            string text = base.transform.name.Substring(5);
+            int index = int.Parse(text.Substring(0, text.IndexOf(':')));
+            fontStream.StreamFont(this, fontList.GetFontUrl(index));
+        }
+    }
+
+    public void SetIndex(int index)
+    {
+        fontStream.StreamFont(this, fontList.GetFontUrl(index));
+    }
 
     public void OnFontReceived(TMP_FontAsset fontAsset)
     {

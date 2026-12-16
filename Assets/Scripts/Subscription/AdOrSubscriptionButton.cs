@@ -38,7 +38,46 @@ namespace Assets.Scripts.Subscription
             subCooldowns = MVGameControllerBase.SubscriberCooldownsManager;
         }
 
-        private void Update() { }
-        public void OnClick() { }
+        private void Update()
+        {
+            isSubscriber = MVClientSettings.IsSubscriber;
+            if (isSubscriber)
+            {
+                iconImage.sprite = subscriberSprite;
+                if (subCooldowns.IsInCooldown(cooldownType))
+                {
+                    isClickReady = false;
+                    iconImage.gameObject.SetActive(value: false);
+                    buttonBackgroundImage.sprite = buttonBackgroundInactiveSprite;
+                }
+                else
+                {
+                    isClickReady = true;
+                    iconImage.gameObject.SetActive(value: true);
+                    buttonBackgroundImage.sprite = buttonBackgroundActiveSprite;
+                }
+            }
+            else
+            {
+                iconImage.sprite = adSprite;
+            }
+        }
+
+        public void OnClick()
+        {
+            if (!isSubscriber)
+            {
+                onAdClick.Invoke();
+            }
+            else if (isClickReady)
+            {
+                subCooldowns.Use(cooldownType);
+                onSubscriberReadyClick.Invoke();
+            }
+            else
+            {
+                onSubscriberInCooldownClick.Invoke();
+            }
+        }
     }
 }

@@ -14,7 +14,7 @@ public class LockCursorManager3DMode : MonoBehaviour, ILockCursorManager
         }
         set
         {
-            Debug.Log("Cursor locked: " + value);
+            CursorLog("Cursor locked: " + value);
             if (value)
             {
                 LockCursor();

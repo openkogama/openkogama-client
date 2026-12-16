@@ -28,15 +28,85 @@ public class SoundInventoryController : MonoBehaviour, IHandleSettingChanged
 
     public SoundInventoryController() { }
 
-    public void Initialize(int woID, GameObject root) { }
-    private static void DebugPrintSound(Dictionary<object, object> data) { }
+    public void Initialize(int woID, GameObject root)
+    {
+        settingsBase.Initialize(woID, root, MVWorldObjectDocumentationType.SoundEmitter);
+        selectedTab = 1;
+        Dictionary<object, object> data = MVGameControllerBase.WOCM.GetWorldObjectClient(woID).Data;
+        if (!data.ContainsKey("url"))
+        {
+            data.Add("url", "");
+        }
+        DebugPrintSound(data);
+        originalURL = (string)data["url"];
+        urls = audioUrls.urls;
+        this.inventoryController = UnityEngine.Object.Instantiate(inventoryControllerPrefab, base.transform, worldPositionStays: false);
+        InventoryController inventoryController = this.inventoryController;
+        inventoryController.OnPageTurned = (UnityAction<int>)Delegate.Combine(inventoryController.OnPageTurned, new UnityAction<int>(PageTurned));
+        InventoryController inventoryController2 = this.inventoryController;
+        inventoryController2.OnTabSelected = (UnityAction<int>)Delegate.Combine(inventoryController2.OnTabSelected, new UnityAction<int>(TabSelected));
+        this.inventoryController.Initialize(numberOfSlotsPrPage);
+        for (int i = 0; i < urls.Count; i++)
+        {
+            string category = urls[i].category;
+            string soundName = urls[i].name;
+            if (!categoryToNameCombinations.ContainsKey(category))
+            {
+                categoryToNameCombinations.Add(category, categoryToNameCombinations.Count + 1);
+            }
+            int num = categoryToNameCombinations[category];
+            if (!tabs.ContainsKey(categoryToNameCombinations[category]))
+            {
+                TabState tabState = new TabState(num, category, numberOfSlotsPrPage);
+                tabs.Add(num, tabState);
+                this.inventoryController.AddTab(num, tabState.name);
+            }
+            if (!soundTabInfos.ContainsKey(num))
+            {
+                soundTabInfos.Add(num, new List<SoundTabInfo>());
+            }
+            if (soundTabInfos[num].All((SoundTabInfo soundTabInfo) => soundTabInfo.name != soundName))
+            {
+                soundTabInfos[num].Add(new SoundTabInfo
+                {
+                    name = soundName,
+                    categoryName = category,
+                    url = urls[i].url
+                });
+            }
+            if (!categorysAmount.ContainsKey(num))
+            {
+                categorysAmount.Add(num, 1);
+            }
+            else
+            {
+                categorysAmount[num]++;
+            }
+            tabs[categoryToNameCombinations[category]].highestSlotIndex++;
+        }
+        UpdateContent();
+    }
+
+    private static void DebugPrintSound(Dictionary<object, object> data)
+    {
+        object obj = "no-volume";
+        if (data.ContainsKey("volume"))
+        {
+            obj = data["volume"];
+        }
+        object obj2 = "no-pitch";
+        if (data.ContainsKey("pitch"))
+        {
+            obj2 = data["pitch"];
+        }
+        Debug.Log("Data sound: url: " + data["url"] + " Volume: " + obj + " Pitch: " + obj2);
+    }
 
     public void UpdateContent()
     {
-        List<SoundViewItem> componentsOfSlotsWithType = inventoryController.GetComponentsOfSlotsWithType<SoundViewItem>();
-        for (int i = 0; i < componentsOfSlotsWithType.Count; i++)
+        foreach (SoundViewItem item in inventoryController.GetComponentsOfSlotsWithType<SoundViewItem>())
         {
-            componentsOfSlotsWithType[i].UnsubscribePendingDownloads();
+            item.UnsubscribePendingDownloads();
         }
         inventoryController.Clear();
         inventoryController.SelectTab(selectedTab, tabs[selectedTab].currentPage, tabs[selectedTab].MaxPages);

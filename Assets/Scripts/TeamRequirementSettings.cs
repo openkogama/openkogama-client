@@ -41,7 +41,28 @@ public class TeamRequirementSettings : MonoBehaviour, IHandleSettingChanged
 
     public TeamRequirementSettings() { }
 
-    public void Initialize(int woID, GameObject root) { }
+    public void Initialize(int woID, GameObject root)
+    {
+        settingsBase.Initialize(woID, root, TM._("Team Requirement"));
+        Dictionary<object, object> data = MVGameControllerBase.WOCM.GetWorldObjectClient(woID).Data;
+        if (!data.ContainsKey("team"))
+        {
+            data["team"] = Convert.ToInt32(MVTeam.None);
+        }
+        currentOutline = outlineTeamNone;
+        int num = Convert.ToInt32(data["team"]);
+        OnSettingChanged("team", num);
+        Dictionary<MVTeam, string> teamNames = MVGameControllerBase.Game.TeamManager.GetTeamNames();
+        buttonTeamBlueName.text = teamNames[MVTeam.Blue];
+        buttonTeamRedName.text = teamNames[MVTeam.Red];
+        buttonTeamGreenName.text = teamNames[MVTeam.Green];
+        buttonTeamYellowName.text = teamNames[MVTeam.Yellow];
+        buttonTeamNone.Initialize("team", Convert.ToInt32(MVTeam.None), MVTeam.None, hasTeam: true);
+        buttonTeamBlue.Initialize("team", Convert.ToInt32(MVTeam.Blue), MVTeam.Blue, MVGameControllerBase.Game.TeamManager.HasTeam(MVTeam.Blue));
+        buttonTeamRed.Initialize("team", Convert.ToInt32(MVTeam.Red), MVTeam.Red, MVGameControllerBase.Game.TeamManager.HasTeam(MVTeam.Red));
+        buttonTeamGreen.Initialize("team", Convert.ToInt32(MVTeam.Green), MVTeam.Green, MVGameControllerBase.Game.TeamManager.HasTeam(MVTeam.Green));
+        buttonTeamYellow.Initialize("team", Convert.ToInt32(MVTeam.Yellow), MVTeam.Yellow, MVGameControllerBase.Game.TeamManager.HasTeam(MVTeam.Yellow));
+    }
 
     public void OnSettingChanged(string key, object value)
     {

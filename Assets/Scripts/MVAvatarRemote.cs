@@ -45,7 +45,6 @@ public class MVAvatarRemote : MVAvatar, IBulletImpactVisualizer, ISpawnRoleRemot
     public override void Initialize()
     {
         base.Initialize();
-        Debug.Log("OwnerActorNr " + OwnerActorNr);
         if (OwnerActorNr == -1)
         {
             Debug.LogWarning("OwnerActorNr == -1");

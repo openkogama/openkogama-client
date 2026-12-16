@@ -9,6 +9,14 @@ public class StreamedTextMeshProFontToTMP : StreamingAsset<TMP_FontAsset, TMP_Fo
 
     public StreamedTextMeshProFontToTMP() { }
 
-    protected override void Start() { }
-    protected override void OnAssetSet() { }
+    protected override void Start()
+    {
+        target = GetComponent<TextMeshPro>();
+        base.Start();
+    }
+
+    protected override void OnAssetSet()
+    {
+        target.font = base.Asset;
+    }
 }

@@ -37,7 +37,9 @@ public abstract class StreamingAsset<AssetType, PreviewType> : StreamingAsset
         }
     }
 
-    protected StreamingAsset() { }
+    protected StreamingAsset()
+    {
+    }
 
     protected virtual void Start()
     {

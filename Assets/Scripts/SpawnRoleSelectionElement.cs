@@ -77,7 +77,29 @@ public class SpawnRoleSelectionElement : DefaultSpawnRoleSelectionElement
         }
     }
 
-    public override void Initialize(int spawnRoleIndex, int woId, GamePassTier tierRequirement, MVTeam team, UnityAction<int> onSelectedCallback, UnityAction<int> onActivatedCallback) { }
+    public override void Initialize(int spawnRoleIndex, int woId, GamePassTier tierRequirement, MVTeam team, UnityAction<int> onSelectedCallback, UnityAction<int> onActivatedCallback)
+    {
+        base.Initialize(spawnRoleIndex, woId, tierRequirement, team, onSelectedCallback, onActivatedCallback);
+        teamRequirement = team;
+        this.tierRequirement = tierRequirement;
+        int num = CalculateTotalSpawnRoleCost(woId);
+        spawnRoleCostAmount.text = num.ToString();
+        spawnRoleCostAmount.color = SpawnRolesSkillDataManager.GetCostColor(num);
+        spawnRoleCostObject.SetActive(value: false);
+        moreInfoButton.SetActive(value: false);
+        spawnRoleCostFader.ShouldHideWhenDone = false;
+        moreInfoButtonFader.ShouldHideWhenDone = false;
+        ChangeBackground(tierRequirement);
+        HandlePlayButtonVisibility();
+        ContinueButtonHandler continueButtonHandler = this.continueButtonHandler;
+        continueButtonHandler.OnClick = (Action)Delegate.Combine(continueButtonHandler.OnClick, new Action(OnPressPlay));
+        isSubscriber = MVClientSettings.IsSubscriber;
+        tryFreeButtonIcon.enabled = false;
+        if (GamePassesManager.GamePassesActive)
+        {
+            tryFreeButtonIcon.enabled = isSubscriber || !GamePassesManager.TogglePreviewState.FreeTryWithoutAdAvailable;
+        }
+    }
 
     public void ShowSkillMenu()
     {

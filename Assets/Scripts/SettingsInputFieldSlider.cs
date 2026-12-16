@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -34,18 +35,24 @@ public class SettingsInputFieldSlider : MonoBehaviour
         Initialize(key, itemData, valueTuple.Item1, valueTuple.Item2, conversionValue);
     }
 
-    public void Initialize(string key, Dictionary<object, object> itemData, float min, float max, float conversionValue = 1f) { }
+    public void Initialize(string key, Dictionary<object, object> itemData, float min, float max, float conversionValue = 1f)
+    {
+        float num = conversionValue * (float)itemData[key];
+        settingsSlider.Initialize(key, num, min, max);
+        this.key = key;
+        inputField.text = ConvertFloatToString(GetInputFieldValue(num));
+    }
 
     public void Initialize(string key, float value)
     {
         this.key = key;
-        inputField.text = GetInputFieldValue(value).ToString();
+        inputField.text = ConvertFloatToString(GetInputFieldValue(value));
     }
 
     public void Initialize(string key, int value)
     {
         this.key = key;
-        inputField.text = GetInputFieldValue(value).ToString();
+        inputField.text = ConvertFloatToString(GetInputFieldValue(value));
     }
 
     private void Update()
@@ -58,30 +65,52 @@ public class SettingsInputFieldSlider : MonoBehaviour
 
     public void SliderValueChanged()
     {
-        inputField.text = GetInputFieldValue(settingsSlider.slider.value).ToString();
+        inputField.text = ConvertFloatToString(GetInputFieldValue(settingsSlider.slider.value));
         ValueChanged(inputField.text);
     }
 
-    private static string ConvertFloatToString(float inputFieldValue) { return default; }
+    private static string ConvertFloatToString(float inputFieldValue)
+    {
+        return inputFieldValue.ToString(CultureInfo.InvariantCulture);
+    }
 
     public void InputFieldValueChanged()
     {
-        float.TryParse(inputField.text, out var result);
-        inputField.text = GetInputFieldValue(result).ToString();
-        ValueChanged(inputField.text);
+        string text = inputField.text;
+        if (text.EndsWith(".") || text.EndsWith(",") || text.Length == 0)
+        {
+            return;
+        }
+        float num = ConvertStringToFloat(text);
+        if (!float.IsNaN(num))
+        {
+            inputField.text = ConvertFloatToString(GetInputFieldValue(num));
+            ValueChanged(inputField.text);
+        }
     }
 
-    private float ConvertStringToFloat(string inputFieldText) { return default; }
+    private float ConvertStringToFloat(string inputFieldText)
+    {
+        if (inputFieldText.Contains(","))
+        {
+            inputFieldText = inputFieldText.Replace(",", ".");
+        }
+        return Convert.ToSingle(inputFieldText, CultureInfo.InvariantCulture);
+    }
 
     private void ValueChanged(string value)
     {
-        float.TryParse(value, out var floatValue);
-        string text = floatValue.ToString();
-        if (text.Length > inputField.characterLimit)
+        float floatValue = ConvertStringToFloat(value);
+        if (value.Length > inputField.characterLimit)
         {
-            text = text.Remove(inputField.characterLimit);
+            value = value.Remove(inputField.characterLimit);
         }
-        inputField.text = text;
+        string text = "";
+        if (suffix != "")
+        {
+            text = " " + suffix;
+        }
+        inputField.text = value + text;
         settingsSlider.slider.value = floatValue;
         ExecuteEvents.ExecuteHierarchy(gameObject, null, (IHandleSettingChanged handler, BaseEventData data) =>
         {

@@ -28,9 +28,16 @@ public class SpawnRoleLooksEditorMenu : MonoBehaviour
         this.spawnRole = spawnRole;
         SetupPreviewImage(spawnRole.GetSpawnRolePreviewObject());
         spawnRole.OnBodyUpdate = (Action)Delegate.Combine(spawnRole.OnBodyUpdate, new Action(OnSpawnRoleBodyUpdate));
+        spawnRole.OnRedoObjectLinks = (Action)Delegate.Combine(spawnRole.OnRedoObjectLinks, new Action(OnSpawnRoleRedoObjectLinks));
     }
 
-    private void OnSpawnRoleRedoObjectLinks() { }
+    private void OnSpawnRoleRedoObjectLinks()
+    {
+        ExecuteEvents.ExecuteHierarchy(base.gameObject, null, (IModalPopupCreator x, BaseEventData y) =>
+        {
+            x.Create(TM._("As the avatar was switched out, some of the object links was removed, remember to create these links again if needed"), TM._("Info: "));
+        });
+    }
 
     public void OnAvatarChangeButtonPressed()
     {
@@ -82,5 +89,7 @@ public class SpawnRoleLooksEditorMenu : MonoBehaviour
         UnityEngine.Object.Destroy(spawnRolePreviewer);
         MVAvatarSpawnRoleCreator mVAvatarSpawnRoleCreator = spawnRole;
         mVAvatarSpawnRoleCreator.OnBodyUpdate = (Action)Delegate.Remove(mVAvatarSpawnRoleCreator.OnBodyUpdate, new Action(OnSpawnRoleBodyUpdate));
+        MVAvatarSpawnRoleCreator mVAvatarSpawnRoleCreator2 = spawnRole;
+        mVAvatarSpawnRoleCreator2.OnRedoObjectLinks = (Action)Delegate.Remove(mVAvatarSpawnRoleCreator2.OnRedoObjectLinks, new Action(OnSpawnRoleRedoObjectLinks));
     }
 }

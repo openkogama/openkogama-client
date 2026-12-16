@@ -232,7 +232,6 @@ public class MVCubeModelInstance : MVCubeModelBase
 
     public override bool OnEnterObject(EditorStateMachine e)
     {
-        Debug.Log(e);
         if (e.SingleSelectedWO == null)
         {
             e.SelectWO(Id, addToSelection: false);

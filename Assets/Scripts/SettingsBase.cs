@@ -16,33 +16,31 @@ public class SettingsBase : MonoBehaviour
 
     public void Initialize(int woID, GameObject root, MVWorldObjectDocumentationType documentationType)
     {
-        headerText.text = InventoryItem.localItemDescriptionOverride[documentationType].Name;
         this.woID = woID;
-        ExecuteEvents.ExecuteHierarchy(root, null, (IUIStack handler, BaseEventData data) =>
-        {
-            handler.PopGroups(UIGroupFlags.GameObjectUISubMenu);
-        });
-        ExecuteEvents.ExecuteHierarchy(root, null, (IUIStack handler, BaseEventData data) =>
-        {
-            handler.Push(gameObject, UIPushOption.None, OnPop, UIGroupFlags.GameObjectUISubMenu);
-        });
+        headerText.text = InventoryItem.localItemDescriptionOverride[documentationType].Name;
+        InitializeHierarchy(woID, root);
     }
 
     public void Initialize(int woID, GameObject root, string header)
     {
-        headerText.text = header;
         this.woID = woID;
-        ExecuteEvents.ExecuteHierarchy(root, null, (IUIStack handler, BaseEventData data) =>
-        {
-            handler.PopGroups(UIGroupFlags.GameObjectUISubMenu);
-        });
-        ExecuteEvents.ExecuteHierarchy(root, null, (IUIStack handler, BaseEventData data) =>
-        {
-            handler.Push(gameObject, UIPushOption.None, OnPop, UIGroupFlags.GameObjectUISubMenu);
-        });
+        headerText.text = header;
+        InitializeHierarchy(woID, root);
     }
 
-    private void InitializeHierarchy(int woID, GameObject root) { }
+    private void InitializeHierarchy(int woID, GameObject root)
+    {
+        UIGroupFlags GroupFlags = UIGroupFlags.GameObjectUISubMenu;
+        UIPushOption PushOptions = UIPushOption.HideAll | UIPushOption.InvisibleBlocker | UIPushOption.SuppressInput;
+        ExecuteEvents.ExecuteHierarchy(root, null, (IUIStack handler, BaseEventData data) =>
+        {
+            handler.PopGroups(GroupFlags);
+        });
+        ExecuteEvents.ExecuteHierarchy(root, null, (IUIStack handler, BaseEventData data) =>
+        {
+            handler.Push(gameObject, PushOptions, OnPop, GroupFlags);
+        });
+    }
 
     private void OnPop()
     {

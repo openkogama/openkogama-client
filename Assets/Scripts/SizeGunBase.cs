@@ -24,7 +24,9 @@ public class SizeGunBase : PickupItemWithDelay
     public override AvatarItemType Type => AvatarItemType.MouseGun;
     protected override bool IsAmmoDepleted => (int)currentAmmo <= 0 && !HasUnlimitedAmmo;
 
-    public SizeGunBase() { }
+    public SizeGunBase()
+    {
+    }
 
     private void Awake()
     {
