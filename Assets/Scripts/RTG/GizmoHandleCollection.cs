@@ -8,7 +8,7 @@ namespace RTG
     public class GizmoHandleCollection
     {
         private Gizmo _gizmo;
-        private List<IGizmoHandle> _handles;
+        private List<IGizmoHandle> _handles = new List<IGizmoHandle>();
         private Dictionary<int, IGizmoHandle> _idToHandle = new Dictionary<int, IGizmoHandle>();
 
         public Gizmo Gizmo => _gizmo;
