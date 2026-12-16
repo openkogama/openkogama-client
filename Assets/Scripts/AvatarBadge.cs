@@ -76,7 +76,7 @@ public class AvatarBadge : MonoBehaviour
         }
         else
         {
-            Debug.Log("Failed to get: " + www.url);
+            Debug.LogError("Failed to get AvatarBadge: " + www.url);
         }
     }
 

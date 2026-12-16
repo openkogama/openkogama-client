@@ -606,7 +606,6 @@ namespace Assets.Scripts.AdIntegration.Mobile
 
         private void InitCompleteAction(InitializationStatus initializationStatus)
         {
-            Debug.Log("InitCompleteAction#######################################");
             foreach (KeyValuePair<string, AdapterStatus> item in initializationStatus.getAdapterStatusMap())
             {
                 if (item.Value.InitializationState == AdapterState.Ready)

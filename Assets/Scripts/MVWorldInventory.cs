@@ -161,7 +161,6 @@ public class MVWorldInventory
             }
             else
             {
-                Debug.LogError("Pending runtime prototype allready in worldInventory!");
             }
             pendingRuntimePrototypes.Remove(woId);
         }
@@ -185,12 +184,10 @@ public class MVWorldInventory
         MVCubeModelInstance mVCubeModelInstance = (MVCubeModelInstance)MVGameControllerBase.WOCM.GetWorldObjectClient(woId);
         if (runtimePrototypes[mVCubeModelInstance.Pid].InstancesCount == 1)
         {
-            Debug.LogError("The cubemodel is allready unique");
             return;
         }
         if (pendingRuntimePrototypes.ContainsKey(woId))
         {
-            Debug.Log("allready pending!");
             return;
         }
         ReplaceWithPendingRuntimePrototype(woId);

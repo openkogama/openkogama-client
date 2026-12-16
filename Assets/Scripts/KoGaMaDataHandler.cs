@@ -212,7 +212,23 @@ public static class KoGaMaDataHandler
         return true;
     }
 
-    private static void Execute() { }
+    private static void Execute()
+    {
+        if (!GetPrototypeDataAsync() || !GetWorldObjectDataAsync() || !GetLinksAsync() || !GetObjectLinksAsync())
+        {
+            Coroutines.Start(WaitForFrames.WithCallback(1, Execute));
+        }
+        else if (asyncBookkeeping.waitOneFrameBeforeDoneCallback)
+        {
+            asyncBookkeeping.waitOneFrameBeforeDoneCallback = false;
+            Coroutines.Start(WaitForFrames.WithCallback(1, Execute));
+        }
+        else
+        {
+            asyncBookkeeping.Done();
+            asyncBookkeeping = null;
+        }
+    }
 
     private static void DeserializePrototype(BytePacker bp, UnityAction<Dictionary<object, object>, KogamaDataType> callBack)
     {

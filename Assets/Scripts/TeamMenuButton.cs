@@ -63,6 +63,5 @@ public class TeamMenuButton : MonoBehaviour
             x.Push(newTeamMenu.gameObject, UIPushOption.HideAll | UIPushOption.InvisibleBlocker, null, UIGroupFlags.InventoryUI);
         });
         MVGameControllerBase.GameEventManager.AvatarCommandsPlayMode.RemoveFromGame();
-        Debug.Log("ShowTeamMenu");
     }
 }

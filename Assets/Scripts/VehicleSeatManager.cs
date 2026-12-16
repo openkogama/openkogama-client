@@ -91,10 +91,8 @@ public class VehicleSeatManager : MonoBehaviour
         {
             if (!seat.IsOccupied && seat.SeatType == SeatType.Driver)
             {
-                Debug.Log("Trying to do seat operation " + woOwner);
                 if (MVGameControllerBase.Game.PlayerController.AttachWorldObjectToSeat(woOwner.Id, userWoId, seat))
                 {
-                    Debug.Log("Succesfully send AttachWorldObjectToSeat");
                     return true;
                 }
             }

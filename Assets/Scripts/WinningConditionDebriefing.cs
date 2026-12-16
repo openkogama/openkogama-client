@@ -36,7 +36,6 @@ public class WinningConditionDebriefing : MonoBehaviour, IDebriefing
         {
             return;
         }
-        Debug.Log("OnWinningConditionReceived");
         if (MVGameControllerBase.GameMode == MVGameMode.Play || (MVGameControllerBase.GameMode == MVGameMode.Edit && MVGameControllerBase.EditModeUI.IsInPlayInEditMode))
         {
             if (MVClientSettings.ReviveEnabled)
@@ -76,7 +75,6 @@ public class WinningConditionDebriefing : MonoBehaviour, IDebriefing
     {
         if (scoreActorEntries.Count == 0)
         {
-            Debug.Log("No winner");
             SetupDebriefingNoWinner();
             return;
         }
@@ -117,7 +115,6 @@ public class WinningConditionDebriefing : MonoBehaviour, IDebriefing
     {
         if (scoreTeamEntries.Count == 0)
         {
-            Debug.Log("No winner");
             SetupDebriefingNoWinner();
             return;
         }

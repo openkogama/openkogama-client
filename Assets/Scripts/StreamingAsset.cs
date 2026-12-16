@@ -56,7 +56,6 @@ public abstract class StreamingAsset : MonoBehaviour
             }
             catch (Exception ex)
             {
-                Debug.LogError("StreamingAsset bundle unload failed: " + ex.Message);
             }
         }
         cachedAssetBundles.Clear();

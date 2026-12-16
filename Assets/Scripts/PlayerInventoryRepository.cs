@@ -83,7 +83,6 @@ public class PlayerInventoryRepository
 
     public void SwapItemSlotPositions(InventoryItem from, InventoryItem to)
     {
-        Debug.Log("SwapItemSlotPositions");
         int slotPosition = from.slotPosition;
         from.slotPosition = to.slotPosition;
         to.slotPosition = slotPosition;

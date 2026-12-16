@@ -85,7 +85,6 @@ public class ReviveUIHandler : ReviveUIHandlerBase
 
     protected override void OnRewardedAdWatched(RewardedAdResult result)
     {
-        Debug.Log("RESULT OF REVIVE: " + result);
         StatHatWrapper.Count("Revive.WatchedReviveAd", 1);
         MVNetworkGame game = MVGameControllerBase.Game;
         game.OnWinningConditionFulfilled = (Action<IWinningCondition>)Delegate.Remove(game.OnWinningConditionFulfilled, new Action<IWinningCondition>(RoundEnded));

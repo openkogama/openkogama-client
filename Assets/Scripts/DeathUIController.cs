@@ -179,7 +179,6 @@ public class DeathUIController : MonoBehaviour
 
     private void OnDisable()
     {
-        Debug.Log("Disabled");
         fader.PauseAt(0f);
         fader.Deactivate();
         fader.gameObject.SetActive(value: false);
@@ -203,7 +202,6 @@ public class DeathUIController : MonoBehaviour
             fader.gameObject.SetActive(value: false);
             isDeathBriefActive = false;
             gameObject.SetActive(value: false);
-            Debug.Log("Fade finished");
             if (!MVGameControllerBase.PlayModeUI.IsInLobby && GamePassesManager.GamePassesActive && ShouldShowTierReward(GamePassesManager.PlayerPlanetData.gamePassTier))
             {
                 ShowTierUnlockedPopup(wasPurchased: false, wasTempUnlocked: false);
@@ -262,7 +260,6 @@ public class DeathUIController : MonoBehaviour
     {
         if (!MVGameControllerBase.FlagDebriefingControl.IsInFlagDebriefing)
         {
-            Debug.Log("LocalSuicide");
             gameObject.SetActive(value: true);
             string deathText = TM._("Respawning..");
             deathMessageBar.SetActive(value: false);
@@ -289,7 +286,6 @@ public class DeathUIController : MonoBehaviour
         {
             x.Push(UnityEngine.Object.Instantiate(invisibleBlocker), UIPushOption.InvisibleBlocker | UIPushOption.SuppressInput, null, UIGroupFlags.Popup);
         });
-        Debug.Log("StartDeathBriefing");
         if (!MVGameControllerBase.PlayModeUI.IsInLobby)
         {
             waitTime = Time.time;

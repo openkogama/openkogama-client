@@ -56,7 +56,6 @@ namespace WorldObjectTypes.VehicleEnergy
         {
             if (GetChild(SpawnWorldObjectIDKey) == null)
             {
-                Debug.LogError("Could not get spawnPoint child spawnWorldObjectID. This should only happend when creating a spawner with a new vehicle energy");
                 return;
             }
             base.Initialize();

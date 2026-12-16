@@ -42,7 +42,6 @@ public class MVBuildModeAvatarRemote : MVBuildModeAvatar, ISpawnRoleRemote
 
     public void Activate(int idFrom, Vector3 position, Quaternion rotation)
     {
-        Debug.Log("MVBuildModeAvatarRemote Activate");
         Position = position;
         Rotation = rotation;
         ((MVNetworkListener)MVGameControllerBase.Game.TransformNetworkManager.GetNetworkObject(Id))?.SetToCurrentPosition();

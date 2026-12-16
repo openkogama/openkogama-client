@@ -121,13 +121,11 @@ namespace Assets.Scripts.AdIntegration.Web
 
         private void InterstitialAdShownSDKCallback(InterstitialAdResult result)
         {
-            Debug.Log("InterstitialAdShownSDKCallback: " + result);
             if (result != InterstitialAdResult.Done && siteData.allowsFallbackAds)
             {
                 RequestNonEmbeddedInterstitialAd();
                 return;
             }
-            Debug.Log("Interstitial ad shown.");
             SendStat("Ad.InterstitialShown");
             SendStat("Ad.InterstitialShown." + siteData.siteEnum);
             SetFinishedWatchingAd("Interstitial");
@@ -198,7 +196,6 @@ namespace Assets.Scripts.AdIntegration.Web
             SendStat("Ad.InterstitialShown.Kogama");
             SetFinishedWatchingAd("Interstitial");
             adUIManager.PopInterstitial(InterstitialAdResult.Done);
-            Debug.Log("Interstitial ad shown.");
         }
 
         private void OnInHouseInterstitialAdShownCallback(InterstitialAdResult obj) { }

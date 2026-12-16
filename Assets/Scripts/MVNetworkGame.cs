@@ -771,7 +771,6 @@ public class MVNetworkGame : IPhotonPeerListener
                     HighlightManager.Init((string)photonEvent[(byte)MVParameterKeys.Data]);
                     ProfileSettingsManager.Init(profileMetaData.ProfileSettingsState);
                     MVGameControllerBase.GoldRewardManager.Initialize((bool)photonEvent[(byte)MVParameterKeys.GoldRewardedGame]);
-                    Debug.Log("photonEvent[MVParameterKeys.GoldRewardedGame] " + (bool)photonEvent[(byte)MVParameterKeys.GoldRewardedGame]);
                 }
                 break;
             case MVEventCodes.ServerError:
@@ -1457,9 +1456,9 @@ public class MVNetworkGame : IPhotonPeerListener
 
         public void UploadGameScreenShot()
         {
-            if (MVGameControllerBase.Game.LocalPlayer.PlanetOwnershipTypeID != 2)
+            if (!MVGameControllerBase.Game.LocalPlayer.PlanetPermissions.Contains(PlanetPermissionType.CanEditPhoto))
             {
-                Debug.LogWarning("No screen shot when not planet owner");
+                Debug.LogWarning("No screen shot when no photo edit permission");
             }
             else if (GenerateTextureData.IsCreatingScreenShot)
             {
@@ -1806,7 +1805,6 @@ public class MVNetworkGame : IPhotonPeerListener
             TransformHelper.SetPosition(position, dictionary);
             TransformHelper.SetRotation(rotation, dictionary);
             dictionary.Add((byte)MVParameterKeys.IsPreviewItem, isPreviewItem);
-            Debug.Log("AddItemToWorld");
             peer.SendOperation((byte)MVOperationCodes.AddItemToWorld, dictionary, SendOptions.SendReliable);
         }
 
@@ -3517,7 +3515,6 @@ public class MVNetworkGame : IPhotonPeerListener
 
     private void OnRemoveObjectLinkEvent(int linkID)
     {
-        Debug.Log("Remove objectLink!");
         worldNetwork.RemoveObjectLink(linkID);
     }
 

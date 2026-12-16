@@ -79,7 +79,6 @@ public class ReviveUIHandlerBoosts : ReviveUIHandlerBase
 
     protected override void OnRewardedAdWatched(RewardedAdResult result)
     {
-        Debug.Log("RESULT OF REBOOST: " + result);
         switch (result)
         {
         case RewardedAdResult.RewardUnlocked:

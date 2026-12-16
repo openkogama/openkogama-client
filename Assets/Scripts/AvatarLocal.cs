@@ -52,7 +52,6 @@ public class AvatarLocal : Avatar
 
     public void OnXpProgressing(int xp)
     {
-        Debug.Log("OnXpProgressing");
         CreateXPParticlesWithLayer(xp, mvAvatar.Body.GameObject.layer);
     }
 

@@ -207,13 +207,11 @@ public class MVAvatarSpawnRoleCreator : MVBlueprintBase, ISpawnRolePreviewObject
 
     private void SettingsReporterOnOnValueRemovedLocal(Dictionary<object, object> obj)
     {
-        Debug.Log("Removing setting");
         AvatarPrototype.PartialRemoveFromWOData(obj);
     }
 
     private void SettingsReporterOnOnValueChangedLocal(Dictionary<object, object> obj)
     {
-        Debug.Log("Adding setting");
         AvatarPrototype.PartialUpdateWOData(obj);
     }
 

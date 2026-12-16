@@ -12,7 +12,6 @@ public class QuitBrowserRequest : QuitBaseCallback
 
     public void OnQuit()
     {
-        Debug.Log("QuitBrowserRequest");
         BrowserComm.ExecuteBrowserRequest(url);
     }
 }

@@ -393,7 +393,6 @@ public class RuntimePrototypeCubeModel
 
     public void UpdatePrototypeScale(float scale)
     {
-        Debug.LogError("This must be reimplemented!");
     }
 
     public void AddCubeNetworkUpdate(IntVector iVector, Cube cube, MeshGeneratePriority priority)

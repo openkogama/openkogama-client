@@ -214,7 +214,6 @@ public class MVLocalObjectController : IUpdatecontrollerSubscriberUpdate, IUpdat
                 dismountedLocalControlledObjects.Add(localObject.Id, new DismountedPlayerControlledObject(localObject));
             }
             attachState = new DetachState();
-            Debug.Log("Detaching from vehicle");
             MVGameControllerBase.OperationRequests.DetachWorldObjectFromVehicle(worldObjectID);
         }
         vehicleID = localObject.Id;
@@ -237,7 +236,6 @@ public class MVLocalObjectController : IUpdatecontrollerSubscriberUpdate, IUpdat
     {
         if (dismountedLocalControlledObjects.ContainsKey(seatOwnerWoID))
         {
-            Debug.Log("Removing dismountedPlayerObject because of seat change");
             dismountedLocalControlledObjects.Remove(seatOwnerWoID);
         }
         worldObjectClientManagerNetwork.OnAttachWorldObjectToSeat(instigatorActorNr, seatOwnerWoID, worldObjectID, seatID);

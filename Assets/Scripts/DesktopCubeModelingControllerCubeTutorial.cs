@@ -54,7 +54,6 @@ public class DesktopCubeModelingControllerCubeTutorial : MonoBehaviour
                     x.Pop();
                 }
             });
-            Debug.Log("Trying to pop");
         }
         UpdateDelete();
         UpdatePaint();
@@ -65,7 +64,6 @@ public class DesktopCubeModelingControllerCubeTutorial : MonoBehaviour
         if (!deleteTool.activeSelf && FirstTimeEventManager.HasFirstTimeEventOccured(FirstTimeEvent.BM_CubeTutorialPaintedCubes))
         {
             DeactivateAllToolButtons();
-            Debug.Log("delete tool set active");
             deleteTool.SetActive(value: true);
             desktopCubeModelingToolsController.SetAllToTransparent();
         }
@@ -77,7 +75,6 @@ public class DesktopCubeModelingControllerCubeTutorial : MonoBehaviour
         {
             if (FirstTimeEventManager.HasFirstTimeEventOccured(FirstTimeEvent.BM_ChangeToolToPaint) && !materialButton.IsEnabled())
             {
-                Debug.Log("Activate materials");
                 materialButton.ActivateImmediate();
             }
             if (!paintTool.activeSelf && !paintHasBeenActivated)

@@ -683,14 +683,37 @@ public static class MathFunctions
         v.z = Mathf.Clamp(v.z, min.z, max.z);
     }
 
-    public static bool DistancePointLine(Vector3 point, Vector3 lineStart, Vector3 lineEnd, out float distance) { distance = default; return default; }
-    public static bool DistancePointLine(Vector3 point, Vector3 lineStart, Vector3 lineEnd, out float distance, out Vector3 intersection) { distance = default; intersection = default; return default; }
-
-    public static void DistancePointLine(Vector3 point, Vector3 lineStart, Vector3 lineEnd, out float distance, out Vector3 intersection, out float u)
+    public static bool DistancePointLine(Vector3 point, Vector3 lineStart, Vector3 lineEnd, out float distance)
     {
-        float magnitude = (lineEnd - lineStart).magnitude;
-        u = ((point.x - lineStart.x) * (lineEnd.x - lineStart.x) + (point.y - lineStart.y) * (lineEnd.y - lineStart.y) + (point.z - lineStart.z) * (lineEnd.z - lineStart.z)) / (magnitude * magnitude);
-        intersection = lineStart + u * (lineEnd - lineStart);
+        Vector3 intersection;
+        return DistancePointLine(point, lineStart, lineEnd, out distance, out intersection);
+    }
+
+    public static bool DistancePointLine(Vector3 point, Vector3 lineStart, Vector3 lineEnd, out float distance, out Vector3 intersection)
+    {
+        distance = 0f;
+        intersection = Vector3.zero;
+        Vector3 vector = lineEnd - lineStart;
+        float sqrMagnitude = vector.sqrMagnitude;
+        if (sqrMagnitude < float.Epsilon)
+        {
+            return false;
+        }
+        float num = Vector3.Dot(point - lineStart, vector) / sqrMagnitude;
+        if (num < 0f || num > 1f)
+        {
+            return false;
+        }
+        intersection = lineStart + vector * num;
+        distance = (point - intersection).magnitude;
+        return true;
+    }
+
+    public static void DistancePointLine(Vector3 point, Vector3 lineStart, Vector3 lineEnd, out float distance, out Vector3 intersection, out float pointOnLineScalar)
+    {
+        Vector3 vector = lineEnd - lineStart;
+        pointOnLineScalar = Vector3.Dot(point - lineStart, vector) / vector.sqrMagnitude;
+        intersection = lineStart + vector * pointOnLineScalar;
         distance = (point - intersection).magnitude;
     }
 

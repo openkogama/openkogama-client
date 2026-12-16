@@ -1561,7 +1561,6 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
     protected override void AvatarStateChangedHandler(object a)
     {
         base.AvatarStateChangedHandler(a);
-        Debug.Log("avatar: " + GameObject.name + " - a: " + (SpawnRoleModeType)a/*cast due to constrained. prefix*/);
         spawnRoleDataReceiver.spawnRoleMode.Value = (SpawnRoleModeType)a;
     }
 
@@ -1751,10 +1750,8 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
 
     private void Die()
     {
-        Debug.Log("Die");
         if (IsInMode(SpawnRoleModeType.Playing))
         {
-            Debug.Log("Goto dead state");
             Shield.Value = 0f;
             bool flag = MVClientSettings.ReviveEnabled && spawnRoleDataReceiver.reviveState.Value.CanSafelySpawn && avatarMotor.GetSizeState.GetIsValidScaledPosition(spawnRoleDataReceiver.reviveState.Value.SafeGroundedData.Position, 1f);
             if (!flag)

@@ -30,16 +30,16 @@ public class CameraCollision
         {
             return false;
         }
-        MathFunctions.DistancePointLine(hit.point, targetPosition, cameraPosition + vector * cameraRadius, out var distance, out var intersection, out var u);
-        if (u < 0f)
+        MathFunctions.DistancePointLine(hit.point, targetPosition, cameraPosition + vector * cameraRadius, out var distance, out var intersection, out var pointOnLineScalar);
+        if (pointOnLineScalar < 0f)
         {
-            Debug.LogWarning("u < 0.0f");
+            Debug.LogWarning("pointOnLineScalar < 0.0f");
             newPos = targetPosition;
             return true;
         }
-        if (u > 1f)
+        if (pointOnLineScalar > 1f)
         {
-            Debug.LogWarning("u > 1.0f");
+            Debug.LogWarning("pointOnLineScalar > 1.0f");
             return false;
         }
         float num2 = 0f;

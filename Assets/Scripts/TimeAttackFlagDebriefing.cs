@@ -65,7 +65,6 @@ public class TimeAttackFlagDebriefing : MonoBehaviour
                 countdownEndTime = Time.time;
                 scoreBoardCanvasGroup.alpha = 0f;
                 MVGameControllerBase.FlagDebriefingControl.EndFlagCountDown();
-                Debug.Log("Count down");
                 MVGameControllerBase.GameEventManager.AvatarCommandsPlayMode.EnterPlayingState();
                 if (!MVGameControllerDesktop.LockCursorManager.CursorLock)
                 {

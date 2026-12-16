@@ -103,14 +103,12 @@ public class MVTeleporter : MVLogicObject
 
     private bool DoTeleport(int instigatorWOID)
     {
-        Debug.Log("DoTeleport");
         MVTeleporter mVTeleporter = target;
         MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(instigatorWOID);
         if (!(worldObjectClient is MVAvatarLocal))
         {
             return false;
         }
-        Debug.Log("DoTeleport2");
         MVAvatarLocal mVAvatarLocal = (MVAvatarLocal)worldObjectClient;
         if (mVAvatarLocal.IsEnteringVehicle)
         {
@@ -131,7 +129,6 @@ public class MVTeleporter : MVLogicObject
             teleportAvatar.targetPosition = target.WorldPosition;
             teleportAvatar.originPosition = transform.position;
             mVTeleporter.avatarIgnoreList.Add(mVAvatarLocal.Id);
-            Debug.LogWarning("actor ignore list should use ids");
         }
         return true;
     }

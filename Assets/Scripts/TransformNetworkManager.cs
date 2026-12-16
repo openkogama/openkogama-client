@@ -15,7 +15,6 @@ public class TransformNetworkManager
 
     public void RemoveNetworkObject(int woID)
     {
-        Debug.Log("RemoveNetworkObject " + woID);
         networkedObjects.Remove(woID);
     }
 

@@ -85,7 +85,6 @@ public abstract class ReviveUIHandlerBase : MonoBehaviour
 
     public virtual void OnWatchAdClicked()
     {
-        Debug.Log("REVIVE STARTED");
         MVNetworkGame game = MVGameControllerBase.Game;
         game.OnWinningConditionFulfilled = (Action<IWinningCondition>)Delegate.Combine(game.OnWinningConditionFulfilled, new Action<IWinningCondition>(RoundEnded));
         watchAdClicked = true;

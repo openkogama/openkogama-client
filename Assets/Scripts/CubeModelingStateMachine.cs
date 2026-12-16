@@ -93,7 +93,6 @@ public class CubeModelingStateMachine : FSMEntity
     {
         if (TargetCubeModel == null)
         {
-            Debug.Log("Not set");
             return;
         }
         SelectedCube = DoPicking();
