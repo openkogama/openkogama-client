@@ -5,9 +5,14 @@ using UnityEngine;
 
 public static class ProcessScanner
 {
+    [DllImport("NativeFuncs")]
     private static extern void AddToBanList(string certificateSerialNumber, bool strictComparison);
+    [DllImport("NativeFuncs")]
     private static extern int ScanForForbiddenProcesses();
+    [DllImport("NativeFuncs")]
     private static extern void Cleanup();
+    [DllImport("NativeFuncs", CharSet = CharSet.Unicode)]
+    [return: MarshalAs(UnmanagedType.LPStr)]
     public static extern string GetLastExactFind();
 
     public static void Initialize(ApplicationDesc[] banList)

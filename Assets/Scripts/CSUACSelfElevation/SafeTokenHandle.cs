@@ -17,6 +17,7 @@ namespace CSUACSelfElevation
             SetHandle(handle);
         }
 
+        [DllImport("kernel32.dll", CharSet = CharSet.Auto, SetLastError = true)]
         internal static extern bool CloseHandle(IntPtr handle);
 
         protected override bool ReleaseHandle()

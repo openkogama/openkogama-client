@@ -6,6 +6,7 @@ using UnityEngine;
 
 public static class DllProtector
 {
+    [DllImport("DLLProtector")]
     private static extern uint GetCrcData(byte[] buffer, int len);
 
     private static int FirstIndexOf(byte[] data, int startIndex, byte val)
