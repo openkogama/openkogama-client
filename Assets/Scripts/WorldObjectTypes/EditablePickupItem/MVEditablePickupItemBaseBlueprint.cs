@@ -29,7 +29,7 @@ namespace Assets.Scripts.WorldObjectTypes.EditablePickupItem
 
         public override void OnDataUpdate()
         {
-            MapDataToFields();
+            base.OnDataUpdate();
             itemBase.OnDataUpdate();
         }
 

@@ -60,7 +60,7 @@ public abstract class MVWorldObjectSpawner : MVBlueprintBase
 
     public override void OnDataUpdate()
     {
-        MapDataToFields();
+        base.OnDataUpdate();
         spawnStateWrapper.UpdateConfiguration(ReadRespawnStateConfiguration());
     }
 

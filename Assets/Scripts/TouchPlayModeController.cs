@@ -50,7 +50,7 @@ public class TouchPlayModeController : ModeControllerBase, IPlayModeUI, IActivat
 
     protected void OnDestroy()
     {
-        MVGameControllerBase.PlayModeUI = null;
+        MVGameControllerBase.UnregisterPlayModeController();
     }
 
     public override void Initialize() { }

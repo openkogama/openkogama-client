@@ -266,7 +266,10 @@ public abstract class MVGameControllerBase : MonoBehaviour, IUpdatecontrollerSub
         }
     }
 
-    public static void UnregisterPlayModeController() { }
+    public static void UnregisterPlayModeController()
+    {
+        PlayModeUI = null;
+    }
 
     protected void Update()
     {
