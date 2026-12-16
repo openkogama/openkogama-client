@@ -48,7 +48,7 @@ public class SayChatBubbleHandler : MonoBehaviour
             return false;
         }
         float magnitude = (MVGameControllerBase.SpawnRoleDataMediatorLocal.Position - transform.position).magnitude;
-        return 15f > magnitude;
+        return 300f > magnitude;
     }
 
     private void Update()
