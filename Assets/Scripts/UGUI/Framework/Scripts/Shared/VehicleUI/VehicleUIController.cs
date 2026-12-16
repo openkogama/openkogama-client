@@ -44,7 +44,10 @@ namespace UGUI.Framework.Scripts.Shared.VehicleUI
             {
                 rigidBody = MVGameControllerBase.Game.PlayerController.CurrentWorldObject.GameObject.GetComponent<MVRigidBody>();
                 hasRigidBody = rigidBody != null;
-                insideVehicle = hasRigidBody;
+                if (!hasRigidBody)
+                {
+                    insideVehicle = false;
+                }
             }
             else
             {

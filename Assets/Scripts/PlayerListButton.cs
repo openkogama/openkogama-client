@@ -50,7 +50,22 @@ public class PlayerListButton : MonoBehaviour
         UpdateButton();
     }
 
-    private void OnDestroy() { }
+    private void OnDestroy()
+    {
+        if (MVGameControllerBase.IsAlive)
+        {
+            MVPlayerContainer mVPlayerContainer = MVGameControllerBase.Game.MVPlayerContainer;
+            mVPlayerContainer.OnPlayerListChanged = (Action)Delegate.Remove(mVPlayerContainer.OnPlayerListChanged, new Action(UpdateButton));
+            MVTeamManager teamManager = MVGameControllerBase.Game.TeamManager;
+            teamManager.OnTeamsUpdated = (MVTeamManager.OnTeamsUpdatedDelegate)Delegate.Remove(teamManager.OnTeamsUpdated, new MVTeamManager.OnTeamsUpdatedDelegate(UpdateButton));
+            FriendList friends = MVGameControllerBase.Game.Friends;
+            friends.OnFriendRequestReceived = (UnityAction)Delegate.Remove(friends.OnFriendRequestReceived, new UnityAction(ViewNotification));
+            FriendList friends2 = MVGameControllerBase.Game.Friends;
+            friends2.OnPendingCountChanged = (UnityAction<int>)Delegate.Remove(friends2.OnPendingCountChanged, new UnityAction<int>(PendingCountChanged));
+            MVPlayerContainer mVPlayerContainer2 = MVGameControllerBase.Game.MVPlayerContainer;
+            mVPlayerContainer2.OnPlayerListLoaded = (Action)Delegate.Remove(mVPlayerContainer2.OnPlayerListLoaded, new Action(OnPlayerListReady));
+        }
+    }
 
     private void OnPlayerListReady()
     {

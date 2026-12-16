@@ -25,7 +25,16 @@ public class PickupItemHand : PickupItemWithDelay
         return false;
     }
 
-    private void Awake() { }
+    private void Awake()
+    {
+        if (MainCameraManager.IsCameraForcedFirstPerson && firstPersonTransform == null)
+        {
+            GameObject gameObject = new GameObject("FirstPersonTransform");
+            gameObject.transform.SetParent(transform);
+            gameObject.transform.localPosition = Vector3.zero;
+            firstPersonTransform = gameObject.transform;
+        }
+    }
 
     protected override void OnFire(bool isLocal)
     {

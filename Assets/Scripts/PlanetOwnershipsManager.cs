@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MV.Common;
 using MV.WorldObject.OwnershipData;
 using UnityEngine;
 
@@ -16,8 +17,37 @@ public class PlanetOwnershipsManager : MonoBehaviour
 
     public PlanetOwnershipsManager() { }
 
-    private void Awake() { }
-    public void RecievedPlanetOwnershipsDataCallback(PlanetOwnershipsData data) { }
+    private void Awake()
+    {
+        if (Instance != null)
+        {
+            Destroy(this);
+            return;
+        }
+        Instance = this;
+        RecievedPlanetOwnershipData = false;
+        MVGameControllerBase.OnPostGameInit = (MVGameControllerBase.OnPostGameInitDelegate)Delegate.Combine(MVGameControllerBase.OnPostGameInit, (MVGameControllerBase.OnPostGameInitDelegate)(() =>
+        {
+            if (MVGameControllerBase.GameMode != MVGameMode.CharacterEditor)
+            {
+                MVGameControllerBase.Game.ReceivedPlanetOwnershipData += RecievedPlanetOwnershipsDataCallback;
+                MVGameControllerBase.Game.ReceivedPlanetPermissionsData += ReceivedPlanetPermissionsDataCallback;
+                MVGameControllerBase.OperationRequests.GetAllPlanetPermissions(MVGameControllerBase.LocalPlayer.ProfileID);
+                MVGameControllerBase.OperationRequests.GetActorsPlanetOwnerships(MVGameControllerBase.LocalPlayer.ProfileID);
+            }
+        }));
+    }
+
+    public void RecievedPlanetOwnershipsDataCallback(PlanetOwnershipsData data)
+    {
+        RecievedPlanetOwnershipData = true;
+        PlanetOwnershipsEntries = new Dictionary<int, PlanetOwnershipsEntry>(data.planetOwnerships.Count);
+        foreach (PlanetOwnershipsEntry planetOwnership in data.planetOwnerships)
+        {
+            PlanetOwnershipsEntries.Add(planetOwnership.profileID, planetOwnership);
+        }
+        this.OnReceivedPlanetOwnershipData?.Invoke(PlanetOwnershipsEntries);
+    }
 
     private void ReceivedPlanetPermissionsDataCallback(Dictionary<int, List<int>> data)
     {
@@ -26,6 +56,18 @@ public class PlanetOwnershipsManager : MonoBehaviour
         this.OnReceivedPlanetPermissionsData?.Invoke(PlanetPermissionsEntries);
     }
 
-    private void JSON_Unstripper() { }
-    private void OnDestroy() { }
+    private void JSON_Unstripper()
+    {
+        new PlanetOwnershipsData();
+        new PlanetOwnershipsEntry();
+    }
+
+    private void OnDestroy()
+    {
+        if (MVGameControllerBase.IsAlive && MVGameControllerBase.Game != null)
+        {
+            MVGameControllerBase.Game.ReceivedPlanetOwnershipData -= RecievedPlanetOwnershipsDataCallback;
+            MVGameControllerBase.Game.ReceivedPlanetPermissionsData -= ReceivedPlanetPermissionsDataCallback;
+        }
+    }
 }

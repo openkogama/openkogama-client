@@ -61,7 +61,39 @@ public class PlayButton : PlayButtonBase, IPointerEnterHandler, IPointerExitHand
         isMouseOver = false;
     }
 
-    public void Play() { }
+    public void Play()
+    {
+        bool haveBeenPressed = FirstTimePressPlayController.HaveBeenPressed;
+        if (!haveBeenPressed)
+        {
+            FirstTimePressPlayController.OnFirstTimePlayIsPressed();
+        }
+        if (haveBeenPressed && MVGameControllerBase.IsTouristSession && MVClientSettings.ShowTouristPromotion)
+        {
+            SpawnRoleModeType value = MVGameControllerBase.SpawnRoleDataMediatorLocal.SpawnRoleMode.Value;
+            bool flag = MVGameControllerBase.Game.NetworkGameStateListener.CurrentGameState == MVGameStateType.RoundEnded;
+            if ((value == SpawnRoleModeType.Dead || value == SpawnRoleModeType.Hidden) && !flag)
+            {
+                ExecuteEvents.ExecuteHierarchy(gameObject, null, (IDeathPromotionSelector x, BaseEventData y) =>
+                {
+                    x.TryShowPromotionOrAd(OnPromotionShown);
+                });
+            }
+            else
+            {
+                HandlePlayPress();
+            }
+        }
+        else
+        {
+            HandlePlayAvailable();
+            if (timedPlayReward != null && timedPlayReward.IsClaimable)
+            {
+                timedPlayReward.ClaimReward();
+            }
+            HandlePlayPress();
+        }
+    }
 
     private void OnPromotionShown(bool promotionShown, bool withAd)
     {
@@ -110,7 +142,10 @@ public class PlayButton : PlayButtonBase, IPointerEnterHandler, IPointerExitHand
         UpdateButton();
     }
 
-    private void OnEnable() { }
+    private void OnEnable()
+    {
+        button.interactable = true;
+    }
 
     protected virtual bool HandlePlayAvailable()
     {
@@ -144,7 +179,7 @@ public class PlayButton : PlayButtonBase, IPointerEnterHandler, IPointerExitHand
         }
         else
         {
-            MVGameControllerBase.PlayModeUI.IsInLobby = false;
+            MVGameControllerBase.PlayModeUI.IsInPauseMenu = false;
             if (shouldPop)
             {
                 ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack handler, BaseEventData data) =>

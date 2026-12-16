@@ -27,8 +27,32 @@ public abstract class PlayModeControlsBase : MonoBehaviour
         }
     }
 
-    private void Update() { }
-    public void ShowEUseIcon(ShowUseOption option) { }
-    public void HideEUseIcon() { }
-    public IGUICrossHair GetCrossHair() { return default; }
+    private void Update()
+    {
+        if (!waitedUntilPlaying && waitForMs.TimeIsUp)
+        {
+            waitedUntilPlaying = true;
+        }
+        if (PickupGUI.ShowEquipableUI != showingEquipableUI)
+        {
+            crossHairGO.SetActive((PickupGUI.ShowEquipableUI & PickupGUIFlags.ShowCrosshair) != 0);
+            showingEquipableUI = PickupGUI.ShowEquipableUI;
+        }
+    }
+
+    public void ShowEUseIcon(ShowUseOption option)
+    {
+        useButtonLarge.gameObject.SetActive(true);
+        useButtonLarge.CalculateUseGraphics(option);
+    }
+
+    public void HideEUseIcon()
+    {
+        useButtonLarge.gameObject.SetActive(false);
+    }
+
+    public IGUICrossHair GetCrossHair()
+    {
+        return crossHair;
+    }
 }

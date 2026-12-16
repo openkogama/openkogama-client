@@ -31,7 +31,16 @@ public class EmbeddedPlayerConfig : ScriptableObject
     public void Initialize()
     {
         currentSite = kogamaDefaultData;
-        InitializeWithURL("kogama.com");
+        if (string.IsNullOrEmpty(MVGameControllerBase.GameSessionData.embeddedSite))
+        {
+            Debug.Log("No embedded site set, starting as kogama.com");
+            InitializeWithURL("kogama.com");
+        }
+        else
+        {
+            Debug.Log("Embedded site set to " + MVGameControllerBase.GameSessionData.embeddedSite);
+            InitializeWithURL(MVGameControllerBase.GameSessionData.embeddedSite);
+        }
         initialized = true;
     }
 
