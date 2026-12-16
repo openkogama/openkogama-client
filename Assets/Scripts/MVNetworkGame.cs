@@ -368,7 +368,17 @@ public class MVNetworkGame : IPhotonPeerListener
                     networkGame.GameCoinManager.Reset(networkGame);
                     networkGame.OperationRequestSender.StartSessionTime();
                 }
-                MVGameControllerBase.Game.MVPlayerContainer.SetPlayerReady((int)photonEvent[(byte)MVParameterKeys.ActorNr], (bool)photonEvent[(byte)MVParameterKeys.Bool]);
+                try
+                {
+                    MVGameControllerBase.Game.MVPlayerContainer.SetPlayerReady((int)photonEvent[(byte)MVParameterKeys.ActorNr], (bool)photonEvent[(byte)MVParameterKeys.Bool]);
+                }
+                catch (Exception)
+                {
+                    if (MVGameControllerBase.JoinState == MVJoinState.Playing)
+                    {
+                        Debug.LogError("Could not add player to player list. OwnActor=" + ((int)photonEvent[(byte)MVParameterKeys.ActorNr] == MVGameControllerBase.Game.LocalPlayer.ActorNr).ToString() + " PendingPlayer=" + MVGameControllerBase.Game.MVPlayerContainer.IsPendingPlayer((int)photonEvent[(byte)MVParameterKeys.ActorNr]).ToString());
+                    }
+                }
                 break;
             case MVEventCodes.RequestFriends:
                 networkGame.OnRequestFriendsResponse((Dictionary<object, object>)photonEvent[(byte)MVParameterKeys.Friends]);
@@ -771,6 +781,7 @@ public class MVNetworkGame : IPhotonPeerListener
                     HighlightManager.Init((string)photonEvent[(byte)MVParameterKeys.Data]);
                     ProfileSettingsManager.Init(profileMetaData.ProfileSettingsState);
                     MVGameControllerBase.GoldRewardManager.Initialize((bool)photonEvent[(byte)MVParameterKeys.GoldRewardedGame]);
+                    Debug.Log("(bool)photonEvent[(byte)MVParameterKeys.GoldRewardedGame] " + ((bool)photonEvent[(byte)MVParameterKeys.GoldRewardedGame]).ToString());
                 }
                 break;
             case MVEventCodes.ServerError:

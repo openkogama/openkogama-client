@@ -24,10 +24,14 @@ namespace CodeStage.AntiCheat.ObscuredTypes
         [SerializeField]
         private bool inited;
 
+        [StructLayout(LayoutKind.Explicit)]
         private struct FloatIntBytesUnion
         {
+            [FieldOffset(0)]
             public float f;
+            [FieldOffset(0)]
             public int i;
+            [FieldOffset(0)]
             public ACTkByte4 b4;
         }
 

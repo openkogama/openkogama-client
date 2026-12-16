@@ -24,10 +24,14 @@ namespace CodeStage.AntiCheat.ObscuredTypes
         [SerializeField]
         private bool inited;
 
+        [StructLayout(LayoutKind.Explicit)]
         private struct DoubleLongBytesUnion
         {
+            [FieldOffset(0)]
             public double d;
+            [FieldOffset(0)]
             public long l;
+            [FieldOffset(0)]
             public ACTkByte8 b8;
         }
 

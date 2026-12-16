@@ -19,11 +19,16 @@ namespace CodeStage.AntiCheat.ObscuredTypes
         private decimal fakeValue;
         private bool inited;
 
+        [StructLayout(LayoutKind.Explicit)]
         private struct DecimalLongBytesUnion
         {
+            [FieldOffset(0)]
             public decimal d;
+            [FieldOffset(0)]
             public long l1;
+            [FieldOffset(8)]
             public long l2;
+            [FieldOffset(0)]
             public ACTkByte16 b16;
         }
 
