@@ -170,7 +170,7 @@ public class ChatControllerUGUI : ChatControllerBase
     private void ScrollbarChanged(Vector2 value)
     {
         shouldUpdateFade = true;
-        if (MVGameControllerBase.GameMode == MVGameMode.Play)
+        if (MVGameControllerBase.GameMode == MVGameMode.Play || MVGameControllerBase.GameMode == MVGameMode.SpacePlay)
         {
             shouldUpdateFade = !currentlyInLobbyState;
         }

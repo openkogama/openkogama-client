@@ -93,7 +93,17 @@ namespace UnityStandardAssets.CrossPlatformInput
             }
         }
 
-        static CrossPlatformInputManager() { }
+        static CrossPlatformInputManager()
+        {
+            if (!MVGameControllerBase.WebPlayAsTouch)
+            {
+                activeInput = s_HardwareInput;
+            }
+            else
+            {
+                activeInput = s_TouchInput;
+            }
+        }
 
         public static void SwitchActiveInputMethod(ActiveInputMethod activeInputMethod)
         {

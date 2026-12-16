@@ -69,7 +69,6 @@ public struct AvatarModifierPackage
         lastTimeStamp = timeStamp;
         this.actionsToTakeVsTypes = actionsToTakeVsTypes;
     }
-    static AvatarModifierPackage() { }
 
     public bool IsEqualTo(AvatarModifierPackage other)
     {

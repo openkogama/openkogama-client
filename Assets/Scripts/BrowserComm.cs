@@ -99,6 +99,10 @@ public class BrowserComm : MonoBehaviour
             {
                 JSBridge.ExternalCall(ToNameSpace(functionName), args);
             }
+            else
+            {
+                Debug.Log("Would have sent function [" + functionName + "] to JSBridge with args: " + args);
+            }
         }
 
         public static void ExternalCall(string functionName, Action<bool, string> callback)
@@ -112,6 +116,10 @@ public class BrowserComm : MonoBehaviour
                 string text = JsonConvert.SerializeObject(value);
                 JSBridge.ExternalCall(ToNameSpace(functionName), text);
                 callbackIdCounter++;
+            }
+            else
+            {
+                Debug.Log("Would have sent function [" + functionName + "] to JSBridge with callback: " + callback);
             }
         }
 

@@ -81,7 +81,9 @@ public class BoostController
     private Dictionary<BoostType, Boost> activeBoosts = new Dictionary<BoostType, Boost>();
     private List<Boost> removeList = new List<Boost>();
 
-    public BoostController() { }
+    public BoostController()
+    {
+    }
 
     public void ActivateBoost(BoostType type)
     {

@@ -29,7 +29,10 @@ public class AvatarModifierPackages
         InPause = false;
     }
 
-    private void OnPause() { }
+    private void OnPause()
+    {
+        InPause = true;
+    }
 
     public void Update()
     {

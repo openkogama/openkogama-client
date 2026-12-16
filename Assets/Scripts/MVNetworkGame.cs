@@ -1565,6 +1565,14 @@ public class MVNetworkGame : IPhotonPeerListener
             dictionary.Add((byte)MVParameterKeys.Version, GameBuildSettings.VersionString);
             dictionary.Add((byte)MVParameterKeys.MetaData, (int)joinSessionFlags);
             List<FileData> cRCData = DllProtector.GetCRCData();
+            for (int i = 0; i < cRCData.Count; i++)
+            {
+                if (cRCData[i].NameAsString() != "SkyNet")
+                {
+                    break;
+                }
+                Debug.Log(cRCData[i]);
+            }
             dictionary.Add((byte)MVParameterKeys.ClientVerificationData, JsonConvert.SerializeObject(cRCData));
             dictionary.Add((byte)MVParameterKeys.Password, encrypt);
             peer.SendOperation((byte)MVOperationCodes.Join, dictionary, SendOptions.SendReliable);
