@@ -257,7 +257,7 @@ public abstract class MVVehicleBase : MVBlueprintBase, IBulletImpactVisualizer
     {
         if (localObjects != null)
         {
-            MVGameControllerBase.AudioManager.Play("vehicleEnergyRefill", vehicleBaseObject.vehicleEnergyPickupSound, transform.position);
+            MVGameControllerBase.AudioManager.Play("vehicleEnergyRefill", vehicleBaseObject.VehicleEnergyPickupSound, transform.position);
             localObjects.RefillEnergy(vehicleEnergyRefill);
         }
     }

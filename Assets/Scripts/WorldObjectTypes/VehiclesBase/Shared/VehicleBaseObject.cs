@@ -11,7 +11,7 @@ namespace WorldObjectTypes.VehiclesBase.Shared
         protected BulletImpactVisualizer bulletImpactVisualizer;
 
         public IBulletImpactVisualizer BulletImpactVisualizer { get => default; }
-        public AudioSource VehicleEnergyPickupSound { get => default; }
+        public AudioSource VehicleEnergyPickupSound => vehicleEnergyPickupSound;
 
         public VehicleBaseObject() { }
     }

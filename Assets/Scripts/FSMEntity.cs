@@ -29,7 +29,7 @@ public class FSMEntity
         }
     }
 
-    public IState CurState { get => default; }
+    public IState CurState => currentState;
 
     public object Event
     {

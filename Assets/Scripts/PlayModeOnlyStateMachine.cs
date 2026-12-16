@@ -6,11 +6,11 @@ public class PlayModeOnlyStateMachine : FSMEntity
     private readonly MainCameraManager weCamera;
     private readonly GameObject gameObject;
 
-    public MainCameraManager MainCameraManager { get => default; }
-    public PlayModeOnlyEvent CurEvent { get => default; }
-    public PlayModeOnlyEvent PrevEvent { get => default; }
-    public PlayModeOnlyEvent NextEvent { get => default; }
-    public GameObject GameObject { get => default; }
+    public MainCameraManager MainCameraManager => weCamera;
+    public PlayModeOnlyEvent CurEvent => (PlayModeOnlyEvent)curEvent;
+    public PlayModeOnlyEvent PrevEvent => (PlayModeOnlyEvent)prevEvent;
+    public PlayModeOnlyEvent NextEvent => (PlayModeOnlyEvent)nextEvent;
+    public GameObject GameObject => gameObject;
 
     public PlayModeOnlyStateMachine(GameObject gameObject)
     {
@@ -19,5 +19,8 @@ public class PlayModeOnlyStateMachine : FSMEntity
         transitionTable = new PlayModeOnlyStateTransitionTable();
     }
 
-    public override void Update() { }
+    public override void Update()
+    {
+        base.Update();
+    }
 }

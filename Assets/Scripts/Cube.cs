@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Assets.Scripts.ProfileSettings;
 using MV.WorldObject;
+using MV.WorldObject.MetaData;
 using UnityEngine;
 
 public class Cube : CubeBase

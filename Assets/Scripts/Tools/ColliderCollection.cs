@@ -31,6 +31,10 @@ namespace Assets.Scripts.Tools
 
         public bool RemoveCollider(Collider collider)
         {
+            if (collider == baseCollider)
+            {
+                return false;
+            }
             bool result = colliders.Remove(collider);
             activeCollider = colliders.Last.Value;
             return result;
