@@ -21,7 +21,7 @@ public abstract class MVPickupOwner : MVComponent
     public Vector3 LookOrigin => lookOrigin;
     public Vector3 LookDirection => lookDirection.normalized;
     public bool HasUnlimitedAmmo => hasUnlimitedAmmoSetting;
-    public bool InFirstPerson { get => default; }
+    public bool InFirstPerson => currentItem != null && !currentItem.IsHolstered && currentItem.FirstPerson;
     public bool HasGunWithAmmo { get => default; }
     public bool PickupItemIsInHand => !CurrentItem.IsHolstered && CurrentItem.Type != AvatarItemType.Hand;
     public MVWorldObjectClient WorldObjectOwner => worldObjectParent;

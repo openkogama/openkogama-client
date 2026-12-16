@@ -15,7 +15,13 @@ public class AvatarLimbManagerRemote : AvatarLimbManager
 
         public AvatarHeadRotationHandlerRemote() { }
 
-        public override void Initialize(AvatarLimbManager limbManager, AvatarLimbManager.LimbRotator limbRotator, AvatarLimbManager.AvatarLookDirectionHandler lookDirectionHandler) { }
+        public override void Initialize(AvatarLimbManager limbManager, AvatarLimbManager.LimbRotator limbRotator, AvatarLimbManager.AvatarLookDirectionHandler lookDirectionHandler)
+        {
+            remoteYawRotation = Quaternion.identity;
+            remotePitchRotation = Quaternion.identity;
+            lookDirectionHandler.OnRotationChange = (Action)Delegate.Combine(lookDirectionHandler.OnRotationChange, new Action(ResetIdleTimer));
+            base.Initialize(limbManager, limbRotator, lookDirectionHandler);
+        }
 
         public override void UpdateRotation()
         {
@@ -94,7 +100,10 @@ public class AvatarLimbManagerRemote : AvatarLimbManager
             newPointingWeaponValue = (bool)isPointingWeapon;
         }
 
-        private void UpdatePointRotation() { }
+        private void UpdatePointRotation()
+        {
+            limbManager.UpdatePointingRemotely(newPointYawValue, newPointPitchValue, newPointingWeaponValue);
+        }
 
         private void OnEmoteDataChange(object newEmoteData)
         {
@@ -110,9 +119,47 @@ public class AvatarLimbManagerRemote : AvatarLimbManager
 
         public AvatarPointingHandlerRemote() { }
 
-        public override void Initialize(AvatarLimbManager limbManager, AvatarLimbManager.LimbRotator limbRotator, AvatarEnabledChangeHandler enableChangeHandler) { }
-        public override void UpdatePointing(Vector3 localLookDirection) { }
-        public void SetRotationRemotely(float yaw, float pitch, bool isPointingWeapon) { }
+        public override void Initialize(AvatarLimbManager limbManager, AvatarLimbManager.LimbRotator limbRotator, AvatarEnabledChangeHandler enableChangeHandler)
+        {
+            base.Initialize(limbManager, limbRotator, enableChangeHandler);
+            remoteYawRotation = Quaternion.identity;
+            remotePitchRotation = Quaternion.identity;
+            pointingDuration = 1.5f;
+            pointState = PointState.None;
+        }
+
+        public override void UpdatePointing(Vector3 localLookDirection)
+        {
+            switch (pointState)
+            {
+            case PointState.PointWeapon:
+                HandleWeaponPointing(remoteYawRotation, remotePitchRotation);
+                break;
+            case PointState.PointFinger:
+                HandlePointing(remoteYawRotation, remotePitchRotation);
+                break;
+            default:
+                StopPointing();
+                break;
+            }
+            base.UpdatePointing(localLookDirection);
+        }
+
+        public void SetRotationRemotely(float yaw, float pitch, bool isPointingWeapon)
+        {
+            if (!isActive)
+            {
+                return;
+            }
+            pointState = isPointingWeapon ? PointState.PointWeapon : PointState.PointFinger;
+            if (!isPointingWeapon && yaw == Quaternion.identity.eulerAngles.y && pitch == Quaternion.identity.eulerAngles.x)
+            {
+                pointState = PointState.None;
+            }
+            remoteYawRotation.eulerAngles = new Vector3(0f, yaw, 0f);
+            remotePitchRotation.eulerAngles = new Vector3(pitch, 0f, 0f);
+            elapsedPointingTime = pointingDuration;
+        }
     }
 
     public AvatarLimbManagerRemote() { }
@@ -148,7 +195,10 @@ public class AvatarLimbManagerRemote : AvatarLimbManager
         headRotationHandler.SetRotationRemotely(yaw, pitch);
     }
 
-    public void UpdatePointingRemotely(float yaw, float pitch, bool isPointingWeapon) { }
+    public void UpdatePointingRemotely(float yaw, float pitch, bool isPointingWeapon)
+    {
+        pointingHandler.SetRotationRemotely(yaw, pitch, isPointingWeapon);
+    }
 
     public override void StartEmote(EmoteTypes emoteType)
     {

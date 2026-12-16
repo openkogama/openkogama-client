@@ -31,7 +31,7 @@ public class MVAvatarRemote : MVAvatar, IBulletImpactVisualizer, ISpawnRoleRemot
         }
     }
 
-    int ISpawnRoleRemote.Id { get => default; }
+    int ISpawnRoleRemote.Id => Id;
 
     public MVAvatarRemote(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects)
         : base(data, PrefabPool.Instance.MVRemoteAvatarPrefab, worldObjects)

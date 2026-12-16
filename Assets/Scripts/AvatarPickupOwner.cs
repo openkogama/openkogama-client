@@ -42,7 +42,33 @@ public class AvatarPickupOwner : MVPickupOwner
         }
     }
 
-    protected override void SetupItemTransform() { }
+    protected override void SetupItemTransform()
+    {
+        if (mvAvatar.Body == null)
+        {
+            currentItem.transform.parent = gameObject.transform;
+            currentItem.transform.localPosition = new Vector3(0f, 0.6f, 0f);
+            currentItem.transform.localRotation = Quaternion.identity;
+            currentItem.OnEquip();
+            return;
+        }
+        currentItem.transform.SetParent(mvAvatar.Body.BodyData.GetPartBone(BodyData.PartIndex.Torso), worldPositionStays: false);
+        currentItem.transform.localPosition = new Vector3(0f, 0.25f, 0f);
+        currentItem.transform.localRotation = Quaternion.identity;
+        MVAvatarRemote mVAvatarRemote = mvAvatar as MVAvatarRemote;
+        if (mVAvatarRemote == null)
+        {
+            currentItem.OnEquip();
+        }
+        if (currentItem.ThirdPersonGunMode || (mVAvatarRemote != null && currentItem.IsHandEquippable))
+        {
+            currentItem.EquipToHand(mvAvatar.Body.BodyData.GetPartBone(BodyData.PartIndex.RArm));
+        }
+        if (mVAvatarRemote != null)
+        {
+            currentItem.OnEquip();
+        }
+    }
 
     protected override void Unequip()
     {
@@ -69,7 +95,25 @@ public class AvatarPickupOwner : MVPickupOwner
         }
     }
 
-    public void HandlePointWeapon() { }
-    public void HandlePointWeaponOnlyNetworked() { }
-    public void HandleSetHandEquippableItem(bool value) { }
+    public void HandlePointWeapon()
+    {
+        ((AvatarLimbManagerLocal)mvAvatar.LimbManager).StartPointingWeapon();
+        Transform partBone = mvAvatar.Body.BodyData.GetPartBone(BodyData.PartIndex.RArm);
+        if (currentItem.transform.parent != partBone)
+        {
+            currentItem.transform.SetParent(partBone, worldPositionStays: false);
+            currentItem.transform.localPosition = Vector3.zero;
+            currentItem.transform.localRotation = Quaternion.Euler(205f, -90f, 102f);
+        }
+    }
+
+    public void HandlePointWeaponOnlyNetworked()
+    {
+        ((AvatarLimbManagerLocal)mvAvatar.LimbManager).StartPointingWeaponOnlyNetworked();
+    }
+
+    public void HandleSetHandEquippableItem(bool value)
+    {
+        ((AvatarLimbManagerLocal)mvAvatar.LimbManager).SetHandEquippableItem(value);
+    }
 }

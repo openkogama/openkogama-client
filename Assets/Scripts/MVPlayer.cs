@@ -44,7 +44,7 @@ public class MVPlayer
 
     public UserProfileData UserProfileData { get; private set; }
     public SubscriptionRulesWrapper SubscriptionRules { get; private set; }
-    public bool IsSubscriber => SubscriptionRules != null && SubscriptionRules.HasBenefit(SubscriptionBenefit.Subscriber);
+    public bool IsSubscriber => SubscriptionRules != null && SubscriptionRules.HasBenefit(SubscriptionBenefit.XPBoost);
 
     public PlayerGameState PlayerState
     {
@@ -119,8 +119,8 @@ public class MVPlayer
             string[] array = new Regex("(?<!^)(?=[A-Z])").Split(UserProfileData.UserName);
             if (array.Length > 1)
             {
-                string text = MVLocalPlayerTourist.Adjectives.GetTypedValueOrDefault<string>(array[0], TM._("Tourist"));
-                string text2 = MVLocalPlayerTourist.Nouns.GetTypedValueOrDefault<string>(array[1], string.Empty);
+                string text = MVLocalPlayerTourist.Adjectives.GetTypedValueOrDefault(array[0], TM._("Tourist"));
+                string text2 = MVLocalPlayerTourist.Nouns.GetTypedValueOrDefault(array[1], string.Empty);
                 UserProfileData.UserName = text + text2;
             }
         }

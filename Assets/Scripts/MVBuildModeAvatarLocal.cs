@@ -11,8 +11,8 @@ public class MVBuildModeAvatarLocal : MVBuildModeAvatar, ILocalObject, ISpawnRol
     private BuildModeAvatarLocalModes buildModeAvatarLocalModes;
     private LaserPointer laserPoint;
 
-    int ILocalObject.Id { get => default; }
-    int ISpawnRoleLocal.Id { get => default; }
+    int ILocalObject.Id => Id;
+    int ISpawnRoleLocal.Id => Id;
 
     public enum AvatarBuildModes : byte
     {

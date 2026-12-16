@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MV.Common;
 using UnityEngine;
 using WorldObjectTypes.VehicleEnergy;
 using WorldObjectTypes.VehiclesBase.Shared;

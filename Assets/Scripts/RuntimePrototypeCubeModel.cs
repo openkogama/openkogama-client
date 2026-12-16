@@ -25,7 +25,7 @@ public class RuntimePrototypeCubeModel
 
     public int ChunkSize => chunkSize;
     public MeshGeneratePriority MeshGeneratePriority => meshGeneratePriority;
-    public float Scale { get; private set; }
+    public float Scale { get; set; }
 
     public int PrototypeId
     {

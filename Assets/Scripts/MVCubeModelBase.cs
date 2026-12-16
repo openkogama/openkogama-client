@@ -79,7 +79,7 @@ public class MVCubeModelBase : MVWorldObjectClient, ICubeModel, ICubeModelCollid
     }
 
     public override Vector3 WorldPivot => GetWorldBounds().center;
-    int ICubeModelCollider.Id { get => default; }
+    int ICubeModelCollider.Id => Id;
 
     public event EventHandler<EditStateEventArgs> BeingEditedChanged;
 
@@ -361,7 +361,7 @@ public class MVCubeModelBase : MVWorldObjectClient, ICubeModel, ICubeModelCollid
         {
             return result;
         }
-        foreach (ObjectLink objectLinkRef in objectLinkRefs)
+        foreach (ObjectLink objectLinkRef in ObjectLinkRefs)
         {
             if (!objectLinkRef.isSet)
             {

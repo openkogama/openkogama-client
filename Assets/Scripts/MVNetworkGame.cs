@@ -3938,7 +3938,7 @@ public class MVNetworkGame : IPhotonPeerListener
 
     private void LoadModeGui()
     {
-        MVGameControllerBase.LevelLoader.LoadScenes(MVGameControllerBase.GameSessionData.gameMode, MVGameControllerBase.IsTouristSession, operationRequests.Syncronize);
+        MVGameControllerBase.LevelLoader.LoadScenes(MVGameControllerBase.GameSessionData.gameMode, MVGameControllerBase.IsTouristSession, MVGameControllerBase.WebPlayAsTouch, operationRequests.Syncronize);
     }
 
     public void DebugReturn(DebugLevel level, string debug)

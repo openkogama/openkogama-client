@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MV.Common;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -209,7 +210,7 @@ namespace WorldObjectTypes.VehicleEnergy
                 Debug.LogError("Not a vehicle spawner");
                 return false;
             }
-            if (data.ContainsKey("gameCoinAmount") || data.ContainsKey("starAmount") || data.ContainsKey("levelAmount") || data.ContainsKey("RequiredRank"))
+            if (Data.ContainsKey("gameCoinAmount") || Data.ContainsKey("starAmount") || Data.ContainsKey("levelAmount") || Data.ContainsKey("RequiredRank"))
             {
                 return false;
             }

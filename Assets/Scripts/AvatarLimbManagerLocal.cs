@@ -18,7 +18,27 @@ public class AvatarLimbManagerLocal : AvatarLimbManager
 
         public AvatarEmoteHandlerLocal() { }
 
-        protected override void CreateLimbEvents(AvatarLimbManager limbManager, AvatarLimbManager.AvatarLookDirectionHandler lookDirectionHandler, AvatarLimbManager.AvatarPointingHandler pointingHandler, AvatarLimbManager.AvatarHeadRotationHandler headRotationHandler, AvatarLimbManager.LimbRotator limbRotator) { }
+        protected override void CreateLimbEvents(AvatarLimbManager limbManager, AvatarLimbManager.AvatarLookDirectionHandler lookDirectionHandler, AvatarLimbManager.AvatarPointingHandler pointingHandler, AvatarLimbManager.AvatarHeadRotationHandler headRotationHandler, AvatarLimbManager.LimbRotator limbRotator)
+        {
+            AvatarEmoteRecogniser avatarEmoteRecogniser = new AvatarEmoteRecogniser();
+            avatarEmoteRecogniser.Initlialize(limbManager, 10f, 2f, 4, shouldRecognisePositiveAngleFirst: true, isActive: false);
+            lookDirectionHandler.OnLookDirectionYawChange = (Action<float>)Delegate.Combine(lookDirectionHandler.OnLookDirectionYawChange, new Action<float>(avatarEmoteRecogniser.HandleNewAngle));
+            avatarEmoteRecogniser.OnStartEvent = (Action)Delegate.Combine(avatarEmoteRecogniser.OnStartEvent, new Action(OnWaveEmoteStart));
+            AvatarPointingHandlerLocal avatarPointingHandlerLocal = (AvatarPointingHandlerLocal)pointingHandler;
+            avatarPointingHandlerLocal.OnIsPointingChange = (Action<bool>)Delegate.Combine(avatarPointingHandlerLocal.OnIsPointingChange, new Action<bool>(avatarEmoteRecogniser.SetIsActive));
+            emoteRecognisers.Add(EmoteTypes.Wave, avatarEmoteRecogniser);
+            AvatarEmoteRecogniser avatarEmoteRecogniser2 = new AvatarEmoteRecogniser();
+            avatarEmoteRecogniser2.Initlialize(limbManager, 10f, 2f, 4, shouldRecognisePositiveAngleFirst: true, isActive: true);
+            lookDirectionHandler.OnLookDirectionYawChange = (Action<float>)Delegate.Combine(lookDirectionHandler.OnLookDirectionYawChange, new Action<float>(avatarEmoteRecogniser2.HandleNewAngle));
+            avatarEmoteRecogniser2.OnStartEvent = (Action)Delegate.Combine(avatarEmoteRecogniser2.OnStartEvent, new Action(OnShakeEmoteStart));
+            emoteRecognisers.Add(EmoteTypes.Shake, avatarEmoteRecogniser2);
+            AvatarEmoteRecogniser avatarEmoteRecogniser3 = new AvatarEmoteRecogniser();
+            avatarEmoteRecogniser3.Initlialize(limbManager, 10f, 2f, 4, shouldRecognisePositiveAngleFirst: false, isActive: true);
+            lookDirectionHandler.OnLookDirectionPitchChange = (Action<float>)Delegate.Combine(lookDirectionHandler.OnLookDirectionPitchChange, new Action<float>(avatarEmoteRecogniser3.HandleNewAngle));
+            avatarEmoteRecogniser3.OnStartEvent = (Action)Delegate.Combine(avatarEmoteRecogniser3.OnStartEvent, new Action(OnNodEmoteStart));
+            emoteRecognisers.Add(EmoteTypes.Nod, avatarEmoteRecogniser3);
+            base.CreateLimbEvents(limbManager, lookDirectionHandler, pointingHandler, headRotationHandler, limbRotator);
+        }
 
         public override void UpdateEmotes()
         {
@@ -310,7 +330,11 @@ public class AvatarLimbManagerLocal : AvatarLimbManager
             base.UpdateRotation();
         }
 
-        public override void Initialize(AvatarLimbManager limbManager, AvatarLimbManager.LimbRotator limbRotator, AvatarLimbManager.AvatarLookDirectionHandler lookDirectionHandler) { }
+        public override void Initialize(AvatarLimbManager limbManager, AvatarLimbManager.LimbRotator limbRotator, AvatarLimbManager.AvatarLookDirectionHandler lookDirectionHandler)
+        {
+            lookDirectionHandler.OnRotationChange = (Action)Delegate.Combine(lookDirectionHandler.OnRotationChange, new Action(HandleOnRotationChange));
+            base.Initialize(limbManager, limbRotator, lookDirectionHandler);
+        }
 
         private void UpdateNetworkMessage(Quaternion rotation)
         {
@@ -371,7 +395,10 @@ public class AvatarLimbManagerLocal : AvatarLimbManager
             limbRotationRuntimeData.PointRotationPitch.Value = newPointRotation.eulerAngles.x;
         }
 
-        public void SynchronizeHasHandEquippableUpdate(bool newIsPoingtingWeaponValue) { }
+        public void SynchronizeHasHandEquippableUpdate(bool newIsPoingtingWeaponValue)
+        {
+            limbRotationRuntimeData.HasHandEquippableItem.Value = newIsPoingtingWeaponValue;
+        }
 
         public void SynchronizeEmoteUpdate(int newEmote)
         {
@@ -401,6 +428,7 @@ public class AvatarLimbManagerLocal : AvatarLimbManager
             {
                 elapsedPointingTime = pointingDuration;
                 pointingDirection = prevLookDirection;
+                storedState = PointState.PointFinger;
                 if (OnIsPointingChange != null)
                 {
                     OnIsPointingChange(obj: true);
@@ -408,23 +436,88 @@ public class AvatarLimbManagerLocal : AvatarLimbManager
             }
         }
 
-        public void StartPointingWeapon() { }
-        public void StartPointingWeaponOnlyNetworked() { }
+        public void StartPointingWeapon()
+        {
+            if (isActive)
+            {
+                elapsedPointingTime = pointingDuration;
+                pointingDirection = prevLookDirection;
+                storedState = PointState.PointWeapon;
+            }
+        }
+
+        public void StartPointingWeaponOnlyNetworked()
+        {
+            if (isActive)
+            {
+                elapsedPointingTime = pointingDuration;
+                pointingDirection = prevLookDirection;
+                storedState = PointState.OnlyNetworked;
+            }
+        }
+
 
         public void SetHandEquipableItem(bool hasHandEquipableItem)
         {
             OnHasHandEquippableItemChange?.Invoke(hasHandEquipableItem);
         }
 
-        public override void UpdatePointing(Vector3 localLookDirection) { }
-        private void UpdateNetworkMessage(Quaternion rotation) { }
+        public override void UpdatePointing(Vector3 localLookDirection)
+        {
+            if (elapsedPointingTime > 0f)
+            {
+                UpdateNetworkMessage(yawRotation * pitchRotation);
+                switch (pointState)
+                {
+                case PointState.PointWeapon:
+                    HandleWeaponPointing(yawRotation, pitchRotation);
+                    break;
+                case PointState.PointFinger:
+                    HandlePointing(yawRotation, pitchRotation);
+                    break;
+                default:
+                    StopPointing();
+                    break;
+                }
+            }
+            else
+            {
+                if (OnUpdatePointingValue != null)
+                {
+                    OnUpdatePointingValue(Quaternion.identity);
+                }
+                if (OnIsPointingChange != null)
+                {
+                    OnIsPointingChange(obj: false);
+                }
+            }
+            base.UpdatePointing(localLookDirection);
+        }
+
+        private void UpdateNetworkMessage(Quaternion rotation)
+        {
+            networkMessageCooldown -= Time.deltaTime;
+            if (networkMessageCooldown <= 0f)
+            {
+                if (OnUpdatePointingValue != null)
+                {
+                    OnUpdatePointingValue((pointState == PointState.None) ? Quaternion.identity : rotation);
+                }
+                networkMessageCooldown = pointingDuration;
+            }
+        }
 
         public void ResetNetworkMessageDelay(float networkMessageDelay)
         {
             networkMessageCooldown = networkMessageDelay;
         }
 
-        public void HandleResult(PointingRotationCalculationResult result) { }
+        public void HandleResult(PointingRotationCalculationResult result)
+        {
+            yawRotation = ApplyYawOffset(result.YawRotation);
+            pitchRotation = result.PitchRotation;
+            pointState = result.ShouldPoint ? storedState : PointState.None;
+        }
 
         private Quaternion ApplyYawOffset(Quaternion newYawRotation)
         {
@@ -459,8 +552,25 @@ public class AvatarLimbManagerLocal : AvatarLimbManager
 
         public AvatarPointingRotationCalculator() { }
 
-        public PointingRotationCalculationResult CalculateRotation(Vector3 pointingDirection) { return default; }
-        private Quaternion GetClampedYawRotation(Vector3 localDirection) { return default; }
+        public PointingRotationCalculationResult CalculateRotation(Vector3 pointingDirection)
+        {
+            PointingRotationCalculationResult result = default;
+            result.YawRotation = GetClampedYawRotation(pointingDirection);
+            result.PitchRotation = GetClampedPitchRotation(pointingDirection);
+            result.ShouldPoint = true;
+            return result;
+        }
+
+        private Quaternion GetClampedYawRotation(Vector3 localDirection)
+        {
+            float num = Mathf.Clamp(MathFunctions.SignedYawFromLocalDirection(localDirection), -80f, 130f);
+            if ((num < -79.5f && previousYawRotation > 129.5f) || (num > 129.5f && previousYawRotation < -79.5f))
+            {
+                num = previousYawRotation;
+            }
+            previousYawRotation = num;
+            return Quaternion.AngleAxis(num, Vector3.up);
+        }
 
         private Quaternion GetClampedPitchRotation(Vector3 localDirection)
         {
@@ -523,8 +633,15 @@ public class AvatarLimbManagerLocal : AvatarLimbManager
         pointingHandler.StartPointing();
     }
 
-    public void StartPointingWeapon() { }
-    public void StartPointingWeaponOnlyNetworked() { }
+    public void StartPointingWeapon()
+    {
+        pointingHandler.StartPointingWeapon();
+    }
+
+    public void StartPointingWeaponOnlyNetworked()
+    {
+        pointingHandler.StartPointingWeaponOnlyNetworked();
+    }
 
     public void SetHandEquippableItem(bool value)
     {
@@ -556,7 +673,10 @@ public class AvatarLimbManagerLocal : AvatarLimbManager
         dataManager.SynchronizePointRotationUpdate(newPointRotation);
     }
 
-    private void SynchronizeHasHandEquippableValue(bool newHasHandEquippableItemValue) { }
+    private void SynchronizeHasHandEquippableValue(bool newHasHandEquippableItemValue)
+    {
+        dataManager.SynchronizeHasHandEquippableUpdate(newHasHandEquippableItemValue);
+    }
 
     private void SynchronizeEmote(int newEmote)
     {

@@ -276,7 +276,7 @@ public class Cube : CubeBase
     public static FaceData[] GenerateCubeFaces(Cube cube, IntVector cubePos, Dictionary<IntVector, Cell> cells)
     {
         CubeBase.GetCorners(cube, ref cornersBookkeeping);
-        if (ProfileSettingsManager.LightQualityLevel == (LightQualityLevel)2)
+        if (ProfileSettingsManager.LightQualityLevel == LightingQualityLevel.High)
         {
             return GenerateCubeFacesExpensive(cube, cubePos, cells);
         }
@@ -482,7 +482,7 @@ public class Cube : CubeBase
         {
             Vector3[] edgeVerticesWorld = GetEdgeVerticesWorld(gameObject, cube, face, value, iVector);
             float distance = 1000f;
-            MathFunctions.DistancePointLine(pos, edgeVerticesWorld[0], edgeVerticesWorld[1], ref distance);
+            MathFunctions.DistancePointLine(pos, edgeVerticesWorld[0], edgeVerticesWorld[1], out distance);
             if (num > distance)
             {
                 result = value;

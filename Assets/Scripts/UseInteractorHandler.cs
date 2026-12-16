@@ -18,7 +18,12 @@ public class UseInteractorHandler : MVComponent
 
     public UseInteractorHandler() { }
 
-    public void Init(int ownerWoId, Collider baseCollider) { }
+    public void Init(int ownerWoId, Collider baseCollider)
+    {
+        this.ownerWoId = ownerWoId;
+        triggingColliders = new ColliderCollection(baseCollider);
+        interactionBase = gameObject.GetComponent<MVInteractableBase>();
+    }
 
     public void AddUseInteractor(UseInteractor useInteractor)
     {
@@ -30,7 +35,30 @@ public class UseInteractorHandler : MVComponent
         useInteractors.Remove(useInteractor.WoOwnerID);
     }
 
-    private void UpdateInteractorsWOID() { }
+    private void UpdateInteractorsWOID()
+    {
+        removeList.Clear();
+        foreach (KeyValuePair<int, UseInteractor> useInteractor in useInteractors)
+        {
+            MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(useInteractor.Key);
+            if (worldObjectClient == null || useInteractor.Value == null)
+            {
+                removeList.Add(useInteractor.Key);
+            }
+            else if (useInteractor.Value.TriggerCollider == null)
+            {
+                removeList.Add(useInteractor.Key);
+            }
+            else if (!useInteractor.Value.TriggerCollider.bounds.Intersects(triggingColliders.Active.bounds))
+            {
+                removeList.Add(useInteractor.Key);
+            }
+        }
+        foreach (int remove in removeList)
+        {
+            useInteractors.Remove(remove);
+        }
+    }
 
     private void Update()
     {
@@ -70,7 +98,12 @@ public class UseInteractorHandler : MVComponent
         }
     }
 
-    private List<UseInteractor> SortByDistance() { return default; }
+    private List<UseInteractor> SortByDistance()
+    {
+        List<UseInteractor> source = useInteractors.Values.ToList();
+        Vector3 triggingColliderPosition = triggingColliders.Active.bounds.center;
+        return source.OrderBy((UseInteractor a) => (a.TriggerCollider.transform.position - triggingColliderPosition).magnitude).ToList();
+    }
 
     public bool Use()
     {
@@ -101,7 +134,23 @@ public class UseInteractorHandler : MVComponent
         return false;
     }
 
-    public bool ClosestUseInteractorHasUseIconInVehicle() { return default; }
+    public bool ClosestUseInteractorHasUseIconInVehicle()
+    {
+        if (useInteractors.Count == 0)
+        {
+            return false;
+        }
+        UseInteractor useInteractor = SortByDistance()[0];
+        if (!useInteractor.GetInteractorCanBeUsed(ownerWoId, interactionBase))
+        {
+            return false;
+        }
+        if ((useInteractor.EvaluateRequirementsUsability() & UseGui) <= UseGUIResult.NoUseButton || !useInteractor.UsedInVehicles)
+        {
+            return false;
+        }
+        return !useInteractor.UsedDirectlyInVehicles || useInteractor.HasUseRequirements();
+    }
 
     public void Reset()
     {

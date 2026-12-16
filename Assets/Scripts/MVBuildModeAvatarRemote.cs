@@ -8,7 +8,7 @@ public class MVBuildModeAvatarRemote : MVBuildModeAvatar, ISpawnRoleRemote
     private readonly AvatarRemoteBuildMode avatarRemoteBuildMode;
     private DynamicCullingHandler cullingHandler = new DynamicCullingHandler(3.5f);
 
-    int ISpawnRoleRemote.Id { get => default; }
+    int ISpawnRoleRemote.Id => Id;
 
     public MVBuildModeAvatarRemote(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects)
         : base(data, PrefabPool.Instance.MVAvatarRemoteBuildModePrefab, worldObjects)

@@ -56,9 +56,9 @@ public abstract class MVWorldObjectSpawner : MVBlueprintBase
 
     private int GetDataByKey(string key, int defaultValue)
     {
-        if (data.ContainsKey(key))
+        if (Data.ContainsKey(key))
         {
-            return (int)data[key];
+            return (int)Data[key];
         }
         if (blueprintData.ContainsKey(key))
         {

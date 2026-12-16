@@ -472,7 +472,11 @@ public abstract class AvatarLimbManager
             prevLookDirection = localLookDirection;
         }
 
-        public void HandleWeaponPointing(Quaternion yawRotation, Quaternion pitchRotation) { }
+        public void HandleWeaponPointing(Quaternion yawRotation, Quaternion pitchRotation)
+        {
+            limbRotator.SetLimbRotation(BodyData.PartIndex.RArm, yawRotation, pitchRotation, elapsedPointingTime);
+            limbRotator.StopLimbRotation(BodyData.PartIndex.LArm);
+        }
 
         protected void HandlePointing(Quaternion yawRotation, Quaternion pitchRotation)
         {

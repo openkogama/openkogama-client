@@ -37,7 +37,23 @@ public class LevelLoader : MonoBehaviour
     public LevelLoader() { }
     static LevelLoader() { }
 
-    public void LoadScenes(MVGameMode gameMode, bool tourist, bool useTouch, Action callback) { }
+    public void LoadScenes(MVGameMode gameMode, bool tourist, bool useTouch, Action callback)
+    {
+        switch (gameMode)
+        {
+        case MVGameMode.Play:
+        case MVGameMode.SpacePlay:
+            LoadScenes(tourist ? ScenesForMode.PlayModeTourist : ScenesForMode.PlayMode, callback);
+            break;
+        case MVGameMode.Edit:
+        case MVGameMode.SpaceEdit:
+            LoadScenes(ScenesForMode.EditMode, callback);
+            break;
+        case MVGameMode.CharacterEditor:
+            LoadScenes(ScenesForMode.AvatarEditMode, callback);
+            break;
+        }
+    }
 
     private void LoadScenes(ScenesForMode mode, Action callback)
     {
@@ -47,7 +63,29 @@ public class LevelLoader : MonoBehaviour
         {
             pendingScenes.Add(SceneManager.LoadSceneAsync(array[i], LoadSceneMode.Additive));
         }
+        StartCoroutine(WaitForLoadingScenesCoroutine());
     }
 
-    private IEnumerator WaitForLoadingScenesCoroutine() { return default; }
+    private IEnumerator WaitForLoadingScenesCoroutine()
+    {
+        while (true)
+        {
+            for (int num = pendingScenes.Count - 1; num >= 0; num--)
+            {
+                if (pendingScenes[num].isDone)
+                {
+                    pendingScenes.RemoveAt(num);
+                }
+            }
+            if (pendingScenes.Count < 1)
+            {
+                break;
+            }
+            yield return null;
+        }
+        if (callback != null)
+        {
+            callback();
+        }
+    }
 }

@@ -71,7 +71,16 @@ public abstract class PickupItem : MonoBehaviour
         }
     }
 
-    public void EquipToHand(Transform hand) { }
+    public void EquipToHand(Transform hand)
+    {
+        if (!IsHolstered)
+        {
+            transform.SetParent(hand, worldPositionStays: false);
+            transform.localPosition = handTransform.localPosition;
+            transform.localRotation = handTransform.localRotation;
+            transform.localScale = handTransform.localScale;
+        }
+    }
 
     public void LeaveFirstPersonView()
     {

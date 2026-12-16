@@ -119,7 +119,7 @@ public class MaterialLoader : MonoBehaviour
         }
         if (isGameModeInitialized && MVGameControllerBase.GameSessionData.gameMode != MVGameMode.Play && MVGameControllerBase.GameSessionData.gameMode != MVGameMode.SpacePlay)
         {
-            MVGameControllerBase.MaterialRepository.GenerateMaterialButtonTextures();
+            MVGameControllerBase.Game.MaterialRepository.GenerateMaterialButtonTextures();
         }
     }
 

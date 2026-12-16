@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MV.Common;
 using UnityEngine;
 
 public class PickColorCursor
@@ -11,7 +12,7 @@ public class PickColorCursor
 
     public PickColorCursor(Vector3[] cubeCorners)
     {
-        paintCursor = new CellCursor(1, 0.03f, PrefabPool.Instance.cellCursorMaterial, 1f, cubeCorners);
+        paintCursor = new CellCursor(1, 0.03f, PrefabPool.Instance.CellCursorMaterial, 1f, cubeCorners);
     }
 
     public void UpdateCursor(CubePickingInfo selectedCube, MVCubeModelBase targetCubeModel, bool allowedMaterial)
@@ -25,7 +26,7 @@ public class PickColorCursor
             else
             {
                 flashing = false;
-                paintCursor.ChangeMaterial(PrefabPool.Instance.cellCursorMaterial);
+                paintCursor.ChangeMaterial(PrefabPool.Instance.CellCursorMaterial);
             }
         }
         if (selectedCube == null)
@@ -36,7 +37,7 @@ public class PickColorCursor
         paintCursor.Active = true;
         if (allowedMaterial != currentMaterial)
         {
-            paintCursor.ChangeMaterial(allowedMaterial ? PrefabPool.Instance.cellCursorMaterial : PrefabPool.Instance.cellCursorErrorMaterial);
+            paintCursor.ChangeMaterial(allowedMaterial ? PrefabPool.Instance.CellCursorMaterial : PrefabPool.Instance.CellCursorErrorMaterial);
             currentMaterial = allowedMaterial;
         }
         paintCursor.GetCellCursor(selectedCube.iLocalPos).SetCursorCube(selectedCube.iLocalPos, targetCubeModel.GameObject);
@@ -48,10 +49,10 @@ public class PickColorCursor
     {
         flashingTime = 1f;
         flashing = true;
-        paintCursor.ChangeMaterial(PrefabPool.Instance.cellCursorErrorMaterial);
+        paintCursor.ChangeMaterial(PrefabPool.Instance.CellCursorErrorMaterial);
         Dictionary<object, object> dictionary = new Dictionary<object, object>();
         dictionary.Add((byte)1, TM._("Unlock this material in order to edit it"));
-        dictionary.Add((byte)2, NotificationLifetime.Medium);
+        dictionary.Add((byte)2, NotificationLifetime.Low);
         if (NotificationsManager.Initialized)
         {
             NotificationsManager.ActiveInstance.InstantiateNotification(NotificationType.ModalNotification, dictionary);

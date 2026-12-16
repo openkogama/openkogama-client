@@ -29,9 +29,26 @@ namespace Assets.Scripts.Tools
             activeCollider = collider;
         }
 
-        public bool RemoveCollider(Collider collider) { return default; }
-        IEnumerator<Collider> IEnumerable<Collider>.GetEnumerator() { return default; }
-        public IEnumerator GetEnumerator() { return default; }
-        public void CopyTo(Array array, int index) { }
+        public bool RemoveCollider(Collider collider)
+        {
+            bool result = colliders.Remove(collider);
+            activeCollider = colliders.Last.Value;
+            return result;
+        }
+
+        IEnumerator<Collider> IEnumerable<Collider>.GetEnumerator()
+        {
+            return colliders.GetEnumerator();
+        }
+
+        public IEnumerator GetEnumerator()
+        {
+            return colliders.GetEnumerator();
+        }
+
+        public void CopyTo(Array array, int index)
+        {
+            ((ICollection)colliders).CopyTo(array, index);
+        }
     }
 }
