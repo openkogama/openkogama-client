@@ -6,5 +6,12 @@ PlayerSettings:
   serializedVersion: 28
   companyName: Multiverse ApS
   productName: KoGaMa
+  forceSingleInstance: 1
   graphicsJobs: 0
   graphicsJobMode: 0
+  m_BuildTargetGraphicsJobs:
+  - m_BuildTarget: WindowsStandaloneSupport
+    m_GraphicsJobs: 0
+  m_BuildTargetGraphicsJobMode:
+  - m_BuildTarget: WindowsStandaloneSupport
+    m_GraphicsJobMode: 0
