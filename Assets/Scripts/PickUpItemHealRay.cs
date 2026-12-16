@@ -67,7 +67,6 @@ public class PickUpItemHealRay : PickupItem
     }
 
     public PickUpItemHealRay() { }
-    static PickUpItemHealRay() { }
 
     private void Awake()
     {

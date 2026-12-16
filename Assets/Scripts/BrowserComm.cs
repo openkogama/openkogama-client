@@ -78,8 +78,6 @@ public class BrowserComm : MonoBehaviour
         private static int callbackIdCounter;
         private static string prefix = "UNITY_";
 
-        static ToJavaScript() { }
-
         public static void GetBrowserVersion()
         {
             if (enableExternalCall)
@@ -145,7 +143,6 @@ public class BrowserComm : MonoBehaviour
     }
 
     public BrowserComm() { }
-    static BrowserComm() { }
 
     public static void ExecuteBrowserRequest(string url)
     {

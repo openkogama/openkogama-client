@@ -69,11 +69,7 @@ namespace Assets.Scripts.WorldObjectTypes.MVDoor
             public static string DoorType = "DoorType";
             public static string DocType = "DocType";
             public static string IsOpen = "IsOpen";
-
-            static Keys() { }
         }
-
-        static DoorData() { }
 
         public static object DefaultValue(DoorType doorType, string key) { return default; }
         public static Dictionary<object, object> DefaultData(DoorType doorType) { return default; }

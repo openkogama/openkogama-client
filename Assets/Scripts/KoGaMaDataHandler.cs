@@ -70,8 +70,6 @@ public static class KoGaMaDataHandler
         }
     }
 
-    static KoGaMaDataHandler() { }
-
     public static int GetKoGaMaData(BytePacker bp, UnityAction<Dictionary<object, object>, KogamaDataType> callBack, bool readRuntimeData)
     {
         timeSinceService = WaitForTicksLocal.GetEnvironmentTick(0);

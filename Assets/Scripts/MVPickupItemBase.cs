@@ -61,7 +61,6 @@ public class MVPickupItemBase : MVLogicObject, IPickupStateHandler, IUpdatecontr
     public override MVWorldObjectDocumentationType DocumentationType => documentationType;
 
     public MVPickupItemBase(Dictionary<object, object> data, Dictionary<int, MVWorldObjectClient> worldObjects) : base(default(Dictionary<object, object>), default(ObjectPrefab), default(Dictionary<int, MVWorldObjectClient>)) { }
-    static MVPickupItemBase() { }
 
     private static ObjectPrefab GetPickupPrefabName(Dictionary<object, object> data)
     {

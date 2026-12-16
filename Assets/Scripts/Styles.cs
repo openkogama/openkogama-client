@@ -217,7 +217,6 @@ public class Styles : MonoBehaviour
     }
 
     public Styles() { }
-    static Styles() { }
 
     private void Awake()
     {

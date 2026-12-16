@@ -82,8 +82,6 @@ public class MVMovable : MVBlueprintBase
         interactionFlags |= InteractionFlags.CanClone;
     }
 
-    static MVMovable() { }
-
     public override void Initialize()
     {
         base.Initialize();

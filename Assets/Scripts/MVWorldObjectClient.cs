@@ -347,8 +347,6 @@ public class MVWorldObjectClient : MVWorldObject
         CreateWorldObject(data, worldObjects);
     }
 
-    static MVWorldObjectClient() { }
-
     public virtual void PositionChangedNotify()
     {
         if (PositionChanged != null)

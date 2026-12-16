@@ -21,7 +21,6 @@ public class ScreenShotGenerator : MonoBehaviour
     private static readonly int renderLayers = (1 << LayerMask.NameToLayer("CamRotateTarget")) | (1 << LayerMask.NameToLayer("PlayerSelected"));
 
     public ScreenShotGenerator() { }
-    static ScreenShotGenerator() { }
 
     private static ScreenShotGenerator CreateInstance()
     {

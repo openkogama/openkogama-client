@@ -33,8 +33,6 @@ public static class MVSweptElipsoidCheck
     private static Vector3[] circleCornersGetBoundRays = new Vector3[4];
     private static readonly Vector3[] pointsOnPlane = new Vector3[4];
 
-    static MVSweptElipsoidCheck() { }
-
     public static bool MVElipsoidCast(Ray ray, Transform transform, Bounds localBounds, float distance, out VoxelHit voxelHit, HashSet<int> ignoreWoIds = null, int layerMask = -5)
     {
         voxelHit = default;

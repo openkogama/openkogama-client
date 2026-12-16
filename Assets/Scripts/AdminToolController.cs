@@ -60,7 +60,6 @@ public class AdminToolController : MonoBehaviour
     }
 
     public AdminToolController() { }
-    static AdminToolController() { }
 
     public void Initialize(string playerNameString)
     {

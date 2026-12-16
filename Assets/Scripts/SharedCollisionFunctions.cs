@@ -8,8 +8,6 @@ public static class SharedCollisionFunctions
     private static readonly RaycastHitComparer rayHitComparer = new RaycastHitComparer();
     private static readonly PhysicsCollisionDatasWrapper physicsCollisionWrapper = new PhysicsCollisionDatasWrapper();
 
-    static SharedCollisionFunctions() { }
-
     public static PhysicsCollisionDatasWrapper GetPhysicsCollisionData(Collider[] overlapResult, UnityEngine.RaycastHit[] hits, Vector3 origin) { return default; }
     public static PhysicsCollisionDatasWrapper GetPhysicsCollisionData(int overlapAmount, Collider[] overlapResult, int hitAmount, UnityEngine.RaycastHit[] hits, Vector3 origin) { return default; }
 

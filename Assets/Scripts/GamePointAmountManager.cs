@@ -5,8 +5,6 @@ public static class GamePointAmountManager
 {
     private static Dictionary<int, int> gamePointRewardWorldObjects = new Dictionary<int, int>();
 
-    static GamePointAmountManager() { }
-
     public static void UpdateRewardData(int woid, int gamePointRewardAmount)
     {
         if (!gamePointRewardWorldObjects.ContainsKey(woid))

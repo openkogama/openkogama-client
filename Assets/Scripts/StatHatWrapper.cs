@@ -12,8 +12,6 @@ public static class StatHatWrapper
     private const string btFormatFtsStats = "{0}.u.fts.standalone.{1}";
     private static StatHatConfig statHatConfig = default;
 
-    static StatHatWrapper() { }
-
     public static void Initialize(bool isFirstTimeSession, StatHatConfig statHatConfig)
     {
         StatHatWrapper.isFirstTimeSession = isFirstTimeSession;

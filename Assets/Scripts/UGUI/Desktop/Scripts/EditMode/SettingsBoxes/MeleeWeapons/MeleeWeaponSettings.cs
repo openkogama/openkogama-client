@@ -69,7 +69,6 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.MeleeWeapons
         private Dictionary<object, object> itemData;
 
         public MeleeWeaponSettings() { }
-        static MeleeWeaponSettings() { }
 
         public void Initialize(int woID, GameObject root) { }
         public void OnSettingChanged(string key, object value) { }

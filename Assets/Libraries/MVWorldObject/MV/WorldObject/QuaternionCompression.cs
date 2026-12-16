@@ -13,8 +13,6 @@ namespace MV.WorldObject
         private static float degToRad = 57.29578f;
         private static float radToDeg = (float)Math.PI / 180f;
 
-        static QuaternionCompression() { }
-
         public static byte[] ToBytes(Quaternion quaternion)
         {
             Vector3 vector = NormalizeAngles(ToEuler(quaternion));

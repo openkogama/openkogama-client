@@ -65,7 +65,6 @@ public class HoverCraftVisualization : VehicleVisualizationBase
     }
 
     public HoverCraftVisualization() { }
-    static HoverCraftVisualization() { }
 
     private void Awake()
     {

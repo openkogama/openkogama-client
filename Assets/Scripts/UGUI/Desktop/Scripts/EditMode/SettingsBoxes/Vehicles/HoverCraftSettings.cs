@@ -77,7 +77,6 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Vehicles
         protected override Vector2 DefaultCanvasSize => new Vector2(690f, 950f);
 
         public HoverCraftSettings() { }
-        static HoverCraftSettings() { }
 
         public override void Initialize(GameObject root) { }
         public override Dictionary<object, object> FillDefaultBlueprintData() { return default; }

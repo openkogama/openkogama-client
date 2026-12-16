@@ -26,7 +26,6 @@ public class PickupItemThrowingStar : PickupItemWithDelay
     protected override bool IsAmmoDepleted => (int)currentAmmo <= 0 && !HasUnlimitedAmmo;
 
     public PickupItemThrowingStar() { }
-    static PickupItemThrowingStar() { }
 
     private void Awake()
     {

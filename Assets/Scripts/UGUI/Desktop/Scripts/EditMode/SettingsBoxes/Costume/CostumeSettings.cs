@@ -53,7 +53,6 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Costume
         private Dictionary<object, object> itemData;
 
         public CostumeSettings() { }
-        static CostumeSettings() { }
 
         public void Initialize(int woID, GameObject root) { }
         public void OnSettingChanged(string key, object value) { }

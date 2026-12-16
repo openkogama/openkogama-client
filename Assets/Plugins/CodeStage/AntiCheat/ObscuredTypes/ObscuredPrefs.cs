@@ -115,8 +115,6 @@ namespace CodeStage.AntiCheat.ObscuredTypes
             Strict = 2
         }
 
-        static ObscuredPrefs() { }
-
         public static void ForceLockToDeviceInit()
         {
             if (string.IsNullOrEmpty(deviceId))

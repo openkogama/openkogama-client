@@ -104,8 +104,6 @@ public class MVCubeModelBase : MVWorldObjectClient, ICubeModel, ICubeModelCollid
         name = gameObject.name;
     }
 
-    static MVCubeModelBase() { }
-
     public override void Initialize()
     {
         base.Initialize();

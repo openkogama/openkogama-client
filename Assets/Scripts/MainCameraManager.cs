@@ -156,7 +156,6 @@ public class MainCameraManager : MonoBehaviour
     public event EventHandler<OnIgnoreInputTypesArgs> OnIgnoreInputTypes;
 
     public MainCameraManager() { }
-    static MainCameraManager() { }
 
     protected void Awake()
     {

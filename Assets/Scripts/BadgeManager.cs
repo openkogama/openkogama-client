@@ -10,8 +10,6 @@ public static class BadgeManager
     private static int maxLevelBadge = 0;
     private const string fromUnityArgument = "?Unity=2";
 
-    static BadgeManager() { }
-
     public static void Initialize(List<BadgeUrlData> badgeUrlDatas)
     {
         foreach (BadgeUrlData badgeUrlData in badgeUrlDatas)

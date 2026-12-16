@@ -8,8 +8,6 @@ public static class AudioEventHandler
     private static AudioBuild audioBuild;
     private static List<TranslateSoundData> translateSoundDatas = new List<TranslateSoundData>();
 
-    static AudioEventHandler() { }
-
     public static void PlaySound(AudioActions audioAction, IntVector localPos, GameObject gameObject)
     {
         Vector3 worldPos = SharedCubeFunctions.LocalToWorld(gameObject, localPos);

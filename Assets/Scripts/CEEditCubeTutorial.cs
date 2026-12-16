@@ -102,7 +102,6 @@ public class CEEditCubeTutorial : ESStateBase
     }
 
     public CEEditCubeTutorial() { }
-    static CEEditCubeTutorial() { }
 
     public override void Enter(EditorStateMachine e)
     {

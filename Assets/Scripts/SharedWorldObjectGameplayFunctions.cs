@@ -12,8 +12,6 @@ public class SharedWorldObjectGameplayFunctions
     {
         private static readonly int layerMask = -5 & ~(1 << LayerMask.NameToLayer("Logic"));
 
-        static Explosion() { }
-
         private static void ApplyProximityDamage(Vector3 position, float damageValue, float damageRadius, float shockwaveAcceleration, bool local, ExplosionEvent explosionEvent, HashSet<int> ignoreIDs)
         {
             int num = Physics.OverlapSphereNonAlloc(position, damageRadius, CollisionDetectionGlobalBuffers.colliderBuffer, layerMask);

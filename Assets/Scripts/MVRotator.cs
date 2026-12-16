@@ -36,8 +36,6 @@ public class MVRotator : MVMovable
     {
     }
 
-    static MVRotator() { }
-
     public override void Initialize()
     {
         base.Initialize();

@@ -8,7 +8,6 @@ namespace GoogleMobileAds.Mediation.AppLovin.Api
         internal static readonly IAppLovinClient client;
 
         public AppLovin() { }
-        static AppLovin() { }
 
         public static void Initialize() { }
         public static void SetHasUserConsent(bool hasUserConsent) { }

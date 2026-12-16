@@ -22,7 +22,6 @@ namespace UGUI.Framework.Scripts.Shared.VehicleUI
         public bool IsVisible => isVisible;
 
         public VehicleEnergyMeterText() { }
-        static VehicleEnergyMeterText() { }
 
         private void Awake() { }
         public override void Initialize(bool insideVehicle, MVRigidBody rigidBody) { }

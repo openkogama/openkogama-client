@@ -51,8 +51,6 @@ public static class RemoveCubes
                 }
             }
 
-            static FallOffValues() { }
-
             public static void TestFallOffValues(float radius, float centerDamage)
             {
                 SetFallOffValues(radius, centerDamage);
@@ -118,8 +116,6 @@ public static class RemoveCubes
                 new byte[8] { 20, 20, 124, 24, 4, 104, 0, 0 },
                 new byte[8] { 20, 120, 24, 24, 4, 4, 100, 0 }
             };
-
-            static CornerCubes() { }
 
             public static byte[] GetCornerCube(int index)
             {

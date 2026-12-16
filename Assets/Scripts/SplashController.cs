@@ -66,7 +66,6 @@ public class SplashController : StreamedAudioClip.IReceiver
     }
 
     public SplashController() { }
-    static SplashController() { }
 
     public void Initialize()
     {

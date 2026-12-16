@@ -8,7 +8,6 @@ namespace GoogleMobileAds.Mediation.AdColony.Api
         internal static readonly IAdColonyAppOptionsClient client;
 
         public AdColonyAppOptions() { }
-        static AdColonyAppOptions() { }
 
         private static IAdColonyAppOptionsClient GetAdColonyAppOptionsClient() { return default; }
         public static void SetPrivacyFrameworkRequired(AdColonyPrivacyFramework privacyFramework, bool isRequired) { }

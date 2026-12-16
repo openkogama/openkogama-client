@@ -75,8 +75,6 @@ namespace Assets.Scripts.WorldObjectTypes.MVTextMsg
             protected Keys() { }
         }
 
-        static MvTextMsgData() { }
-
         public static float MinValue(string key) { return default; }
         public static float MaxValue(string key) { return default; }
         public static Dictionary<object, object> MigrateDataBasedOnVersion(Dictionary<object, object> data) { return default; }

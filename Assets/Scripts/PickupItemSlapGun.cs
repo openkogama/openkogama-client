@@ -25,7 +25,6 @@ public class PickupItemSlapGun : PickupItemWithDelay
     public override bool CanHolster => false;
 
     public PickupItemSlapGun() { }
-    static PickupItemSlapGun() { }
 
     private void Awake()
     {

@@ -59,8 +59,6 @@ internal static class MVInputWrapper
         }
     }
 
-    static MVInputWrapper() { }
-
     public static void SuppressAllInput()
     {
         isInputAllSuppressed = true;

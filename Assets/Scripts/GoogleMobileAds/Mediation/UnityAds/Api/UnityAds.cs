@@ -8,7 +8,6 @@ namespace GoogleMobileAds.Mediation.UnityAds.Api
         internal static readonly IUnityAdsClient client;
 
         public UnityAds() { }
-        static UnityAds() { }
 
         public static void SetConsentMetaData(string key, bool metaDataValue) { }
     }

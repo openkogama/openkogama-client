@@ -28,6 +28,4 @@ public static class AvatarPackages
         { InteractionPackageType.VehicleHit, new VehicleHitPackage() },
         { InteractionPackageType.CustomGunHit, new CustomGunHitPackage() }
     };
-
-    static AvatarPackages() { }
 }

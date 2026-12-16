@@ -47,8 +47,6 @@ namespace Assets.Scripts.WorldObjectTypes.Costume
             protected Keys() { }
         }
 
-        static CostumeData() { }
-
         public static Dictionary<object, object> DefaultData()
         {
             return new Dictionary<object, object>

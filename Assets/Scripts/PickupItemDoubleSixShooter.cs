@@ -34,7 +34,6 @@ public class PickupItemDoubleSixShooter : PickupItemWithDelay
     protected override bool IsAmmoDepleted => (int)currentAmmo <= 0 && !HasUnlimitedAmmo;
 
     public PickupItemDoubleSixShooter() { }
-    static PickupItemDoubleSixShooter() { }
 
     private void Awake()
     {

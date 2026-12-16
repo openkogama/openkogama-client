@@ -66,8 +66,6 @@ namespace MV.WorldObject
             this.z = (short)z;
         }
 
-        static IntVector() { }
-
         public override bool Equals(object obj)
         {
             if (obj is IntVector)

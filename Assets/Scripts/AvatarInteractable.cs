@@ -53,12 +53,9 @@ public class AvatarInteractable : MVInteractable, IMoveHitHandler
         {
             time = 0f;
         }
-
-        static DamageSource() { }
     }
 
     public AvatarInteractable() { }
-    static AvatarInteractable() { }
 
     public override void Init(MVRuntimeDataVariable runtimeDataModifiers, MVRuntimeDataVariable<float> health, MVRuntimeDataVariable<int> maxHealth, MVRuntimeDataVariableClampedFloat shield, WorldObjectSkillDataManager skillDataManager)
     {

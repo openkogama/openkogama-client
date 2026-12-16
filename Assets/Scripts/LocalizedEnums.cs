@@ -9,8 +9,6 @@ public static class LocalizedEnums
     {
         private static EnumLocalizeBookkeeping enumLocalizeBookkeeping = new EnumLocalizeBookkeeping(Init);
 
-        static MVConnStateLS() { }
-
         public static string Get(MVConnState enumVal)
         {
             return enumLocalizeBookkeeping.GetLocalizedString((int)enumVal);
@@ -34,8 +32,6 @@ public static class LocalizedEnums
     private static class MVJoinStateLS
     {
         private static EnumLocalizeBookkeeping enumLocalizeBookkeeping = new EnumLocalizeBookkeeping(Init);
-
-        static MVJoinStateLS() { }
 
         public static string Get(MVEventCodes enumVal)
         {
@@ -73,8 +69,6 @@ public static class LocalizedEnums
     {
         private static EnumLocalizeBookkeeping enumLocalizeBookkeeping = new EnumLocalizeBookkeeping(Init);
 
-        static XPRewardTypeLS() { }
-
         public static string Get(XPRewardType enumVal)
         {
             return enumLocalizeBookkeeping.GetLocalizedString((int)enumVal);
@@ -95,8 +89,6 @@ public static class LocalizedEnums
     private static class AccessoryCategoryLS
     {
         private static EnumLocalizeBookkeeping enumLocalizeBookkeeping = new EnumLocalizeBookkeeping(Init);
-
-        static AccessoryCategoryLS() { }
 
         public static string Get(AccessoryCategoryClient enumVal)
         {

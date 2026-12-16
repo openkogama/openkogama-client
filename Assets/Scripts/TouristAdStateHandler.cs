@@ -9,7 +9,6 @@ public class TouristAdStateHandler
     private Action OnAdShown;
 
     public TouristAdStateHandler() { }
-    static TouristAdStateHandler() { }
 
     public void ShowAd(Action OnAdFinished)
     {

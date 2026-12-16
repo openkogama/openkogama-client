@@ -21,8 +21,6 @@ public class ObjectPreviewer : MonoBehaviour
     {
     }
 
-    static ObjectPreviewer() { }
-
     public static ObjectPreviewer Create(int textureSize, CameraClearFlags clearFlags, LayerFlags layersToRender, Transform previewItemsRoot, string name, GameObject woGameObjectCopy)
     {
         Vector3 previewPosition = new Vector3(10 * previewerIndex++, 300f, 0f);

@@ -40,7 +40,6 @@ public abstract class StreamingAsset : MonoBehaviour
     }
 
     protected StreamingAsset() { }
-    static StreamingAsset() { }
 
     protected abstract void OnAssetSet();
     protected abstract void OnDownloadFinished(UnityWebRequest www);

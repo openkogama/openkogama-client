@@ -163,8 +163,6 @@ public class SelfElevator
         MVGameControllerBase.PostGameMsg(MVGameMsgType.AdminMsg, "OS version is to old to make use of SelfElevator");
     }
 
-    static SelfElevator() { }
-
     internal bool IsUserInAdminGroup() { return default; }
 
     internal bool IsRunAsAdmin()

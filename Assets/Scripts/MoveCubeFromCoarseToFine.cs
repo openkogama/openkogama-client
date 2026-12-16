@@ -29,8 +29,6 @@ public static class MoveCubeFromCoarseToFine
         }
     }
 
-    static MoveCubeFromCoarseToFine() { }
-
     public static void MoveCube(ICubeModel from, ICubeModel to, IntVector fromPos)
     {
         CubeBase cubeBase = from.GetCubeBase(fromPos);

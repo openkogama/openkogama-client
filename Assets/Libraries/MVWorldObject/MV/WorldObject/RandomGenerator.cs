@@ -47,8 +47,6 @@ namespace MV.WorldObject
             this.round = round;
         }
 
-        static RandomGenerator() { }
-
         public int Range(int min, int max)
         {
             max--;

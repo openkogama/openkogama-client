@@ -50,8 +50,6 @@ public class CubeModelChunk
         sharedMeshData = new SharedMeshData(mesh);
     }
 
-    static CubeModelChunk() { }
-
     public CubeModelChunk CloneGeometry(float scale)
     {
         CubeModelChunk cubeModelChunk = new CubeModelChunk(chunkPos);

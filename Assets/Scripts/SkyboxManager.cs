@@ -36,7 +36,6 @@ public class SkyboxManager : MonoBehaviour
     public delegate void SkyboxColorChangedDelegate(Color newColor);
 
     public SkyboxManager() { }
-    static SkyboxManager() { }
 
     public void RefreshColor()
     {

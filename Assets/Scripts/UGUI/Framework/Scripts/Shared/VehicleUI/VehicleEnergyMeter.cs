@@ -23,7 +23,6 @@ namespace UGUI.Framework.Scripts.Shared.VehicleUI
         private static readonly Color RefillColor = Color.white;
 
         public VehicleEnergyMeter() { }
-        static VehicleEnergyMeter() { }
 
         private void Awake() { }
         public override void Initialize(bool insideVehicle, MVRigidBody rigidBody) { }

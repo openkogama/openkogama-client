@@ -17,7 +17,6 @@ public class StreamedSpriteToImageManual : StreamingAsset<Sprite, Texture2D>
         private static Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>();
 
         public StreamedAssetSpriteHandler() { }
-        static StreamedAssetSpriteHandler() { }
 
         public static Sprite GetSprite(string url)
         {

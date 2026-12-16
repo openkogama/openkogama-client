@@ -11,7 +11,6 @@ public class ObjExportHandler : MonoBehaviour
     private static HashSet<int> ignoreIds = new HashSet<int>();
 
     public ObjExportHandler() { }
-    static ObjExportHandler() { }
 
     public static void InitializePicking()
     {

@@ -28,7 +28,6 @@ namespace Assets.Scripts.Subscription
         }
 
         public SubscriberCooldownsManager() { }
-        static SubscriberCooldownsManager() { }
 
         private void Awake()
         {

@@ -47,8 +47,6 @@ public static class FullScreenController
         }
     }
 
-    static FullScreenController() { }
-
     public static void Init(int width, int height, bool init)
     {
         screenWidthBeforeFullscreen = width;

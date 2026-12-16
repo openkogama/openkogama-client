@@ -20,8 +20,6 @@ public static class MVPhysics
         }
     }
 
-    static MVPhysics() { }
-
     public static void Reset()
     {
         gravity = 30f;

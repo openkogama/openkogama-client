@@ -166,8 +166,6 @@ namespace MV.WorldObject
             }
         }
 
-        static InteractionData() { }
-
         private static InteractionData GetSharedData(InteractionPackageType interactionType)
         {
             if (!sharedStaticValues.ContainsKey(interactionType))

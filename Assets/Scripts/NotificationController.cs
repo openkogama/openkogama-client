@@ -10,7 +10,6 @@ public class NotificationController : MonoBehaviour
     private static NotificationsManager NotificationsManager => NotificationsManager.ActiveInstance;
 
     public NotificationController() { }
-    static NotificationController() { }
 
     protected void Awake()
     {

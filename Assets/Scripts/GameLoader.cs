@@ -7,7 +7,6 @@ public class GameLoader : MonoBehaviour
     private static bool applicationStartUp = true;
 
     public GameLoader() { }
-    static GameLoader() { }
 
     public static void UnloadGame()
     {

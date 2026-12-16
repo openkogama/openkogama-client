@@ -7,8 +7,6 @@ public static class StaticBatchingUtilityWrapper
     public const bool enableStaticBatching = false;
     private static List<GameObject> staticGameObjects = new List<GameObject>();
 
-    static StaticBatchingUtilityWrapper() { }
-
     public static void Add(GameObject go)
     {
         staticGameObjects.Add(go);

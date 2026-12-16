@@ -51,7 +51,6 @@ public class HoverCraftMotor : SimpleVehicleMotorBase
     public override bool IsMovementLocked { get; set; }
 
     public HoverCraftMotor() { }
-    static HoverCraftMotor() { }
 
     public override void Init(SmoothCharacterController characterController, VehicleInteractable interactableLocalParam, VehicleEnergyContainerConfig vehicleEnergyContainerConfig) { }
     public override void Reset() { }

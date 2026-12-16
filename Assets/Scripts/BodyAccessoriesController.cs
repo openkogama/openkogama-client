@@ -81,8 +81,6 @@ public class BodyAccessoriesController
         accessoriesVisible = isVisible;
     }
 
-    static BodyAccessoriesController() { }
-
     public float GetOffset(AccessorySlotType accessorySlot)
     {
         Dictionary<object, object> dictionary = accessoryData;

@@ -95,7 +95,6 @@ public class HackingToolDetector : MonoBehaviour
     }
 
     public HackingToolDetector() { }
-    static HackingToolDetector() { }
 
     private static void DebugLogToChat(string str)
     {

@@ -35,8 +35,6 @@ namespace MV.Common
 
         public delegate void OnStreamingAssetsUrlAvailable();
 
-        static Urls() { }
-
         public static void Init(string apiUrl, string streamingAssetsUrl)
         {
             api = apiUrl;

@@ -426,8 +426,6 @@ public class InventoryItem
         isDefaultInvItem = false;
     }
 
-    static InventoryItem() { }
-
     public void ApplyLocalDescriptionOverride(MVWorldObjectDocumentationType t)
     {
         if (localItemDescriptionOverride.ContainsKey(t))

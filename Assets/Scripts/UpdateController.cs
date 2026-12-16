@@ -30,8 +30,6 @@ public static class UpdateController
         new List<PriorityDataLateUpdate>()
     };
 
-    static UpdateController() { }
-
     public static void AddUpdateObject(IUpdatecontrollerSubscriberUpdate obj, UpdatePriority priority, int conditionInp = 1)
     {
         PriorityDataUpdate item = new PriorityDataUpdate

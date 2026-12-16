@@ -17,7 +17,6 @@ public class JoinStatusInfo : MonoBehaviour
     };
 
     public JoinStatusInfo() { }
-    static JoinStatusInfo() { }
 
     protected void Update()
     {

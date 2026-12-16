@@ -20,8 +20,6 @@ namespace MV.WorldObject
             }
         };
 
-        static SharedWorldObjectValuesRepository() { }
-
         public static Dictionary<object, object> GetValues(WorldObjectType worldObjectType)
         {
             if (!values.ContainsKey(worldObjectType))

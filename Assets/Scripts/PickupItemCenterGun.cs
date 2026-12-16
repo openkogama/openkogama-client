@@ -27,7 +27,6 @@ public class PickupItemCenterGun : PickupItemWithDelay
     protected override bool IsAmmoDepleted => (int)currentAmmo <= 0 && !HasUnlimitedAmmo;
 
     public PickupItemCenterGun() { }
-    static PickupItemCenterGun() { }
 
     private void Awake()
     {

@@ -136,7 +136,14 @@ public class WorldEditorDrawPlane : MonoBehaviour
         _cachedPos = Vector3.zero;
     }
 
-    public void Awake() { }
+    public void Awake()
+    {
+        mainCamera = Camera.main;
+        GenerateDrawPlane(DrawPlaneVisualization);
+        DrawPlaneVisualization.GetComponent<Renderer>().material.mainTextureScale = new Vector2(100f, 100f);
+        DrawPlaneVisualization.GetComponent<Renderer>().material.mainTextureOffset = new Vector2(0.5f, 0.5f);
+        GenerateDrawPlane(DrawPlaneCursor);
+    }
 
     private void GenerateDrawPlane(GameObject drawPlane)
     {

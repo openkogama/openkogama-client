@@ -76,7 +76,6 @@ public class MessageBoxSettings : MonoBehaviour, IHandleSettingChanged
     private float[] color = new float[4];
 
     public MessageBoxSettings() { }
-    static MessageBoxSettings() { }
 
     public void Initialize(int woID, GameObject root) { }
     private Dictionary<object, object> ReadData(int woID) { return default; }

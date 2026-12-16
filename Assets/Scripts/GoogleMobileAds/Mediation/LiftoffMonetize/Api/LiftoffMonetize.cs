@@ -8,7 +8,6 @@ namespace GoogleMobileAds.Mediation.LiftoffMonetize.Api
         public static readonly ILiftoffMonetizeClient client;
 
         public LiftoffMonetize() { }
-        static LiftoffMonetize() { }
 
         public static void UpdateConsentStatus(VungleConsentStatus consentStatus, string consentMessageVersion) { }
         public static void UpdateCCPAStatus(VungleCCPAStatus consentStatus) { }

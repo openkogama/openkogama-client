@@ -105,8 +105,6 @@ namespace MV.WorldObject.RuntimeEvents
             position = CubeMathFunctions.WorldPosToFineGrainedLocalPos(worldPosition);
         }
 
-        static ExplosionEvent() { }
-
         public static ExplosionValues GetExplosionValuesStruct(RuntimeEventType runtimeEventType)
         {
             return explosionValues[runtimeEventType];

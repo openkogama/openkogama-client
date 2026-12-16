@@ -63,8 +63,6 @@ namespace MV.WorldObject
         {
         }
 
-        static CubeBase() { }
-
         public static void GetCorners(CubeBase cube, ref Vector3[] corners)
         {
             CubeDataPacker.ByteArrayToCorners(ref cube.byteCorners, ref corners);

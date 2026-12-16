@@ -70,8 +70,6 @@ public struct ObscuredIntVector
         this.z = (short)z;
     }
 
-    static ObscuredIntVector() { }
-
     public override bool Equals(object obj)
     {
         return obj is ObscuredIntVector && Equals((ObscuredIntVector)obj);

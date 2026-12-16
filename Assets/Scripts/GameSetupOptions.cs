@@ -38,7 +38,6 @@ public class GameSetupOptions : MonoBehaviour
     }
 
     public GameSetupOptions() { }
-    static GameSetupOptions() { }
 
     private void Start()
     {

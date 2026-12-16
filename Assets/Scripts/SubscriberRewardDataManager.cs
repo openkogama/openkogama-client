@@ -12,8 +12,6 @@ public static class SubscriberRewardDataManager
         public int baseXPBonus;
     }
 
-    static SubscriberRewardDataManager() { }
-
     public static void SetBaseXPBonus(int baseXpBonus)
     {
         subscriberRewardData.baseXPBonus = baseXpBonus;

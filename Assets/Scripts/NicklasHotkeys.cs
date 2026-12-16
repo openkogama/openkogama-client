@@ -17,8 +17,6 @@ public static class NicklasHotkeys
         }
     };
 
-    static NicklasHotkeys() { }
-
     public static void Handle()
     {
         foreach (KeyValuePair<KeyCode, Func<KeyCode, bool>> keyBinding in keyBindings)

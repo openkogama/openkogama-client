@@ -16,8 +16,6 @@ namespace GNU.Gettext
             NewLine = GetNewLine(text, encoding);
         }
 
-        static CatalogParser() { }
-
         private static string GetNewLine(string text, Encoding encoding)
         {
             char c = 'x';

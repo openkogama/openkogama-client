@@ -23,7 +23,6 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Vehicles
         private SettingsInputFieldSlider consumptionInputField;
 
         public VehicleEnergyForVehicleSettings() { }
-        static VehicleEnergyForVehicleSettings() { }
 
         private void Start() { }
         public void OnSavePressed() { }

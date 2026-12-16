@@ -5,8 +5,6 @@ public static class ChatCommandManager
 {
     private static Dictionary<ChatCommand, Action> chatCommandCallBackDictionary = new Dictionary<ChatCommand, Action>();
 
-    static ChatCommandManager() { }
-
     public static Action GetChatCommandCallback(ChatCommand chatCommand)
     {
         if (!chatCommandCallBackDictionary.ContainsKey(chatCommand))

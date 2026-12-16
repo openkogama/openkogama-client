@@ -15,10 +15,6 @@ namespace WorldObjectTypes.MVObjectTransparency
         {
             public static string ShowOutline = "showOutline";
             public static string Alpha = "alpha";
-
-            static Keys() { }
         }
-
-        static ObjectTransparencyData() { }
     }
 }

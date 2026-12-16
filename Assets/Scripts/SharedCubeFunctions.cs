@@ -281,8 +281,6 @@ internal static class SharedCubeFunctions
         }
     }
 
-    static SharedCubeFunctions() { }
-
     public static void AddCubeMeshCubeLines(Mesh mesh, Vector3[] corners, float diagonalWidth)
     {
         for (int i = 0; i < 4; i++)

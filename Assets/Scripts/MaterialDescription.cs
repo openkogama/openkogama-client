@@ -110,6 +110,4 @@ public class MaterialDescription
             this.specialProperties.Set((int)specialProperties[i], value: true);
         }
     }
-
-    static MaterialDescription() { }
 }

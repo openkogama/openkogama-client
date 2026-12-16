@@ -43,7 +43,6 @@ public abstract class MvCharacterController : MonoBehaviour
     }
 
     protected MvCharacterController() { }
-    static MvCharacterController() { }
 
     public abstract MvCharacterController CloneToGameObject(GameObject targetGameObject, GameObject seat);
     public abstract void Move(Vector3 motion);

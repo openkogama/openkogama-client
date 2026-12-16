@@ -10,7 +10,5 @@ namespace MV.Common
         public static int GameCoinBoostTime = 720000;
 
         public static float CompareThreshold => 0.7f;
-
-        static CommonValues() { }
     }
 }

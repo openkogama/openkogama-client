@@ -14,8 +14,6 @@ public static class WorldObjectDataValidator
         { "Lives", -1 }
     };
 
-    static WorldObjectDataValidator() { }
-
     public static void Validate(MVWorldObjectClient wo, string key, object value)
     {
         if (wo.Data.ContainsKey(key))

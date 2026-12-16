@@ -32,8 +32,6 @@ public class Cube : CubeBase
     {
     }
 
-    static Cube() { }
-
     public Cube Clone()
     {
         return Clone(this);

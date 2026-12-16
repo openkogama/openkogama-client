@@ -228,8 +228,6 @@ namespace Assets.Scripts.WorldObjectTypes.CustomGun
             public static new List<string> GetKeys() { return default; }
         }
 
-        static CustomGunData() { }
-
         public static Dictionary<object, object> DefaultData()
         {
             return new Dictionary<object, object>

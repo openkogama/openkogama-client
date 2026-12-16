@@ -66,8 +66,6 @@ public class MVGamePointChest : MVGamePointRewardLogicObject
         UpdateCanRespawn(Data);
     }
 
-    static MVGamePointChest() { }
-
     public override void Initialize()
     {
         UpdateGamePointsRewardedAmount();

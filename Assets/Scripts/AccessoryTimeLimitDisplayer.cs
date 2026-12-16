@@ -11,7 +11,6 @@ public class AccessoryTimeLimitDisplayer : MonoBehaviour
     private static readonly string format = "{0:00}:{1:00}:{2:00}";
 
     public AccessoryTimeLimitDisplayer() { }
-    static AccessoryTimeLimitDisplayer() { }
 
     public void Initialize(AccessoryTimelimit accessoryData)
     {

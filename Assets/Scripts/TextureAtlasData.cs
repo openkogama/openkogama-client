@@ -48,8 +48,6 @@ public static class TextureAtlasData
         }
     }
 
-    static TextureAtlasData() { }
-
     public static void Initialize()
     {
         materialDataDictionary = new Dictionary<Tile, MaterialData>();

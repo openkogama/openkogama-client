@@ -643,8 +643,6 @@ namespace MV.WorldObject
         private static readonly byte[] IdentityByteCorners = new byte[8] { 20, 120, 124, 24, 4, 104, 100, 0 };
         private static int rowMaxLength = 63;
 
-        static CubeDataPacker() { }
-
         public static byte Vector3ToByte(Vector3 corner)
         {
             if (!positionByteLookUpTable.ContainsKey(corner))

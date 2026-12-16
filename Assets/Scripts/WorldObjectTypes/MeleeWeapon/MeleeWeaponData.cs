@@ -71,8 +71,6 @@ namespace Assets.Scripts.WorldObjectTypes.MeleeWeapon
             protected Keys() { }
         }
 
-        static MeleeWeaponData() { }
-
         public static Dictionary<object, object> DefaultData()
         {
             return new Dictionary<object, object>

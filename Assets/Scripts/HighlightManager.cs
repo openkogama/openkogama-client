@@ -8,8 +8,6 @@ public static class HighlightManager
 {
     private static Dictionary<int, AvailableHighlightData> highlightDatas = new Dictionary<int, AvailableHighlightData>();
 
-    static HighlightManager() { }
-
     public static List<Highlight<T>> GetHighLights<T>(HighlightType highlightType) where T : HighlightPayloadBase
     {
         List<Highlight<T>> list = new List<Highlight<T>>();

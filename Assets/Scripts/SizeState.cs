@@ -65,8 +65,6 @@ public class SizeState
         controllerLocal = controller;
     }
 
-    static SizeState() { }
-
     public void UpdateScale()
     {
         float avatarScale = AvatarScale;

@@ -23,8 +23,6 @@ public static class BackButtonManager
         }
     }
 
-    static BackButtonManager() { }
-
     public static void Update()
     {
         if (subscribers.Count <= 0)

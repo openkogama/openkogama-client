@@ -15,7 +15,6 @@ public class AccessoryPreviewer : MonoBehaviour
     public RenderTexture PreviewTexture => previewTexture;
 
     public AccessoryPreviewer() { }
-    static AccessoryPreviewer() { }
 
     public void Initialize(int textureWidth, int textureHeight, LayerFlags layersToRender, CameraClearFlags clearFlags, Vector3 cameraPosOffset, Vector3 cameraRotOffset, GameObject woGameObjectCopy, Transform rootTransform)
     {

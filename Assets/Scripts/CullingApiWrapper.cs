@@ -29,8 +29,6 @@ public static class CullingApiWrapper
         }
     }
 
-    static CullingApiWrapper() { }
-
     public static void Init(int initialSphereCount, Camera camera, float newBaseDistance)
     {
         spheres = new BoundingSphere[initialSphereCount + 1000];

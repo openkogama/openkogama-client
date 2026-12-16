@@ -35,7 +35,6 @@ public class LevelLoader : MonoBehaviour
     private Action callback;
 
     public LevelLoader() { }
-    static LevelLoader() { }
 
     public void LoadScenes(MVGameMode gameMode, bool tourist, bool useTouch, Action callback)
     {

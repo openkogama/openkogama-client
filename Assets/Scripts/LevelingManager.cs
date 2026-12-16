@@ -39,8 +39,6 @@ public static class LevelingManager
 
     public static bool IsInitialized { get; private set; }
 
-    static LevelingManager() { }
-
     public static void Destroy()
     {
         try

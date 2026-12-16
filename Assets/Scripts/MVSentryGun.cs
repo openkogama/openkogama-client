@@ -46,8 +46,6 @@ public class MVSentryGun : MVLogicObject, ILogicWorldObject
         PlayInteractionType = PlayInteractionType.HandlesHits;
     }
 
-    static MVSentryGun() { }
-
     public override void Initialize() { }
 
     private void OnPositionChanged(MVWorldObjectClient wo, PositionChangedEventArgs positionChangedEventArgs)

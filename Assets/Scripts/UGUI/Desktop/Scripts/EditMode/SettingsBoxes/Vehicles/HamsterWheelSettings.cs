@@ -18,7 +18,6 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Vehicles
         protected override Vector2 DefaultCanvasSize { get => default; }
 
         public HamsterWheelSettings() { }
-        static HamsterWheelSettings() { }
 
         public override void Initialize(GameObject root) { }
         public override Dictionary<object, object> FillDefaultBlueprintData() { return default; }

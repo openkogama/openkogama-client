@@ -18,7 +18,6 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Vehicles
         protected override Vector2 DefaultCanvasSize => new Vector2(689.5f, 600f);
 
         public JetpackSettings() { }
-        static JetpackSettings() { }
 
         public override void Initialize(GameObject root) { }
         public override Dictionary<object, object> FillDefaultBlueprintData() { return default; }

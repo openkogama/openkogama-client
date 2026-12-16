@@ -91,7 +91,6 @@ public class DebugLogHandler : MonoBehaviour
     }
 
     public DebugLogHandler() { }
-    static DebugLogHandler() { }
 
     public void Initialize(DebugLogHandlerConfig debugLogHandlerConfig, SentryConfig sentryConfig)
     {

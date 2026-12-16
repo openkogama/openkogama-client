@@ -82,7 +82,6 @@ public class PostProcessingManager : MonoBehaviour
     }
 
     public PostProcessingManager() { }
-    static PostProcessingManager() { }
 
     private void Awake()
     {

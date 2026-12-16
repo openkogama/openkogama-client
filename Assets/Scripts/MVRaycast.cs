@@ -15,8 +15,6 @@ public static class MVRaycast
     private static List<UnityEngine.RaycastHit> sortedHits = new List<UnityEngine.RaycastHit>();
     private static List<Collider> colliderList = new List<Collider>();
 
-    static MVRaycast() { }
-
     public static bool MVHit(Ray ray, MVWorldObjectClient wo, out VoxelHit voxelHit, float distance = float.PositiveInfinity)
     {
         voxelHit = default;

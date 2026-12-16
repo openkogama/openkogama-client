@@ -24,8 +24,6 @@ public static class MVElipsoidOverlapCheck
     private static ElipsoidOverlapCheckType checkType = ElipsoidOverlapCheckType.Bool;
     private static List<IntVector> cachedIntVectors = new List<IntVector>();
 
-    static MVElipsoidOverlapCheck() { }
-
     public static bool ElipsoidOverlapCheckBool(Vector3 radius, Vector3 position, Quaternion rotation, int layerMask = -5, HashSet<int> ignoreWoIds = null)
     {
         checkType = ElipsoidOverlapCheckType.Bool;

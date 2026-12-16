@@ -16,8 +16,6 @@ public static class ResolutionManager
     public static float Scale { get => default; }
     public static float InverseScale { get => default; }
 
-    static ResolutionManager() { }
-
     public static void Init(CanvasScaler canvasScaler) { }
 
     public static void Destroy()

@@ -75,8 +75,6 @@ public static class AsyncWWWManager
         }
     }
 
-    static AsyncWWWManager() { }
-
     public static void WWWRequest(AsyncWebRequest asyncRequest)
     {
         if (isQuiting)
