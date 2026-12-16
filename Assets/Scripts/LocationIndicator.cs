@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 internal class LocationIndicator : MonoBehaviour
 {
-    private static readonly Vector3 AvatarPosOffset;
+    private static readonly Vector3 AvatarPosOffset = Vector3.up * 1.5f;
     private const float ZThreshold = 0.75f;
     [SerializeField]
     private LayoutGroup layoutGroup;
@@ -31,7 +31,6 @@ internal class LocationIndicator : MonoBehaviour
     private Vector2 Max { get => default; }
 
     public LocationIndicator() { }
-    static LocationIndicator() { }
 
     public void Awake()
     {

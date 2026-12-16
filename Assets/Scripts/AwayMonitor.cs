@@ -6,12 +6,12 @@ using UnityStandardAssets.CrossPlatformInput;
 public class AwayMonitor
 {
     private static AwayMonitor instance;
-    private System.DateTime latestResetAFKTime;
+    private System.DateTime latestResetAFKTime = DateTime.Now;
     private readonly TimeSpan awayCheckFrequency = new TimeSpan(0, 0, 0, 59);
     private IdleKickTimes idleKickTimes;
     private State state;
     private bool idleKickEnabled = true;
-    private System.DateTime latestMouseMoveTime;
+    private System.DateTime latestMouseMoveTime = DateTime.Now;
     private const string mouseX = "Mouse X";
     private const string mouseY = "Mouse Y";
     private const string scroll = "Mouse ScrollWheel";
@@ -68,14 +68,16 @@ public class AwayMonitor
         switch (mode)
         {
         case MVGameMode.Play:
+        case MVGameMode.SpacePlay:
             instance.idleKickTimes = new IdleKickTimes(5, 15);
             break;
         case MVGameMode.Edit:
         case MVGameMode.CharacterEditor:
+        case MVGameMode.SpaceEdit:
             instance.idleKickTimes = new IdleKickTimes(15, 30);
             break;
         default:
-            Debug.LogError(string.Concat("GameMode: ", mode, ", is not accounted"));
+            Debug.LogError("GameMode: " + mode.ToString() + ", is not accounted");
             break;
         }
     }
@@ -88,10 +90,7 @@ public class AwayMonitor
     public static void UpdateMobile()
     {
         InternalUpdate();
-        if (instance != null)
-        {
-            instance.CheckAndResolvePendingKick();
-        }
+        instance.CheckAndResolvePendingKick();
     }
 
     public static void BackgroundUpdate()
@@ -117,6 +116,7 @@ public class AwayMonitor
         {
             allPlatformerButtonsAvailable = true;
         }
+        instance.UpdateIdle();
     }
 
     private void UpdateButtons()
@@ -129,8 +129,15 @@ public class AwayMonitor
 
     public static void Update()
     {
-        instance.UpdateMouse();
-        instance.UpdateIdle();
+        if (!MVGameControllerBase.WebPlayAsTouch)
+        {
+            instance.UpdateMouse();
+            instance.UpdateIdle();
+        }
+        else
+        {
+            InternalUpdate();
+        }
         instance.CheckAndResolvePendingKick();
     }
 
@@ -143,7 +150,6 @@ public class AwayMonitor
     {
         if (DateTime.Now - LatestMouseMoveTime < awayCheckFrequency && DateTime.Now - latestResetAFKTime > awayCheckFrequency)
         {
-            BrowserComm.ToJavaScript.ExternalCall("resetAFKtimer");
             latestResetAFKTime = DateTime.Now;
         }
         if (idleKickEnabled)
@@ -175,7 +181,7 @@ public class AwayMonitor
         {
             if (!fromBackgroundUpdate)
             {
-                MVGameControllerBase.PostGameMsg(MVGameMsgType.AdminMsg, $"Idle. You will be kicked in {idleKickTimes.idleKickTimeMinutes - idleKickTimes.warningTimeMinutes} min.");
+                MVGameControllerBase.PostGameMsg(MVGameMsgType.AdminMsg, string.Format("Idle. You will be kicked in {0} min.", idleKickTimes.idleKickTimeMinutes - idleKickTimes.warningTimeMinutes));
             }
             state = State.IdleAndWarned;
         }
@@ -189,7 +195,7 @@ public class AwayMonitor
     {
         if (instance.state == State.PendingKick)
         {
-            MVGameControllerBase.PostGameMsg(MVGameMsgType.AdminMsg, $"Kicked. Idle for {instance.idleKickTimes.idleKickTimeMinutes} min.");
+            MVGameControllerBase.PostGameMsg(MVGameMsgType.AdminMsg, string.Format("Kicked. Idle for {0} min.", instance.idleKickTimes.idleKickTimeMinutes));
             MVGameControllerBase.ApplicationQuit(new QuitIdle());
             instance.state = State.Kicked;
         }

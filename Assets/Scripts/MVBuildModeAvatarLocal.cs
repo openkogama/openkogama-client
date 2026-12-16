@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Assets.Scripts.Network.Player.SpawnRoles.SpawnRoleData.Mediator;
+using MV.Common;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -483,8 +484,7 @@ public class MVBuildModeAvatarLocal : MVBuildModeAvatar, ILocalObject, ISpawnRol
         buildModeAvatarLocalModes = new BuildModeAvatarLocalModes(this);
         buildModeAvatarLocalModes.SetMode(AvatarBuildModes.Edit);
         body.GameObject.SetActive(value: false);
-        laserPoint = InitLaser(isLocal: true);
-        laserPoint.SubscribeToCommands();
+        InitializeLaserPointerAndEditCube();
         PositionChanged = (UnityAction<MVWorldObjectClient, PositionChangedEventArgs>)Delegate.Combine(PositionChanged, new UnityAction<MVWorldObjectClient, PositionChangedEventArgs>(OnPositionChanged));
         ScaleChanged = (UnityAction<MVWorldObjectClient, ScaleChangedEventArgs>)Delegate.Combine(ScaleChanged, new UnityAction<MVWorldObjectClient, ScaleChangedEventArgs>(OnScaleChanged));
         base.Initialize();
@@ -493,7 +493,14 @@ public class MVBuildModeAvatarLocal : MVBuildModeAvatar, ILocalObject, ISpawnRol
         MVGameControllerBase.Game.MVPlayerContainer.GetPlayerUnsafe(OwnerActorNr).NotifyAvatarCreated(Id);
     }
 
-    private void InitializeLaserPointerAndEditCube() { }
+    private void InitializeLaserPointerAndEditCube()
+    {
+        if ((MVGameControllerBase.GameMode != MVGameMode.Edit && MVGameControllerBase.GameMode != MVGameMode.SpaceEdit) || MVGameControllerBase.LocalPlayer.PlanetPermissions.Contains(PlanetPermissionType.CanEditWorld))
+        {
+            laserPoint = InitLaser(isLocal: true);
+            laserPoint.SubscribeToCommands();
+        }
+    }
 
     private void SpawnRoleDataReceiverAction(SpawnRoleDataReceiverActionDelegate spawnRoleDataReceiverActionDelegate)
     {
@@ -561,7 +568,13 @@ public class MVBuildModeAvatarLocal : MVBuildModeAvatar, ILocalObject, ISpawnRol
         avatarScriptObject.AvatarCamerasDesktopBuildMode.SetCamera(cameraType);
     }
 
-    private void SetToSpawn() { }
+    private void SetToSpawn()
+    {
+        MVWorldObjectClient validSpawnPoint = MVWorldObjectClientManager.GetValidSpawnPoint();
+        WorldPosition = validSpawnPoint.WorldPosition;
+        WorldRotation = validSpawnPoint.WorldRotation;
+        MVGameControllerBase.MainCameraManager.CurrentCamera.Reset();
+    }
 
     private void HideEditCube()
     {
