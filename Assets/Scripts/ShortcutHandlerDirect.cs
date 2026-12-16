@@ -8,7 +8,7 @@ public class ShortcutHandlerDirect : MonoBehaviour
     [SerializeField]
     private KogamaControls kogamaControl;
     [SerializeField]
-    private KeyState keyState;
+    private KeyState keyState = KeyState.Down;
     [SerializeField]
     private ToggleStatHandlerBase toggleStatHandlerBase;
 

@@ -214,9 +214,33 @@ public static class Extensions
         return hashtable.Remove(obscuredString);
     }
 
-    public static int GetClampedInt(this Dictionary<object, object> hashtable, string key, int min, int max, int defaultValue) { return default; }
-    public static float GetClampedFloat(this Dictionary<object, object> hashtable, string key, float min, float max, float defaultValue) { return default; }
-    public static bool GetBool(this Dictionary<object, object> hashtable, string key, bool defaultValue) { return default; }
+    public static int GetClampedInt(this Dictionary<object, object> hashtable, string key, int min, int max, int defaultValue)
+    {
+        if (hashtable.TryGetValue(key, out var value) && value is int num)
+        {
+            return Mathf.Clamp(num, min, max);
+        }
+        return defaultValue;
+    }
+
+    public static float GetClampedFloat(this Dictionary<object, object> hashtable, string key, float min, float max, float defaultValue)
+    {
+        if (hashtable.TryGetValue(key, out var value) && value is float num)
+        {
+            return Mathf.Clamp(num, min, max);
+        }
+        return defaultValue;
+    }
+
+    public static bool GetBool(this Dictionary<object, object> hashtable, string key, bool defaultValue)
+    {
+        if (hashtable.TryGetValue(key, out var value) && value is bool result)
+        {
+            return result;
+        }
+        return defaultValue;
+    }
+
 
     public static void ScaleBounds(this GameObject gameObject, float targetSize)
     {
@@ -260,18 +284,67 @@ public static class Extensions
         return transform2;
     }
 
-    public static T GetValueOrDefault<T>(this Dictionary<object, object> hashtable, string key, T defaultValue = default) { return default; }
-    public static V GetTypedValueOrDefault<K, V>(this Dictionary<K, V> hashtable, K key, V defaultValue = default) { return default; }
-    public static Color GetColor(this Dictionary<object, object> hashtable, string colorKey) { return default; }
-    public static Color GetColorOrDefault(this Dictionary<object, object> hashtable, string colorKey, Color defaultColor = default) { return default; }
-    public static Vector3 GetVector3(this Dictionary<object, object> hashtable, string vectorKey) { return default; }
-    public static Vector3 GetVector3OrDefault(this Dictionary<object, object> hashtable, string vectorKey, Vector3 defaultValue = default) { return default; }
+    public static T GetValueOrDefault<T>(this Dictionary<object, object> hashtable, string key, T defaultValue = default)
+    {
+        if (hashtable.TryGetValue(key, out var value) && value is T result)
+        {
+            return result;
+        }
+        return defaultValue;
+    }
+
+
+    public static V GetTypedValueOrDefault<K, V>(this Dictionary<K, V> hashtable, K key, V defaultValue = default)
+    {
+        return hashtable.TryGetValue(key, out var value) ? value : defaultValue;
+    }
+
+    public static Color GetColor(this Dictionary<object, object> hashtable, string colorKey)
+    {
+        return hashtable.GetColorOrDefault(colorKey);
+    }
+
+    public static Color GetColorOrDefault(this Dictionary<object, object> hashtable, string colorKey, Color defaultColor = default)
+    {
+        float[] array = hashtable.GetValueOrDefault(colorKey, new float[0]);
+        return array.Length == 4 ? new Color(array[0], array[1], array[2], array[3]) : defaultColor;
+    }
+
+    public static Vector3 GetVector3(this Dictionary<object, object> hashtable, string vectorKey)
+    {
+        return hashtable.GetVector3OrDefault(vectorKey);
+    }
+
+    public static Vector3 GetVector3OrDefault(this Dictionary<object, object> hashtable, string vectorKey, Vector3 defaultValue = default)
+    {
+        float[] array = hashtable.GetValueOrDefault(vectorKey, new float[0]);
+        return array.Length == 3 ? new Vector3(array[0], array[1], array[2]) : defaultValue;
+    }
+
 
     public static void SetColor(this Dictionary<object, object> hashtable, string colorKey, Color color)
     {
         hashtable[colorKey] = new float[4] { color.r, color.g, color.b, color.a };
     }
 
-    public static string AddSpacesToSentence(this string text) { return default; }
+    public static string AddSpacesToSentence(this string text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return string.Empty;
+        }
+        StringBuilder stringBuilder = new StringBuilder(text.Length * 2);
+        stringBuilder.Append(text[0]);
+        for (int i = 1; i < text.Length; i++)
+        {
+            if (char.IsUpper(text[i]) && text[i - 1] != ' ')
+            {
+                stringBuilder.Append(' ');
+            }
+            stringBuilder.Append(text[i]);
+        }
+        return stringBuilder.ToString();
+    }
+
     public static List<int> ValidIndexes<T>(this List<T> values) { return default; }
 }

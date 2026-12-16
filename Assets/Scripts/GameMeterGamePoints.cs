@@ -20,8 +20,8 @@ public class GameMeterGamePoints : GameMeterBase
     [SerializeField]
     private bool disableSpawnOffset;
     private readonly Vector3 gainEffectSpawnOffset;
-    private readonly List<GamePointGainEffect> gamePointGainEffectPool;
-    private readonly List<GamePointGainEffect> gamePointGainEffectCurrentlyUsed;
+    private readonly List<GamePointGainEffect> gamePointGainEffectPool = new List<GamePointGainEffect>();
+    private readonly List<GamePointGainEffect> gamePointGainEffectCurrentlyUsed = new List<GamePointGainEffect>();
     private int currentGamePoints;
     private int gamePointsToInstantiate;
     private float createGamePointTime;

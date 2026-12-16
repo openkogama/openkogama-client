@@ -36,7 +36,7 @@ namespace AdIntegration.InHouse
         private EmbeddedPlayerConfig embeddedPlayerConfig;
         [SerializeField]
         private UnityEngine.UI.Text whySeeingThisText;
-        private GeneralPromotionType generalPromotionType;
+        private GeneralPromotionType generalPromotionType = GeneralPromotionType.BlockedWithTimer;
         private float startTime;
         private float secondsToWait;
         private bool finishedWaiting;

@@ -5,9 +5,9 @@ namespace UGUI.Portal.Scripts
 {
     public class DefaultGameImages : IEquatable<UGUI.Portal.Scripts.DefaultGameImages>
     {
-        public readonly string small;
-        public readonly string medium;
-        public readonly string large;
+        public readonly string small = "placeholder/game_small_180x100.jpg";
+        public readonly string medium = "placeholder/game_medium_350x194.jpg";
+        public readonly string large = "placeholder/game_large_600x240.jpg";
 
         protected virtual System.Type EqualityContract { get; }
 

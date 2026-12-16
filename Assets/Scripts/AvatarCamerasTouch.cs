@@ -18,8 +18,8 @@ public class AvatarCamerasTouch : MonoBehaviour, IAvatarCameraController
     private GhostCamera ghostCamera;
     [SerializeField]
     private DeadCamera deadCamera;
-    private AvatarCamerasWrapper avatarCamerasWrapper;
-    private MVCameraController cameraController;
+    private AvatarCamerasWrapper avatarCamerasWrapper = new AvatarCamerasWrapper();
+    private MVCameraController cameraController = new MVCameraController();
 
     public AvatarCamerasTouch() { }
 

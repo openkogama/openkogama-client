@@ -30,8 +30,8 @@ public abstract class PickupItemEditable : PickupItemWithDelay
 
     protected abstract class EditableItemConfiguration
     {
-        public string name;
-        public int cubeModelId;
+        public string name = "";
+        public int cubeModelId = -1;
         public float maxAmmo;
         public float damage;
         public float impulseStrength;

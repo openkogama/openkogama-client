@@ -34,7 +34,7 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
     private float previousHealth;
     private float previousShield;
     private float boostedHealthMultiplier = 1f;
-    private int defaultBaseMaxHealth;
+    private int defaultBaseMaxHealth = 100;
     private bool suspended;
     private int spawnWorldObjectId = -1;
 
@@ -1775,5 +1775,8 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
         }
     }
 
-    public void SetLocalAvatarEarsState(bool activeState) { }
+    public void SetLocalAvatarEarsState(bool activeState)
+    {
+        AvatarLocal.SetLocalAvatarEarsState(activeState);
+    }
 }

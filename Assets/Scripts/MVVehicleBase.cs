@@ -261,5 +261,19 @@ public abstract class MVVehicleBase : MVBlueprintBase, IBulletImpactVisualizer
         }
     }
 
-    public bool IsPlayerInVehicle(int playerId, bool onlyDriver = false) { return default; }
+    public bool IsPlayerInVehicle(int playerId, bool onlyDriver = false)
+    {
+        if (seatManager == null || seatManager.seats == null)
+        {
+            return false;
+        }
+        foreach (VehicleSeatBase seat in seatManager.seats)
+        {
+            if (seat.Owner.Id == playerId && seat.IsOccupied && (!onlyDriver || seat.SeatType == SeatType.Driver))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 }

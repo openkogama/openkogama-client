@@ -9,7 +9,7 @@ using UnityEngine;
 public class PickupItemModelGun : PickupItemWithDelay
 {
     public float minDistanceToCubeFire = 0.8f;
-    public int maxAmmo;
+    public int maxAmmo = 10;
     public RailRay railGunRayPrefab;
     public float speed = 30f;
     public float range = 200f;

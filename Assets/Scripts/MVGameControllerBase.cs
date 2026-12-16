@@ -7,8 +7,11 @@ using AntiHack;
 using Assets.Scripts.AdIntegration;
 using Assets.Scripts.Network.Player.SpawnRoles.SpawnRoleData.Mediator;
 using Assets.Scripts.Subscription;
+using BuildSystem;
+using CodeStage.AntiCheat.Detectors;
 using MV.Common;
 using Newtonsoft.Json;
+using RTG;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -223,9 +226,44 @@ public abstract class MVGameControllerBase : MonoBehaviour, IUpdatecontrollerSub
     protected MVGameControllerBase() { }
 
     public static bool IsInCorrectInventory(bool insidePlayerInventory) { return default; }
-    protected virtual void Awake() { }
-    private IEnumerator InitRegionDependent() { return default; }
-    protected virtual void Start() { }
+
+    protected virtual void Awake()
+    {
+        instance = this;
+        gameObject.AddComponent<MVUtils>();
+        Debug.Log(GameBuildSettings.GetBuildInfoString());
+        PlayerPrefsManager.EarlyInitialize();
+        StartCoroutine(InitRegionDependent());
+        styles = Instantiate(styles, transform, worldPositionStays: true);
+        loadStats = new LoadStats();
+        loadStats.GameStartTime = DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
+        Instantiate(prefabPool);
+        levelLoader = GetComponent<LevelLoader>();
+        audioManager = GetComponent<AudioManager>();
+        browserComm = GetComponentInChildren<BrowserComm>();
+        overrideMaterials = GetComponentInChildren<OverrideMaterials>();
+        timeReward = new TimeReward();
+        CheatHandling.Init();
+        AudioEventHandler.Init(audioBuild);
+        MonoSingleton<RTGApp>.Get.Initialized += OnRTGAppInitialize;
+        themeRepository.Initialize();
+        UpdateController.AddUpdateObject(this, UpdatePriority.UPDATEBUCKET_STANDARD);
+        MeshDataPool.Create();
+        waterPlaneManager = Instantiate(instance.waterPlaneManagerPrefab);
+        Application.runInBackground = true;
+    }
+
+    private IEnumerator InitRegionDependent()
+    {
+        yield return new WaitUntil(() => GameSessionData != null);
+        StatHatWrapper.Initialize(PlayerPrefsManager.IsFirstTimeSession, RegionConfig.StathatConfig);
+        debugLogHandler.Initialize(RegionConfig.DebuggerLoggerConfig, RegionConfig.sentryConfig);
+    }
+
+    protected virtual void Start()
+    {
+        textureIntegrityChecker.Initialize();
+    }
 
     protected virtual void OnDestroy()
     {
@@ -297,7 +335,10 @@ public abstract class MVGameControllerBase : MonoBehaviour, IUpdatecontrollerSub
         CullingApiWrapper.DebugVisualize();
     }
 
-    private void OnRTGAppInitialize() { }
+    private void OnRTGAppInitialize()
+    {
+        MonoSingleton<RTGApp>.Get.enabled = false;
+    }
 
     public static void RegisterPlayModeController(ModeControllerBase playModeController)
     {
@@ -360,8 +401,15 @@ public abstract class MVGameControllerBase : MonoBehaviour, IUpdatecontrollerSub
         instance.joystickControllerStack = joystickControllerStack;
     }
 
-    public static void PushJoystick(ControlType joystickType) { }
-    public static void PopJoystick() { }
+    public static void PushJoystick(ControlType joystickType)
+    {
+        instance.joystickControllerStack.PushJoystick(joystickType);
+    }
+
+    public static void PopJoystick()
+    {
+        instance.joystickControllerStack.Pop();
+    }
 
     public static void SetGameSessionData(GameSessionData gameSessionData)
     {
@@ -403,7 +451,10 @@ public abstract class MVGameControllerBase : MonoBehaviour, IUpdatecontrollerSub
         }
     }
 
+    [DllImport("user32.dll")]
     private static extern bool SetWindowPos(IntPtr hwnd, int hWndInsertAfter, int x, int Y, int cx, int cy, int wFlags);
+
+    [DllImport("user32.dll")]
     public static extern IntPtr FindWindow(string className, string windowName);
 
     public static void SetPosition(int x, int y, int resX = 0, int resY = 0)
@@ -437,7 +488,23 @@ public abstract class MVGameControllerBase : MonoBehaviour, IUpdatecontrollerSub
         GameLoader.UnloadGame();
     }
 
-    protected void CleanUpPortal() { }
+    protected void CleanUpPortal()
+    {
+        CullingApiWrapper.PostDestroyCleanup();
+        AsyncWWWManager.PostResetCleanup();
+        TimedPlayReward.RewardTracker.PostResetCleanup();
+        BackButtonManager.PostDestroyCleanup();
+        GamePointGainEffectManager.PostResetCleanup();
+        SpeedHackDetector.Dispose();
+        ObscuredCheatingDetector.Dispose();
+        InjectionDetector.Dispose();
+        if (PlayModeUI != null)
+        {
+            ((MonoBehaviour)PlayModeUI).gameObject.SetActive(value: false);
+        }
+        MainCameraManager.gameObject.SetActive(value: false);
+        gameObject.SetActive(value: false);
+    }
 
     protected void HandleQuitDisconnect()
     {
@@ -610,6 +677,17 @@ public abstract class MVGameControllerBase : MonoBehaviour, IUpdatecontrollerSub
         throw new NotImplementedException();
     }
 
-    public static void ForceEmbedSite(string url) { }
-    public static void TogglePlayerIndicators() { }
+    public static void ForceEmbedSite(string url)
+    {
+        Debug.Log("Forcing embed site with URL: " + url);
+        if (instance != null)
+        {
+            instance.embeddedPlayerConfig.ForceEmbedSite(url);
+        }
+    }
+
+    public static void TogglePlayerIndicators()
+    {
+        instance.modeController.TogglePlayerIndicators();
+    }
 }

@@ -5,7 +5,7 @@ using UnityEngine;
 public class SafeAreaPadding : MonoBehaviour
 {
     [SerializeField]
-    private float cutoutAreaThreshold;
+    private float cutoutAreaThreshold = 5000f;
     [SerializeField]
     private RectTransform canvasRect;
 

@@ -54,7 +54,7 @@ public class DesktopEditModeController : ModeControllerBase, IEditStateCommands,
     private bool gridSnap;
     private bool canEdit;
     private bool canEnterPlayMode;
-    private bool storedRenderLogicState;
+    private bool storedRenderLogicState = true;
     private bool focusSuppressInput = true;
     private Action<EditModeChangeArgs> editModeChange;
     private DesktopPlayModeController desktopPlayModeController;

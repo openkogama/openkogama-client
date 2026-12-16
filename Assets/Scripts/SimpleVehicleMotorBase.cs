@@ -1,10 +1,11 @@
 using System;
+using MV.Common;
 using UnityEngine;
 using WorldObjectTypes.VehicleEnergy;
 
 public abstract class SimpleVehicleMotorBase : MVRigidBody
 {
-    private ImpactState impactState;
+    private ImpactState impactState = new ImpactState(new RuntimeEventType[3] { RuntimeEventType.VehicleImpact25, RuntimeEventType.VehicleImpact50, RuntimeEventType.VehicleImpact75 });
     protected MVMovableMotorState movableMotorState;
     protected MVInteractableBase interactableLocal;
     protected SmoothCharacterController smoothController;

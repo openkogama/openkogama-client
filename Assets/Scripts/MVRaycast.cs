@@ -12,7 +12,7 @@ public static class MVRaycast
     private static Ray intersectRay = default;
     private static HashSet<int> foundWos = new HashSet<int>();
     private static List<VoxelHit> voxelHits = new List<VoxelHit>();
-    private static List<UnityEngine.RaycastHit> sortedHits;
+    private static List<UnityEngine.RaycastHit> sortedHits = new List<UnityEngine.RaycastHit>();
     private static List<Collider> colliderList = new List<Collider>();
 
     static MVRaycast() { }

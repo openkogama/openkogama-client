@@ -10,7 +10,7 @@ namespace WorldObjectTypes.VehicleEnergy
         private float originalEnergyStorage;
         private float energyStorage;
         private float consumption;
-        private readonly Dictionary<int, VehicleEnergyRefillPrediction> predictions;
+        private readonly Dictionary<int, VehicleEnergyRefillPrediction> predictions = new Dictionary<int, VehicleEnergyRefillPrediction>();
         private int counter;
         public Action OnRefill;
 

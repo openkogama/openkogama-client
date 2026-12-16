@@ -49,14 +49,14 @@ public class TouchEditModeController : ModeControllerBase, IEditStateCommands, I
     [SerializeField]
     private GoldPurchasedTracker goldPurchasedTracker;
     private bool enterPlayModeOnceGuard;
-    private bool enterBuildModeOnceGuard;
+    private bool enterBuildModeOnceGuard = true;
     private bool isInPlayInEditMode;
     private Action<EditModeChangeArgs> editModeChange;
     private bool gridSnap;
     private TouchPlayModeController mobilePlayModeController;
     private InEditMenu inEditMenu;
     private float focusTime;
-    private bool focusSuppressInput;
+    private bool focusSuppressInput = true;
     private const float focusTimeInputSupressTimeOut = 5f;
 
     public EditorStateMachine EditModeStateMachine { get; set; }

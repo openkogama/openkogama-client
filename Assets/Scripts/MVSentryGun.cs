@@ -19,7 +19,7 @@ public class MVSentryGun : MVLogicObject, ILogicWorldObject
     private SentryGunBeamType beamType = SentryGunBeamType.IceBeam;
     private MVSentryGunObject gunObject;
     private const float cullingRadius = 2f;
-    private static List<int> overlappedWoIds;
+    private static List<int> overlappedWoIds = new List<int>();
     private bool wasDead;
 
     public override MVWorldObjectDocumentationType DocumentationType => BeamType switch

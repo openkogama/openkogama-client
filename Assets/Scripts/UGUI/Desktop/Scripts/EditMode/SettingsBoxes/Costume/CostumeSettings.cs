@@ -49,7 +49,7 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Costume
         [SerializeField]
         private SettingsSlider colorA;
         private Dictionary<object, object> data;
-        private string editingColorKey;
+        private string editingColorKey = "";
         private Dictionary<object, object> itemData;
 
         public CostumeSettings() { }

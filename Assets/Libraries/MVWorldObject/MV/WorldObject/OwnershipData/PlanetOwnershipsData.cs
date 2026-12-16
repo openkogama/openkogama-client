@@ -8,7 +8,7 @@ namespace MV.WorldObject.OwnershipData
 {
     public class PlanetOwnershipsData
     {
-        public List<PlanetOwnershipsEntry> planetOwnerships;
+        public List<PlanetOwnershipsEntry> planetOwnerships = new List<PlanetOwnershipsEntry>();
 
         public PlanetOwnershipsData() { }
 

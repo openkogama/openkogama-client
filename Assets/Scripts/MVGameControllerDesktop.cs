@@ -10,13 +10,13 @@ public class MVGameControllerDesktop : MVGameControllerBase
     private GameObject eventSystem;
     private bool applicationHasFocus = true;
     private ILockCursorManager lockCursorManager;
-    private IAdManager adManager;
+    private IAdManager adManager = new DummyAdManager();
 
     private static MVGameControllerDesktop Instance => (MVGameControllerDesktop)MVGameControllerBase.instance;
     public static UnityAction OnApplicationLostFocus { get; set; }
     public static UnityAction OnApplicationRegainedFocus { get; set; }
     public static ILockCursorManager LockCursorManager => Instance.lockCursorManager;
-    public static bool IsCursorLock { get => default; }
+    public static bool IsCursorLock => !MVGameControllerBase.WebPlayAsTouch && Instance.lockCursorManager.CursorLock;
     protected override IAdManager GetAdManager => adManager;
 
     protected override bool IsPlayingInternal
@@ -33,8 +33,30 @@ public class MVGameControllerDesktop : MVGameControllerBase
 
     public MVGameControllerDesktop() { }
 
-    public static void CursorLock(bool val, bool withoutCallback = false) { }
-    protected override void Start() { }
+    public static void CursorLock(bool val, bool withoutCallback = false)
+    {
+        if (MVGameControllerBase.WebPlayAsTouch)
+        {
+            return;
+        }
+        if (withoutCallback)
+        {
+            Instance.lockCursorManager.CursorLockWithoutCallback = val;
+        }
+        else
+        {
+            Instance.lockCursorManager.CursorLock = val;
+        }
+    }
+
+    protected override void Start()
+    {
+        base.Start();
+        InitStandAlone(developmentMode: false);
+        FullScreenController.FullScreen = false;
+        Screen.SetResolution(940, 482, fullscreen: false);
+        FullScreenController.Init(940, 482, init: true);
+    }
 
     protected override void OnDestroy()
     {

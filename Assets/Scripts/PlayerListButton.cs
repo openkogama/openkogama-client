@@ -23,12 +23,12 @@ public class PlayerListButton : MonoBehaviour
     private GradientEffect gradientEffect;
     [Header("Team Color Integration")]
     [SerializeField]
-    private bool updateGradient;
+    private bool updateGradient = true;
     [SerializeField]
-    private bool updateButtonColors;
+    private bool updateButtonColors = true;
     [Range(0f, 1f)]
     [SerializeField]
-    private float gradientDarkenAmount;
+    private float gradientDarkenAmount = 0.86f;
     private GameObject currPlayerLists;
     private Dictionary<int, MVPlayer> prevPlayerListState = new Dictionary<int, MVPlayer>();
     private bool useColorStyle;

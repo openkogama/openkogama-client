@@ -6,6 +6,17 @@ using UnityEngine.UI;
 
 public abstract class ChatControllerBase : MonoBehaviour
 {
+    [field: SerializeField]
+    public RectTransform ContentPanel { get; private set; }
+    [field: SerializeField]
+    public ScrollRect ScrollRect { get; private set; }
+    [field: SerializeField]
+    public RectTransform InputAreaRoot { get; private set; }
+    [field: SerializeField]
+    public ConsoleDragAndTapHandler EnterChatButton { get; private set; }
+    [field: SerializeField]
+    public SendMessageControl MessageController { get; private set; }
+
     [SerializeField]
     private UnityEngine.UI.Text consoleLinePrefab;
     [SerializeField]
@@ -20,17 +31,11 @@ public abstract class ChatControllerBase : MonoBehaviour
     protected Color sayColor;
     [SerializeField]
     private Color friendNameColor;
-    private readonly Queue<UnityEngine.UI.Text> lines;
+    private readonly Queue<UnityEngine.UI.Text> lines = new Queue<UnityEngine.UI.Text>();
     private const int MaxLineCount = 50;
     private bool promptRegisterForChat;
     protected bool chatLocked;
     private const bool HideChat = true;
-
-    public RectTransform ContentPanel { get; private set; }
-    public ScrollRect ScrollRect { get; private set; }
-    public RectTransform InputAreaRoot { get; private set; }
-    public ConsoleDragAndTapHandler EnterChatButton { get; private set; }
-    public SendMessageControl MessageController { get; private set; }
 
     protected ChatControllerBase() { }
 

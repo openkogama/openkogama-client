@@ -7,9 +7,29 @@ namespace Assets.Scripts.WorldObjectTypes.Costume
 {
     public static class CostumeData
     {
-        private static readonly Dictionary<object, object> defaultItemValues;
-        private static readonly Dictionary<object, object> minValues;
-        private static readonly Dictionary<object, object> maxValues;
+        private static readonly Dictionary<object, object> defaultItemValues = new Dictionary<object, object>
+        {
+            { "Name", "Box" },
+            { "Health", 100f },
+            { "MovementSpeed", 8f },
+            { "PlayerInvisible", true },
+            { "PlayersCanCollide", true },
+            { "TrailEnabled", true },
+            { "TrailLength", 1f },
+            { "TrailColor", new float[] { 0f, 0.75f, 0.75f, 0.4f } }
+        };
+        private static readonly Dictionary<object, object> minValues = new Dictionary<object, object>
+        {
+            { "Health", 1f },
+            { "MovementSpeed", 1f },
+            { "TrailLength", 0.1f }
+        };
+        private static readonly Dictionary<object, object> maxValues = new Dictionary<object, object>
+        {
+            { "Health", 999f },
+            { "MovementSpeed", 30f },
+            { "TrailLength", 5f }
+        };
 
         public abstract class Keys
         {

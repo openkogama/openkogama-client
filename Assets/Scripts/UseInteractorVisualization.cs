@@ -4,12 +4,12 @@ using UnityEngine;
 
 public class UseInteractorVisualization : MonoBehaviour
 {
-    private readonly List<UseRequirement> useRequirements;
+    private readonly List<UseRequirement> useRequirements = new List<UseRequirement>();
     private Vector3 pivot;
     private const float BaseDist = 1.3f;
-    private float dist;
-    private float spacing;
-    private float scale;
+    private float dist = 0.01f;
+    private float spacing = 120f;
+    private float scale = 1f;
     private int active;
     private CullingSubscriberBase cullingSubscriberBase;
     private bool hasInputBlockingRequirement;

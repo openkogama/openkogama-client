@@ -9,7 +9,7 @@ public class ScreenSizeOptimizer : MonoBehaviour
     public static Vector2 originalSize;
     public static bool IsInHalfResolution;
     public static Action OnHalfResolution;
-    private int minWidthInPixels;
+    private int minWidthInPixels = 1024;
 
     public ScreenSizeOptimizer() { }
 

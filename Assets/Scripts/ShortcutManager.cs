@@ -7,7 +7,13 @@ using UnityEngine.EventSystems;
 public class ShortcutManager : MonoBehaviour, IShortcutKeyRegister, IShortcutKeyUnRegister
 {
     private Dictionary<KogamaControls, Stack<ShortcutKey>> shortCutKeys = new Dictionary<KogamaControls, Stack<ShortcutKey>>();
-    private readonly HashSet<KogamaControls> alwaysActiveControls;
+
+    private readonly HashSet<KogamaControls> alwaysActiveControls = new HashSet<KogamaControls>
+    {
+        KogamaControls.ShowChat,
+        KogamaControls.Escape,
+        KogamaControls.PauseMenu
+    };
 
     private class ShortcutKey : IEquatable<ShortcutKey>
     {

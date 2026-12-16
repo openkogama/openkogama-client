@@ -5,7 +5,7 @@ namespace UGUI.Portal.Scripts
 {
     public class DefaultImages : IEquatable<UGUI.Portal.Scripts.DefaultImages>
     {
-        public readonly DefaultGameImages defaultGameImages;
+        public readonly DefaultGameImages defaultGameImages = new DefaultGameImages();
 
         protected virtual System.Type EqualityContract { get; }
 

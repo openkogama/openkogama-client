@@ -12,7 +12,7 @@ public class AvatarFader : MonoBehaviour, IFadeParent
     private Transform bodyTransform;
     private Dictionary<string, Shader> normalShadersDictionary;
     private Dictionary<string, Shader> fadeShadersDictionary;
-    private string transparencyProperty;
+    private string transparencyProperty = "_Transparency";
     private string colorProperty = "_Color";
     private string tintProperty = "_TintColor";
     private List<Material> avatarMaterials = new List<Material>();

@@ -9,7 +9,7 @@ public class JoystickForwardingButton : JoystickBase
     [SerializeField]
     private JoystickBase joystickBase;
     [SerializeField]
-    private float deadZoneBase;
+    private float deadZoneBase = 10f;
 
     private float DeadZone => ResolutionManager.PixelsToPhysicalDistance.x * deadZoneBase;
 

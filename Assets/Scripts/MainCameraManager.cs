@@ -10,7 +10,7 @@ public class MainCameraManager : MonoBehaviour
     public static Action OnCameraSettingAdded;
     public static Action<bool> OnCameraCubeAddedRemoved;
     public static Action<bool> OnGameCameraEffectsChange;
-    public static float DistanceToAvatarBase;
+    public static float DistanceToAvatarBase = 5f;
     public static CameraType DefaultCameraType;
     public static bool IsCameraForcedFirstPerson;
     private static ICameraSettings cameraSettings;

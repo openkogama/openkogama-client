@@ -7,15 +7,20 @@ namespace Assets.Scripts.Tools
 {
     public class ColliderCollection : IReadOnlyCollection<Collider>
     {
-        private readonly LinkedList<Collider> colliders;
+        private readonly LinkedList<Collider> colliders = new LinkedList<Collider>();
         private readonly Collider baseCollider;
         private Collider activeCollider;
 
         public int Count => colliders.Count;
-        public Collider Base { get => default; }
-        public Collider Active { get => default; }
+        public Collider Base => baseCollider;
+        public Collider Active => activeCollider;
 
-        public ColliderCollection(Collider baseCollider) { }
+        public ColliderCollection(Collider baseCollider)
+        {
+            colliders.AddLast(baseCollider);
+            this.baseCollider = baseCollider;
+            activeCollider = baseCollider;
+        }
 
         public void SetActiveCollider(Collider collider)
         {

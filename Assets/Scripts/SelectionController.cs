@@ -43,7 +43,7 @@ public class SelectionController : ISelectionController
         }
     }
 
-    public event EventHandler<WorldObjectDestroyedEventArgs> SelectedWorldObjectDeleted;
+    public event EventHandler<WorldObjectDestroyedEventArgs> SelectedWorldObjectDeleted = delegate { };
 
     public SelectionController()
     {

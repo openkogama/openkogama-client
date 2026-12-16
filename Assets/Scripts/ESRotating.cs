@@ -7,7 +7,7 @@ internal class ESRotating : ESStateBase
     public const string RotationDegreesStepKey = "rotationDegreesStep";
     public const string RotationModeKey = "rotationMode";
     private float rotationSpeed = 15f;
-    private RotationMode rotationMode;
+    private RotationMode rotationMode = RotationMode.Y;
     private float prevMouseX;
     private float prevMouseY;
     private float rotateThreshold = 10f;

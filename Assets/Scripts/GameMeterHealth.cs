@@ -12,8 +12,8 @@ public class GameMeterHealth : GameMeterBase
     private UnityEngine.UI.Text healthText;
     [SerializeField]
     private GameMeterShake shaker;
-    private int maxHealthValue;
-    private float storedHealthValue;
+    private int maxHealthValue = 100;
+    private float storedHealthValue = -1f;
 
     public override GameMeterType GameMeterType => GameMeterType.Health;
 

@@ -22,7 +22,7 @@ public class MVTextMsgObject : ObjectPrefab, StreamedTextMeshProFont.IReceiver
     private StreamedTextMeshProFontList fontList;
     private LookAtMainCamera billboardScript;
     private Coroutine timeout;
-    private int storedFontIndex;
+    private int storedFontIndex = -1;
     private bool storedFontHasOutline;
     private bool hasTimedOut;
     private bool isFontStreamed;

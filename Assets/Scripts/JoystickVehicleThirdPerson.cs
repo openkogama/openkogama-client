@@ -9,13 +9,13 @@ public class JoystickVehicleThirdPerson : JoystickBase
     private CrossPlatformInputManager.VirtualAxis m_HorizontalVirtualAxis;
     private CrossPlatformInputManager.VirtualAxis m_VerticalVirtualAxis;
     [SerializeField]
-    private int baseMovementRangeX;
+    private int baseMovementRangeX = 40;
     [SerializeField]
-    private int baseMovementRangeY;
+    private int baseMovementRangeY = 40;
     [SerializeField]
-    private string horizontalAxisName;
+    private string horizontalAxisName = "Horizontal";
     [SerializeField]
-    private string verticalAxisName;
+    private string verticalAxisName = "Vertical";
     [SerializeField]
     private AnimationCurve deltaMovementModifierX;
     [SerializeField]

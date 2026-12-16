@@ -8,18 +8,18 @@ public class HoverCraftMotor : SimpleVehicleMotorBase
 {
     private Vector3 velocityPrevFrame;
     private BounceState bounceState;
-    private float thrustFactor = 15000f;
+    public float thrustFactor = 15000f;
     public const int DefaultSpeed = 8;
-    public static readonly List<float> speedDragXZMap;
-    private float dragCoefficientXZFromInit;
-    private float dragCoefficientXZ = -2f;
-    private float dragCoefficentUp = 10f;
-    private float dragCoefficentDown = -50f;
-    private float mass = 330f;
+    public static readonly List<float> speedDragXZMap = new List<float> { -1000f, -500f, -200f, -65f, -30f, -15f, -6f, -2f, -1.4f, -1f };
+    private float dragCoefficientXZFromInit = -2f;
+    public float dragCoefficientXZ = -2f;
+    public float dragCoefficentUp = 10f;
+    public float dragCoefficentDown = -50f;
+    public float mass = 330f;
     public const float MinAngularSpeed = 0.5f;
     public const float MaxAngularSpeed = 6f;
     public const float DefaultAngularSpeed = 3.4f;
-    private float angularSpeed = 3.4f;
+    public float angularSpeed = 3.4f;
     public const bool DefaultVehicleEnergyOn = false;
     public const int DefaultVehicleEnergyStorage = 55;
     public const int MinVehicleEnergyStorage = 10;

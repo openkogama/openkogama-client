@@ -6,7 +6,7 @@ using UnityEngine;
 
 public class MVCubeModelBase : MVWorldObjectClient, ICubeModel, ICubeModelCollider
 {
-    private static readonly int TransparencyShaderProperty;
+    private static readonly int TransparencyShaderProperty = Shader.PropertyToID("_Transparency");
     protected RuntimePrototypeCubeModel prototypeCubeModel;
     protected ChunkInstances chunkInstances = new ChunkInstances();
     private bool beingEdited;

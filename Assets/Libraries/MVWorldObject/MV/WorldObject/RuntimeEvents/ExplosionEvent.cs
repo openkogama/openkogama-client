@@ -11,7 +11,45 @@ namespace MV.WorldObject.RuntimeEvents
 {
     public class ExplosionEvent : RuntimeEvent
     {
-        private static Dictionary<RuntimeEventType, ExplosionValues> explosionValues;
+        private static Dictionary<RuntimeEventType, ExplosionValues> explosionValues = new Dictionary<RuntimeEventType, ExplosionValues>
+    {
+        {
+            RuntimeEventType.Bazooka,
+            new ExplosionValues(3f, 100f, DamageFallOffType.Linear)
+        },
+        {
+            RuntimeEventType.AvatarImpact25,
+            new ExplosionValues(0.5f, 25.1f, DamageFallOffType.Linear)
+        },
+        {
+            RuntimeEventType.AvatarImpact50,
+            new ExplosionValues(0.6f, 50.1f, DamageFallOffType.Linear)
+        },
+        {
+            RuntimeEventType.AvatarImpact75,
+            new ExplosionValues(0.7f, 75.1f, DamageFallOffType.Linear)
+        },
+        {
+            RuntimeEventType.VehicleImpact25,
+            new ExplosionValues(1f, 25.1f, DamageFallOffType.Linear)
+        },
+        {
+            RuntimeEventType.VehicleImpact50,
+            new ExplosionValues(1.2f, 50.1f, DamageFallOffType.Linear)
+        },
+        {
+            RuntimeEventType.VehicleImpact75,
+            new ExplosionValues(1.4f, 75.1f, DamageFallOffType.Linear)
+        },
+        {
+            RuntimeEventType.SwordTerrainDestroy,
+            new ExplosionValues(0.3f, 100f, DamageFallOffType.Linear)
+        },
+        {
+            RuntimeEventType.ImpulseGunImpact,
+            new ExplosionValues(1.5f, 100f, DamageFallOffType.NoFallOff)
+        }
+    };
 
         public ExplosionValues ExplosionValuesStruct => explosionValues[RuntimeEventType];
 

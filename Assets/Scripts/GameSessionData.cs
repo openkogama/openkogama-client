@@ -28,12 +28,12 @@ public class GameSessionData
     public MVGameMode gameMode = MVGameMode.Play;
     public string language = string.Empty;
     public bool embedded;
-    public string embeddedSite;
+    public string embeddedSite = "";
     public string token = string.Empty;
-    public string sessionToken;
+    public string sessionToken = "";
     public string newPlanetName = "game-server-test";
-    public string planetName;
-    public string planetImageURL;
+    public string planetName = "";
+    public string planetImageURL = "";
     public string pingURL = string.Empty;
     public string disconnectURL = string.Empty;
     public string gameRewardURL = string.Empty;
@@ -62,12 +62,33 @@ public class GameSessionData
     {
     }
 
-    public GameSessionData(Dictionary<string, object> gameSessionData) { }
+    public GameSessionData(Dictionary<string, object> gameSessionData)
+    {
+        serverIP = (string)gameSessionData[DataServerIP];
+        profileID = (int)gameSessionData[DataProfileID];
+        planetID = (int)gameSessionData[DataPlanetID];
+        gameMode = (MVGameMode)gameSessionData[DataGameMode];
+        language = (string)gameSessionData[DataLanguage];
+        embedded = (bool)gameSessionData[DataEmbedded];
+        embeddedSite = (string)gameSessionData.GetValueOrDefault(DataEmbeddedSite, embeddedSite);
+        token = (string)gameSessionData[DataToken];
+        sessionToken = (string)gameSessionData.GetValueOrDefault(DataSessionToken, sessionToken);
+        playButtonAdsEnabledDefault = (bool)gameSessionData.GetValueOrDefault(DataPlayButtonAdsEnabledDefault, false);
+        boostersEnabledDefault = (bool)gameSessionData.GetValueOrDefault(DataBoostersEnabledDefault, false);
+        interstitialsAdsEnabledDefault = (bool)gameSessionData.GetValueOrDefault(DataInterstitialsAdsEnabledDefault, false);
+        rewardedAdsEnabledDefault = (bool)gameSessionData.GetValueOrDefault(DataRewardedAdsEnabledDefault, false);
+        newPlanetName = (string)gameSessionData.GetValueOrDefault(DataSessionID, newPlanetName);
+        planetName = (string)gameSessionData.GetValueOrDefault(DataPlanetName, planetName);
+        planetImageURL = (string)gameSessionData.GetValueOrDefault(DataPlanetImageURL, planetImageURL);
+    }
 
     public bool GetIsRedirectAllowed()
     {
         return true;
     }
 
-    public override string ToString() { return default; }
+    public override string ToString()
+    {
+        return $"serverIP {serverIP}. profileID {profileID}. planetID {planetID}. gameMode {gameMode}. language {language}. embedded {embedded}. token {token}. sessionToken {sessionToken}. newPlanetName {newPlanetName}.";
+    }
 }

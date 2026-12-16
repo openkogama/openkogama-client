@@ -17,7 +17,29 @@ public class MVPickupItemBase : MVLogicObject, IPickupStateHandler, IUpdatecontr
     private readonly MVWorldObjectDocumentationType documentationType;
     private bool canPickUp = true;
     private List<int> instigatorsInTrigger = new List<int>();
-    private static readonly Dictionary<AvatarItemType, MVWorldObjectDocumentationType> avatarItemToToinventoryItemDescrip;
+    private static readonly Dictionary<AvatarItemType, MVWorldObjectDocumentationType> avatarItemToToinventoryItemDescrip = new Dictionary<AvatarItemType, MVWorldObjectDocumentationType>
+    {
+        { AvatarItemType.Health, MVWorldObjectDocumentationType.HealthPack },
+        { AvatarItemType.CenterGun, MVWorldObjectDocumentationType.Centergun },
+        { AvatarItemType.ImpulseGun, MVWorldObjectDocumentationType.ImpulseGun },
+        { AvatarItemType.Bazooka, MVWorldObjectDocumentationType.Bazooka },
+        { AvatarItemType.RailGun, MVWorldObjectDocumentationType.Railgun },
+        { AvatarItemType.MeleeWeapon, MVWorldObjectDocumentationType.MeleeWeapon },
+        { AvatarItemType.Mutant, MVWorldObjectDocumentationType.Mutant },
+        { AvatarItemType.Flamethrower, MVWorldObjectDocumentationType.Flamethrower },
+        { AvatarItemType.Shotgun, MVWorldObjectDocumentationType.Shotgun },
+        { AvatarItemType.GrowthPack, MVWorldObjectDocumentationType.GrowthPill },
+        { AvatarItemType.MousePack, MVWorldObjectDocumentationType.MousePill },
+        { AvatarItemType.MouseGun, MVWorldObjectDocumentationType.MouseGun },
+        { AvatarItemType.ThrowingStar, MVWorldObjectDocumentationType.ThrowingStar },
+        { AvatarItemType.MultiThrowingStar, MVWorldObjectDocumentationType.MultiThrowingStar },
+        { AvatarItemType.CubeGun, MVWorldObjectDocumentationType.CubeGun },
+        { AvatarItemType.DoubleSixShooter, MVWorldObjectDocumentationType.DoubleSixShooter },
+        { AvatarItemType.GrowthGun, MVWorldObjectDocumentationType.GrowthGun },
+        { AvatarItemType.SixShooter, MVWorldObjectDocumentationType.SixShooter },
+        { AvatarItemType.NinjaRun, MVWorldObjectDocumentationType.NinjaRun },
+        { AvatarItemType.HealRay, MVWorldObjectDocumentationType.HealRay }
+    };
 
     protected override bool HasVisualsInPlaymode => true;
     public AvatarItemType Type => pickupItemType;

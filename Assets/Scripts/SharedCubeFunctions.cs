@@ -11,8 +11,24 @@ internal static class SharedCubeFunctions
     public const float Gridsize = 1f;
     public const float NoneGridSize = 0.0625f;
     private const float forceEdgeDistance = 0.15f;
-    public static int[][] FaceIndexToVertexIndexes;
-    public static Dictionary<int, int>[] VertexIndexToFaceIndexes;
+    public static int[][] FaceIndexToVertexIndexes = new int[6][]
+    {
+        new int[4] { 0, 1, 2, 3 },
+        new int[4] { 4, 5, 6, 7 },
+        new int[4] { 7, 6, 1, 0 },
+        new int[4] { 5, 4, 3, 2 },
+        new int[4] { 4, 7, 0, 3 },
+        new int[4] { 6, 5, 2, 1 }
+    };
+    public static Dictionary<int, int>[] VertexIndexToFaceIndexes = new Dictionary<int, int>[6]
+    {
+        new Dictionary<int, int> { { 0, 0 }, { 1, 1 }, { 2, 2 }, { 3, 3 } },
+        new Dictionary<int, int> { { 4, 0 }, { 5, 1 }, { 6, 2 }, { 7, 3 } },
+        new Dictionary<int, int> { { 7, 0 }, { 6, 1 }, { 1, 2 }, { 0, 3 } },
+        new Dictionary<int, int> { { 5, 0 }, { 4, 1 }, { 3, 2 }, { 2, 3 } },
+        new Dictionary<int, int> { { 4, 0 }, { 7, 1 }, { 0, 2 }, { 3, 3 } },
+        new Dictionary<int, int> { { 6, 0 }, { 5, 1 }, { 2, 2 }, { 1, 3 } }
+    };
     public static IntVector[][] LightTestOffsets = new IntVector[24][]
     {
         new IntVector[4]
@@ -184,13 +200,71 @@ internal static class SharedCubeFunctions
             new IntVector(1, 0, 0)
         }
     };
-    public static Face[][] LightTestNormalTargetFaces;
-    public static Face[] LightTestNormalSecondaryTargetFaces;
-    public static int[][] LightTestOppositeFaceCorners;
-    public static int[][] LightTestSameFaceCorners;
-    public static IntVector[] LightTestInwardsOffset;
-    public static int[] FaceHeightAxis;
-    public static int[] FaceDirectionScalar;
+    public static Face[][] LightTestNormalTargetFaces = new Face[24][]
+    {
+        new Face[4] { Face.Back, Face.Right, Face.Bottom, Face.Back },
+        new Face[4] { Face.Back, Face.Bottom, Face.Left, Face.Back },
+        new Face[4] { Face.Bottom, Face.Front, Face.Front, Face.Left },
+        new Face[4] { Face.Right, Face.Front, Face.Front, Face.Bottom },
+        new Face[4] { Face.Right, Face.Front, Face.Front, Face.Top },
+        new Face[4] { Face.Top, Face.Front, Face.Front, Face.Left },
+        new Face[4] { Face.Back, Face.Top, Face.Left, Face.Back },
+        new Face[4] { Face.Back, Face.Right, Face.Top, Face.Back },
+        new Face[4] { Face.Top, Face.Right, Face.Back, Face.Top },
+        new Face[4] { Face.Top, Face.Back, Face.Left, Face.Top },
+        new Face[4] { Face.Back, Face.Bottom, Face.Bottom, Face.Left },
+        new Face[4] { Face.Right, Face.Bottom, Face.Bottom, Face.Back },
+        new Face[4] { Face.Top, Face.Front, Face.Left, Face.Top },
+        new Face[4] { Face.Top, Face.Right, Face.Front, Face.Top },
+        new Face[4] { Face.Right, Face.Bottom, Face.Bottom, Face.Front },
+        new Face[4] { Face.Front, Face.Bottom, Face.Bottom, Face.Left },
+        new Face[4] { Face.Top, Face.Right, Face.Front, Face.Top },
+        new Face[4] { Face.Top, Face.Back, Face.Right, Face.Top },
+        new Face[4] { Face.Back, Face.Bottom, Face.Bottom, Face.Right },
+        new Face[4] { Face.Right, Face.Bottom, Face.Bottom, Face.Front },
+        new Face[4] { Face.Top, Face.Back, Face.Left, Face.Top },
+        new Face[4] { Face.Top, Face.Left, Face.Front, Face.Top },
+        new Face[4] { Face.Left, Face.Bottom, Face.Bottom, Face.Front },
+        new Face[4] { Face.Back, Face.Bottom, Face.Bottom, Face.Left }
+    };
+    public static Face[] LightTestNormalSecondaryTargetFaces = new Face[24]
+    {
+        Face.Right, Face.Left, Face.Left, Face.Right,
+        Face.Right, Face.Left, Face.Left, Face.Right,
+        Face.Right, Face.Left, Face.Left, Face.Right,
+        Face.Left, Face.Right, Face.Right, Face.Left,
+        Face.Front, Face.Back, Face.Back, Face.Front,
+        Face.Back, Face.Front, Face.Front, Face.Back
+    };
+    public static int[][] LightTestOppositeFaceCorners = new int[6][]
+    {
+        new int[4] { 5, 6, 7, 4 },
+        new int[4] { 2, 1, 0, 3 },
+        new int[4] { 2, 5, 4, 3 },
+        new int[4] { 1, 6, 7, 0 },
+        new int[4] { 2, 5, 6, 1 },
+        new int[4] { 3, 4, 7, 0 }
+    };
+    public static int[][] LightTestSameFaceCorners = new int[6][]
+    {
+        new int[4] { 2, 1, 0, 3 },
+        new int[4] { 5, 6, 7, 4 },
+        new int[4] { 1, 6, 7, 0 },
+        new int[4] { 2, 5, 4, 3 },
+        new int[4] { 3, 4, 7, 0 },
+        new int[4] { 2, 5, 6, 1 }
+    };
+    public static IntVector[] LightTestInwardsOffset = new IntVector[6]
+    {
+        new IntVector(0, -1, 0),
+        new IntVector(0, 1, 0),
+        new IntVector(0, 0, 1),
+        new IntVector(0, 0, -1),
+        new IntVector(1, 0, 0),
+        new IntVector(-1, 0, 0)
+    };
+    public static int[] FaceHeightAxis = new int[6] { 1, 1, 2, 2, 0, 0 };
+    public static int[] FaceDirectionScalar = new int[6] { 1, -1, -1, 1, -1, 1 };
 
     public static IntVector CubeConstraint => constraint;
 

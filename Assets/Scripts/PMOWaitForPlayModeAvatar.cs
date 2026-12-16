@@ -4,7 +4,7 @@ using MV.WorldObject;
 public class PMOWaitForPlayModeAvatar : PMOStateBase
 {
     private bool defaultPlayModeSpawnRoleReady;
-    private MVTeam selectedTeam;
+    private MVTeam selectedTeam = MVTeam.None;
 
     private enum EnterPlayFromObserveSpawnState
     {

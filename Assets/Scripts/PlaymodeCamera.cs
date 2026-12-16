@@ -4,7 +4,7 @@ using UnityEngine;
 
 public abstract class PlaymodeCamera : MVPlaymodeCameraBase
 {
-    public float distanceToAvatar = 5f;
+    protected float distanceToAvatar = 5f;
     public float height = 1.5f;
     public float minimumY = -60f;
     public float maximumY = 60f;

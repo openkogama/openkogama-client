@@ -7,7 +7,7 @@ namespace UGUI.Portal.Scripts
 {
     public static class ImageDownloader
     {
-        public static readonly DefaultImages DefaultImages;
+        public static readonly DefaultImages DefaultImages = new DefaultImages();
 
         static ImageDownloader() { }
 

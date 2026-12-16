@@ -9,9 +9,46 @@ namespace Assets.Scripts.WorldObjectTypes.MVTextMsg
         public const int LatestVersion = 2;
         public const float FontSizeConversion = 10f;
         public const string FontShaderPath = "TextMeshPro/Mobile/Distance Field";
-        public static readonly Dictionary<object, object> DefaultData;
-        private static readonly Dictionary<object, object> minValues;
-        private static readonly Dictionary<object, object> maxValues;
+        public static readonly Dictionary<object, object> DefaultData = new Dictionary<object, object>
+        {
+            { "version", 2 },
+            { "text", "test" },
+            { "fontSelection", 0 },
+            { "textSize", 0.2f },
+            { "textThickness", 0f },
+            { "textColor", new float[] { 1f, 1f, 1f, 1f } },
+            { "textOutline", false },
+            { "textOutlineThickness", 0.1f },
+            { "textOutlineColor", new float[] { 0f, 0f, 0f, 1f } },
+            { "textItalic", false },
+            { "textUnderscored", false },
+            { "background", false },
+            { "backgroundWidth", 30f },
+            { "backgroundColor", new float[] { 0f, 0f, 0f, 0.5f } },
+            { "backgroundRadius", 10f },
+            { "backgroundOutline", false },
+            { "backgroundOutlineThickness", 2f },
+            { "backgroundOutlineColor", new float[] { 1f, 1f, 1f, 0.5f } },
+            { "billboard", false }
+        };
+        private static readonly Dictionary<object, object> minValues = new Dictionary<object, object>
+        {
+            { "textSize", 1f },
+            { "textThickness", -1f },
+            { "textOutlineThickness", 0.01f },
+            { "backgroundWidth", 1f },
+            { "backgroundRadius", 0f },
+            { "backgroundOutlineThickness", 0.1f }
+        };
+        private static readonly Dictionary<object, object> maxValues = new Dictionary<object, object>
+        {
+            { "textSize", 200f },
+            { "textThickness", 1f },
+            { "textOutlineThickness", 0.25f },
+            { "backgroundWidth", 150f },
+            { "backgroundRadius", 100f },
+            { "backgroundOutlineThickness", 20f }
+        };
 
         public abstract class Keys
         {

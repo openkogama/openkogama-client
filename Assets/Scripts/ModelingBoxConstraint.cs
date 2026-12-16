@@ -64,7 +64,7 @@ public class ModelingBoxConstraint : IModelingConstraint
         }
     }
 
-    public event EventHandler<ConstraintBoxChangedEventArgs> BoxChanged;
+    public event EventHandler<ConstraintBoxChangedEventArgs> BoxChanged = delegate { };
 
     public ModelingBoxConstraint(IntVector size)
         : this(-size / 2, size / 2)

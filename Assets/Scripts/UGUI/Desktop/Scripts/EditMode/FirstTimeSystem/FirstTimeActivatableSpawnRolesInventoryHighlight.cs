@@ -15,8 +15,8 @@ namespace UGUI.Desktop.Scripts.EditMode.FirstTimeSystem
         private InventorySlots slots;
         private bool showing;
         private const InventoryCategoryType ItemCategory = InventoryCategoryType.Blueprints;
-        private readonly WorldObjectTypeInShopChecker inShopChecker;
-        private readonly FirstTimeGuiHandler firstTimeGuiHandler;
+        private readonly WorldObjectTypeInShopChecker inShopChecker = new WorldObjectTypeInShopChecker();
+        private readonly FirstTimeGuiHandler firstTimeGuiHandler = new FirstTimeGuiHandler();
 
         public override bool CanShow { get => default; }
 

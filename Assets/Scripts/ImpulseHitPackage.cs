@@ -5,7 +5,7 @@ using UnityEngine;
 
 public class ImpulseHitPackage : InteractionPackage
 {
-    private readonly Dictionary<int, float> lastShotTime;
+    private readonly Dictionary<int, float> lastShotTime = new Dictionary<int, float>();
     private const float MinImpulseEffect = 0.5f;
     private const float MaxImpulseMagnitude = 3000f;
 

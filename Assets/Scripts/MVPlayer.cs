@@ -1,4 +1,5 @@
 using System;
+using System.Text.RegularExpressions;
 using MV.Common;
 using MV.WorldObject;
 using MV.WorldObject.GamePassSystem;
@@ -43,7 +44,7 @@ public class MVPlayer
 
     public UserProfileData UserProfileData { get; private set; }
     public SubscriptionRulesWrapper SubscriptionRules { get; private set; }
-    public bool IsSubscriber { get => default; }
+    public bool IsSubscriber => SubscriptionRules != null && SubscriptionRules.HasBenefit(SubscriptionBenefit.Subscriber);
 
     public PlayerGameState PlayerState
     {
@@ -105,15 +106,55 @@ public class MVPlayer
     public MVTeam Team { get; set; }
     public SpawnRolesManager SpawnRolesManager => spawnRolesManager;
 
-    public MVPlayer(int actorNumber, int profileID, string regionCode, BuildTarget buildTarget, UserProfileData userProfileData, bool isReady, bool observer) { }
-    public MVPlayer(int actorNumber, int profileID, int level, string regionCode, BuildTarget buildTarget, UserProfileData userProfileData, bool isReady, bool observer, PlayerPlanetDataRemote playerPlanetDataRemote) { }
+    public MVPlayer(int actorNumber, int profileID, string regionCode, BuildTarget buildTarget, UserProfileData userProfileData, bool isReady, bool observer)
+    {
+        Team = MVTeam.None;
+        ActorNr = actorNumber;
+        ProfileID = profileID;
+        BuildTarget = buildTarget;
+        UserProfileData = userProfileData;
+        SubscriptionRules = new SubscriptionRulesWrapper(userProfileData.SubscriptionData.SubscriptionType);
+        if (profileID <= 0)
+        {
+            string[] array = new Regex("(?<!^)(?=[A-Z])").Split(UserProfileData.UserName);
+            if (array.Length > 1)
+            {
+                string text = MVLocalPlayerTourist.Adjectives.GetTypedValueOrDefault<string>(array[0], TM._("Tourist"));
+                string text2 = MVLocalPlayerTourist.Nouns.GetTypedValueOrDefault<string>(array[1], string.Empty);
+                UserProfileData.UserName = text + text2;
+            }
+        }
+        RegionCode = regionCode;
+        if (isReady)
+        {
+            PlayerState = PlayerGameState.Normal;
+        }
+        else if (observer)
+        {
+            PlayerState = PlayerGameState.Observer;
+        }
+    }
+
+    public MVPlayer(int actorNumber, int profileID, int level, string regionCode, BuildTarget buildTarget, UserProfileData userProfileData, bool isReady, bool observer, PlayerPlanetDataRemote playerPlanetDataRemote)
+        : this(actorNumber, profileID, regionCode, buildTarget, userProfileData, isReady, observer)
+    {
+        Level = level;
+        PlayerPlanetDataRemote = playerPlanetDataRemote;
+    }
 
     public void NotifyAvatarCreated(int id)
     {
         spawnRolesManager.OnAvatarCreated(id);
     }
 
-    public bool IsOnSameTeam(MVPlayer other) { return default; }
+    public bool IsOnSameTeam(MVPlayer other)
+    {
+        if (MVGameControllerBase.Game.TeamManager.TeamCount() <= 1)
+        {
+            return false;
+        }
+        return Team == other.Team;
+    }
 
     public bool IsOnTeam(MVTeam otherTeam)
     {

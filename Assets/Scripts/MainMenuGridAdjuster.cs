@@ -9,15 +9,15 @@ using UnityEngine.UI;
 public class MainMenuGridAdjuster : MonoBehaviour
 {
     [SerializeField]
-    private float topOffset;
+    private float topOffset = 175f;
     [SerializeField]
-    private float bottomOffsetWithoutGamePasses;
+    private float bottomOffsetWithoutGamePasses = 40f;
     [SerializeField]
-    private float bottomOffsetWithGamePasses;
+    private float bottomOffsetWithGamePasses = 380f;
     private RectTransform rectTransform;
     private GridLayoutGroup grid;
     private int activeButtons;
-    private float pollFrequency;
+    private float pollFrequency = 0.5f;
 
     public MainMenuGridAdjuster() { }
 

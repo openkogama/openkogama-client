@@ -8,11 +8,11 @@ namespace AdIntegration.Dummy
         public const bool PortalUIRealAdManagerInEditor = true;
         private IAdUIManager adUIHandler;
         private float startTime;
-        private readonly float delay;
+        private readonly float delay = 1.5f;
         private bool rewarded;
         private EmbeddedSiteConfigData siteData;
         private bool timeoutAsEnabled;
-        private int timeoutSuccessDelay;
+        private int timeoutSuccessDelay = 30;
 
         public string RewardedAdNotAvailableText { get => default; }
         public TimeSpan TimeSinceLastAd => TimeSpan.MaxValue;

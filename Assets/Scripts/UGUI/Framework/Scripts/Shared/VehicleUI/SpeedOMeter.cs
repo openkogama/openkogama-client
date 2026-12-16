@@ -6,7 +6,7 @@ namespace UGUI.Framework.Scripts.Shared.VehicleUI
 {
     public class SpeedOMeter : VehicleMeterBase
     {
-        public float fadeTime;
+        public float fadeTime = 2f;
         [SerializeField]
         private CanvasGroup speedGroup;
         [SerializeField]
@@ -20,8 +20,8 @@ namespace UGUI.Framework.Scripts.Shared.VehicleUI
         public Action<bool, float> OnShowHide;
         private float curSpeed;
         private float currFade;
-        private bool prevFading;
-        private bool fading;
+        private bool prevFading = true;
+        private bool fading = true;
         private bool isVisible;
         private MVRigidBody rigidBody;
         private bool updateSpeed;

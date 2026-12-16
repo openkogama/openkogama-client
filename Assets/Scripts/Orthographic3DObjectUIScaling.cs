@@ -8,9 +8,9 @@ public class Orthographic3DObjectUIScaling : MonoBehaviour
     [SerializeField]
     private Vector2 baseInchThresholds;
     [SerializeField]
-    private bool isScalingWithX;
+    private bool isScalingWithX = true;
     [SerializeField]
-    private bool isScalingWithY;
+    private bool isScalingWithY = true;
     private float storedDPI;
     private Vector3 originalScale;
     private Vector2 storedScreen;

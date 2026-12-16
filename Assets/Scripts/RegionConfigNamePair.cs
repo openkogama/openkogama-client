@@ -9,8 +9,8 @@ public class RegionConfigNamePair
     [SerializeField]
     private RegionConfig regionConfig;
 
-    public RegionConfigType RegionType { get => default; }
-    public RegionConfig RegionConfig { get => default; }
+    public RegionConfigType RegionType => regionType;
+    public RegionConfig RegionConfig => regionConfig;
 
     public enum RegionConfigType
     {
@@ -26,5 +26,26 @@ public class RegionConfigNamePair
 
     public RegionConfigNamePair() { }
 
-    public static RegionConfigType RegionNameToType(string regionName) { return default; }
+    public static RegionConfigType RegionNameToType(string regionName)
+    {
+        switch (regionName)
+        {
+        case "local":
+            return RegionConfigType.local;
+        case "dev":
+            return RegionConfigType.dev;
+        case "test":
+            return RegionConfigType.test;
+        case "na":
+            return RegionConfigType.friends;
+        case "br":
+            return RegionConfigType.br;
+        case "eu":
+            return RegionConfigType.www;
+        case "ut":
+            return RegionConfigType.ut;
+        default:
+            return RegionConfigType.none;
+        }
+    }
 }

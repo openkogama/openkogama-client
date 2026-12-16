@@ -15,12 +15,14 @@ public class PortalControl : MonoBehaviour
     private Styles styles;
     [SerializeField]
     private PopupHandler gameInfoPopup;
+    [field: SerializeField]
+    public RegionConfigManager RegionConfigManager { get; private set; }
     [Header("Pages")]
     [SerializeField]
     private PageMapClass[] pageMap;
     [Header("Settings")]
     [SerializeField]
-    private float pageSlideTime;
+    private float pageSlideTime = 0.4f;
     [SerializeField]
     private string sessionLocatorUrl;
     public Action<PortalPageType> OnPageChanged;
@@ -28,7 +30,6 @@ public class PortalControl : MonoBehaviour
     private SessionLocator sessionLocator;
     private const bool RunTowardsLocalServer = false;
 
-    public RegionConfigManager RegionConfigManager { get; private set; }
     public static PortalControl Instance { get; private set; }
     public bool Clicked { get; set; }
     public int ActiveIndex { get; set; }
@@ -37,11 +38,12 @@ public class PortalControl : MonoBehaviour
     [Serializable]
     public class PageMapClass
     {
+        [field: SerializeField]
+        public PortalPageType PageType { get; private set; }
+        [field: SerializeField]
+        public int Index { get; private set; }
         [SerializeField]
         private GameObject page;
-
-        public PortalPageType PageType { get; private set; }
-        public int Index { get; private set; }
 
         public PageMapClass() { }
     }

@@ -7,7 +7,7 @@ public class CustomItemAudioPlayer : MonoBehaviour
     [SerializeField]
     private CustomItemAudioClip[] audioClips;
     private AudioSource audioSource;
-    private float baseVolume;
+    private float baseVolume = 0.5f;
     private string[] clipNames;
     private int index;
 

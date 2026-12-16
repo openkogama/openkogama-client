@@ -41,7 +41,7 @@ public class ChatBubble : MonoBehaviour
     private RectTransform _rectTransform;
     private ChatAnchor anchor;
     private IEnumerator animationCoroutine;
-    private bool targetActivation;
+    private bool targetActivation = true;
 
     public bool IsActive => isActive;
 

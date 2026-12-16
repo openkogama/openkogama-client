@@ -35,14 +35,14 @@ namespace UGUI.Desktop.Scripts.EditMode.Gizmo
         private UnityEngine.UI.Text zRotationText;
         [SerializeField]
         private GamePassesTextBubble memberToRotate;
-        private readonly HashSet<GizmoAction> subscriberActions;
+        private readonly HashSet<GizmoAction> subscriberActions = new HashSet<GizmoAction>();
         private Vector3 worldPosition;
         private int woID;
         private EditorStateMachine editorStateMachine;
         private MVWorldObjectClient worldObjectClient;
         private bool isSubscriber;
         private bool objectLocked;
-        private readonly HashSet<WorldObjectType> xyzLockedItems;
+        private readonly HashSet<WorldObjectType> xyzLockedItems = new HashSet<WorldObjectType>();
 
         public GizmoMenuNg() { }
 

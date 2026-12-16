@@ -8,9 +8,9 @@ public class TouchForwardingButton : MonoBehaviour, IPointerUpHandler, IPointerD
     [SerializeField]
     private TouchPadAbsolute touchPadAbsolute;
     [SerializeField]
-    private bool horizontalEnabled;
+    private bool horizontalEnabled = true;
     [SerializeField]
-    private bool verticalEnabled;
+    private bool verticalEnabled = true;
     private bool initialized;
 
     public TouchForwardingButton() { }

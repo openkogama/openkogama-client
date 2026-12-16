@@ -10,7 +10,49 @@ namespace MV.WorldObject
 {
     public struct InteractionData
     {
-        private static Dictionary<InteractionPackageType, InteractionData> sharedStaticValues;
+        private static Dictionary<InteractionPackageType, InteractionData> sharedStaticValues = new Dictionary<InteractionPackageType, InteractionData>
+        {
+            {
+                InteractionPackageType.CenterGun,
+                new InteractionData(InteractionPackageType.CenterGun, 11.5f, Vector3.zero, PlayerKilledByType.None, isShared: true)
+            },
+            {
+                InteractionPackageType.MutantHit,
+                new InteractionData(InteractionPackageType.MutantHit, 110f, Vector3.zero, PlayerKilledByType.None, isShared: true)
+            },
+            {
+                InteractionPackageType.RailGunHit,
+                new InteractionData(InteractionPackageType.RailGunHit, 100f, Vector3.zero, PlayerKilledByType.None, isShared: true)
+            },
+            {
+                InteractionPackageType.ShotgunHit,
+                new InteractionData(InteractionPackageType.ShotgunHit, 13f, Vector3.zero, PlayerKilledByType.None, isShared: true)
+            },
+            {
+                InteractionPackageType.SixShooterHit,
+                new InteractionData(InteractionPackageType.SixShooterHit, 12.5f, Vector3.zero, PlayerKilledByType.None, isShared: true)
+            },
+            {
+                InteractionPackageType.DoubleSixShooterHit,
+                new InteractionData(InteractionPackageType.DoubleSixShooterHit, 12.5f, Vector3.zero, PlayerKilledByType.None, isShared: true)
+            },
+            {
+                InteractionPackageType.ThrowingStarHit,
+                new InteractionData(InteractionPackageType.ThrowingStarHit, 15f, Vector3.zero, PlayerKilledByType.None, isShared: true)
+            },
+            {
+                InteractionPackageType.MultiThrowingStarHit,
+                new InteractionData(InteractionPackageType.MultiThrowingStarHit, 12f, Vector3.zero, PlayerKilledByType.None, isShared: true)
+            },
+            {
+                InteractionPackageType.SlapGunHit,
+                new InteractionData(InteractionPackageType.SlapGunHit, 25f, Vector3.zero, PlayerKilledByType.None, isShared: true)
+            },
+            {
+                InteractionPackageType.CustomGunHit,
+                new InteractionData(InteractionPackageType.CustomGunHit, 0f, Vector3.zero, PlayerKilledByType.None, isShared: true)
+            }
+        };
         private float damage;
         private Vector3 impulse;
         private InteractionPackageType interactionType;

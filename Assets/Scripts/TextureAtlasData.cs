@@ -15,8 +15,23 @@ public static class TextureAtlasData
     private const int EmissionWave = 1;
     private const int EmissionOscillate = 2;
     private const int EmissionNoise = 3;
-    public static readonly Vector2[] MeshUVs;
-    public static readonly Vector2[] CubeUVs;
+
+    public static readonly Vector2[] MeshUVs = new Vector2[4]
+    {
+        new Vector2(0f, 0f),
+        new Vector2(1f, 0f),
+        new Vector2(1f, 1f),
+        new Vector2(0f, 1f)
+    };
+
+    public static readonly Vector2[] CubeUVs = new Vector2[4]
+    {
+        new Vector2(0f, 0f),
+        new Vector2(1f, 0f),
+        new Vector2(0f, 1f),
+        new Vector2(1f, 1f)
+    };
+
     private static Dictionary<Tile, MaterialData> materialDataDictionary;
 
     private class MaterialData
@@ -25,17 +40,86 @@ public static class TextureAtlasData
         public Vector4 emissiveData;
         public Vector4 animationData;
 
-        public MaterialData(Color colorData, Vector4 emissiveData, Vector4 animationData) { }
+        public MaterialData(Color colorData, Vector4 emissiveData, Vector4 animationData)
+        {
+            this.colorData = colorData;
+            this.emissiveData = emissiveData;
+            this.animationData = animationData;
+        }
     }
 
     static TextureAtlasData() { }
 
-    public static void Initialize() { }
-    private static void InitializeEmissiveData() { }
-    private static void InitializeAnimationData() { }
-    public static Color GetMaterialColorData(int materialID) { return default; }
-    public static Vector4[] GetTileEmissionArray() { return default; }
-    public static Vector4[] GetTileAnimationArray() { return default; }
+    public static void Initialize()
+    {
+        materialDataDictionary = new Dictionary<Tile, MaterialData>();
+        for (int i = 0; i < NrOfTiles; i++)
+        {
+            materialDataDictionary.Add((Tile)i, new MaterialData(new Color(i, 0f, 0f, 0f), Vector4.zero, Vector4.zero));
+        }
+        InitializeEmissiveData();
+        InitializeAnimationData();
+    }
+
+    private static void InitializeEmissiveData()
+    {
+        materialDataDictionary[Tile.funcLava00].emissiveData.x = 0.75f;
+        materialDataDictionary[Tile.funcLava01].emissiveData.x = 0.7f;
+        materialDataDictionary[Tile.Kill].emissiveData.x = 0.4f;
+        materialDataDictionary[Tile.grid00].emissiveData.x = 1f;
+        materialDataDictionary[Tile.grid01].emissiveData.x = 1f;
+        materialDataDictionary[Tile.cloud00].emissiveData.x = 0.9f;
+        materialDataDictionary[Tile.circuit00].emissiveData.x = 0.5f;
+        materialDataDictionary[Tile.funcLava00].emissiveData.y = 1f;
+        materialDataDictionary[Tile.circuit00].emissiveData.y = 0.75f;
+        materialDataDictionary[Tile.funcLava00].emissiveData.z = 0.4f;
+        materialDataDictionary[Tile.funcLava01].emissiveData.z = 0.2f;
+        materialDataDictionary[Tile.Kill].emissiveData.z = 0.2f;
+        materialDataDictionary[Tile.Heal].emissiveData.z = 0.5f;
+        materialDataDictionary[Tile.Speed].emissiveData.z = 0.5f;
+        materialDataDictionary[Tile.circuit00].emissiveData.z = 0.3f;
+        materialDataDictionary[Tile.funcLava00].emissiveData.w = 0.5f;
+        materialDataDictionary[Tile.funcLava01].emissiveData.w = 0.2f;
+        materialDataDictionary[Tile.Kill].emissiveData.w = 0.2f;
+        materialDataDictionary[Tile.circuit00].emissiveData.w = 0.3f;
+    }
+
+    private static void InitializeAnimationData()
+    {
+        materialDataDictionary[Tile.Scrolling].animationData.x = 1f;
+        materialDataDictionary[Tile.Speed].animationData.x = 1f;
+        materialDataDictionary[Tile.funcBouncy00].animationData.z = 1f;
+        materialDataDictionary[Tile.funcBouncy02].animationData.z = 1f;
+        materialDataDictionary[Tile.funcLava00].animationData.w = 0.05f;
+        materialDataDictionary[Tile.funcSlime00].animationData.w = 0.1f;
+        materialDataDictionary[Tile.funcLava01].animationData.w = 1f;
+        materialDataDictionary[Tile.Kill].animationData.w = 1f;
+    }
+
+    public static Color GetMaterialColorData(int materialID)
+    {
+        return materialDataDictionary[(Tile)materialID].colorData;
+    }
+
+    public static Vector4[] GetTileEmissionArray()
+    {
+        Vector4[] array = new Vector4[NrOfTiles];
+        for (int i = 0; i < NrOfTiles; i++)
+        {
+            array[i] = materialDataDictionary[(Tile)i].emissiveData;
+        }
+        return array;
+    }
+
+    public static Vector4[] GetTileAnimationArray()
+    {
+        Vector4[] array = new Vector4[NrOfTiles];
+        for (int i = 0; i < NrOfTiles; i++)
+        {
+            array[i] = materialDataDictionary[(Tile)i].animationData;
+        }
+        return array;
+    }
 
     private static ValueTuple<int, int> TileSizeAndMargin(int atlasWidth)
     {
@@ -57,6 +141,19 @@ public static class TextureAtlasData
         return new Vector4((float)item / (float)atlasWidth, (float)item / (float)atlasHeight, (float)item2 / (float)atlasWidth, (float)item2 / (float)atlasHeight);
     }
 
-    public static void StreamAtlasDataToMaterial(in Material material, bool usingSM3) { }
-    public static void StreamAtlasUVsToMaterial(in Material material) { }
+    public static void StreamAtlasDataToMaterial(in Material material, bool usingSM3)
+    {
+        if (!usingSM3)
+        {
+            StreamAtlasUVsToMaterial(in material);
+        }
+        material.SetVectorArray("_EmissionData", GetTileEmissionArray());
+        material.SetVectorArray("_AnimationData", GetTileAnimationArray());
+    }
+
+    public static void StreamAtlasUVsToMaterial(in Material material)
+    {
+        material.SetVector("_TileUVData", TileUVData(material.mainTexture.width, material.mainTexture.height));
+        material.SetInt("_AtlasColumns", AtlasColumns(material.mainTexture.width));
+    }
 }

@@ -9,10 +9,10 @@ public class RotateUIElement : MonoBehaviour
     [SerializeField]
     private float resetRotationAtAngle;
     [SerializeField]
-    private float repeatRotationTimeOffset;
+    private float repeatRotationTimeOffset = 0.4f;
     private Quaternion originalRotation;
     private float resettingTimestamp;
-    private float lastRotationUpdate;
+    private float lastRotationUpdate = -100f;
 
     public RotateUIElement() { }
 

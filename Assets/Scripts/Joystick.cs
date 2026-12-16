@@ -12,18 +12,18 @@ public class Joystick : JoystickBase
     private CrossPlatformInputManager.VirtualAxis m_HorizontalVirtualAxis;
     private CrossPlatformInputManager.VirtualAxis m_VerticalVirtualAxis;
     [SerializeField]
-    private int baseMovementRangeX;
+    private int baseMovementRangeX = 40;
     [SerializeField]
-    private int baseMovementRangeY;
-    private JoystickLockAxis joystickLockAxis;
+    private int baseMovementRangeY = 40;
+    private JoystickLockAxis joystickLockAxis = new JoystickLockAxis();
     [SerializeField]
-    private string horizontalAxisName;
+    private string horizontalAxisName = "Horizontal";
     [SerializeField]
-    private string verticalAxisName;
+    private string verticalAxisName = "Vertical";
     [SerializeField]
     private AnimationCurve deltaMovementModifier;
     [SerializeField]
-    private bool useSupressAxis;
+    private bool useSupressAxis = true;
 
     private float MovementRangeX => (float)baseMovementRangeX * ResolutionManager.PixelsToPhysicalDistance.x;
     private float MovementRangeY => (float)baseMovementRangeY * ResolutionManager.PixelsToPhysicalDistance.x;

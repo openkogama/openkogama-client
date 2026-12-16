@@ -11,7 +11,7 @@ public class CellCursorCubeLineMesh
     private float baseAlpha;
     private float prevCursorSetTime;
     private GameObject gameObject;
-    private static readonly int ColorID;
+    private static readonly int ColorID = Shader.PropertyToID("_Color");
     private readonly MeshRenderer meshRenderer;
 
     public float PrevCursorSetTime => prevCursorSetTime;

@@ -445,7 +445,7 @@ public abstract class AvatarLimbManager
         protected float pointingDuration = 0.8f;
         protected float elapsedPointingTime;
         protected Vector3 pointingDirection;
-        protected PointState pointState;
+        protected PointState pointState = PointState.PointFinger;
         protected bool isActive = true;
 
         protected enum PointState

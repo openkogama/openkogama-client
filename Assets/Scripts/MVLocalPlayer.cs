@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Assets.Scripts.Network.Player.SpawnRoles.SpawnRoleData.Mediator;
 using CodeStage.AntiCheat.ObscuredTypes;
 using MV.Common;
@@ -17,7 +18,7 @@ public abstract class MVLocalPlayer : MVPlayer
     private BoostController boostController = new BoostController();
     private int defaultBodyWoId = -1;
     private const int NrOfTimesDiedOffset = -3729;
-    private ObscuredInt numberOfTimesDiedInRound;
+    private ObscuredInt numberOfTimesDiedInRound = NrOfTimesDiedOffset;
     public Action OnInitializeLeveling;
     private readonly SpawnRoleDataMediator spawnRoleDataMediator = new SpawnRoleDataMediator();
     protected XPProgress xpProgress;
@@ -79,7 +80,7 @@ public abstract class MVLocalPlayer : MVPlayer
     }
 
     public PlanetOwnershipType PlanetOwnership => (PlanetOwnershipType)PlanetOwnershipTypeID;
-    public List<PlanetPermissionType> PlanetPermissions { get => default; }
+    public List<PlanetPermissionType> PlanetPermissions => planetPermissionIDs.Select(id => (PlanetPermissionType)id).ToList();
     public XPProgressData XPProgressData => xpProgress.XPProgressData;
     public int JoinTime => joinTime;
     public bool CanGetXPProgressData => xpProgress != null;
@@ -98,11 +99,19 @@ public abstract class MVLocalPlayer : MVPlayer
     }
 
     public float ReviveTimeout => 10f;
-    private MVAvatarLocal AvatarLocal { get => default; }
+    private MVAvatarLocal AvatarLocal => MVGameControllerBase.WOCM.GetWorldObjectClient(WoId) as MVAvatarLocal;
     public bool IsAdmin => ProfileID >= 1 && UserProfileData.IsAdmin;
     public bool IsChatLocked => ProfileID == 0 || UserProfileData.IsUnderAge;
 
-    public MVLocalPlayer(int actorNumber, int profileID, string regionCode, int planetOwnershipTypeID, List<int> planetPermissionIDs, UserProfileData userProfileData) : base(default(int), default(int), default(string), default(BuildTarget), default(UserProfileData), default(bool), default(bool)) { }
+    public MVLocalPlayer(int actorNumber, int profileID, string regionCode, int planetOwnershipTypeID, List<int> planetPermissionIDs, UserProfileData userProfileData)
+        : base(actorNumber, profileID, regionCode, MVGameControllerBase.BuildTarget, userProfileData, isReady: false, observer: false)
+    {
+        WorldObjectUseRequirementTracker = new WorldObjectUseRequirementTracker();
+        OnLevelChanged = (UnityAction<int>)Delegate.Combine(OnLevelChanged, new UnityAction<int>(OnLevelChangedLocal));
+        PlanetOwnershipTypeID = planetOwnershipTypeID;
+        this.planetPermissionIDs = planetPermissionIDs;
+        joinTime = MVGameControllerBase.Game.ServerTimeInMilliSeconds;
+    }
 
     private void SpawnRoleModeOnOnChange(SpawnRoleModeType value)
     {
@@ -206,10 +215,44 @@ public abstract class MVLocalPlayer : MVPlayer
         xpProgress.Destroy();
     }
 
-    public bool IsPlaying() { return default; }
-    public void DiedInRound() { }
-    public bool HasDiedInRound() { return default; }
-    public void RoundEnded() { }
-    public bool IsAvatarDriving(MVVehicleBase vehicleBase) { return default; }
-    public void SetLocalAvatarEarsState(bool activeState) { }
+    public bool IsPlaying()
+    {
+        MVAvatarLocal avatarLocal = AvatarLocal;
+        return avatarLocal != null && avatarLocal.IsPlaying();
+    }
+
+    public void DiedInRound()
+    {
+        numberOfTimesDiedInRound++;
+    }
+
+    public bool HasDiedInRound()
+    {
+        return numberOfTimesDiedInRound - NrOfTimesDiedOffset > 0;
+    }
+
+    public void RoundEnded()
+    {
+        ResetCheckpoint();
+        numberOfTimesDiedInRound = NrOfTimesDiedOffset;
+    }
+
+    public bool IsAvatarDriving(MVVehicleBase vehicleBase)
+    {
+        MVAvatarLocal avatarLocal = AvatarLocal;
+        if (avatarLocal == null || vehicleBase == null)
+        {
+            return false;
+        }
+        return vehicleBase.IsPlayerInVehicle(avatarLocal.Id, true);
+    }
+
+    public void SetLocalAvatarEarsState(bool activeState)
+    {
+        MVAvatarLocal avatarLocal = AvatarLocal;
+        if (avatarLocal != null)
+        {
+            avatarLocal.SetLocalAvatarEarsState(activeState);
+        }
+    }
 }

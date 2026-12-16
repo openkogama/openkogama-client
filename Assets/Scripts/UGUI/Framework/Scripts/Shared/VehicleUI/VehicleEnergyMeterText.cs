@@ -14,8 +14,8 @@ namespace UGUI.Framework.Scripts.Shared.VehicleUI
         private UnityEngine.UI.Text energyText;
         private bool isVisible;
         private VehicleEnergyContainer vehicleEnergyContainer;
-        private int currentEnergyStatus;
-        private int lastBlink;
+        private int currentEnergyStatus = 100;
+        private int lastBlink = -4;
         private Color originalColor;
         private Vector3 originalTextPos;
 

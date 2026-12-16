@@ -23,7 +23,7 @@ public class PlayerInventoryController : MonoBehaviour, IPlayerInventory
     private readonly List<MVWorldObjectClient> previewedObjects = new List<MVWorldObjectClient>();
     private PlayerShopInventoryRepository repository;
     private List<InventoryItem> items = new List<InventoryItem>();
-    private List<InventoryItem> itemsWithData;
+    private List<InventoryItem> itemsWithData = new List<InventoryItem>();
     private PlayerInventoryPreviewItem draggedPreviewItem;
     private MVWorldObjectClient worldObjectDataCopy;
     private InventoryItemPreviewer draggedPreview;

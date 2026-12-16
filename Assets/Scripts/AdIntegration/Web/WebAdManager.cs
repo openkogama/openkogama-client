@@ -12,7 +12,7 @@ namespace Assets.Scripts.AdIntegration.Web
         private bool webReturnedAvailabilityInterstitial = true;
         private bool webReturnedAvailabilityRewardedAd = true;
         private const float RefreshTimer = 60f;
-        private float updateTime;
+        private float updateTime = -60f;
         private readonly System.DateTime prevInterstitialTime;
         private IAdUIManager adUIManager;
         private IAdManager sdkManager;

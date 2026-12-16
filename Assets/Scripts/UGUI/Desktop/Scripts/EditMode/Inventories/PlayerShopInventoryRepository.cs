@@ -7,15 +7,15 @@ namespace UGUI.Desktop.Scripts.EditMode.Inventories
 {
     public class PlayerShopInventoryRepository
     {
-        private long lastKnownInventoryVersion;
+        private long lastKnownInventoryVersion = -1;
         public Action OnFailedToAddItem;
         public Action OnInventoryChanged;
         public Action OnFailedToLoadItem;
         public Action<int, int, bool> OnInventoryItemAdded;
-        public float ItemLoadingTick;
+        public float ItemLoadingTick = -3.4028235e+38f;
 
-        private ClientShopRepository clientShopRepository { get; set; }
-        private PlayerInventoryRepository playerInventoryRepository { get; set; }
+        private ClientShopRepository clientShopRepository { get; set; } = new ClientShopRepository();
+        private PlayerInventoryRepository playerInventoryRepository { get; set; } = new PlayerInventoryRepository();
         public Dictionary<InventoryCategoryType, string> InventoryCategories => playerInventoryRepository.categories;
         public Dictionary<InventoryCategoryType, string> ShopCategories => clientShopRepository.categories;
 

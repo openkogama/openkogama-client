@@ -9,7 +9,7 @@ namespace UGUI.Desktop.Scripts.EditMode.FirstTimeSystem
     {
         [SerializeField]
         private bool inventoryButton;
-        private readonly WorldObjectTypeInShopChecker inShopChecker;
+        private readonly WorldObjectTypeInShopChecker inShopChecker = new WorldObjectTypeInShopChecker();
 
         public override bool CanShow
         {

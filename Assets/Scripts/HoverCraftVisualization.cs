@@ -51,7 +51,7 @@ public class HoverCraftVisualization : VehicleVisualizationBase
     public struct HoverCraftVisualizationSettings
     {
         public bool useThruster;
-        public float thrustersSize;
+        public float thrustersSize = 0.872f;
         public ThrustersColor thrustersColor;
     }
 

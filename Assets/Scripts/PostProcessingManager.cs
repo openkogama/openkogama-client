@@ -6,7 +6,17 @@ using UnityEngine;
 [RequireComponent(typeof(Camera))]
 public class PostProcessingManager : MonoBehaviour
 {
-    private static readonly Dictionary<PostProcessKey, Pass> PostProcessKeyToPassMap;
+    private static readonly Dictionary<PostProcessKey, Pass> PostProcessKeyToPassMap = new Dictionary<PostProcessKey, Pass>
+    {
+        { PostProcessKey.AMBIENT_OCCLUSION, Pass.AO_DOF },
+        { PostProcessKey.BLOOM, Pass.BLOOM },
+        { PostProcessKey.DOF, Pass.AO_DOF },
+        { PostProcessKey.COLORS, Pass.COLOR_VIGNETTE_GRAIN },
+        { PostProcessKey.VINGETTE, Pass.COLOR_VIGNETTE_GRAIN },
+        { PostProcessKey.GRAIN, Pass.COLOR_VIGNETTE_GRAIN },
+        { PostProcessKey.LENS_DISTORTION, Pass.LENS_DISTORTION }
+    };
+
     public static Action<bool> OnGameHasPostProcessingChanged;
     public static Action<bool> OnIsPostProcessEffectsEnabledChanged;
     public static Action<bool> OnPostProcessCameraCubeAddedRemoved;
@@ -21,9 +31,9 @@ public class PostProcessingManager : MonoBehaviour
     private Material resampleMaterial;
     private Vector2Int storedTextureResolution;
     private int resampleIterations;
-    private readonly Dictionary<PostProcessKey, string> activeEffectsStrings;
-    private readonly HashSet<PostProcessKey> activeEffects;
-    private readonly Dictionary<Pass, int> activePasses;
+    private readonly Dictionary<PostProcessKey, string> activeEffectsStrings = new Dictionary<PostProcessKey, string>();
+    private readonly HashSet<PostProcessKey> activeEffects = new HashSet<PostProcessKey>();
+    private readonly Dictionary<Pass, int> activePasses = new Dictionary<Pass, int>();
 
     public static bool IsPostProcessEffectsEnabled
     {

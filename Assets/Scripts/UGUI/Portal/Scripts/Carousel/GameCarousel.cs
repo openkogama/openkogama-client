@@ -20,11 +20,11 @@ namespace UGUI.Portal.Scripts.Carousel
         private GameObject[] dummyGameTiles;
         [Header("Settings")]
         [SerializeField]
-        private string title;
+        private string title = TM._("GAMES");
         [SerializeField]
         private string url;
         [SerializeField]
-        private int count;
+        private int count = 24;
         private bool loading;
 
         public GameCarousel() { }

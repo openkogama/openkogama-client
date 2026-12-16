@@ -4,7 +4,7 @@ using UnityEngine;
 public class JoystickLockAxis
 {
     private Vector2 prevPos;
-    private SmoothTouchAxis smoothTouchAxis;
+    private SmoothTouchAxis smoothTouchAxis = new SmoothTouchAxis();
     private const float minDotForSupress = 0.8f;
     private const float movementRangeFactor = 0.9f;
 

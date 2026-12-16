@@ -72,8 +72,8 @@ public class MessageBoxSettings : MonoBehaviour, IHandleSettingChanged
     [SerializeField]
     private StreamedTextMeshProFontList fontList;
     private Dictionary<object, object> data;
-    private string editingColorKey;
-    private float[] color;
+    private string editingColorKey = "";
+    private float[] color = new float[4];
 
     public MessageBoxSettings() { }
     static MessageBoxSettings() { }

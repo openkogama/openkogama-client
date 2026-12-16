@@ -12,7 +12,7 @@ public class HamburgerMenuControl : MonoBehaviour
     private GameObject overlay;
     [Header("Settings")]
     [SerializeField]
-    private float animationTime;
+    private float animationTime = 0.3f;
     private bool isHamburgerMenuOpen;
 
     public HamburgerMenuControl() { }

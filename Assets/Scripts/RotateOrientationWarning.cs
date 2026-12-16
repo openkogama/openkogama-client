@@ -14,11 +14,11 @@ public class RotateOrientationWarning : MonoBehaviour
     [SerializeField]
     private float targetRotationAngle;
     [SerializeField]
-    private float targetRotationTime;
+    private float targetRotationTime = 1f;
     [SerializeField]
-    private float targetPauseTime;
+    private float targetPauseTime = 0.4f;
     [SerializeField]
-    private float targetFadeTime;
+    private float targetFadeTime = 0.2f;
     private Image image;
 
     public RotateOrientationWarning() { }

@@ -148,7 +148,10 @@ public class Styles : MonoBehaviour
 
         public ButtonStyleDef() { }
 
-        public void Set(UnityEngine.UI.Button button) { }
+        public void Set(UnityEngine.UI.Button button)
+        {
+            button.colors = colorBlock;
+        }
     }
 
     [Serializable]
@@ -167,7 +170,12 @@ public class Styles : MonoBehaviour
 
         public TextStyleDef() { }
 
-        public void Set(UnityEngine.UI.Text text) { }
+        public void Set(UnityEngine.UI.Text text)
+        {
+            text.font = font;
+            text.fontSize = fontSize;
+            text.fontStyle = fontStyle;
+        }
     }
 
     [Serializable]
@@ -284,8 +292,39 @@ public class Styles : MonoBehaviour
         return isInitialized;
     }
 
-    public static void SetStyle(UnityEngine.UI.Button button, ButtonStyle buttonStyle, ColorStyle colorStyle, SoundStyle soundStyle) { }
-    public static void SetStyle(UnityEngine.UI.Text text, TextStyle textStyle, ColorStyle colorStyle) { }
+    public static void SetStyle(UnityEngine.UI.Button button, ButtonStyle buttonStyle, ColorStyle colorStyle, SoundStyle soundStyle)
+    {
+        if (!HandleUnInitalized())
+        {
+            return;
+        }
+        buttonStylesDictionary[buttonStyle].Set(button);
+        if (button.image != null)
+        {
+            SetStyle(button.image, colorStyle);
+        }
+        if (soundStyle == SoundStyle.NoSound)
+        {
+            return;
+        }
+        AudioSource audioSource = soundStylesDictionary[soundStyle];
+        button.onClick.AddListener(() =>
+        {
+            if (audioSource != null)
+            {
+                audioSource.Play();
+            }
+        });
+    }
+
+    public static void SetStyle(UnityEngine.UI.Text text, TextStyle textStyle, ColorStyle colorStyle)
+    {
+        if (HandleUnInitalized())
+        {
+            textStylesDictionary[textStyle].Set(text);
+            SetStyle(text, colorStyle);
+        }
+    }
 
     public static void SetStyle(Graphic graphic, ColorStyle colorStyle)
     {
@@ -303,7 +342,13 @@ public class Styles : MonoBehaviour
         }
     }
 
-    public static void SetStyle(UnityEngine.UI.Button button, ButtonStyle buttonStyle, MVTeam team, SoundStyle soundStyle = SoundStyle.NoSound) { }
+    public static void SetStyle(UnityEngine.UI.Button button, ButtonStyle buttonStyle, MVTeam team, SoundStyle soundStyle = SoundStyle.NoSound)
+    {
+        if (HandleUnInitalized())
+        {
+            SetStyle(button, buttonStyle, teamToColorStyle[team], soundStyle);
+        }
+    }
 
     public static void SetStyle(EffectStyleObject effectStyleObject, EffectStyle effectStyle)
     {

@@ -38,17 +38,17 @@ public class LoadingScreenHandler : MonoBehaviour
     private UnityEngine.UI.Text loadingTextMessage;
     [Header("Settings")]
     [SerializeField]
-    private float targetFadeInTime;
+    private float targetFadeInTime = 2f;
     [SerializeField]
-    private float startCenterScale;
+    private float startCenterScale = 0.3f;
     [SerializeField]
-    private float endCenterScale;
+    private float endCenterScale = 0.75f;
     [SerializeField]
-    private float startObjectsScale;
+    private float startObjectsScale = 0.5f;
     [SerializeField]
-    private float endObjectsScale;
+    private float endObjectsScale = 1f;
     [SerializeField]
-    private float targetLoadingBarTime;
+    private float targetLoadingBarTime = 2f;
     private CanvasGroup centerCanvasGroup;
     private Coroutine loadingBarCoroutine;
     private int eventsCount = 17;

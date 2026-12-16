@@ -13,8 +13,8 @@ public class TeleportAvatar : MonoBehaviour
     public MVAvatarLocal avatar;
     private bool shouldCancelTeleportation;
 
-    public int TeleporterOrigin { get; set; }
-    public int TeleporterDestination { get; set; }
+    public int TeleporterOrigin { get; set; } = -1;
+    public int TeleporterDestination { get; set; } = -1;
 
     private delegate void ActionDelegate(float time);
 

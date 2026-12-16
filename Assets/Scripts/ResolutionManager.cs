@@ -7,7 +7,7 @@ public static class ResolutionManager
 {
     public static UnityAction<Vector2> OnReferenceResolution;
     private static CanvasScaler canvasScaler;
-    private static float dpiScale;
+    private static float dpiScale = 1f;
 
     public static Vector2 ReferenceResolution => canvasScaler.referenceResolution;
     public static bool Initialized { get; private set; }

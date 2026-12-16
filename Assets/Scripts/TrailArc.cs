@@ -42,7 +42,7 @@ public class TrailArc : MonoBehaviour
     private float averageInsertionTime;
     private float elapsedInsertionTime;
     private float creationTime;
-    public float maxLifeTime;
+    public float maxLifeTime = 5f;
     private bool initialized;
 
     public bool emit

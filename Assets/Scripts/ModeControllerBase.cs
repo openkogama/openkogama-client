@@ -1,4 +1,5 @@
 using System;
+using MV.Common;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using Object = UnityEngine.Object;
@@ -46,7 +47,12 @@ public abstract class ModeControllerBase : MonoBehaviour, IToggleFps, ITogglePla
     public virtual void ShowEUseIcon(ShowUseOption option, int woId = 0) { }
     public virtual void HideEUseIcon() { }
     public virtual IGUICrossHair GetCrossHair() { return default; }
-    protected bool CannotLeaveEditPlayMode() { return default; }
+
+    protected bool CannotLeaveEditPlayMode()
+    {
+        return (MVGameControllerBase.SpawnRoleDataMediatorLocal.SpawnRoleMode.Value & SpawnRoleModeType.Dead) != 0 || MVGameControllerBase.PlayModeUI.IsDying;
+    }
+
 
     public void ToggleFps()
     {
@@ -59,7 +65,14 @@ public abstract class ModeControllerBase : MonoBehaviour, IToggleFps, ITogglePla
         fpsCounter.transform.SetParent(transform, worldPositionStays: false);
     }
 
-    public void TogglePlayerIndicators() { }
+    public void TogglePlayerIndicators()
+    {
+        if (locationIndicatorsManager != null)
+        {
+            locationIndicatorsManager.gameObject.SetActive(value: false);
+        }
+        locationIndicatorsManager = Instantiate(locationIndicatorsManagerPrefab, transform, worldPositionStays: false);
+    }
 
     protected void HandleFpsShortcut()
     {

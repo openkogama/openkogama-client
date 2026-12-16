@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class InGameMenuStatePlayModeController : MonoBehaviour
 {
-    private bool isInMenu;
+    private bool isInMenu = true;
     private DesktopInGameGUIController inGameController;
     private RectTransform lobbyMenu;
     private InGameMenu inGameMenu;

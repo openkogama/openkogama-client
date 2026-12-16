@@ -10,7 +10,7 @@ public abstract class MVWorldObjectClientManager : IWorldObjectManager
     protected readonly Queue<int> pendingUngroupQueue = new Queue<int>();
     protected readonly WorldObjectMapping worldObjectMapping;
     protected Dictionary<int, Action<object, WorldObjectDestroyedEventArgs>> woDestroyedEventSubscribers = new Dictionary<int, Action<object, WorldObjectDestroyedEventArgs>>();
-    protected Dictionary<System.Type, Action<object, WorldObjectCreatedEventArgs>> woCreatedEventSubscribers;
+    protected Dictionary<System.Type, Action<object, WorldObjectCreatedEventArgs>> woCreatedEventSubscribers = new Dictionary<System.Type, Action<object, WorldObjectCreatedEventArgs>>();
     private int rootGroupId = -1;
     private Bounds worldBounds = default;
     public EventHandler<OnTransferOwnershipResponseEventArgs> OnWorldObjectTransferOwnershipResponse;
@@ -39,7 +39,7 @@ public abstract class MVWorldObjectClientManager : IWorldObjectManager
     {
         private readonly Dictionary<WorldObjectType, HashSet<int>> worldObjectTypeSets = new Dictionary<WorldObjectType, HashSet<int>>();
         private readonly Dictionary<int, int> gameObjectIdToWorldObjectIdMap = new Dictionary<int, int>();
-        private readonly Dictionary<System.Type, WorldObjectType> typeWorldObjectTypeMap;
+        private readonly Dictionary<System.Type, WorldObjectType> typeWorldObjectTypeMap = new Dictionary<System.Type, WorldObjectType>();
 
         public WorldObjectMapping() { }
 

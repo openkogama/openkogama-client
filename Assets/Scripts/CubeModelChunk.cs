@@ -7,7 +7,7 @@ public class CubeModelChunk
 {
     public const bool UseAOShadows = true;
     private readonly IntVector chunkPos;
-    private readonly Dictionary<Guid, ChunkInstances.ChunkInstanceVariables> instances;
+    private readonly Dictionary<Guid, ChunkInstances.ChunkInstanceVariables> instances = new Dictionary<Guid, ChunkInstances.ChunkInstanceVariables>();
     private SharedMeshData sharedMeshData = default;
     private Bounds meshBounds = default;
     private readonly string name;

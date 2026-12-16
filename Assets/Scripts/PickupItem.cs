@@ -43,7 +43,7 @@ public abstract class PickupItem : MonoBehaviour
     public bool IsInFirstPersonMode => firstPersonTransform != null && !IsHolstered;
     public bool IsAmmoEmpty => IsAmmoDepleted;
     public int VariantID { get; set; }
-    public bool AbleToFire { get; set; }
+    public bool AbleToFire { get; set; } = true;
 
     protected PickupItem() { }
 

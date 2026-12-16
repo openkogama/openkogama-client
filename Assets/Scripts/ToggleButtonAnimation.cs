@@ -27,7 +27,7 @@ public class ToggleButtonAnimation : MonoBehaviour
     private bool isInitialized;
 
     public bool IsToggleOn => isToggleOn;
-    public bool IsInteractable { get; set; }
+    public bool IsInteractable { get; set; } = true;
 
     public ToggleButtonAnimation() { }
 

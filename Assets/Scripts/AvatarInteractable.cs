@@ -26,7 +26,7 @@ public class AvatarInteractable : MVInteractable, IMoveHitHandler
     };
     private InteractableMaterialHitHandler materialHitHandler = new InteractableMaterialHitHandler();
     private bool canWallJumpAnySurfaces;
-    private static readonly int AvatarModifierPackagesCount;
+    private static readonly int AvatarModifierPackagesCount = Enum.GetNames(typeof(AvatarModifierPackageType)).Length;
 
     public DamageSource LastDamageSource => (!lastDamageSource.Outdated) ? lastDamageSource : null;
 

@@ -65,7 +65,7 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Vehicles
         private SettingsSlider thrustersColorB;
         [SerializeField]
         private SettingsSlider thrustersColorAlpha;
-        private int editingThrusterColor;
+        private int editingThrusterColor = -1;
         public static readonly VehicleEnergyForVehicleSettingsConfig VehicleEnergyForVehicleSettingsConfig;
 
         protected override Vector2 DefaultCanvasSize => new Vector2(690f, 950f);

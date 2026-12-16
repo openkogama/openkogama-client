@@ -4,7 +4,7 @@ using UnityEngine.EventSystems;
 
 public class JoystickController : JoystickBase
 {
-    private float alphaOn;
+    private float alphaOn = 0.5f;
     [SerializeField]
     private JoystickBase joystick;
     [SerializeField]

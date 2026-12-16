@@ -7,11 +7,11 @@ public class Water : MonoBehaviour
 {
     private static bool InsideWater;
     public WaterMode waterMode;
-    public bool disablePixelLights;
-    public bool isCameraAboveWater;
-    public int textureSize;
-    public float clipPlaneOffset;
-    private Dictionary<object, object> reflectionCameras;
+    public bool disablePixelLights = true;
+    public bool isCameraAboveWater = true;
+    public int textureSize = 256;
+    public float clipPlaneOffset = 0.07f;
+    private Dictionary<object, object> reflectionCameras = new Dictionary<object, object>();
     private RenderTexture reflectionTexture;
     private WaterMode hardwareWaterSupport;
     private int oldReflectionTextureSize;

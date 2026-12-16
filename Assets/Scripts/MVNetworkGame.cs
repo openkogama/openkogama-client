@@ -191,7 +191,7 @@ public class MVNetworkGame : IPhotonPeerListener
     {
         private DynamicEventCallbackManager dynamicEventCallbackManager = new DynamicEventCallbackManager();
         private bool cacheEvents;
-        private Queue<ExitGames.Client.Photon.EventData> cachedEvents;
+        private Queue<ExitGames.Client.Photon.EventData> cachedEvents = new Queue<ExitGames.Client.Photon.EventData>();
         private MVNetworkGame networkGame;
         private const float maxJoinTimeValue = 250000f;
 
@@ -353,7 +353,7 @@ public class MVNetworkGame : IPhotonPeerListener
 
     private class LogicEventQueue
     {
-        private readonly Dictionary<int, Queue<ExitGames.Client.Photon.EventData>> logicEvents;
+        private readonly Dictionary<int, Queue<ExitGames.Client.Photon.EventData>> logicEvents = new Dictionary<int, Queue<ExitGames.Client.Photon.EventData>>();
 
         public int Count => logicEvents.Count;
 
@@ -501,7 +501,7 @@ public class MVNetworkGame : IPhotonPeerListener
         private OperationResponsePendingManager operationResponsePendingManager;
         private MVNetworkGame networkGame;
         private PhotonPeer peer;
-        public string dummyData;
+        public string dummyData = "";
         private bool gamepointWelcomeClaimed;
 
         public OperationRequests(MVNetworkGame networkGame)

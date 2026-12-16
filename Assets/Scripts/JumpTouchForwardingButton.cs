@@ -13,9 +13,9 @@ public class JumpTouchForwardingButton : MonoBehaviour, IPointerUpHandler, IPoin
     [SerializeField]
     private TouchPadAbsolute touchPadAbsolute;
     [SerializeField]
-    private bool horizontalEnabled;
+    private bool horizontalEnabled = true;
     [SerializeField]
-    private bool verticalEnabled;
+    private bool verticalEnabled = true;
 
     private float DeadZone => ResolutionManager.PixelsToPhysicalDistance.x * 10f;
 

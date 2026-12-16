@@ -7,8 +7,8 @@ namespace UGUI.Portal.Scripts.Utils.Cache
     {
         [Header("Settings")]
         [SerializeField]
-        private int timeoutImages;
-        private readonly MemoryKgmCache<string, Sprite> contentImagesCache;
+        private int timeoutImages = 120;
+        private readonly MemoryKgmCache<string, Sprite> contentImagesCache = new MemoryKgmCache<string, Sprite>();
 
         public static KgmCacheManager Instance { get; private set; }
 

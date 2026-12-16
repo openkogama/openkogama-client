@@ -12,7 +12,12 @@ public class PlayModeOnlyStateMachine : FSMEntity
     public PlayModeOnlyEvent NextEvent { get => default; }
     public GameObject GameObject { get => default; }
 
-    public PlayModeOnlyStateMachine(GameObject gameObject) { }
+    public PlayModeOnlyStateMachine(GameObject gameObject)
+    {
+        this.gameObject = gameObject;
+        weCamera = MVGameControllerBase.MainCameraManager;
+        transitionTable = new PlayModeOnlyStateTransitionTable();
+    }
 
     public override void Update() { }
 }

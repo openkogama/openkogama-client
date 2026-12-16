@@ -6,7 +6,7 @@ using UnityEngine.UI;
 [RequireComponent(typeof(CanvasRenderer))]
 public class RoundedRectangle : Image
 {
-    public float radius;
+    public float radius = 50f;
     public float borderThickness;
     public Color borderColor;
 

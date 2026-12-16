@@ -138,7 +138,10 @@ public class EmbeddedPlayerConfig : ScriptableObject
         return currentSite;
     }
 
-    public void ForceEmbedSite(string url) { }
+    public void ForceEmbedSite(string url)
+    {
+        InitializeWithURL(url);
+    }
 
     public bool IsSite(EmbeddedSite embeddedSite)
     {
