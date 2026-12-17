@@ -88,6 +88,10 @@ Expand-Archive $zip $client
 $exe = Get-ChildItem $client -Recurse -Filter kogama.exe | Select-Object -First 1
 Get-ChildItem $client -Recurse -File | ForEach-Object { "{0,10} {1}" -f $_.Length, $_.FullName.Substring($client.Length) } | Set-Content (Join-Path $Out "original.txt")
 if (-not $Original) {
+    $served = Join-Path $Server "scripts\served"
+    New-Item -ItemType Directory -Force $served | Out-Null
+    Set-Content -Path (Join-Path $served "main.lua") -Encoding UTF8 -Value 'print("from server", require("util").name)'
+    Set-Content -Path (Join-Path $served "util.lua") -Encoding UTF8 -Value 'return { name = "util" }'
     $scripts = Join-Path $env:USERPROFILE "AppData\LocalLow\Multiverse ApS\KoGaMa\scripts\test"
     New-Item -ItemType Directory -Force $scripts | Out-Null
     Set-Content -Path (Join-Path $scripts "main.lua") -Encoding UTF8 -Value @'
