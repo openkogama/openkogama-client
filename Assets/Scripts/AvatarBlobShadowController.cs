@@ -59,15 +59,6 @@ public class AvatarBlobShadowController : MonoBehaviour
             blobProjector.enabled = false;
             return;
         }
-        switch ((LightingQualityLevel)value)
-        {
-        case LightingQualityLevel.Low:
-            blobProjector.enabled = true;
-            break;
-        case LightingQualityLevel.Medium:
-        case LightingQualityLevel.High:
-            blobProjector.enabled = false;
-            break;
-        }
+        blobProjector.enabled = (LightingQualityLevel)value == LightingQualityLevel.Low && QualitySettings.shadows == ShadowQuality.Disable;
     }
 }

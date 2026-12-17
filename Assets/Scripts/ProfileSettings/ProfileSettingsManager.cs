@@ -89,7 +89,6 @@ namespace Assets.Scripts.ProfileSettings
         public static void SetSettingValue(ProfileSettingKey profileSetting, object value)
         {
             MVGameControllerBase.OperationRequests.SetProfileSettings(profileSetting, value);
-            ProfileSettingsChanged[profileSetting](value);
             switch (profileSetting)
             {
             case ProfileSettingKey.MouseSensitivity:
@@ -121,6 +120,7 @@ namespace Assets.Scripts.ProfileSettings
                 SetLightQualitySetting(LightQualityLevel);
                 break;
             }
+            ProfileSettingsChanged[profileSetting](value);
         }
 
         public static void ResetToDefaultValues()
