@@ -15,3 +15,18 @@ PlayerSettings:
   m_BuildTargetGraphicsJobMode:
   - m_BuildTarget: WindowsStandaloneSupport
     m_GraphicsJobMode: 0
+  defaultScreenWidth: 940
+  defaultScreenHeight: 482
+  defaultIsNativeResolution: 0
+  fullscreenMode: 3
+  resizableWindow: 1
+  allowFullscreenSwitch: 1
+  visibleInBackground: 1
+  m_BuildTargetIcons:
+  - m_BuildTarget: 
+    m_Icons:
+    - serializedVersion: 2
+      m_Icon: {fileID: 2800000, guid: 0b8beea7b6df41449c4e105f72338912, type: 3}
+      m_Width: 128
+      m_Height: 128
+      m_Kind: 0

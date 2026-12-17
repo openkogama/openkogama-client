@@ -55,8 +55,14 @@ public class MVGameControllerDesktop : MVGameControllerBase
         base.Start();
         InitStandAlone(developmentMode: false);
         FullScreenController.FullScreen = false;
-        Screen.SetResolution(940, 482, fullscreen: false);
+        Screen.SetResolution(940, 482, FullScreenMode.Windowed);
         FullScreenController.Init(940, 482, init: true);
+        Invoke(nameof(RestoreWindowFrame), 0.5f);
+    }
+
+    private void RestoreWindowFrame()
+    {
+        WindowFrame.Restore();
     }
 
     protected override void OnDestroy()

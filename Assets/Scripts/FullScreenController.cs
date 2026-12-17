@@ -131,6 +131,10 @@ public static class FullScreenController
         {
             Debug.LogError("Fullscreen not supported and not using fake fullscreen, ignoring this");
         }
+        if (!fullScreen)
+        {
+            WindowFrame.Restore();
+        }
         WaitingForFullscreenChange = false;
     }
 
