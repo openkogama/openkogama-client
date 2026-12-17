@@ -31,7 +31,7 @@ public static class Shot {
     mouse_event(0x0002, 0, 0, 0, UIntPtr.Zero); System.Threading.Thread.Sleep(80); mouse_event(0x0004, 0, 0, 0, UIntPtr.Zero);
   }
   public static int[] LightButton(Bitmap b) {
-    int x = b.Width / 2, start = -1;
+    int x = b.Width / 2 - b.Width / 20, start = -1;
     for (int y = b.Height / 8; y < b.Height * 7 / 8; y++) {
       var c = b.GetPixel(x, y);
       bool light = c.R > 200 && c.G > 200 && c.B > 190 && Math.Abs(c.R - c.B) < 30;

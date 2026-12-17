@@ -11,7 +11,6 @@ public static class WindowFrame
     private const long WS_MINIMIZEBOX = 0x00020000L;
     private const long WS_MAXIMIZEBOX = 0x00010000L;
     private const long WS_POPUP = 0x80000000L;
-    private const uint SWP_NOSIZE = 0x0001;
     private const uint SWP_NOMOVE = 0x0002;
     private const uint SWP_NOZORDER = 0x0004;
     private const uint SWP_FRAMECHANGED = 0x0020;
@@ -25,6 +24,21 @@ public static class WindowFrame
 
     [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
     private static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
+
+    [DllImport("user32.dll")]
+    private static extern bool GetClientRect(IntPtr hWnd, out RECT lpRect);
+
+    [DllImport("user32.dll")]
+    private static extern bool AdjustWindowRect(ref RECT lpRect, int dwStyle, bool bMenu);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RECT
+    {
+        public int Left;
+        public int Top;
+        public int Right;
+        public int Bottom;
+    }
 
     [DllImport("user32.dll")]
     private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
@@ -47,9 +61,12 @@ public static class WindowFrame
         {
             return;
         }
+        GetClientRect(window, out RECT client);
         style = (style & ~WS_POPUP) | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX;
         SetWindowLongPtr(window, GWL_STYLE, new IntPtr(style));
-        SetWindowPos(window, IntPtr.Zero, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
+        RECT frame = client;
+        AdjustWindowRect(ref frame, (int)style, false);
+        SetWindowPos(window, IntPtr.Zero, 0, 0, frame.Right - frame.Left, frame.Bottom - frame.Top, SWP_NOMOVE | SWP_NOZORDER | SWP_FRAMECHANGED);
 #endif
     }
 }
