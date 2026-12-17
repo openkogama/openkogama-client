@@ -157,6 +157,22 @@ if (-not $game.HasExited -and $game.MainWindowHandle -ne [IntPtr]::Zero) {
     Start-Sleep 2; Save-Shot "08-land"
     [Shot]::Key($h, 0x1B, 100); Start-Sleep 2; Save-Shot "09-escape"
     [Shot]::Key($h, 0x1B, 100); Start-Sleep 2; Save-Shot "10-back"
+    $n = 11
+    foreach ($word in "SETTINGS", "SHOP", "BOOST", "CONTINUE", "PLAY") {
+        Save-Shot "find"
+        $img = Join-Path $Out "find.png"
+        if (-not (Test-Path $img)) { break }
+        $at = & (Join-Path $PSScriptRoot "../server-src/.github/ocr.ps1") -Image $img -Word $word | Select-Object -Last 1
+        Remove-Item $img -Force
+        Write-Host "${word}: $at"
+        if (-not $at) { continue }
+        $point = $at.Split(' ') | ForEach-Object { [int]$_ }
+        [Shot]::Click($h, $point[0], $point[1]); Start-Sleep 3
+        Save-Shot ("{0:00}-{1}" -f $n, $word.ToLower()); $n++
+        if ($word -in "CONTINUE", "PLAY") { break }
+        [Shot]::Key($h, 0x1B, 100); Start-Sleep 2
+        Save-Shot ("{0:00}-{1}-closed" -f $n, $word.ToLower()); $n++
+    }
 }
 $exited = $game.HasExited
 Stop-Process -Id $game.Id -Force -ErrorAction SilentlyContinue
