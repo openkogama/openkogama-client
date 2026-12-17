@@ -88,6 +88,32 @@ Expand-Archive $zip $client
 $exe = Get-ChildItem $client -Recurse -Filter kogama.exe | Select-Object -First 1
 Get-ChildItem $client -Recurse -File | ForEach-Object { "{0,10} {1}" -f $_.Length, $_.FullName.Substring($client.Length) } | Set-Content (Join-Path $Out "original.txt")
 if (-not $Original) {
+    $scripts = Join-Path $env:USERPROFILE "AppData\LocalLow\Multiverse ApS\KoGaMa\scripts\test"
+    New-Item -ItemType Directory -Force $scripts | Out-Null
+    Set-Content -Path (Join-Path $scripts "main.lua") -Encoding UTF8 -Value @'
+local clicks = 0
+print("loaded", _VERSION)
+on("world", function()
+    print("world", player.name(), player.position())
+end)
+on("key", function(name, down)
+    if down then print("key", name) end
+end)
+every(5, function()
+    print("tick", math.floor(screen.size()))
+end)
+on("draw", function()
+    draw.rect(20, 80, 180, 40, "#00000099", { rounding = 6 })
+    draw.circle(40, 100, 10, rgb(255, 136, 0))
+    draw.text("scripts " .. clicks, 58, 92, { color = "#ffffff" })
+    ui.window("test", function()
+        ui.text("hello")
+        if ui.button("click") then clicks = clicks + 1 end
+        ui.sameline()
+        ui.progress(0.5)
+    end, { x = 20, y = 140, width = 220 })
+end)
+'@
     $data = Join-Path $exe.DirectoryName "kogama_Data"
     $ours = (Resolve-Path $Build).Path
     Get-ChildItem $ours -Recurse -File | Where-Object { $_.FullName -notmatch "MonoBleedingEdge" } | ForEach-Object { "{0,10} {1}" -f $_.Length, $_.FullName.Substring($ours.Length) } | Set-Content (Join-Path $Out "built.txt")

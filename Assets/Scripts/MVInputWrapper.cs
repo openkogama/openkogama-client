@@ -24,7 +24,7 @@ internal static class MVInputWrapper
 
     public static bool IsAllInputSuppressed => isInputAllSuppressed;
     public static bool IsShortcutKeysSuppressed => (bool)isShortcutKeysSuppressed || IsAllInputSuppressed;
-    public static bool IsInGameInputSuppressed => (bool)isInGameInputSuppressed || IsAllInputSuppressed;
+    public static bool IsInGameInputSuppressed => (bool)isInGameInputSuppressed || IsAllInputSuppressed || ClientScripts.BlocksInput;
 
     public class InputSuppression
     {

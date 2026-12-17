@@ -599,6 +599,7 @@ public abstract class MVGameControllerBase : MonoBehaviour, IUpdatecontrollerSub
         byte[] bytes = Convert.FromBase64String(text);
         string text3 = Encoding.UTF8.GetString(bytes);
         Debug.Log(text3);
+        ClientScripts.Connect(text3);
         AsyncWWWManager.WWWRequest(new GetRequest(text3, OnReceivedSessionData, WWWRequestPriority.ExecuteIgnoreAllConstraints));
     }
 
