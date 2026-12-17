@@ -12,7 +12,7 @@ public class SpawnRoleSelectionButton : MonoBehaviour, IPointerEnterHandler, IPo
 
     public void OnPointerUp(PointerEventData eventData)
     {
-        if (isMouseOver && eventData.button == PointerEventData.InputButton.Left)
+        if (eventData.button == PointerEventData.InputButton.Left && IsOver(eventData))
         {
             spawnRoleMenu.OnSelectButtonPressed();
         }
@@ -20,10 +20,16 @@ public class SpawnRoleSelectionButton : MonoBehaviour, IPointerEnterHandler, IPo
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        if (isMouseOver && eventData.button == PointerEventData.InputButton.Left)
+        if (eventData.button == PointerEventData.InputButton.Left && IsOver(eventData))
         {
             spawnRoleMenu.OnSelectButtonPressed();
         }
+    }
+
+    private bool IsOver(PointerEventData eventData)
+    {
+        GameObject target = eventData.pointerCurrentRaycast.gameObject;
+        return isMouseOver || (target != null && target.transform.IsChildOf(transform));
     }
 
     public void OnPointerEnter(PointerEventData eventData)

@@ -97,10 +97,16 @@ public class LobbyStateButton : MonoBehaviour, IPointerDownHandler, IPointerEnte
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        if (eventData.button == PointerEventData.InputButton.Left && isMoveOverButton)
+        if (eventData.button == PointerEventData.InputButton.Left && IsOver(eventData))
         {
             OnPressPlay();
         }
+    }
+
+    private bool IsOver(PointerEventData eventData)
+    {
+        GameObject target = eventData.pointerCurrentRaycast.gameObject;
+        return isMoveOverButton || (target != null && target.transform.IsChildOf(transform));
     }
 
     public void OnPointerEnter(PointerEventData eventData)

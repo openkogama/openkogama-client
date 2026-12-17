@@ -17,10 +17,16 @@ namespace UGUI.Desktop.Scripts.PlayMode.LobbyState.MenuButtons
 
         public void OnPointerDown(PointerEventData eventData)
         {
-            if (isMouseOver && eventData.button == PointerEventData.InputButton.Left)
+            if (eventData.button == PointerEventData.InputButton.Left && IsOver(eventData))
             {
                 DoAction();
             }
+        }
+
+        private bool IsOver(PointerEventData eventData)
+        {
+            GameObject target = eventData.pointerCurrentRaycast.gameObject;
+            return isMouseOver || (target != null && target.transform.IsChildOf(transform));
         }
 
         public void OnPointerEnter(PointerEventData eventData)

@@ -11,7 +11,7 @@ public class ContinueButtonHandler : MonoBehaviour, IPointerDownHandler, IPointe
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        if (eventData.button == PointerEventData.InputButton.Left && isMoveOverButton)
+        if (eventData.button == PointerEventData.InputButton.Left && IsOver(eventData))
         {
             Debug.Log("cursor lock pointer down");
             if (OnClick != null)
@@ -20,6 +20,12 @@ public class ContinueButtonHandler : MonoBehaviour, IPointerDownHandler, IPointe
                 OnClick();
             }
         }
+    }
+
+    private bool IsOver(PointerEventData eventData)
+    {
+        GameObject target = eventData.pointerCurrentRaycast.gameObject;
+        return isMoveOverButton || (target != null && target.transform.IsChildOf(transform));
     }
 
     public void OnPointerEnter(PointerEventData eventData)

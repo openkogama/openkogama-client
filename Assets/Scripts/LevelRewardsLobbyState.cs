@@ -75,7 +75,7 @@ public class LevelRewardsLobbyState : MonoBehaviour, IPointerDownHandler, IPoint
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        if (eventData.button == PointerEventData.InputButton.Left && isMouseOver)
+        if (eventData.button == PointerEventData.InputButton.Left && IsOver(eventData))
         {
             ShowLevelNotification();
         }
@@ -84,6 +84,12 @@ public class LevelRewardsLobbyState : MonoBehaviour, IPointerDownHandler, IPoint
     public void OnPointerExit(PointerEventData eventData)
     {
         isMouseOver = false;
+    }
+
+    private bool IsOver(PointerEventData eventData)
+    {
+        GameObject target = eventData.pointerCurrentRaycast.gameObject;
+        return isMouseOver || (target != null && target.transform.IsChildOf(transform));
     }
 
     public void OnPointerEnter(PointerEventData eventData)
