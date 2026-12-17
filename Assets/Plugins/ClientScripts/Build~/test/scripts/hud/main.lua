@@ -1,0 +1,111 @@
+local clicks = 0
+local checked = false
+local open = true
+
+print(pcall(draw.rect, 0, 0, 10, 10) and "outside drawn" or "outside ok")
+assert(server.send("test:hello", "from lua"))
+ui.style({ WindowRounding = 6, FramePadding = { 6, 4 }, colors = { Button = "#2e8ce8" }, font = "segoeui.ttf", fontSize = 15 })
+assert(not pcall(ui.style, { Nope = 1 }))
+assert(not pcall(ui.style, { colors = { Nope = "#ffffff" } }))
+assert(not pcall(ui.style, { font = "../evil.ttf" }))
+assert(not pcall(ui.style, { WindowRounding = "round" }))
+print("styles ok")
+assert(not pcall(server.send, "bad name", "x"))
+assert(hud.shown("hp") == nil and hud.hide("hp") == false and hud.show("chat") == false and hud.list("") == nil)
+assert(not pcall(hud.hide, string.rep("a", 300)))
+assert(hud.hide("@Bad, Name") == false and hud.shown("@CrossHair") == nil)
+assert(tostring(hud.shown("nothing")) == "nil" and tostring(hud.list("nothing")) == "nil" and tostring(hud.active("hp")) == "nil")
+assert(input.locked() == false)
+input.block(true)
+input.block(false)
+input.block(true)
+input.cursor(true)
+input.cursor(false)
+input.consume("F4")
+input.consume("f4", false)
+input.consume("F9")
+assert(input.wheel() == 0)
+
+on("wheel", function(delta)
+  print("wheel " .. delta .. " " .. input.wheel())
+end)
+assert(not pcall(hud.hide, "bad\nname"))
+print("hud without a game")
+
+on("message", function(name, data)
+  print("message " .. name .. " " .. data)
+end)
+
+on("key", function(key, down)
+  print("key " .. key .. " " .. tostring(down))
+end)
+
+on("world", function()
+  print("world")
+end)
+
+on("update", function()
+  if checked then return end
+  checked = true
+  print(rawget(_G, "secret") == nil and "isolated" or "leaked")
+  local width, height = screen.size()
+  print("screen " .. width .. "x" .. height)
+end)
+
+on("draw", function()
+  local width = screen.size()
+  draw.rect(20, 20, 240, 60, "#14161cdd", { rounding = 10 })
+  draw.rect(20, 20, 240, 60, rgb(47, 140, 232), { rounding = 10, thickness = 2 })
+  draw.text("OpenKogama", 32, 26, { size = 22, font = "segoeuib.ttf" })
+  draw.text("clicks " .. clicks, 32, 52, { size = 14, color = "#9fc7ff" })
+  draw.line(20, 90, 260, 90, "#ffffff40", 1)
+  draw.circle(width - 50, 50, 24, "#2f8ce8")
+  draw.circle(width - 50, 50, 30, "#2f8ce880", { thickness = 3 })
+  draw.text("Lua", width - 50, 40, { size = 18, align = "center" })
+  assert(draw.measure("measure me", 18) > 0)
+  draw.image("dot.png", 300, 20, 32, 16)
+  draw.image("dot.png", 340, 20, 32, 16, { filter = "nearest" })
+  draw.image(string.rep("a", 64), 300, 40, 32, 16)
+  draw.image(string.rep("b", 64), 340, 40, 32, 16)
+  draw.image(string.rep("c", 64), 380, 40, 32, 16)
+  if not checkedFiles then
+    checkedFiles = true
+    assert(server.file(string.rep("a", 64)) == "ready" and server.file(string.rep("b", 64)) == "loading" and server.file(string.rep("c", 64)) == "failed")
+    assert(not pcall(server.file, "dot.png"))
+    print("server files ok")
+  end
+  assert(not pcall(draw.image, "dot.png", 0, 0, 1, 1, { filter = "blurry" }))
+  draw.poly({ 400, 20, 440, 20, 440, 60, 400, 60 }, "#ff8800")
+  draw.polys({ 450, 20, 470, 20, 470, 40, 450, 40, 480, 20, 500, 20, 490, 40 }, { "#2f8ce8", rgb(255, 0, 0) }, { 4, 3 })
+  draw.polys({ 450, 50, 470, 50, 460, 70 }, "#ffffff", { 3 }, { smooth = true })
+  assert(not pcall(draw.poly, { 1, 2, 3, 4 }, "#ffffff"))
+  assert(not pcall(draw.polys, { 1, 2, 3, 4, 5, 6 }, "#ffffff", { 4 }))
+  assert(not pcall(draw.polys, { 1, 2, 3, 4, 5, 6 }, { "#ffffff" }, { 2 }))
+  if not drewShapes then
+    drewShapes = true
+    print("shapes ok")
+  end
+  if open then
+    open = ui.window("Test", function()
+      ui.text("Hello from " .. _VERSION)
+      if ui.button("Click", { width = 120 }) then clicks = clicks + 1 end
+      ui.sameline()
+      ui.text("clicks: " .. clicks, { color = "#9fc7ff" })
+      ui.checkbox("Enabled", true)
+      ui.slider("Volume", 5, 0, 10)
+      ui.slider("Speed", 0.5, 0, 1)
+      ui.input("Name", "player", { hint = "your name" })
+      ui.progress(0.4, { text = "40%" })
+      ui.separator()
+      ui.image("dot.png", 32, 16)
+      ui.image("dot.png", 32, 16, { filter = "nearest" })
+      ui.spacing()
+      ui.with({ colors = { Text = "#ffcc00" }, fontSize = 18 }, function()
+        ui.text("styled")
+      end)
+    end, { x = 40, y = 120, width = 300, closable = true })
+    ui.window("Own", function()
+      ui.text("own style")
+    end, { x = 400, y = 120, style = { WindowBorderSize = 0, colors = { WindowBg = "#203040" } } })
+  end
+end)

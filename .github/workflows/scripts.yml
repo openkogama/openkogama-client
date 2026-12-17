@@ -1,0 +1,55 @@
+name: scripts
+
+on:
+  push:
+    paths: ["Assets/Plugins/ClientScripts/**", ".github/workflows/scripts.yml"]
+
+env:
+  SOURCE: Assets/Plugins/ClientScripts/Build~
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S "$SOURCE" -B build -DCMAKE_BUILD_TYPE=Release
+        shell: bash
+      - run: cmake --build build --config Release --parallel 4
+      - run: ctest --test-dir build -C Release --output-on-failure -V
+      - if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: clientscripts
+          path: build/Release/clientscripts.dll
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 3.1.38
+      - run: |
+          emcmake cmake -S "$SOURCE" -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-fexceptions" -DCMAKE_EXE_LINKER_FLAGS="-fexceptions -sNODERAWFS=1 -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1048576 -sEXIT_RUNTIME=1"
+          cmake --build build --target scripts_test core --parallel 4
+          node build/scripts_test.js "$SOURCE/test"
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cmake -S "$SOURCE" -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_LATEST_HOME/build/cmake/android.toolchain.cmake" -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-23
+          cmake --build build --target clientscripts --parallel 4
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cmake -S "$SOURCE" -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 -DCMAKE_OSX_ARCHITECTURES=arm64
+          cmake --build build --target core --parallel 4
