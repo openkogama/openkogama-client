@@ -21,6 +21,7 @@ PlayerSettings:
   fullscreenMode: 3
   resizableWindow: 1
   allowFullscreenSwitch: 1
+  allowUnsafeCode: 1
   visibleInBackground: 1
   m_BuildTargetIcons:
   - m_BuildTarget: 

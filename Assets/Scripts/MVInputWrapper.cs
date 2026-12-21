@@ -24,7 +24,7 @@ internal static class MVInputWrapper
 
     public static bool IsAllInputSuppressed => isInputAllSuppressed;
     public static bool IsShortcutKeysSuppressed => (bool)isShortcutKeysSuppressed || IsAllInputSuppressed;
-    public static bool IsInGameInputSuppressed => (bool)isInGameInputSuppressed || IsAllInputSuppressed || ClientScripts.BlocksInput;
+    public static bool IsInGameInputSuppressed => (bool)isInGameInputSuppressed || IsAllInputSuppressed;
 
     public class InputSuppression
     {
@@ -164,7 +164,7 @@ internal static class MVInputWrapper
 
     public static bool DebugGetKeyDown(KeyCode key)
     {
-        return Input.GetKeyDown(key);
+        return ScriptsInput.GetKeyDown(key);
     }
 
     public static bool DebugGetKeyDown(string st)
@@ -174,7 +174,7 @@ internal static class MVInputWrapper
 
     public static bool DebugGetKey(KeyCode key)
     {
-        return Input.GetKey(key);
+        return ScriptsInput.GetKey(key);
     }
 
     public static bool DebugGetKey(string st)
@@ -184,7 +184,7 @@ internal static class MVInputWrapper
 
     public static bool DebugGetKeyUp(KeyCode key)
     {
-        return Input.GetKeyUp(key);
+        return ScriptsInput.GetKeyUp(key);
     }
 
     public static bool DebugGetKeyUp(string st)
@@ -194,16 +194,16 @@ internal static class MVInputWrapper
 
     public static bool InputCharActive(KeyCode key)
     {
-        return Input.GetKey(key);
+        return ScriptsInput.GetKey(key);
     }
 
     public static bool InputCharActiveDown(KeyCode key)
     {
-        return Input.GetKeyDown(key);
+        return ScriptsInput.GetKeyDown(key);
     }
 
     public static string GetStringInput()
     {
-        return Input.inputString;
+        return ScriptsInput.InputString;
     }
 }

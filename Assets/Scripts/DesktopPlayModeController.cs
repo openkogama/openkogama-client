@@ -51,6 +51,7 @@ public class DesktopPlayModeController : ModeControllerBase, IPlayModeUI, IActiv
     private GameObject playModeState;
 
     public ILockCursorManager LockCursorManager => lockCursorManager;
+    public bool IsPlaying => playModeState.activeInHierarchy && !IsInLobby && !IsInPauseMenu;
     public GameObject InGameUIRoot => inGameController.gameObject;
 
     public DesktopPlayModeController() { }

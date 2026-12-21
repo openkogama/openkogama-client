@@ -10,17 +10,17 @@ namespace UnityStandardAssets.CrossPlatformInput.PlatformSpecific
 
         public override float GetAxis(string name, bool raw)
         {
-            return (!raw) ? Input.GetAxis(name) : Input.GetAxisRaw(name);
+            return ScriptsInput.GetAxis(name, raw);
         }
 
         public override bool GetButton(string name)
         {
-            return Input.GetButton(name);
+            return !ClientScripts.WithholdsKeyboard && Input.GetButton(name);
         }
 
         public override bool GetButtonDown(string name)
         {
-            return Input.GetButtonDown(name);
+            return !ClientScripts.WithholdsKeyboard && Input.GetButtonDown(name);
         }
 
         public override bool GetButtonUp(string name)

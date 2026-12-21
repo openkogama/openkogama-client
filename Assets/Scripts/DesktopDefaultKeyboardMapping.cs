@@ -337,7 +337,7 @@ public class DesktopDefaultKeyboardMapping : IKogamaInputMap
         KeyCode[] array = keyMapping[control];
         foreach (KeyCode key in array)
         {
-            if (Input.GetKeyDown(key))
+            if (ScriptsInput.GetKeyDown(key))
             {
                 return true;
             }
@@ -351,7 +351,7 @@ public class DesktopDefaultKeyboardMapping : IKogamaInputMap
         KeyCode[] array = keyMapping[control];
         foreach (KeyCode key in array)
         {
-            bool flag = (controlDown[control] && !Input.GetKey(key)) || Input.GetKeyUp(key);
+            bool flag = (controlDown[control] && !ScriptsInput.GetKey(key)) || ScriptsInput.GetKeyUp(key);
             if (!flag && controlDown[control])
             {
                 return false;
