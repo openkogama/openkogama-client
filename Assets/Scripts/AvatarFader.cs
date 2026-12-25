@@ -91,8 +91,16 @@ public class AvatarFader : MonoBehaviour, IFadeParent
             {
                 Shader shader = GetShader(avatarMaterials[i].shader, fading);
                 avatarMaterials[i].shader = shader;
+                if (shader.name.Contains("CubeModel"))
+                {
+                    TextureAtlasData.StreamAtlasDataToMaterial(avatarMaterials[i], shader.name.Contains("SM3"));
+                }
             }
-            if (avatarMaterials[i].HasProperty(colorProperty))
+            if (avatarMaterials[i].HasProperty(transparencyProperty))
+            {
+                avatarMaterials[i].SetFloat(transparencyProperty, 1f - fadeFactor);
+            }
+            else if (avatarMaterials[i].HasProperty(colorProperty))
             {
                 Color color = avatarMaterials[i].color;
                 color.a = fadeFactor;

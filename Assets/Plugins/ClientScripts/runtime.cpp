@@ -25,7 +25,11 @@ namespace runtime {
         constexpr int Slice = 1000;
         constexpr int FailureLimit = 10;
         constexpr std::chrono::seconds FailureWindow(10);
+#ifdef __EMSCRIPTEN__
+        constexpr std::chrono::milliseconds CallBudget(250);
+#else
         constexpr std::chrono::milliseconds CallBudget(50);
+#endif
         constexpr std::chrono::milliseconds LoadBudget(2000);
         constexpr std::uintmax_t FileLimit = 1u << 20;
         constexpr lua_Unsigned MoveLimit = 10000000;

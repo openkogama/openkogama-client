@@ -67,6 +67,14 @@ public unsafe class ClientScripts : MonoBehaviour
     private bool worldReady;
     private bool nudged;
     private bool touched;
+    private const float SwipeStart = 10f;
+    private const float SwipeNotch = 40f;
+    private const float HoldTime = 0.18f;
+    private bool undecided;
+    private bool swiping;
+    private bool pressing;
+    private Vector2 touchStart;
+    private float touchAt;
     private int pulling;
     private int written;
     private float worldAt = -1f;
@@ -342,16 +350,22 @@ public unsafe class ClientScripts : MonoBehaviour
             touched = false;
         }
         touched |= touching;
+        if (TouchControls.Available)
+        {
+            Swipe(touching, scale);
+        }
         if (Input.anyKeyDown || held.Count > 0 || TouchControls.Available)
         {
             foreach (KeyCode code in keys)
             {
-                bool down = TouchControls.GetKey(code) || TouchControls.GetKeyDown(code);
+                bool finger = code == KeyCode.Mouse0 && TouchControls.Available && !TouchControls.Active;
+                bool pressed = finger ? pressing : TouchControls.GetKey(code);
+                bool down = pressed || (!finger && TouchControls.GetKeyDown(code));
                 if (down && held.Add(code))
                 {
                     ScriptsNative.scripts_key((int)code, 1);
                 }
-                if (held.Contains(code) && !TouchControls.GetKey(code))
+                if (held.Contains(code) && !pressed)
                 {
                     held.Remove(code);
                     ScriptsNative.scripts_key((int)code, 0);
@@ -367,6 +381,56 @@ public unsafe class ClientScripts : MonoBehaviour
         if (typed.Length > 0 && keyboard == null)
         {
             Write(typed);
+        }
+    }
+
+    private void Swipe(bool touching, float scale)
+    {
+        if (!touching)
+        {
+            undecided = false;
+            swiping = false;
+            pressing = false;
+            return;
+        }
+        Touch touch = Input.GetTouch(0);
+        bool over = touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled;
+        if (touch.phase == TouchPhase.Began)
+        {
+            undecided = true;
+            swiping = false;
+            pressing = false;
+            touchStart = touch.position;
+            touchAt = Time.unscaledTime;
+        }
+        Vector2 moved = (touch.position - touchStart) / scale;
+        if (undecided && moved.magnitude > SwipeStart)
+        {
+            undecided = false;
+            swiping = Mathf.Abs(moved.y) > Mathf.Abs(moved.x);
+            pressing = !swiping;
+        }
+        else if (undecided && (over || Time.unscaledTime - touchAt > HoldTime))
+        {
+            undecided = false;
+            pressing = touch.phase != TouchPhase.Canceled;
+        }
+        else if (over)
+        {
+            pressing = false;
+        }
+        if (!swiping)
+        {
+            return;
+        }
+        int notches = (int)((touch.position.y - touchStart.y) / scale / SwipeNotch);
+        if (notches != 0)
+        {
+            touchStart.y += notches * SwipeNotch * scale;
+            for (int i = 0; i < Mathf.Abs(notches); i++)
+            {
+                ScriptsNative.scripts_wheel(0f, -Mathf.Sign(notches));
+            }
         }
     }
 
