@@ -284,6 +284,10 @@ EXPORT void scripts_focus(int focused) {
     if (!focused) api::ReleaseKeys();
 }
 
+EXPORT int scripts_key_at(float x, float y, float unit) {
+    return started && shown ? api::KeyAt(x, y, unit) : 0;
+}
+
 EXPORT int scripts_consumed(int code) {
     if (!started) return 0;
     char buffer[8];
@@ -365,6 +369,7 @@ EXPORT void scripts_frame(double dt, float width, float height, float scale, Out
         io.DisplayFramebufferScale = ImVec2(scale, scale);
         api::LoadFonts();
         ImGui::NewFrame();
+        api::ForgetCaps();
         runtime::Draw();
         ImGui::Render();
         built = frame::Build(ImGui::GetDrawData());

@@ -67,6 +67,7 @@ public unsafe class ClientScripts : MonoBehaviour
     private bool worldReady;
     private bool nudged;
     private bool touched;
+    private const float TouchHeight = 470f;
     private const float SwipeStart = 10f;
     private const float SwipeNotch = 40f;
     private const float HoldTime = 0.18f;
@@ -324,8 +325,23 @@ public unsafe class ClientScripts : MonoBehaviour
         }
     }
 
+    public static KeyCode KeyAt(Vector2 position, float unit)
+    {
+        if (!Running)
+        {
+            return KeyCode.None;
+        }
+        float scale = Scale();
+        int key = ScriptsNative.scripts_key_at(position.x / scale, (Screen.height - position.y) / scale, unit / scale);
+        return key >= 'A' ? KeyCode.A + (key - 'A') : key >= '0' ? KeyCode.Alpha0 + (key - '0') : KeyCode.None;
+    }
+
     private static float Scale()
     {
+        if (TouchControls.Available)
+        {
+            return Mathf.Max(1f, Mathf.Round(Screen.height / TouchHeight * 4f) / 4f);
+        }
         float unit = Application.isMobilePlatform ? 160f : 96f;
         bool dense = Application.isMobilePlatform || Application.platform == RuntimePlatform.WebGLPlayer;
         return dense && Screen.dpi > 0f ? Mathf.Max(1f, Mathf.Round(Screen.dpi / unit * 4f) / 4f) : 1f;

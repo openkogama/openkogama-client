@@ -30,7 +30,7 @@ bridge.stderr.pipe(bridgeLog);
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const phone = process.env.PHONE === "1";
 const page = await browser.newPage(phone
-  ? { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36" }
+  ? { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1.5, userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36" }
   : { viewport: { width: 940, height: 482 } });
 const log = [];
 page.on("console", message => message.text().includes("AudioContext") || log.push(`[${message.type()}] ${message.text()}`));
@@ -64,7 +64,7 @@ if (phone) {
   const touches = await page.context().newCDPSession(page);
   log.push("[page] " + await page.evaluate(() => `${innerWidth}x${innerHeight}`));
   const send = (type, ...points) => touches.send("Input.dispatchTouchEvent", { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
-  const tap = async (x, y) => { await send("touchStart", [x, y]); await page.waitForTimeout(250); await send("touchEnd"); await page.waitForTimeout(3000); };
+  const tap = async (x, y, hold = 250) => { await send("touchStart", [x, y]); await page.waitForTimeout(hold); await send("touchEnd"); await page.waitForTimeout(3000); };
   await shot("lobby");
   await (server.includes("garden") ? tap(422, 145) : tap(783, 345));
   await page.waitForTimeout(9000);
@@ -96,6 +96,8 @@ if (phone) {
     await shot("scrolled");
     await tap(20, 200);
     await shot("closed");
+    await tap(800, 82, 100);
+    await shot("label");
   }
   await tap(422, 60);
   await tap(236, 26);

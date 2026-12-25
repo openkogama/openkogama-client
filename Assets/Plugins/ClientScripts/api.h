@@ -25,6 +25,8 @@ namespace api {
     bool Blocking();
     void Unblock();
     void Wheel(double notches);
+    int KeyAt(float x, float y, float unit);
+    void ForgetCaps();
     double TakeWheel();
     bool Consumed(const std::string& name);
     void HoldCursor();

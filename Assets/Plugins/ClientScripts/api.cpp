@@ -30,6 +30,14 @@
 
 namespace api {
     namespace {
+        struct Cap {
+            char key;
+            float x;
+            float y;
+        };
+        constexpr size_t CapLimit = 256;
+        std::vector<Cap> caps;
+
         constexpr float SmallestText = 6.0f;
         constexpr float LargestText = 160.0f;
         constexpr size_t FontLimit = 16;
@@ -457,6 +465,8 @@ namespace api {
                 Hud()->AddText(font, size, ImVec2(x + 1.0f, y + 1.0f), IM_COL32(0, 0, 0, alpha), text, text + length);
             }
             Hud()->AddText(font, size, ImVec2(x, y), color, text, text + length);
+            if (length == 1 && ((*text >= 'A' && *text <= 'Z') || (*text >= '0' && *text <= '9')) && caps.size() < CapLimit)
+                caps.push_back({*text, x + size / 4, y + size / 2});
             return 0;
         }
 
@@ -2902,6 +2912,25 @@ namespace api {
         blockers.clear();
         if (!cursorHolders.empty()) game::ReturnCursor(cursorWasLocked);
         cursorHolders.clear();
+    }
+
+    int KeyAt(float x, float y, float unit) {
+        int found = 0;
+        float best = 0;
+        for (const Cap& cap : caps) {
+            float right = (x - cap.x) / unit, down = (y - cap.y) / unit;
+            bool digit = cap.key <= '9';
+            if (digit ? right < -8 || right > 60 || down < -4 || down > 50 : std::abs(right) > 80 || std::abs(down) > 18) continue;
+            float away = std::abs(right) + std::abs(down) * 2;
+            if (found && away >= best) continue;
+            found = cap.key;
+            best = away;
+        }
+        return found;
+    }
+
+    void ForgetCaps() {
+        caps.clear();
     }
 
     void Wheel(double notches) { wheelPending += notches; }

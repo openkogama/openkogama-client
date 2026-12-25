@@ -14,7 +14,7 @@ public class TouchControls : MonoBehaviour
     private const float StickDeadZone = 0.1f;
     private const float StickFull = 0.8f;
     private const float LookScale = 0.22f;
-    private const float TapTime = 0.18f;
+    private const float TapTime = 0.35f;
     private const float TapDistance = 10f;
     private const float ShortestPress = 0.08f;
     private const float GlideFade = 11f;
@@ -471,6 +471,17 @@ public class TouchControls : MonoBehaviour
     {
         Finger finger = fingers[id];
         fingers.Remove(id);
+        KeyCode label = KeyCode.None;
+        if (finger.control == null && !finger.moved && Time.unscaledTime - finger.at < TapTime)
+        {
+            label = ClientScripts.KeyAt(finger.last, unit);
+        }
+        if (label != KeyCode.None)
+        {
+            Down(label);
+            Up(label);
+            BrowserVibrate(8);
+        }
         if (id == moving)
         {
             moving = -1;
@@ -481,7 +492,7 @@ public class TouchControls : MonoBehaviour
             Up(finger.control.key);
             finger.control.tapped?.Invoke();
         }
-        else if (!finger.moved && Time.unscaledTime - finger.at < TapTime)
+        else if (label == KeyCode.None && !finger.moved && Time.unscaledTime - finger.at < TapTime)
         {
             Down(KeyCode.Mouse0);
             Up(KeyCode.Mouse0);
