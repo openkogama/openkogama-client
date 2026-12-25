@@ -3,7 +3,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using Assets.Scripts.WorldObjectTypes.EditablePickupItem;
-using RTG;
 using MV.WorldObject;
 using UnityEngine;
 
@@ -13,7 +12,7 @@ namespace Assets.Scripts.WorldObjectTypes.CustomGun
     {
         private const float Offset = 0.01f;
         private GameObject muzzlePoint;
-        private ObjectTransformGizmo transformGizmo;
+        private MuzzleGizmo transformGizmo;
         private IEnumerator muzzleBoundCheckRoutine;
 
         protected override float CubeModelScale => 0.2f;
@@ -34,14 +33,8 @@ namespace Assets.Scripts.WorldObjectTypes.CustomGun
             muzzlePoint.transform.localPosition = hashtable.GetVector3OrDefault(CustomGunData.Keys.MuzzlePosition);
             muzzlePoint.transform.localRotation = Quaternion.Euler(hashtable.GetVector3OrDefault(CustomGunData.Keys.MuzzleDirection));
             muzzlePoint.SetActive(value: false);
-            MonoSingleton<RTGApp>.Get.enabled = true;
-            transformGizmo = MonoSingleton<RTGizmosEngine>.Get.CreateObjectUniversalGizmo();
-            transformGizmo.SetTargetObject(muzzlePoint);
-            transformGizmo.Gizmo.UniversalGizmo.SetMvVertexSnapTargetObjects(new List<GameObject> { muzzlePoint });
-            transformGizmo.SetTransformSpace(GizmoSpace.Global);
-            transformGizmo.SetCanAffectScale(affectScale: false);
-            transformGizmo.Gizmo.SetEnabled(enabled: false);
-            MonoSingleton<RTGApp>.Get.enabled = false;
+            transformGizmo = MuzzleGizmo.Create(muzzlePoint);
+            transformGizmo.SetEnabled(enabled: false);
         }
 
         protected override void SetCubeSize()
@@ -81,10 +74,8 @@ namespace Assets.Scripts.WorldObjectTypes.CustomGun
 
         private void EnterMuzzleEdit()
         {
-            MonoSingleton<RTGApp>.Get.enabled = true;
             muzzlePoint.SetActive(value: true);
-            transformGizmo.Gizmo.SetEnabled(enabled: true);
-            transformGizmo.RefreshPositionAndRotation();
+            transformGizmo.SetEnabled(enabled: true);
             if (muzzleBoundCheckRoutine != null)
             {
                 Coroutines.Stop(muzzleBoundCheckRoutine);
@@ -107,9 +98,8 @@ namespace Assets.Scripts.WorldObjectTypes.CustomGun
             Dictionary<object, object> woData = new Dictionary<object, object> { { "itemData", dictionary } };
             itemBase.PartialUpdateWOData(woData);
             MVGameControllerBase.OperationRequests.UpdateWorldObjectDataPartial(itemBase.Id, woData);
-            transformGizmo.Gizmo.SetEnabled(enabled: false);
+            transformGizmo.SetEnabled(enabled: false);
             muzzlePoint.SetActive(value: false);
-            MonoSingleton<RTGApp>.Get.enabled = false;
             if (muzzleBoundCheckRoutine != null)
             {
                 Coroutines.Stop(muzzleBoundCheckRoutine);
@@ -129,7 +119,6 @@ namespace Assets.Scripts.WorldObjectTypes.CustomGun
             Dictionary<object, object> dictionary = new Dictionary<object, object>((Dictionary<object, object>)itemBase.Data["itemData"]);
             dictionary[CustomGunData.Keys.MuzzlePosition] = vector.ToFloatArray();
             muzzlePoint.transform.localPosition = vector;
-            transformGizmo.RefreshPositionAndRotation();
         }
 
         private void ResetMuzzleRotation()
@@ -142,7 +131,6 @@ namespace Assets.Scripts.WorldObjectTypes.CustomGun
             Dictionary<object, object> dictionary = new Dictionary<object, object>((Dictionary<object, object>)itemBase.Data["itemData"]);
             dictionary[CustomGunData.Keys.MuzzleDirection] = vector.ToFloatArray();
             muzzlePoint.transform.localRotation = Quaternion.Euler(vector);
-            transformGizmo.RefreshPositionAndRotation();
         }
 
         private IEnumerator MuzzleBoundCheckRoutine()
@@ -183,7 +171,6 @@ namespace Assets.Scripts.WorldObjectTypes.CustomGun
         private void SetMuzzlePointPosition(Vector3 pos)
         {
             muzzlePoint.transform.localPosition = pos;
-            transformGizmo.RefreshPosition();
         }
     }
 }
