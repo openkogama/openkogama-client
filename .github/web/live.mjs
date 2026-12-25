@@ -57,6 +57,23 @@ await page.keyboard.up("w");
 await shot("walked");
 await page.waitForTimeout(15000);
 await shot("later");
+if (server.includes("garden")) {
+  await page.keyboard.press("c", { delay: 200 });
+  await page.waitForTimeout(4000);
+  await shot("shop");
+  await page.keyboard.press("c", { delay: 200 });
+} else {
+  await page.mouse.move(860, 425);
+  await page.waitForTimeout(500);
+  await page.mouse.click(870, 432, { delay: 200 });
+  await page.waitForTimeout(10000);
+  await shot("character");
+}
+await page.waitForTimeout(3000);
+await page.keyboard.down("w");
+await page.waitForTimeout(3000);
+await page.keyboard.up("w");
+await shot("after");
 await writeFile(join(out, "client.log"), log.join("\n"));
 await browser.close();
 bridge.kill();
