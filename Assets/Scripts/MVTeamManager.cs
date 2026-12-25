@@ -160,17 +160,19 @@ public class MVTeamManager
         if (TeamHasSpawnPoints(team))
         {
             List<MVWorldObjectClient> list = new List<MVWorldObjectClient>();
+            List<MVWorldObjectClient> firstSpawns = new List<MVWorldObjectClient>();
+            foreach (int item in teams[team])
             {
-                foreach (int item in teams[team])
+                if (MVGameControllerBase.WOCM.GetWorldObjectClient(item) is MVSpawnPoint spawnPoint)
                 {
-                    MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(item);
-                    if (worldObjectClient is MVSpawnPoint)
-                    {
-                        list.Add(worldObjectClient);
-                    }
+                    (spawnPoint.SpawnPointOnlyFirstDeath ? firstSpawns : list).Add(spawnPoint);
                 }
-                return list;
             }
+            if (firstSpawns.Count != 0 && !MVGameControllerBase.LocalPlayer.HasDiedInRound())
+            {
+                return firstSpawns;
+            }
+            return list.Count != 0 ? list : firstSpawns;
         }
         return GetSpawnPointsForTeam(team);
     }

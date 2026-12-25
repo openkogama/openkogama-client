@@ -76,6 +76,7 @@ public class MaterialsController : MonoBehaviour, IMaterialClicked, IHandleMater
     public void OnMaterialClicked(byte materialID)
     {
         cubeModelingStateMachine.CurrentMaterialId = materialID;
+        desktopCubeModelingController.SwitchToDefaultTool();
         ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
         {
             x.PopGroups(UIGroupFlags.InventoryUI | UIGroupFlags.InventoryUISubMenu);

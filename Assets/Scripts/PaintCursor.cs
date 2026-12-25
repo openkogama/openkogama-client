@@ -14,6 +14,18 @@ public class PaintCursor
 
     public void UpdateCursor(CubePickingInfo selectedCube, MVCubeModelBase targetCubeModel, bool isPainting)
     {
+        if (flashing)
+        {
+            if (flashingTime > 0f)
+            {
+                flashingTime -= 0.01f;
+            }
+            else
+            {
+                flashing = false;
+                paintCursor.ChangeMaterial(PrefabPool.Instance.CellCursorMaterial);
+            }
+        }
         if (selectedCube != null)
         {
             paintCursor.Active = true;

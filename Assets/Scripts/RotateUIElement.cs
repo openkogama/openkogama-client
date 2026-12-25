@@ -23,6 +23,25 @@ public class RotateUIElement : MonoBehaviour
 
     private void Update()
     {
-        transform.Rotate(Vector3.forward, rotationSpeed * Time.deltaTime, Space.World);
+        if (resettingTimestamp > 0f)
+        {
+            if (Time.fixedTime - resettingTimestamp <= repeatRotationTimeOffset)
+            {
+                return;
+            }
+            transform.rotation = originalRotation;
+            resettingTimestamp = -1f;
+        }
+        if (repeatRotationFromAngle && transform.rotation.eulerAngles.z > resetRotationAtAngle)
+        {
+            resettingTimestamp = Time.fixedTime;
+            return;
+        }
+        float rotation = Time.deltaTime * rotationSpeed;
+        if (Mathf.Abs(rotation - lastRotationUpdate) > 0.0001f)
+        {
+            lastRotationUpdate = rotation;
+            transform.Rotate(Vector3.forward, rotation, Space.World);
+        }
     }
 }

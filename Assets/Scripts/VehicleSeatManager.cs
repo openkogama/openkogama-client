@@ -109,7 +109,7 @@ public class VehicleSeatManager : MonoBehaviour
 
     public bool Use(int userWoId)
     {
-        if (woOwner.IsDead)
+        if (woOwner.IsDead || !MVGameControllerBase.IsPlaying)
         {
             return false;
         }

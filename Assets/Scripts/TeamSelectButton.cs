@@ -29,7 +29,7 @@ public class TeamSelectButton : MonoBehaviour, IPointerDownHandler
         this.OnTeamSelected = OnTeamSelected;
         buttonImage.color = Styles.GetTeamColor(teamData.team);
         teamName.text = teamData.representedName;
-        playerCountText.text = MVGameControllerBase.Game.TeamManager.GetNoOfPlayersInTeam(teamData.team).ToString();
+        playerCountText.text = MVGameControllerBase.Game.TeamManager.GetNoOfPlayersInTeamWithoutLocalPlayer(teamData.team).ToString();
         Dictionary<int, MVPlayer> onlineFriends = MVGameControllerBase.Game.Friends.GetOnlineFriends();
         int num = 0;
         foreach (KeyValuePair<int, MVPlayer> item in onlineFriends)

@@ -30,9 +30,16 @@ internal class PaintCubes : CubeModelTool
         {
             if (e.SelectedCube.cube.FaceMaterials[0] != e.CurrentMaterialId)
             {
-                e.HandleAudio(e.SelectedCube.iLocalPos, AudioActions.CubeAdded);
-                e.TargetCubeModel.ReplaceCube(e.SelectedCube.iLocalPos, e.CurrentMaterialId);
-                CubeModelTool.SendCubeEvent(e.TargetCubeModel.CubeCount, EditCubeChange.CubePainted);
+                if (!MVGameControllerBase.Game.MaterialRepository.GetMaterial(e.CurrentMaterialId).isUnlocked)
+                {
+                    paintCursor.UnlockMaterialToRemove();
+                }
+                else
+                {
+                    e.HandleAudio(e.SelectedCube.iLocalPos, AudioActions.CubeAdded);
+                    e.TargetCubeModel.ReplaceCube(e.SelectedCube.iLocalPos, e.CurrentMaterialId);
+                    CubeModelTool.SendCubeEvent(e.TargetCubeModel.CubeCount, EditCubeChange.CubePainted);
+                }
             }
             isPainting = true;
         }

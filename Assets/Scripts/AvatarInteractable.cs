@@ -334,6 +334,10 @@ public class AvatarInteractable : MVInteractable, IMoveHitHandler
         AvatarModifierPackageType modifierPackageType = moveHit.material.ModifierPackageType;
         if (modifierPackageType != AvatarModifierPackageType.None)
         {
+            if (modifierPackageType == AvatarModifierPackageType.CrumbleMat && !HasModifierEffect(AvatarModifierEffect.CrumbleMat))
+            {
+                MVGameControllerBase.Game.World.RuntimeEventManager.SendRemoveOneFineGrainedCube(moveHit.hit, 40f);
+            }
             AddModifier(moveHit.material.ModifierPackageType);
         }
         if (modifierPackageType == AvatarModifierPackageType.None && IsGroundedSafely(moveHit) && MVGameControllerBase.SpawnRoleDataMediatorLocal.SpawnRoleMode.Value == SpawnRoleModeType.Playing && OnNewSafePosition != null)
