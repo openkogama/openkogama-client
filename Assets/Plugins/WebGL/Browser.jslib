@@ -78,6 +78,15 @@ var Browser = {
     entry.state = 2;
     entry.messages = [];
     if (entry.socket) entry.socket.close();
+  },
+
+  BrowserPixelRatio: function () {
+    var canvas = Module.canvas;
+    return canvas && canvas.clientWidth ? canvas.width / canvas.clientWidth : 1;
+  },
+
+  BrowserVibrate: function (milliseconds) {
+    if (navigator.vibrate) navigator.vibrate(milliseconds);
   }
 };
 

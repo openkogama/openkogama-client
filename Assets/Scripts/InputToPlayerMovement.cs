@@ -27,7 +27,7 @@ public class InputToPlayerMovement : IInputToPlayerMovement
             {
                 zero += Vector3.right;
             }
-            return zero;
+            return TouchControls.Active && zero != Vector3.zero ? new Vector3(TouchControls.Move.x, 0f, TouchControls.Move.y) : zero;
         }
     }
 

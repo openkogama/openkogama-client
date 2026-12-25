@@ -10,7 +10,7 @@ public class LockCursorManager3DMode : MonoBehaviour, ILockCursorManager
     {
         get
         {
-            return Cursor.lockState == CursorLockMode.Locked;
+            return TouchControls.CursorLocked;
         }
         set
         {
@@ -47,7 +47,7 @@ public class LockCursorManager3DMode : MonoBehaviour, ILockCursorManager
 
     protected void OnApplicationFocus(bool focus)
     {
-        if (!focus)
+        if (!focus && !TouchControls.Available)
         {
             UnlockCursor();
         }
@@ -58,8 +58,7 @@ public class LockCursorManager3DMode : MonoBehaviour, ILockCursorManager
         CursorLog("Really trying to lock cursor");
         if (!CursorLock)
         {
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
+            TouchControls.CursorLocked = true;
             MVGameControllerBase.PlayModeUI.IsInPauseMenu = false;
         }
     }
@@ -69,8 +68,7 @@ public class LockCursorManager3DMode : MonoBehaviour, ILockCursorManager
         CursorLog("Really trying to lock cursor2");
         if (!CursorLock)
         {
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
+            TouchControls.CursorLocked = true;
         }
     }
 
@@ -79,8 +77,7 @@ public class LockCursorManager3DMode : MonoBehaviour, ILockCursorManager
         CursorLog("Really trying to unlock cursor");
         if (CursorLock)
         {
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
+            TouchControls.CursorLocked = false;
             MVGameControllerBase.PlayModeUI.IsInPauseMenu = true;
         }
     }
@@ -90,8 +87,7 @@ public class LockCursorManager3DMode : MonoBehaviour, ILockCursorManager
         CursorLog("Really trying to unlock cursor2");
         if (CursorLock)
         {
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
+            TouchControls.CursorLocked = false;
         }
     }
 }

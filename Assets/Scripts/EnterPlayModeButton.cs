@@ -11,7 +11,7 @@ public class EnterPlayModeButton : MonoBehaviour, IPointerDownHandler
     public void OnPointerDown(PointerEventData eventData)
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
-        Cursor.lockState = CursorLockMode.Locked;
+        TouchControls.CursorLocked = true;
 #endif
     }
 

@@ -98,6 +98,8 @@ namespace game {
         constexpr int64_t FreeLock = 0;
 
         void SetCursor(int64_t lockState, bool visible) {
+            int64_t locked = lockState == LockedCursor;
+            api->invoke(0, "TouchControls", "set_CursorLocked", 1, &locked, "i", 'v');
             if (api->invoke(0, "UnityEngine.Cursor", "get_lockState", 0, nullptr, "", 'i') != lockState)
                 api->invoke(0, "UnityEngine.Cursor", "set_lockState", 1, &lockState, "i", 'v');
             int64_t shown = visible;
@@ -423,7 +425,7 @@ namespace game {
     }
 
     bool CursorLocked() {
-        return api && api->invoke(0, "UnityEngine.Cursor", "get_lockState", 0, nullptr, "", 'i') == LockedCursor;
+        return api && (api->invoke(0, "TouchControls", "get_CursorLocked", 0, nullptr, "", 'i') & 0xFF) != 0;
     }
 
     bool LockCursor(bool on) {

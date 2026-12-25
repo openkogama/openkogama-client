@@ -60,7 +60,7 @@ public class AvatarInputController : IAvatarInputController
             Transform transform = mainCamera.transform;
             Vector3 vector = transform.rotation * moveDirection;
             vector.y = 0f;
-            moveDirection = vector.normalized;
+            moveDirection = vector.normalized * Mathf.Min(1f, moveDirection.magnitude);
         }
         return moveDirection;
     }

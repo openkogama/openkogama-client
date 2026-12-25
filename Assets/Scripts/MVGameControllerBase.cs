@@ -449,8 +449,7 @@ public abstract class MVGameControllerBase : MonoBehaviour, IUpdatecontrollerSub
         GameLoader.Cleanup();
         UpdateController.Clear();
         AsyncWWWManager.Reset();
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
+        TouchControls.CursorLocked = false;
         GameLoader.UnloadGame();
     }
 

@@ -5,17 +5,17 @@ public static class ScriptsInput
 {
     public static bool GetKey(KeyCode key)
     {
-        return Input.GetKey(key) && !ClientScripts.IsReleased(key, out _) && !ClientScripts.Withholds(key);
+        return TouchControls.GetKey(key) && !ClientScripts.IsReleased(key, out _) && !ClientScripts.Withholds(key);
     }
 
     public static bool GetKeyDown(KeyCode key)
     {
-        return Input.GetKeyDown(key) && !ClientScripts.Withholds(key);
+        return TouchControls.GetKeyDown(key) && !ClientScripts.Withholds(key);
     }
 
     public static bool GetKeyUp(KeyCode key)
     {
-        return (ClientScripts.IsReleased(key, out bool now) ? now : Input.GetKeyUp(key)) && !ClientScripts.IsConsumed(key);
+        return (ClientScripts.IsReleased(key, out bool now) ? now : TouchControls.GetKeyUp(key)) && !ClientScripts.IsConsumed(key);
     }
 
     public static string InputString => ClientScripts.WithholdsKeyboard ? string.Empty : Input.inputString;
@@ -27,6 +27,10 @@ public static class ScriptsInput
         if (ClientScripts.Blocking || (wheel && ClientScripts.WithholdsMouse) || (!mouse && ClientScripts.WithholdsKeyboard))
         {
             return 0f;
+        }
+        if (TouchControls.Active)
+        {
+            return mouse ? TouchControls.Axis(name) : 0f;
         }
         return raw ? Input.GetAxisRaw(name) : Input.GetAxis(name);
     }
@@ -41,12 +45,12 @@ public class ScriptsPointerInput : BaseInput
 
     public override bool GetMouseButtonDown(int button)
     {
-        return base.GetMouseButtonDown(button) && !ClientScripts.Withholds(Button(button));
+        return !TouchControls.Active && base.GetMouseButtonDown(button) && !ClientScripts.Withholds(Button(button));
     }
 
     public override bool GetMouseButton(int button)
     {
-        return base.GetMouseButton(button) && !ClientScripts.IsReleased(Button(button), out _) && !ClientScripts.Withholds(Button(button));
+        return !TouchControls.Active && base.GetMouseButton(button) && !ClientScripts.IsReleased(Button(button), out _) && !ClientScripts.Withholds(Button(button));
     }
 
     public override bool GetMouseButtonUp(int button)
@@ -56,7 +60,7 @@ public class ScriptsPointerInput : BaseInput
 
     public override Vector2 mouseScrollDelta => ClientScripts.WithholdsMouse ? Vector2.zero : base.mouseScrollDelta;
 
-    public override int touchCount => ClientScripts.WithholdsMouse ? 0 : base.touchCount;
+    public override int touchCount => ClientScripts.WithholdsMouse || TouchControls.Active ? 0 : base.touchCount;
 
     public override float GetAxisRaw(string axisName)
     {

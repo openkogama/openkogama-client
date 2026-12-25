@@ -28,7 +28,10 @@ bridge.stdout.pipe(bridgeLog);
 bridge.stderr.pipe(bridgeLog);
 
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
-const page = await browser.newPage({ viewport: { width: 940, height: 482 } });
+const phone = process.env.PHONE === "1";
+const page = await browser.newPage(phone
+  ? { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36" }
+  : { viewport: { width: 940, height: 482 } });
 const log = [];
 page.on("console", message => message.text().includes("AudioContext") || log.push(`[${message.type()}] ${message.text()}`));
 page.on("pageerror", error => log.push(`[pageerror] ${error.stack ?? error}`));
@@ -44,9 +47,48 @@ await page.route(/\/bundles-[^/]+\//, (route, request) => {
 });
 await page.goto("http://127.0.0.1:9000/?" + new URLSearchParams({ session, bridge: "ws://127.0.0.1:9100" }));
 const shot = name => page.screenshot({ path: join(out, name + ".png"), timeout: 60000 }).catch(error => log.push("[shot] " + error.message));
+async function finish() {
+  await writeFile(join(out, "client.log"), log.join("\n"));
+  await browser.close();
+  bridge.kill();
+  const text = log.join("\n");
+  const entered = text.includes("Activating Culling") && !/RuntimeError|halted/.test(text);
+  console.log(JSON.stringify({ server, entered, exceptions: (text.match(/Exception: /g) ?? []).length, lines: log.length }));
+  process.exit(entered ? 0 : 1);
+}
 for (let i = 1; i <= 8; i++) {
   await page.waitForTimeout(12000);
   await shot("load-" + i);
+}
+if (phone) {
+  const touches = await page.context().newCDPSession(page);
+  const send = (type, ...points) => touches.send("Input.dispatchTouchEvent", { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
+  const tap = async (x, y) => { await send("touchStart", [x, y]); await page.waitForTimeout(250); await send("touchEnd"); await page.waitForTimeout(3000); };
+  await shot("lobby");
+  await tap(422, 145);
+  await page.waitForTimeout(9000);
+  await shot("playing");
+  await send("touchStart", [110, 290]);
+  for (let i = 1; i <= 10; i++) { await send("touchMove", [110, 290 - i * 6]); await page.waitForTimeout(100); }
+  await page.waitForTimeout(3000);
+  await shot("walked");
+  await send("touchStart", [110, 230], [500, 200]);
+  for (let i = 1; i <= 15; i++) { await send("touchMove", [110, 230], [500 + i * 12, 200]); await page.waitForTimeout(60); }
+  await shot("turned");
+  await send("touchEnd");
+  await page.waitForTimeout(1500);
+  await send("touchStart", [768, 316]);
+  await page.waitForTimeout(400);
+  await shot("jump");
+  await send("touchEnd");
+  await tap(30, 184);
+  await shot("keys");
+  await tap(326, 92);
+  await shot("key");
+  await tap(422, 60);
+  await tap(30, 92);
+  await shot("menu");
+  await finish();
 }
 await page.mouse.click(470, 179);
 await page.waitForTimeout(12000);
@@ -74,10 +116,4 @@ await page.keyboard.down("w");
 await page.waitForTimeout(3000);
 await page.keyboard.up("w");
 await shot("after");
-await writeFile(join(out, "client.log"), log.join("\n"));
-await browser.close();
-bridge.kill();
-const text = log.join("\n");
-const entered = text.includes("Activating Culling") && !/RuntimeError|halted/.test(text);
-console.log(JSON.stringify({ server, entered, exceptions: (text.match(/Exception: /g) ?? []).length, lines: log.length }));
-process.exit(entered ? 0 : 1);
+await finish();

@@ -16,6 +16,10 @@ jobs:
       fail-fast: false
       matrix:
         name: [garden, kogamarp]
+        phone: [0]
+        include:
+          - { name: garden, phone: 1 }
+          - { name: kogamarp, phone: 1 }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,12 +30,14 @@ jobs:
           id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=web&per_page=1" -q '.artifacts[0].workflow_run.id')
           gh run download "$id" -n web -D web
           cp .github/web/index.html web/index.html
-      - run: |
+      - env:
+          PHONE: ${{ matrix.phone }}
+        run: |
           npm install --no-save playwright ws
           npx playwright install --with-deps chromium
           node .github/web/live.mjs web out "https://${{ matrix.name }}.cartoonchaoos.pl"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: live-${{ matrix.name }}
+          name: live-${{ matrix.name }}${{ matrix.phone && '-phone' || '' }}
           path: out

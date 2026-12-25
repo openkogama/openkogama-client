@@ -326,8 +326,12 @@ public unsafe class ClientScripts : MonoBehaviour
     private void Feed()
     {
         float scale = Scale();
-        bool touching = Input.touchCount > 0;
-        if (touching || !touched)
+        bool touching = Input.touchCount > 0 && !TouchControls.Active;
+        if (TouchControls.Active)
+        {
+            ScriptsNative.scripts_pointer(Screen.width / scale / 2f, Screen.height / scale / 2f, 0);
+        }
+        else if (touching || !touched)
         {
             Vector3 mouse = Input.mousePosition;
             ScriptsNative.scripts_pointer(mouse.x / scale, (Screen.height - mouse.y) / scale, touching ? 1 : 0);
@@ -338,16 +342,16 @@ public unsafe class ClientScripts : MonoBehaviour
             touched = false;
         }
         touched |= touching;
-        if (Input.anyKeyDown || held.Count > 0)
+        if (Input.anyKeyDown || held.Count > 0 || TouchControls.Available)
         {
             foreach (KeyCode code in keys)
             {
-                bool down = Input.GetKey(code) || Input.GetKeyDown(code);
+                bool down = TouchControls.GetKey(code) || TouchControls.GetKeyDown(code);
                 if (down && held.Add(code))
                 {
                     ScriptsNative.scripts_key((int)code, 1);
                 }
-                if (held.Contains(code) && !Input.GetKey(code))
+                if (held.Contains(code) && !TouchControls.GetKey(code))
                 {
                     held.Remove(code);
                     ScriptsNative.scripts_key((int)code, 0);
