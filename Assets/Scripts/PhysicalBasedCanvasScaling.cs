@@ -14,6 +14,7 @@ public class PhysicalBasedCanvasScaling : MonoBehaviour
     private float baselineDPI = 400f;
     [SerializeField]
     private Vector2 baseInchThresholds = new Vector2(5f, 3f);
+    private const float TouchScale = 1.35f;
     private float storedDPI;
     private Vector2 storedScreen;
 
@@ -63,7 +64,7 @@ public class PhysicalBasedCanvasScaling : MonoBehaviour
         {
             num2 *= Mathf.Min(num3 / num5, num4 / num6);
         }
-        GetComponent<CanvasScaler>().scaleFactor = num2;
+        GetComponent<CanvasScaler>().scaleFactor = TouchControls.Available ? num2 * TouchScale : num2;
     }
 
     private void OnDestroy()

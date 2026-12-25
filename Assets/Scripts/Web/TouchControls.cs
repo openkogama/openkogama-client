@@ -349,7 +349,7 @@ public class TouchControls : MonoBehaviour
         {
             width = Screen.width;
             height = Screen.height;
-            unit = Mathf.Max(0.5f, BrowserPixelRatio()) * Mathf.Clamp(Mathf.Min(width, height) / Mathf.Max(0.5f, BrowserPixelRatio()) / 390f, 0.8f, 1.35f);
+            unit = Mathf.Max(0.5f, BrowserPixelRatio()) * Mathf.Clamp(Mathf.Min(width, height) / Mathf.Max(0.5f, BrowserPixelRatio()) / 330f, 1f, 1.4f);
         }
         if (font == null)
         {

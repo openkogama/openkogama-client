@@ -20,6 +20,7 @@ jobs:
         include:
           - { name: garden, phone: 1 }
           - { name: kogamarp, phone: 1 }
+          - { name: garden, phone: 2, browser: webkit }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,13 +32,15 @@ jobs:
           gh run download "$id" -n web -D web
           cp .github/web/index.html web/index.html
       - env:
-          PHONE: ${{ matrix.phone }}
+          PHONE: ${{ matrix.phone && 1 || 0 }}
+          BROWSER: ${{ matrix.browser }}
         run: |
           npm install --no-save playwright ws
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps ${{ matrix.browser || 'chromium' }}
+          echo '127.0.0.1 game.test' | sudo tee -a /etc/hosts
           node .github/web/live.mjs web out "https://${{ matrix.name }}.cartoonchaoos.pl"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: live-${{ matrix.name }}${{ matrix.phone && '-phone' || '' }}
+          name: live-${{ matrix.name }}${{ matrix.browser && '-safari' || matrix.phone && '-phone' || '' }}
           path: out

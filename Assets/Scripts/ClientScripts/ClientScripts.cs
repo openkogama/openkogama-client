@@ -67,7 +67,7 @@ public unsafe class ClientScripts : MonoBehaviour
     private bool worldReady;
     private bool nudged;
     private bool touched;
-    private const float TouchHeight = 470f;
+    private const float TouchHeight = 370f;
     private const float SwipeStart = 10f;
     private const float SwipeNotch = 40f;
     private const float HoldTime = 0.18f;

@@ -1,4 +1,4 @@
-import { chromium } from "playwright";
+import { chromium, webkit } from "playwright";
 import { createServer } from "node:http";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
@@ -18,7 +18,7 @@ createServer(async (request, response) => {
 
 const content = await (await fetch(`${server}/api/content?client=3.5.25`)).json();
 const session = `${server}/session?` + new URLSearchParams({
-  mode: "play", client: "3.5.25", unity: "6000.2.7f2", name: process.env.PHONE === "1" ? "webphone" : "webtest", key: randomUUID().replaceAll("-", ""),
+  mode: "play", client: "3.5.25", unity: "6000.2.7f2", name: process.env.BROWSER === "webkit" ? "websafari" : process.env.PHONE === "1" ? "webphone" : "webtest", key: randomUUID().replaceAll("-", ""),
   patches: "world-switch,teleport,camera" + (content.themesVersion ? ",themes" : ""), ...(content.themesVersion && { themes: content.themesVersion }),
 });
 const first = await (await fetch(session)).json();
@@ -27,10 +27,12 @@ const bridgeLog = createWriteStream(join(out, "bridge.log"));
 bridge.stdout.pipe(bridgeLog);
 bridge.stderr.pipe(bridgeLog);
 
-const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const safari = process.env.BROWSER === "webkit";
+const browser = safari ? await webkit.launch() : await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const phone = process.env.PHONE === "1";
 const page = await browser.newPage(phone
-  ? { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1.5, userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36" }
+  ? safari ? { viewport: { width: 744, height: 310 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1.5, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1" }
+  : { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1.5, userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36" }
   : { viewport: { width: 940, height: 482 } });
 const log = [];
 page.on("console", message => message.text().includes("AudioContext") || log.push(`[${message.type()}] ${message.text()}`));
@@ -45,7 +47,7 @@ await page.route(/\/bundles-[^/]+\//, (route, request) => {
   const url = request.url();
   return url.includes("-webgl/") ? route.continue() : route.fulfill({ status: 302, headers: { location: url.replace(/(\/bundles-[^/]+)\//, "$1-webgl/"), "access-control-allow-origin": "*" } });
 });
-await page.goto("http://127.0.0.1:9000/?" + new URLSearchParams({ session, bridge: "ws://127.0.0.1:9100" }));
+await page.goto(`http://${phone ? "game.test" : "127.0.0.1"}:9000/?` + new URLSearchParams({ session, bridge: "ws://127.0.0.1:9100" }));
 const shot = name => page.screenshot({ path: join(out, name + ".png"), timeout: 60000 }).catch(error => log.push("[shot] " + error.message));
 async function finish() {
   await writeFile(join(out, "client.log"), log.join("\n"));
@@ -59,6 +61,13 @@ async function finish() {
 for (let i = 1; i <= 8; i++) {
   await page.waitForTimeout(12000);
   await shot("load-" + i);
+}
+if (safari) {
+  await shot("lobby");
+  await page.touchscreen.tap(372, 100);
+  await page.waitForTimeout(12000);
+  await shot("playing");
+  await finish();
 }
 if (phone) {
   const touches = await page.context().newCDPSession(page);
