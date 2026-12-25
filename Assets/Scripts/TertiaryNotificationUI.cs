@@ -53,7 +53,10 @@ public class TertiaryNotificationUI : MonoBehaviour
 
     private void OnDisable()
     {
-        UnityEngine.Object.Destroy(notification.gameObject);
+        if (notification != null)
+        {
+            UnityEngine.Object.Destroy(notification.gameObject);
+        }
     }
 
     private void OnDestroy()

@@ -420,7 +420,7 @@ public unsafe class ClientScripts : MonoBehaviour
             touchAt = Time.unscaledTime;
         }
         Vector2 moved = (touch.position - touchStart) / scale;
-        if (undecided && moved.magnitude > SwipeStart)
+        if (undecided && !over && moved.magnitude > SwipeStart)
         {
             undecided = false;
             swiping = Mathf.Abs(moved.y) > Mathf.Abs(moved.x);
@@ -435,7 +435,7 @@ public unsafe class ClientScripts : MonoBehaviour
         {
             pressing = false;
         }
-        if (!swiping)
+        if (!swiping || over)
         {
             return;
         }

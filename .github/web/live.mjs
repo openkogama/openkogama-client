@@ -47,7 +47,7 @@ await page.route(/\/bundles-[^/]+\//, (route, request) => {
   const url = request.url();
   return url.includes("-webgl/") ? route.continue() : route.fulfill({ status: 302, headers: { location: url.replace(/(\/bundles-[^/]+)\//, "$1-webgl/"), "access-control-allow-origin": "*" } });
 });
-await page.goto(`http://${phone ? "game.test" : "127.0.0.1"}:9000/?` + new URLSearchParams({ session, bridge: "ws://127.0.0.1:9100" }));
+await page.goto(`http://${phone ? "game.test" : "127.0.0.1"}:9000/?` + new URLSearchParams({ session, bridge: "ws://127.0.0.1:9100", ...(phone && { touch: 1 }) }));
 const shot = name => page.screenshot({ path: join(out, name + ".png"), timeout: 60000 }).catch(error => log.push("[shot] " + error.message));
 async function finish() {
   await writeFile(join(out, "client.log"), log.join("\n"));
@@ -95,16 +95,16 @@ if (phone) {
   await shot("turned");
   await send("touchEnd");
   await page.waitForTimeout(1500);
-  await send("touchStart", [768, 316]);
+  await send("touchStart", [754, 303]);
   await page.waitForTimeout(400);
   await shot("jump");
   await send("touchEnd");
-  await tap(328, 26);
+  await tap(345, 31);
   await shot("keys");
-  await tap(326, 92);
+  await tap(309, 109);
   await shot("key");
   if (server.includes("garden")) {
-    await tap(772, 224);
+    await tap(759, 194);
     await shot("shop");
     await send("touchStart", [422, 260]);
     for (let i = 1; i <= 12; i++) { await send("touchMove", [422, 260 - i * 10]); await page.waitForTimeout(100); }
@@ -115,7 +115,7 @@ if (phone) {
     await shot("closed");
   }
   await tap(422, 60);
-  await tap(236, 26);
+  await tap(236, 31);
   await shot("menu");
   await finish();
 }
