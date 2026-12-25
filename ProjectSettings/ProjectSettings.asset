@@ -24,7 +24,7 @@ PlayerSettings:
   allowUnsafeCode: 1
   stripEngineCode: 0
   webGLCompressionFormat: 2
-  webGLExceptionSupport: 1
+  webGLExceptionSupport: 3
   webGLDataCaching: 0
   webGLInitialMemorySize: 64
   webGLMaximumMemorySize: 2048

@@ -92,6 +92,7 @@ jobs:
           echo 'return { name = "util" }' > server/scripts/served/util.lua
           git clone -q --depth 1 https://github.com/openkogama/openkogama-mods
           cp -r openkogama-mods/mods/scripts/test/game/hud server/scripts/hud
+          cp openkogama-mods/mods/scripts/test/scripts/hud/*.png server/scripts/hud/ 2>/dev/null || true
           chmod +x server/openkogama-server
           (cd server && ./openkogama-server > ../server.log 2>&1) &
           for i in $(seq 60); do grep -q "http 8080" server.log && break; sleep 1; done

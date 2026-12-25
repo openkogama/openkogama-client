@@ -83,11 +83,15 @@ if (mode === "play") {
   await step("respawn", () => page.mouse.click(470, 320, { delay: 100 }), 1500);
   await step("respawned", async () => {}, 8000);
 } else {
-  await step("inventory", () => page.mouse.click(913, 147, { delay: 100 }), 5000);
-  await step("item", () => page.mouse.click(470, 240, { delay: 100 }), 4000);
+  const close = name => step(name, () => page.mouse.click(918, 18, { delay: 100 }), 2500);
+  await step("inventory", () => page.mouse.click(913, 287, { delay: 100 }), 6000);
+  await step("item", () => page.mouse.click(400, 180, { delay: 100 }), 4000);
   await step("placed", () => page.mouse.click(400, 400, { delay: 100 }), 4000);
-  await step("shop", () => page.mouse.click(913, 194, { delay: 100 }), 5000);
-  await step("shop-closed", () => page.keyboard.press("Escape"));
+  await step("deselected", () => page.keyboard.press("Escape"));
+  await step("shop", () => page.mouse.click(913, 194, { delay: 100 }), 6000);
+  await close("shop-closed");
+  await step("world", () => page.mouse.click(913, 240, { delay: 100 }), 6000);
+  await close("world-closed");
   await step("model", () => page.mouse.click(913, 334, { delay: 100 }), 6000);
   await step("cube", () => page.mouse.click(470, 260, { delay: 100 }), 2000);
   await step("model-left", () => page.keyboard.press("Escape"), 4000);
