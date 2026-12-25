@@ -11,6 +11,13 @@ namespace UGUI.Framework.Scripts.Shared.PlayerList.Admin
 
         public AdminGameMgmtButton() { }
 
-        public void OpenAdminGameMgmt() { }
+        public void OpenAdminGameMgmt()
+        {
+            AdminGameMgmtController adminGameMgmt = Instantiate(adminGameMgmtPrefab);
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+            {
+                x.Push(adminGameMgmt.gameObject, UIPushOption.Blocking, null, UIGroupFlags.InventoryUISubMenu);
+            });
+        }
     }
 }
