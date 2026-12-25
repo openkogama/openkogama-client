@@ -163,6 +163,7 @@ public class MainCameraManager : MonoBehaviour
         baseVolume = AudioListener.volume;
         Mute = false;
         protectedTransform = new ProtectedTransform(transform);
+        postProcessingManager = GetComponent<PostProcessingManager>();
     }
 
     public void Init()

@@ -124,6 +124,7 @@ public class GameTierProgressBar : MonoBehaviour, HoverInputReceiver
             GamePassProgressionController.OnGamePassesProgressionUpdate = (Action)Delegate.Combine(GamePassProgressionController.OnGamePassesProgressionUpdate, new Action(HandleDisabledProgressBarVisibility));
             GamePointGainEffectManager.OnGamePointGainEffectShown = (Action<int>)Delegate.Combine(GamePointGainEffectManager.OnGamePointGainEffectShown, new Action<int>(OnHaveShownGainEffect));
             GamePointGainEffectManager.OnTierProgressBarGamePointGainEffectShown = (Action<int>)Delegate.Combine(GamePointGainEffectManager.OnTierProgressBarGamePointGainEffectShown, new Action<int>(OnHaveShownTierProgressBarGainEffect));
+            hideSignUp = embeddedPlayerConfig.GetCurrentSiteData().hideSignUp;
             if (GamePassesManager.GamePassesActive)
             {
                 int progressionGamePoints = GamePassesManager.PlayerPlanetData.progressionGamePoints;

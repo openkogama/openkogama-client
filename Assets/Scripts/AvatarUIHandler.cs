@@ -18,6 +18,7 @@ public class AvatarUIHandler : MonoBehaviour
         worldObject = wo;
         this.ownerActorNr = ownerActorNr;
         this.chatBubbleAnchor = chatBubbleAnchor;
+        ownerActorName = MVGameControllerBase.Game?.MVPlayerContainer?.GetPlayerUnsafe(ownerActorNr)?.UserProfileData?.UserName;
         if (isLocal)
         {
             SayChatBubbleVisibilityManager.OnSayChatMessageRecieved = (Action<int, Dictionary<object, object>>)Delegate.Combine(SayChatBubbleVisibilityManager.OnSayChatMessageRecieved, new Action<int, Dictionary<object, object>>(OnSayChatMessageRecieved));

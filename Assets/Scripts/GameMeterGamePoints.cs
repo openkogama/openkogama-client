@@ -20,7 +20,7 @@ public class GameMeterGamePoints : GameMeterBase
     private GamePointGainEffect gamePointGainEffectPrefab;
     [SerializeField]
     private bool disableSpawnOffset;
-    private readonly Vector3 gainEffectSpawnOffset;
+    private readonly Vector3 gainEffectSpawnOffset = new Vector3(0f, -250f, 1f);
     private readonly List<GamePointGainEffect> gamePointGainEffectPool = new List<GamePointGainEffect>();
     private readonly List<GamePointGainEffect> gamePointGainEffectCurrentlyUsed = new List<GamePointGainEffect>();
     private int currentGamePoints;

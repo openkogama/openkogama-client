@@ -42,6 +42,8 @@ public class GreyOutObjectScript : MonoBehaviour
         {
             InitializeOriginalMaterials();
         }
+        cubeModelHiddenShader = MVGameControllerBase.MaterialLoader.GetCubeModelUnavailableShader();
+        standardHiddenShader = MVGameControllerBase.MaterialLoader.StandardItemUnavailableShader;
     }
 
     public void SetPickupObject(GameObject pickupObject)
