@@ -4,6 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Assets.Scripts.WorldObjectTypes.EditablePickupItem;
 using RTG;
+using MV.WorldObject;
 using UnityEngine;
 
 namespace Assets.Scripts.WorldObjectTypes.CustomGun

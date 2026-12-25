@@ -62,7 +62,7 @@ public class MVTextMsg : MVLogicObject, ILogicWorldObject
     public override void InitializeInventory()
     {
         base.InitializeInventory();
-        Object.Destroy(msgObject.TextMesh);
+        UnityEngine.Object.Destroy(msgObject.TextMesh);
         msgObject.Background.enabled = false;
     }
 
