@@ -4,6 +4,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using Assets.Scripts.WorldObjectTypes.MVDoor;
+using MV.Common;
 using MV.WorldObject;
 using UnityEngine;
 
@@ -187,19 +188,19 @@ namespace WorldObjectTypes.MVDoor
         {
             DoorConfiguration result = CreateDefaultDoorConfig(doorConfig.doorType);
             object value;
-            if (data.TryGetValue(DoorData.Keys.Name, out value) && value is string)
+            if (Data.TryGetValue(DoorData.Keys.Name, out value) && value is string)
             {
                 result.name = (string)value;
             }
-            if (data.TryGetValue(DoorData.Keys.BeginOpen, out value) && value is bool)
+            if (Data.TryGetValue(DoorData.Keys.BeginOpen, out value) && value is bool)
             {
                 result.beginOpen = (bool)value;
             }
-            if (data.TryGetValue(DoorData.Keys.PlayersCanOpen, out value) && value is bool)
+            if (Data.TryGetValue(DoorData.Keys.PlayersCanOpen, out value) && value is bool)
             {
                 result.playersCanOpen = (bool)value;
             }
-            if (data.TryGetValue(DoorData.Keys.ReverseOpenDirection, out value) && value is bool)
+            if (Data.TryGetValue(DoorData.Keys.ReverseOpenDirection, out value) && value is bool)
             {
                 result.reverseOpenDirection = (bool)value;
             }
@@ -350,7 +351,7 @@ namespace WorldObjectTypes.MVDoor
         {
             doorObject.TriggerBoxEvents.TriggerEnter -= useInteractor.TriggerBoxEvents_TriggerEnter;
             doorObject.TriggerBoxEvents.TriggerExit -= useInteractor.TriggerBoxEvents_TriggerExit;
-            useInteractor.OnDestroy(data);
+            useInteractor.OnDestroy(Data);
             useInteractor = null;
         }
 
@@ -404,7 +405,7 @@ namespace WorldObjectTypes.MVDoor
 
         public override bool OnClickHandler(EditorStateMachine esm, Collider collider)
         {
-            esm.SelectionController.SelectWO(Id, addToSelection: false, showVisuals: false);
+            esm.SelectWO(Id, addToSelection: false, showVisuals: false);
             return base.OnClickHandler(esm, collider);
         }
 

@@ -33,7 +33,7 @@ namespace WorldObjectTypes.MVDoor
             doorLogic = (MVDoor)GetChild("DoorLogic");
             doorLogic.DoorBlueprint = this;
             DoorType doorType = doorLogic.DoorType;
-            doorLogic.transform.localPosition = Vector3.zero;
+            doorLogic.Transform.localPosition = Vector3.zero;
             MVCubeModelInstance mVCubeModelInstance = (MVCubeModelInstance)GetChild("DoorCubeModel");
             mVCubeModelInstance.Visible = true;
             ValueTuple<IntVector, IntVector> editPoints = DoorData.GetEditPoints(doorType);
@@ -41,14 +41,14 @@ namespace WorldObjectTypes.MVDoor
             editableCubeModel = editableCubeModelWrapper.CubeModel;
             doorLogic.doorModelInstance = editableCubeModel;
             Transform animationRoot = doorLogic.DoorObject.animationRoot;
-            editableCubeModel.transform.SetParent(animationRoot);
-            editableCubeModel.transform.localPosition = DoorData.GetCubeModelLocalPosition(doorType, animationRoot);
+            editableCubeModel.Transform.SetParent(animationRoot);
+            editableCubeModel.Transform.localPosition = DoorData.GetCubeModelLocalPosition(doorType, animationRoot);
             editableCubeModel.EnableCulling();
             doorLogic.InteractionFlags |= InteractionFlags.SelectionRequiresEditGroup | InteractionFlags.NotUserTransformable;
             editableCubeModel.InteractionFlags |= InteractionFlags.SelectionRequiresEditGroup | InteractionFlags.NotUserTransformable;
-            doorLogic.SetUseInteractorData(data);
+            doorLogic.SetUseInteractorData(Data);
             doorLogic.UpdateUseInteractor();
-            doorLogic.DoorObject.cube.SetParent(editableCubeModel.transform, worldPositionStays: false);
+            doorLogic.DoorObject.cube.SetParent(editableCubeModel.Transform, worldPositionStays: false);
             SetCubeSize();
         }
 
@@ -65,7 +65,7 @@ namespace WorldObjectTypes.MVDoor
         public override void OnDataUpdate()
         {
             MapDataToFields();
-            doorLogic.SetUseInteractorData(data);
+            doorLogic.SetUseInteractorData(Data);
             doorLogic.UpdateUseInteractor();
         }
 

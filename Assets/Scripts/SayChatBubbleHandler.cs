@@ -16,7 +16,14 @@ public class SayChatBubbleHandler : MonoBehaviour
 
     public SayChatBubbleHandler() { }
 
-    public void Initialize(int actorNr, ChatAnchor chatAnchor) { }
+    public void Initialize(int actorNr, ChatAnchor chatAnchor)
+    {
+        ownerActorNr = actorNr;
+        ownerActorName = MVGameControllerBase.Game?.MVPlayerContainer?.GetPlayerUnsafe(actorNr)?.UserProfileData?.UserName;
+        this.chatAnchor = chatAnchor;
+        SayChatBubbleVisibilityManager.OnSayChatIndicatorVisibilityChange = (Action<int, bool>)Delegate.Combine(SayChatBubbleVisibilityManager.OnSayChatIndicatorVisibilityChange, new Action<int, bool>(SetSayBubbleIndicatorVisibility));
+        SayChatBubbleVisibilityManager.OnSayChatMessageRecieved = (Action<int, Dictionary<object, object>>)Delegate.Combine(SayChatBubbleVisibilityManager.OnSayChatMessageRecieved, new Action<int, Dictionary<object, object>>(OnSayChatMessageReceived));
+    }
 
     public void Activate()
     {
@@ -30,7 +37,19 @@ public class SayChatBubbleHandler : MonoBehaviour
         isIndicatorActive = false;
     }
 
-    private void OnSayChatMessageReceived(int actorNr, Dictionary<object, object> data) { }
+    private void OnSayChatMessageReceived(int actorNr, Dictionary<object, object> data)
+    {
+        if (isActive && ownerActorNr == actorNr && IsPlayerInHearingDistance())
+        {
+            int instanceID = chatAnchor.GetInstanceID();
+            string text = (string)data[(byte)5];
+            ChatBubbleManager.ShowChatBubble(text, ownerActorName, instanceID, chatAnchor);
+            if (SayChatBubbleVisibilityManager.OnSayChatMessageHeard != null)
+            {
+                SayChatBubbleVisibilityManager.OnSayChatMessageHeard(data);
+            }
+        }
+    }
 
     public void SetSayBubbleIndicatorVisibility(int actorNr, bool shouldBeVisible)
     {
@@ -70,5 +89,9 @@ public class SayChatBubbleHandler : MonoBehaviour
         }
     }
 
-    private void OnDestroy() { }
+    private void OnDestroy()
+    {
+        SayChatBubbleVisibilityManager.OnSayChatIndicatorVisibilityChange = (Action<int, bool>)Delegate.Remove(SayChatBubbleVisibilityManager.OnSayChatIndicatorVisibilityChange, new Action<int, bool>(SetSayBubbleIndicatorVisibility));
+        SayChatBubbleVisibilityManager.OnSayChatMessageRecieved = (Action<int, Dictionary<object, object>>)Delegate.Remove(SayChatBubbleVisibilityManager.OnSayChatMessageRecieved, new Action<int, Dictionary<object, object>>(OnSayChatMessageReceived));
+    }
 }

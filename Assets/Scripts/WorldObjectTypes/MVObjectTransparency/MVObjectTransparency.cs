@@ -1,3 +1,4 @@
+using UnityEngine;
 using System;
 using System.Collections.Generic;
 using MV.WorldObject;
@@ -28,16 +29,101 @@ namespace WorldObjectTypes.MVObjectTransparency
             goObjectTransparency.woObjectTransparency = this;
         }
 
-        public override bool ValidateObjectLinkTarget(MVWorldObjectClient wo) { return default; }
-        public override void Initialize() { }
-        private void InputStateUpdateCallback(LogicInputState logicInputState, LogicObjectManager logicObjectManager) { }
-        public override void Destroy() { }
-        private void OnEditModeChange(EditModeChangeArgs arg) { }
-        public override void PlayModeInitialize() { }
-        public override void Reset() { }
-        private void UpdateTransparency() { }
-        public override void OnObjectLinkChanged(ObjectLinkChangeType changeType, ObjectLink objectLink) { }
-        public override void OnDataUpdate() { }
-        private void AdjustTransparency(bool currentlyIsHot) { }
+        public override bool ValidateObjectLinkTarget(MVWorldObjectClient wo)
+        {
+            return wo is MVCubeModelInstance && !(wo.Group is MVBlueprintBase);
+        }
+
+        public override void Initialize()
+        {
+            base.Initialize();
+            InputSignalReceiver = LogicClientsideFactory.CreateStateChangeInputSignalReceiver(this, defaultInput: true, null, InputStateUpdateCallback);
+            OnDataUpdate();
+            UpdateTransparency();
+            SetupCulling(goObjectTransparency.gameObject);
+            goObjectTransparency.Initialize();
+            isInitialized = true;
+            if (MVGameControllerBase.EditModeUI != null)
+            {
+                IEditModeUI editModeUI = MVGameControllerBase.EditModeUI;
+                editModeUI.EditModeChange = (Action<EditModeChangeArgs>)Delegate.Combine(editModeUI.EditModeChange, new Action<EditModeChangeArgs>(OnEditModeChange));
+            }
+        }
+
+        private void InputStateUpdateCallback(LogicInputState logicInputState, LogicObjectManager logicObjectManager)
+        {
+            if (logicInputState == LogicInputState.FromColdToHot || logicInputState == LogicInputState.FromHotToCold)
+            {
+                UpdateTransparency();
+            }
+        }
+
+        public override void Destroy()
+        {
+            base.Destroy();
+            if (MVGameControllerBase.EditModeUI != null)
+            {
+                IEditModeUI editModeUI = MVGameControllerBase.EditModeUI;
+                editModeUI.EditModeChange = (Action<EditModeChangeArgs>)Delegate.Remove(editModeUI.EditModeChange, new Action<EditModeChangeArgs>(OnEditModeChange));
+            }
+        }
+
+        private void OnEditModeChange(EditModeChangeArgs arg)
+        {
+            UpdateTransparency();
+        }
+
+        public override void PlayModeInitialize()
+        {
+            UpdateTransparency();
+        }
+
+        public override void Reset()
+        {
+            UpdateTransparency();
+        }
+
+        private void UpdateTransparency()
+        {
+            bool currentlyIsHot = InputSignalReceiver.CurrentlyIsHot;
+            AdjustTransparency(currentlyIsHot);
+            goObjectTransparency.IsDrawingEnabled = currentlyIsHot;
+            goObjectTransparency.Transparency = Transparency;
+        }
+
+        public override void OnObjectLinkChanged(ObjectLinkChangeType changeType, ObjectLink objectLink)
+        {
+            if (isInitialized)
+            {
+                UpdateTransparency();
+            }
+        }
+
+        public override void OnDataUpdate()
+        {
+            Transparency = Data.GetValueOrDefault(ObjectTransparencyData.Keys.Alpha, 0.9f);
+            AdjustTransparency(InputSignalReceiver.CurrentlyIsHot);
+        }
+
+        private void AdjustTransparency(bool currentlyIsHot)
+        {
+            if (!MVGameControllerBase.Game.IsPlaying && MVGameControllerBase.JoinState == MVJoinState.Playing)
+            {
+                currentlyIsHot = true;
+            }
+            foreach (ObjectLink objectLinkRef in ObjectLinkRefs)
+            {
+                objectLinkRef.isSet = currentlyIsHot;
+                MVWorldObjectClient worldObjectClient = MVGameControllerBase.WOCM.GetWorldObjectClient(objectLinkRef.objectWOID);
+                if (worldObjectClient is MVCubeModelBase)
+                {
+                    ((MVCubeModelBase)worldObjectClient).ObjectLinkTransparency();
+                }
+                else
+                {
+                    Debug.LogError("AdjustTransparency invalid world object: " + worldObjectClient.GetType());
+                }
+            }
+        }
     }
 }

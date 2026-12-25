@@ -1,3 +1,5 @@
+using MV.WorldObject;
+using System.Collections;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -26,10 +28,54 @@ namespace Assets.Scripts.WorldObjectTypes.EditablePickupItem
             interactionFlags |= InteractionFlags.CanRotateY | InteractionFlags.CanEdit | InteractionFlags.CanClone | InteractionFlags.HasSettings | InteractionFlags.CanUseGameCoins | InteractionFlags.CanUseLevel | InteractionFlags.CanUseGameRank | InteractionFlags.CanUseRewardedAd;
         }
 
-        public override void InitializeInventory() { }
-        public override void Initialize() { }
-        public virtual void OnStartEditing() { }
-        public virtual void OnEndEditing() { }
+        public override void InitializeInventory()
+        {
+            base.InitializeInventory();
+            itemBase = (MVEditablePickupItemBase)GetChild(ItemBaseKey);
+        }
+
+        public override void Initialize()
+        {
+            base.Initialize();
+            itemBase = (MVEditablePickupItemBase)GetChild(ItemBaseKey);
+            itemBase.Transform.localPosition = Vector3.zero;
+            cubeModelBaseParent = itemBase.BaseObject.CubeModelParent;
+            MVCubeModelInstance cubeModelInstance = (MVCubeModelInstance)GetChild(ItemCubeModelKey);
+            cubeModelInstance.Visible = true;
+            ValueTuple<IntVector, IntVector> editPoints = itemBase.GetEditPoints();
+            editableCubeModelWrapper = new EditableCubeModelWrapper(cubeModelInstance, editPoints.Item1, editPoints.Item2, 10);
+            editableCubeModel = editableCubeModelWrapper.CubeModel;
+            cubeModelId = editableCubeModel.Id;
+            cubeModelPid = editableCubeModel.Pid;
+            OnEndEditing();
+            SetCubeSize();
+            editableCubeModel.EnableCulling();
+            ToggleCubeModelColliders(false);
+            itemBase.BaseObject.PickupItem.InitializeOriginalMaterials();
+            Dictionary<object, object> itemData = (Dictionary<object, object>)itemBase.Data[MVPickupItemBase.ItemDataKey];
+            itemData[EditablePickupItemData.Keys.CubeModelId] = editableCubeModel.Id;
+            itemBase.InteractionFlags |= InteractionFlags.SelectionRequiresEditGroup | InteractionFlags.NotUserTransformable;
+            editableCubeModel.InteractionFlags |= InteractionFlags.SelectionRequiresEditGroup | InteractionFlags.NotUserTransformable;
+            itemBase.UpdateUseInteractor(Data);
+        }
+
+        public virtual void OnStartEditing()
+        {
+            Transform cubeModelTransform = editableCubeModel.Transform;
+            cubeModelTransform.SetParent(transform);
+            cubeModelTransform.localPosition = new Vector3(0f, -1f, 0f);
+            cubeModelTransform.localRotation = Quaternion.identity;
+            cubeModelTransform.localScale = Vector3.one * CubeModelScale;
+        }
+
+        public virtual void OnEndEditing()
+        {
+            Transform cubeModelTransform = editableCubeModel.Transform;
+            cubeModelTransform.SetParent(cubeModelBaseParent);
+            cubeModelTransform.localPosition = Vector3.zero;
+            cubeModelTransform.localRotation = Quaternion.identity;
+            cubeModelTransform.localScale = Vector3.one * CubeModelScale;
+        }
 
         public override void OnDataUpdate()
         {
@@ -37,7 +83,15 @@ namespace Assets.Scripts.WorldObjectTypes.EditablePickupItem
             itemBase.OnDataUpdate();
         }
 
-        protected void ToggleCubeModelColliders(bool state) { }
+        protected void ToggleCubeModelColliders(bool state)
+        {
+            foreach (KeyValuePair<IntVector, ChunkInstances.ChunkInstanceVariables> item in (IEnumerable)editableCubeModel.ChunkInstances)
+            {
+                BoxCollider collider = item.Value.collider;
+                collider.enabled = state;
+                collider.isTrigger = true;
+            }
+        }
 
         public override void Select(Color color)
         {
@@ -49,8 +103,30 @@ namespace Assets.Scripts.WorldObjectTypes.EditablePickupItem
             itemBase.DeSelect();
         }
 
-        public override bool OnEnterObject(EditorStateMachine e) { return default; }
-        public override bool OnExitObject(EditorStateMachine e) { return default; }
-        protected virtual void SetCubeSize() { }
+        public override bool OnEnterObject(EditorStateMachine e)
+        {
+            itemBase.BaseObject.Collider.gameObject.SetActive(value: false);
+            ToggleCubeModelColliders(true);
+            OnStartEditing();
+            return editableCubeModelWrapper.OnEnterObject(e);
+        }
+
+        public override bool OnExitObject(EditorStateMachine e)
+        {
+            itemBase.BaseObject.Collider.gameObject.SetActive(value: true);
+            ToggleCubeModelColliders(false);
+            OnEndEditing();
+            SetCubeSize();
+            return editableCubeModelWrapper.OnExitObject(e);
+        }
+
+        protected virtual void SetCubeSize()
+        {
+            Vector3 extents = editableCubeModel.GetBounds().extents;
+            float num = Mathf.Max(extents.x, extents.y, extents.z) * 1.2f;
+            float num2 = editableCubeModel.Transform.lossyScale.x * num;
+            itemBase.BaseObject.Collider.transform.localScale = new Vector3(num2, num2, num2) * 2f;
+            itemBase.SetLocalBounds();
+        }
     }
 }

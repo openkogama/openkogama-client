@@ -10,12 +10,27 @@ public class LocalizedTMPText : MonoBehaviour
 
     public LocalizedTMPText() { }
 
-    private void Awake() { }
+    private void Awake()
+    {
+        text.text = TM._(text.text);
+        TM.LanguageChanged(LanguageLoadedCallback);
+    }
 
     private void LanguageLoadedCallback()
     {
         text.text = TM._(text.text);
     }
 
-    private void Reset() { }
+    private void Reset()
+    {
+        text = GetComponent<TMP_Text>();
+        if (text.text == "")
+        {
+            text.text = "_(\"Text\")";
+        }
+        else
+        {
+            text.text = "_(\"" + text.text + "\")";
+        }
+    }
 }
