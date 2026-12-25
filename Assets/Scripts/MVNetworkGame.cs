@@ -3300,25 +3300,7 @@ public class MVNetworkGame : IPhotonPeerListener
 
     private void OnRequestMaterialsResponse(Dictionary<object, object> materialList)
     {
-        MaterialButtonTextureGenerator materialButtonTextureGenerator = UnityEngine.Object.Instantiate(PrefabPool.Instance.MaterialButtonTextureGenerator);
-        foreach (byte key in materialList.Keys)
-        {
-            Dictionary<object, object> dictionary = (Dictionary<object, object>)materialList[key];
-            string name = (string)dictionary[(byte)DBQueryKeys.MaterialName];
-            string description = (string)dictionary[(byte)DBQueryKeys.MaterialDescription];
-            string path = (string)dictionary[(byte)DBQueryKeys.MaterialPath];
-            int materialSound = (int)dictionary[(byte)DBQueryKeys.MaterialSound];
-            int modifierPackageType = (int)dictionary[(byte)DBQueryKeys.AvatarModifierPackageType];
-            int priceGold = (int)dictionary[(byte)DBQueryKeys.MaterialUnlockPrice];
-            bool isUnlocked = (bool)dictionary[(byte)DBQueryKeys.MaterialUnlocked];
-            float[] physicalProperties = (float[])dictionary[(byte)DBQueryKeys.MaterialPhysicalProperties];
-            MaterialRepository.AddMaterial(name, description, path, (MaterialSound)materialSound, (AvatarModifierPackageType)modifierPackageType, priceGold, isUnlocked, physicalProperties, materialButtonTextureGenerator);
-        }
-        UnityEngine.Object.Destroy(materialButtonTextureGenerator.gameObject);
-        if (MaterialRepository.GetMaterial(21).IsDestructible || !MaterialRepository.GetMaterial(21).isUnlocked)
-        {
-            throw new Exception("Default material is invalid");
-        }
+        MaterialRepository.InitializeMaterials(materialList);
         MVGameControllerBase.RegisterOverrideMaterials();
     }
 

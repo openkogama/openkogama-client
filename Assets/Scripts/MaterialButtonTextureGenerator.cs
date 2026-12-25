@@ -19,6 +19,7 @@ public class MaterialButtonTextureGenerator : MonoBehaviour
     private void Awake()
     {
         meshRenderer.sharedMaterial = MVGameControllerBase.MaterialLoader.CubeModelMaterial;
+        pictureCamera.depth = PreviewCameraDepth;
     }
 
     public Texture2D TakePicture(Mesh mesh)
