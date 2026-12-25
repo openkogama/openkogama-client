@@ -38,19 +38,20 @@ public class GizmoController : MonoBehaviour, IGizmoHandler
     public void Initialize(EditorStateMachine editorStateMachine)
     {
         this.editorStateMachine = editorStateMachine;
+        rotationHelper = new RotationHelper(editorStateMachine);
     }
 
     public void Show(int woID, Vector3 worldPosition, EditorStateMachine e)
     {
-        GizmoMenu gizmoMenu = Object.Instantiate(gizmoMenuPrefab);
-        gizmoMenu.Initialize(woID, worldPosition, e);
+        gizmoMenuNgInstance = Object.Instantiate(gizmoMenuNgPrefab);
+        gizmoMenuNgInstance.Initialize(woID, worldPosition, e);
         ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack handler, BaseEventData data) =>
         {
             handler.PopGroups(UIGroupFlags.GameObjectUI);
         });
         ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
         {
-            x.Push(gizmoMenu.gameObject, UIPushOption.None, OnGizmoMenuPop, UIGroupFlags.GameObjectUI);
+            x.Push(gizmoMenuNgInstance.gameObject, UIPushOption.None, OnGizmoMenuPop, UIGroupFlags.GameObjectUI);
         });
     }
 
@@ -63,18 +64,53 @@ public class GizmoController : MonoBehaviour, IGizmoHandler
         switch (action)
         {
         case GizmoAction.Rotate:
-            editorStateMachine.Data.Add("rotationDegreesStep", 15f);
+            RotationMode rotationMode = gizmoMenuInstance != null ? gizmoMenuInstance.RotationMode : RotationMode.Y;
+            gizmoMenuNgInstance.Pop();
+            editorStateMachine.Data[ESRotating.RotationDegreesStepKey] = 15f;
+            editorStateMachine.Data[ESRotating.RotationModeKey] = rotationMode;
             editorStateMachine.PushState(EditorEvent.Rotating);
             break;
-        case GizmoAction.TranslateY:
-            editorStateMachine.Data.Add("moveWithAvatar", true);
-            editorStateMachine.Data.Add("translateMode", TranslateMode.Y);
-            editorStateMachine.PushState(EditorEvent.ESTranslate);
+        case GizmoAction.RotateStepX:
+            rotationHelper.RotateStep(RotationMode.X, 15f);
+            break;
+        case GizmoAction.RotateStepY:
+            rotationHelper.RotateStep(RotationMode.Y, 15f);
+            break;
+        case GizmoAction.RotateStepZ:
+            rotationHelper.RotateStep(RotationMode.Z, 15f);
+            break;
+        case GizmoAction.ResetRotation:
+            rotationHelper.ResetRotation();
             break;
         case GizmoAction.TranslateXZ:
-            editorStateMachine.Data.Add("translateMode", TranslateMode.XZ);
-            editorStateMachine.Data.Add("moveWithAvatar", true);
+            gizmoMenuNgInstance.Pop();
+            editorStateMachine.Data["translateMode"] = TranslateMode.XZ;
+            editorStateMachine.Data["moveWithAvatar"] = true;
             editorStateMachine.PushState(EditorEvent.ESTranslate);
+            break;
+        case GizmoAction.TranslateY:
+            gizmoMenuNgInstance.Pop();
+            editorStateMachine.Data["translateMode"] = TranslateMode.Y;
+            editorStateMachine.Data["moveWithAvatar"] = true;
+            editorStateMachine.PushState(EditorEvent.ESTranslate);
+            break;
+        case GizmoAction.FlipX:
+            rotationHelper.RotateStep(RotationMode.X, 180f);
+            break;
+        case GizmoAction.FlipY:
+            rotationHelper.RotateStep(RotationMode.Y, 180f);
+            break;
+        case GizmoAction.FlipZ:
+            rotationHelper.RotateStep(RotationMode.Z, 180f);
+            break;
+        case GizmoAction.RotateStepXRight:
+            rotationHelper.RotateStep(RotationMode.X, -15f);
+            break;
+        case GizmoAction.RotateStepYRight:
+            rotationHelper.RotateStep(RotationMode.Y, -15f);
+            break;
+        case GizmoAction.RotateStepZRight:
+            rotationHelper.RotateStep(RotationMode.Z, -15f);
             break;
         }
     }

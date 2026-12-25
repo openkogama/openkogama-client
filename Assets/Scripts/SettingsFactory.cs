@@ -1,3 +1,4 @@
+using WorldObjectTypes.MVDoor;
 using System;
 using System.Collections.Generic;
 using Assets.Scripts.WorldObjectTypes.EditablePickupItem;
@@ -365,8 +366,44 @@ public class SettingsFactory : MonoBehaviour
             });
             break;
         }
+        case WorldObjectType.SpawnPointRed:
+        case WorldObjectType.SpawnPointGreen:
+        case WorldObjectType.SpawnPointYellow:
+        case WorldObjectType.SpawnPointBlue:
+        {
+            SpawnPointSettings spawnPointSettings = Object.Instantiate(spawnPointSettingsPrefab);
+            spawnPointSettings.Initialize(woID, gameObject);
+            break;
+        }
+        case WorldObjectType.WorldObjectSpawnerVehicleEnergy:
+        {
+            VehicleEnergySettings vehicleEnergySettings = Object.Instantiate(vehicleEnergySettingsPrefab);
+            vehicleEnergySettings.Initialize(woID, gameObject);
+            break;
+        }
+        case WorldObjectType.ModelTransparency:
+        {
+            ObjectTransparencySettings objectTransparencySettings = Object.Instantiate(objectTransparencySettingsPrefab);
+            objectTransparencySettings.Initialize(woID, gameObject);
+            break;
+        }
+        case WorldObjectType.WorldObjectSpawnerVehicle:
+            CreateVehicleSettings(woID);
+            break;
+        case WorldObjectType.BlueprintDoor:
+        {
+            MVDoorBlueprint doorBlueprint = (MVDoorBlueprint)MVGameControllerBase.WOCM.GetWorldObjectClient(woID);
+            DoorSettings doorSettings = Object.Instantiate(doorSettingsPrefab);
+            doorSettings.Initialize(doorBlueprint.DoorLogic.Id, gameObject);
+            break;
+        }
+        case WorldObjectType.BlueprintMeleeWeapon:
+        case WorldObjectType.BlueprintCostume:
+        case WorldObjectType.BlueprintCustomGun:
+            CreateEditablePickupItemsSettings(woID);
+            break;
         default:
-            Debug.LogError("WorldObjectType has no settings dialogue.");
+            Debug.LogError("WorldObjectType: " + worldObjectType + " has no settings dialogue.");
             break;
         }
     }
@@ -409,6 +446,29 @@ public class SettingsFactory : MonoBehaviour
         {
             x.Push(cubeModelPopup.gameObject, UIPushOption.Blocking, null, UIGroupFlags.InventoryUI);
         });
+    }
+
+    private void CreateVehicleSettings(int woID)
+    {
+        MVWorldObjectSpawnerVehicle spawner = (MVWorldObjectSpawnerVehicle)MVGameControllerBase.WOCM.GetWorldObjectClient(woID);
+        MVVehicleBase vehicle = (MVVehicleBase)MVGameControllerBase.WOCM.GetWorldObjectClient(spawner.SpawnWorldObjectID);
+        VehicleBaseSettings settings;
+        switch (vehicle.DocumentationType)
+        {
+        case MVWorldObjectDocumentationType.Hovercraft:
+            settings = Object.Instantiate(hoverCraftSettingsPrefab);
+            break;
+        case MVWorldObjectDocumentationType.HamsterBall:
+            settings = Object.Instantiate(hamsterWheelSettingsPrefab);
+            break;
+        case MVWorldObjectDocumentationType.BigJetpack:
+        case MVWorldObjectDocumentationType.SmallJetpack:
+            settings = Object.Instantiate(jetpackSettingsPrefab);
+            break;
+        default:
+            return;
+        }
+        settings.Initialize(woID, gameObject);
     }
 
     private void CreateBlueprintSettings(int woID)

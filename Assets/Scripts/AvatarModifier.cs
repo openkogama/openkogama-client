@@ -55,6 +55,15 @@ public abstract class AvatarModifier : MonoBehaviour
             avatarModifier = invulnerabilityModifier;
             break;
         }
+        case AvatarModifierPackageType.Lethal:
+            avatarModifier = PrefabPool.Instance.EnumPoolManager.Instantiate<LethalModifier>(PoolEnums.Lethal);
+            break;
+        case AvatarModifierPackageType.HealingMat:
+            avatarModifier = PrefabPool.Instance.EnumPoolManager.Instantiate<HealingMatModifier>(PoolEnums.HealingMat);
+            break;
+        case AvatarModifierPackageType.CrumbleMat:
+            avatarModifier = PrefabPool.Instance.EnumPoolManager.Instantiate<CrumbleMatModifier>(PoolEnums.CrumbleMat);
+            break;
         default:
             return null;
         }

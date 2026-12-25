@@ -31,8 +31,10 @@ internal class ESRotating : ESStateBase
             e.PopState();
             return;
         }
-        rotationSpeed = (float)e.Data["rotationDegreesStep"];
+        rotationSpeed = (float)e.Data[RotationDegreesStepKey];
+        rotationMode = (RotationMode)e.Data[RotationModeKey];
         prevMouseX = MVInputWrapper.GetPointerPosition().x;
+        prevMouseY = MVInputWrapper.GetPointerPosition().y;
         List<Transform> list = new List<Transform>();
         foreach (int selectedID in e.SelectedIDs)
         {
