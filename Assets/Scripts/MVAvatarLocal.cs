@@ -950,7 +950,10 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
                 MVGameControllerBase.MainCameraManager.CurrentCamera.Reset();
                 MVGameControllerBase.MainCameraManager.CurrentCamera.transform.rotation = mvAvatar.transform.rotation;
             }
-            MVGameControllerDesktop.LockCursorManager.CursorLock = true;
+            if (!TouchControls.Available || FirstTimePressPlayController.HaveBeenPressed)
+            {
+                MVGameControllerDesktop.LockCursorManager.CursorLock = true;
+            }
         }
 
         public override void DeActivate(AvatarRuntimeState toMode)

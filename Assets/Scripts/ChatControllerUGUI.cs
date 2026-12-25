@@ -75,7 +75,10 @@ public class ChatControllerUGUI : ChatControllerBase
         if (MVGameControllerBase.GameMode == MVGameMode.Play || MVGameControllerBase.GameMode == MVGameMode.SpacePlay)
         {
             shouldUpdateFade = false;
-            inputField.ActivateInputField();
+            if (!TouchControls.Available)
+            {
+                inputField.ActivateInputField();
+            }
         }
         UpdateLockedState();
         currentlyInLobbyState = true;
@@ -126,6 +129,7 @@ public class ChatControllerUGUI : ChatControllerBase
         {
             PromptRegisterForChatIfApplicable();
             ChatFocusChanged(enterChatMode: true);
+            inputField.ActivateInputField();
         }
     }
 
@@ -135,7 +139,10 @@ public class ChatControllerUGUI : ChatControllerBase
         {
             base.InputAreaRoot.gameObject.SetActive(!chatLocked);
             inputAreaDeactivated.gameObject.SetActive(chatLocked);
-            inputField.ActivateInputField();
+            if (!TouchControls.Available)
+            {
+                inputField.ActivateInputField();
+            }
             base.MessageController.OnInputFocusChange(isFocused: true);
         }
         else

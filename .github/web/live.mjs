@@ -18,7 +18,7 @@ createServer(async (request, response) => {
 
 const content = await (await fetch(`${server}/api/content?client=3.5.25`)).json();
 const session = `${server}/session?` + new URLSearchParams({
-  mode: "play", client: "3.5.25", unity: "6000.2.7f2", name: "webtest", key: randomUUID().replaceAll("-", ""),
+  mode: "play", client: "3.5.25", unity: "6000.2.7f2", name: process.env.PHONE === "1" ? "webphone" : "webtest", key: randomUUID().replaceAll("-", ""),
   patches: "world-switch,teleport,camera" + (content.themesVersion ? ",themes" : ""), ...(content.themesVersion && { themes: content.themesVersion }),
 });
 const first = await (await fetch(session)).json();
@@ -65,7 +65,7 @@ if (phone) {
   const send = (type, ...points) => touches.send("Input.dispatchTouchEvent", { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
   const tap = async (x, y) => { await send("touchStart", [x, y]); await page.waitForTimeout(250); await send("touchEnd"); await page.waitForTimeout(3000); };
   await shot("lobby");
-  await tap(422, 145);
+  await (server.includes("garden") ? tap(422, 145) : tap(783, 345));
   await page.waitForTimeout(9000);
   await shot("playing");
   await send("touchStart", [110, 290]);
@@ -105,9 +105,12 @@ if (server.includes("garden")) {
   await shot("shop");
   await page.keyboard.press("c", { delay: 200 });
 } else {
+  await page.mouse.click(560, 132, { delay: 400 });
+  await page.waitForTimeout(4000);
+  await shot("face");
   await page.mouse.move(860, 425);
   await page.waitForTimeout(500);
-  await page.mouse.click(870, 432, { delay: 200 });
+  await page.mouse.click(870, 432, { delay: 400 });
   await page.waitForTimeout(10000);
   await shot("character");
 }
