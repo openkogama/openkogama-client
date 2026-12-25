@@ -82,12 +82,12 @@ if (phone) {
   await page.waitForTimeout(400);
   await shot("jump");
   await send("touchEnd");
-  await tap(30, 184);
+  await tap(328, 26);
   await shot("keys");
   await tap(326, 92);
   await shot("key");
   await tap(422, 60);
-  await tap(30, 92);
+  await tap(236, 26);
   await shot("menu");
   await finish();
 }

@@ -226,10 +226,10 @@ public class TouchControls : MonoBehaviour
             return Mathf.Min(Mathf.Min(Mathf.Abs(far - 0.4f) - 0.05f, far - 0.1f), cross - 0.05f);
         }));
         Add(KeyCode.E, right, new Vector2(-72f, 166f), 28f, true, null);
-        Control menu = Add(KeyCode.None, top, new Vector2(30f, -92f), 19f, false, Draw((x, y) => Mathf.Min(Line(x, y, -0.38f, 0f, 0.38f, 0f), Mathf.Min(Line(x, y, -0.38f, 0.3f, 0.38f, 0.3f), Line(x, y, -0.38f, -0.3f, 0.38f, -0.3f))) - 0.07f));
+        Control menu = Add(KeyCode.None, top, new Vector2(236f, -26f), 19f, false, Draw((x, y) => Mathf.Min(Line(x, y, -0.38f, 0f, 0.38f, 0f), Mathf.Min(Line(x, y, -0.38f, 0.3f, 0.38f, 0.3f), Line(x, y, -0.38f, -0.3f, 0.38f, -0.3f))) - 0.07f));
         menu.tapped = () => MVGameControllerDesktop.CursorLock(false);
-        Add(KeyCode.T, top, new Vector2(30f, -138f), 19f, false, Draw((x, y) => Mathf.Min(Box(x, y - 0.08f, 0.42f, 0.28f) - 0.08f, Line(x, y, -0.18f, -0.25f, -0.28f, -0.5f) - 0.08f)));
-        Control more = Add(KeyCode.None, top, new Vector2(30f, -184f), 19f, false, Draw((x, y) => Mathf.Min(Line(x, y, 0f, 0f, 0f, 0f), Mathf.Min(Line(x, y, -0.36f, 0f, -0.36f, 0f), Line(x, y, 0.36f, 0f, 0.36f, 0f))) - 0.11f));
+        Add(KeyCode.T, top, new Vector2(282f, -26f), 19f, false, Draw((x, y) => Mathf.Min(Box(x, y - 0.08f, 0.42f, 0.28f) - 0.08f, Line(x, y, -0.18f, -0.25f, -0.28f, -0.5f) - 0.08f)));
+        Control more = Add(KeyCode.None, top, new Vector2(328f, -26f), 19f, false, Draw((x, y) => Mathf.Min(Line(x, y, 0f, 0f, 0f, 0f), Mathf.Min(Line(x, y, -0.36f, 0f, -0.36f, 0f), Line(x, y, 0.36f, 0f, 0.36f, 0f))) - 0.11f));
         more.tapped = () => drawer = !drawer;
         for (int i = 0; i < drawerKeys.Length; i++)
         {
@@ -242,7 +242,7 @@ public class TouchControls : MonoBehaviour
         for (int i = 0; i < PinnedLimit; i++)
         {
             int slot = i;
-            Control control = Add(KeyCode.None, top, new Vector2(76f, -92f - i * 46f), 19f, false, null);
+            Control control = Add(KeyCode.None, top, new Vector2(236f + i * 46f, -72f), 19f, false, null);
             control.visible = () => slot < pinned.Count && !drawer;
         }
     }
