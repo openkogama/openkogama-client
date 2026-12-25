@@ -39,6 +39,7 @@ namespace api {
         std::vector<Cap> caps;
 
         constexpr float SmallestText = 6.0f;
+        float readable = SmallestText;
         constexpr float LargestText = 160.0f;
         constexpr size_t FontLimit = 16;
         constexpr size_t InputLimit = 1024;
@@ -294,7 +295,7 @@ namespace api {
 
         float TextSize(lua_State* L, int index, ImFont* font) {
             float size = lua_isnoneornil(L, index) ? font->LegacySize : (float)luaL_checknumber(L, index);
-            return std::round(std::clamp(size, SmallestText, LargestText));
+            return std::round(std::clamp(size, readable, LargestText));
         }
 
         const StyleVar* FindVar(const char* name) {
@@ -454,7 +455,7 @@ namespace api {
             const char* text = Printed(L, 1, &length);
             float x = Coordinate(L, 2), y = Coordinate(L, 3);
             ImFont* font = FontFor(L, Text(L, 4, "font"));
-            float size = std::round(std::clamp(Number(L, 4, "size", font->LegacySize), SmallestText, LargestText));
+            float size = std::round(std::clamp(Number(L, 4, "size", font->LegacySize), readable, LargestText));
             ImU32 color = ColorOption(L, 4, "color", IM_COL32_WHITE);
             std::string align = Text(L, 4, "align");
             ImVec2 extent = font->CalcTextSizeA(size, FLT_MAX, 0.0f, text, text + length);
@@ -2928,6 +2929,8 @@ namespace api {
         }
         return found;
     }
+
+    void Readable(float size) { readable = std::clamp(size, SmallestText, 40.0f); }
 
     void ForgetCaps() {
         caps.clear();

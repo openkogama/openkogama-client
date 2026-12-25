@@ -105,6 +105,8 @@ internal static unsafe class ScriptsNative
     [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
     public static extern void scripts_focus(int focused);
     [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
+    public static extern void scripts_readable(float size);
+    [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
     public static extern int scripts_key_at(float x, float y, float unit);
 
     [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]

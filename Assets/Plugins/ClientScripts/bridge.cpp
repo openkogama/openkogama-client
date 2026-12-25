@@ -284,6 +284,8 @@ EXPORT void scripts_focus(int focused) {
     if (!focused) api::ReleaseKeys();
 }
 
+EXPORT void scripts_readable(float size) { api::Readable(size); }
+
 EXPORT int scripts_key_at(float x, float y, float unit) {
     return started && shown ? api::KeyAt(x, y, unit) : 0;
 }

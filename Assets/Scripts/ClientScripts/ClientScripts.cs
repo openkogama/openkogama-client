@@ -69,6 +69,7 @@ public unsafe class ClientScripts : MonoBehaviour
     private bool touched;
     private const int FetchLimit = 8;
     private int fetching;
+    private const float ReadableText = 12f;
     private const float TouchHeight = 370f;
     private const float SwipeStart = 10f;
     private const float SwipeNotch = 40f;
@@ -246,6 +247,10 @@ public unsafe class ClientScripts : MonoBehaviour
             ScriptsNative.scripts_watch();
         }
         float scale = Scale();
+        if (TouchControls.Available)
+        {
+            ScriptsNative.scripts_readable(TouchControls.PixelRatio * ReadableText / scale);
+        }
         ScriptsNative.scripts_frame(Time.unscaledDeltaTime, Mathf.Floor(Screen.width / scale), Mathf.Floor(Screen.height / scale), scale, out output);
         renderer.Load(output);
         output.vertices = null;

@@ -106,6 +106,7 @@ public class TouchControls : MonoBehaviour
 #endif
 
     public static bool Available => available ??= Application.platform == RuntimePlatform.WebGLPlayer && (Application.isMobilePlatform || Application.absoluteURL.Contains("touch=1"));
+    public static float PixelRatio { get; private set; } = 1f;
     public static bool Active { get; private set; }
     public static Vector2 Move { get; private set; }
     public static Vector2 Look { get; private set; }
@@ -321,6 +322,7 @@ public class TouchControls : MonoBehaviour
             return;
         }
         enlargeAt = Time.unscaledTime + 0.5f;
+        PixelRatio = Mathf.Max(0.5f, BrowserPixelRatio());
         foreach (CanvasScaler scaler in FindObjectsByType<CanvasScaler>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             if (!enlarged.Add(scaler.GetInstanceID()))
