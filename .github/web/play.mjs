@@ -61,10 +61,37 @@ await shot("walk");
 await page.keyboard.press("Space");
 await page.waitForTimeout(300);
 await shot("jump");
-if (mode === "edit") {
-  await page.mouse.click(917, 22);
-  await page.waitForTimeout(10000);
-  await shot("played");
+const step = async (name, action, wait = 2500) => {
+  log.push(`[step] ${name}`);
+  await action();
+  await page.waitForTimeout(wait);
+  await shot(name);
+};
+const type = async text => {
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(700);
+  await page.keyboard.type(text, { delay: 120 });
+  await page.waitForTimeout(300);
+  await page.keyboard.press("Enter");
+};
+if (mode === "play") {
+  await step("chat", () => type("hello web"));
+  await step("menu", () => page.evaluate(() => document.exitPointerLock()), 3000);
+  await step("script-click", () => page.mouse.click(132, 163, { delay: 150 }));
+  await step("settings", () => page.mouse.click(470, 199, { delay: 100 }));
+  await step("settings-closed", () => page.keyboard.press("Escape"));
+  await step("respawn", () => page.mouse.click(470, 320, { delay: 100 }), 1500);
+  await step("respawned", async () => {}, 8000);
+} else {
+  await step("inventory", () => page.mouse.click(913, 147, { delay: 100 }), 5000);
+  await step("item", () => page.mouse.click(470, 240, { delay: 100 }), 4000);
+  await step("placed", () => page.mouse.click(400, 400, { delay: 100 }), 4000);
+  await step("shop", () => page.mouse.click(913, 194, { delay: 100 }), 5000);
+  await step("shop-closed", () => page.keyboard.press("Escape"));
+  await step("model", () => page.mouse.click(913, 334, { delay: 100 }), 6000);
+  await step("cube", () => page.mouse.click(470, 260, { delay: 100 }), 2000);
+  await step("model-left", () => page.keyboard.press("Escape"), 4000);
+  await step("played", () => page.mouse.click(917, 22, { delay: 100 }), 8000);
 }
 const scripts = log.some(line => line.includes("from server") && line.includes("util"));
 await writeFile(join(out, "client.log"), log.join("\n"));
