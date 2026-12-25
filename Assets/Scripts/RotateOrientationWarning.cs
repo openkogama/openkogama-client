@@ -28,7 +28,54 @@ public class RotateOrientationWarning : MonoBehaviour
         image = GetComponent<Image>();
     }
 
-    public void SetAnimationState(bool isAnimating) { }
-    private IEnumerator RotationAnimationCoroutine() { return default; }
-    private void OnDestroy() { }
+    public void SetAnimationState(bool isAnimating)
+    {
+        if (isAnimating)
+        {
+            StartCoroutine(RotationAnimationCoroutine());
+        }
+        else
+        {
+            StopAllCoroutines();
+        }
+    }
+
+    private IEnumerator RotationAnimationCoroutine()
+    {
+        while (true)
+        {
+            float rotationTime = 0f;
+            while (rotationTime <= targetRotationTime)
+            {
+                rotationTime += Time.deltaTime;
+                float t = MathFunctions.SmoothInverseLerp(0f, targetRotationTime, rotationTime);
+                transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(startRotationAngle, targetRotationAngle, t));
+                yield return null;
+            }
+            yield return new WaitForSeconds(targetPauseTime);
+            float fadeTime = 0f;
+            while (fadeTime <= targetFadeTime)
+            {
+                fadeTime += Time.deltaTime;
+                float a = Mathf.Lerp(1f, 0f, MathFunctions.SmoothInverseLerp(0f, targetFadeTime, fadeTime));
+                image.color = new Color(image.color.r, image.color.g, image.color.b, a);
+                yield return null;
+            }
+            transform.rotation = Quaternion.Euler(0f, 0f, startRotationAngle);
+            fadeTime = 0f;
+            while (fadeTime <= targetFadeTime)
+            {
+                fadeTime += Time.deltaTime;
+                float a2 = Mathf.Lerp(0f, 1f, MathFunctions.SmoothInverseLerp(0f, targetFadeTime, fadeTime));
+                image.color = new Color(image.color.r, image.color.g, image.color.b, a2);
+                yield return null;
+            }
+            yield return new WaitForSeconds(targetPauseTime * 0.5f);
+        }
+    }
+
+    private void OnDestroy()
+    {
+        StopAllCoroutines();
+    }
 }

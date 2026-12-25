@@ -29,10 +29,50 @@ public class LobbyStateController : LobbyFlowMenu
 
     public LobbyStateController() { }
 
-    public override void Start() { }
-    private void InitializeLobbyMenuButtons(bool isTourist) { }
-    private void InitializeGamePassesUI() { }
-    private void InitializeGoldReward(bool isTourist) { }
+    public override void Start()
+    {
+        base.Start();
+        bool isTouristSession = MVGameControllerBase.IsTouristSession;
+        InitializeLobbyMenuButtons(isTouristSession);
+        InitializeGamePassesUI();
+        InitializeGoldReward(isTouristSession);
+    }
+
+    private void InitializeLobbyMenuButtons(bool isTourist)
+    {
+        bool flag = isTourist && MVClientSettings.ShowTouristPromotion;
+        EmbeddedSiteConfigData currentSiteData = embeddedPlayerConfig.GetCurrentSiteData();
+        bool flag2 = currentSiteData.allowsModals || currentSiteData.allowsOpenInNewTab || currentSiteData.allowsRedirectToWebpage;
+        touristRegisterButton.SetActive(flag && flag2);
+        accessoryShop.SetActive(!currentSiteData.hideGoldShop && (!isTourist || flag2));
+    }
+
+    private void InitializeGamePassesUI()
+    {
+        if (GamePassesManager.GamePassesActive)
+        {
+            gamePassesUI = Object.Instantiate(gamePassesUIPrefab, transform, worldPositionStays: false);
+            gamePassesUI.Initialize();
+            gamePassesUI.TryShowWelcomeReward();
+            if (!GamePassProgressionController.IsProgressionEnabled || !GamePassesManager.GamePassesActive)
+            {
+                gamePassesUI.gameObject.SetActive(value: false);
+            }
+        }
+    }
+
+    private void InitializeGoldReward(bool isTourist)
+    {
+        if (MVGameControllerBase.GoldRewardManager.CanGetGoldReward() && !MVGameControllerBase.GoldRewardManager.IsCountingDownGoldReward && !isTourist)
+        {
+            MVGameControllerBase.GoldRewardManager.StartGoldRewardCountdownWhenReady();
+            goldIconOnPlayButton.SetActive(value: true);
+        }
+        else
+        {
+            goldIconOnPlayButton.SetActive(value: false);
+        }
+    }
 
     public void SetShouldPopOnExit(bool shouldPop)
     {

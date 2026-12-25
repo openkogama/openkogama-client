@@ -1,3 +1,4 @@
+using UnityStandardAssets.CrossPlatformInput;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -49,5 +50,40 @@ public class TouchInputMap : IKogamaInputMap
 
     public TouchInputMap() { }
 
-    public bool GetBooleanControl(KogamaControls control, KeyState keyState) { return default; }
+    public bool GetBooleanControl(KogamaControls control, KeyState keyState)
+    {
+        if (ButtonMapping.ContainsKey(control))
+        {
+            string[] array = ButtonMapping[control];
+            foreach (string name in array)
+            {
+                switch (keyState)
+                {
+                case KeyState.Up:
+                    return CrossPlatformInputManager.GetButtonUp(name);
+                case KeyState.Down:
+                    return CrossPlatformInputManager.GetButtonDown(name);
+                case KeyState.Pressed:
+                    return CrossPlatformInputManager.GetButton(name);
+                }
+            }
+            return false;
+        }
+        if (KeyCodeMapping.ContainsKey(control))
+        {
+            switch (keyState)
+            {
+            case KeyState.Up:
+                return Input.GetKeyUp(KeyCodeMapping[control]);
+            case KeyState.Down:
+                return Input.GetKeyDown(KeyCodeMapping[control]);
+            case KeyState.Pressed:
+                return Input.GetKey(KeyCodeMapping[control]);
+            default:
+                return false;
+            }
+        }
+        Debug.LogWarning("Not implemented on mobile " + control);
+        return false;
+    }
 }

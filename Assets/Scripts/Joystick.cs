@@ -38,9 +38,24 @@ public class Joystick : JoystickBase
 
     public Joystick() { }
 
-    private void Awake() { }
-    private void Update() { }
-    private void OnEnable() { }
+    private void Awake()
+    {
+        CreateVirtualAxes();
+        elipsoidHelper = new UIElipsoidHelper(MovementRangeX, MovementRangeY);
+    }
+
+    private void Update()
+    {
+        if (dragStart && useSupressAxis)
+        {
+            supressAxis = joystickLockAxis.UpdateLockToAxis(transform.position, elipsoidHelper.NormalizedDistance(transform.position - startPos));
+        }
+    }
+
+    private void OnEnable()
+    {
+        RegisterAxes();
+    }
 
     private void OnDisable()
     {
@@ -57,9 +72,54 @@ public class Joystick : JoystickBase
         Reset();
     }
 
-    public override void OnPointerDown(PointerEventData data) { }
-    private void CreateVirtualAxes() { }
-    private void RegisterAxes() { }
-    private void UpdateVirtualAxes(Vector3 value) { }
-    private void Reset() { }
+    public override void OnPointerDown(PointerEventData data)
+    {
+        dragStart = true;
+        startPos = data.position;
+        transform.position = data.position;
+        joystickLockAxis.Reset(data.position);
+    }
+
+    private void CreateVirtualAxes()
+    {
+        m_HorizontalVirtualAxis = new CrossPlatformInputManager.VirtualAxis(horizontalAxisName);
+        m_VerticalVirtualAxis = new CrossPlatformInputManager.VirtualAxis(verticalAxisName);
+    }
+
+    private void RegisterAxes()
+    {
+        CrossPlatformInputManager.RegisterVirtualAxis(m_HorizontalVirtualAxis);
+        CrossPlatformInputManager.RegisterVirtualAxis(m_VerticalVirtualAxis);
+    }
+
+    private void UpdateVirtualAxes(Vector3 value)
+    {
+        Vector3 deltaDir = value - startPos;
+        if (!elipsoidHelper.IsIdentical(MovementRangeX, MovementRangeY))
+        {
+            elipsoidHelper = new UIElipsoidHelper(MovementRangeX, MovementRangeY);
+        }
+        Vector3 vector = elipsoidHelper.Clamp(deltaDir);
+        transform.position = startPos + vector;
+        float num = deltaMovementModifier.Evaluate(elipsoidHelper.NormalizedDistance(vector));
+        Vector3 vector2 = vector.normalized * num;
+        if ((supressAxis & SupressAxisFlag.Horizontal) != 0)
+        {
+            vector2.y = 0f;
+        }
+        if ((supressAxis & SupressAxisFlag.Vertical) != 0)
+        {
+            vector2.x = 0f;
+        }
+        supressAxis = SupressAxisFlag.None;
+        m_HorizontalVirtualAxis.Update(vector2.x);
+        m_VerticalVirtualAxis.Update(vector2.y);
+    }
+
+    private void Reset()
+    {
+        dragStart = false;
+        transform.position = startPos;
+        UpdateVirtualAxes(startPos);
+    }
 }

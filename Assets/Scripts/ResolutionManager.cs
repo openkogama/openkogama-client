@@ -11,12 +11,49 @@ public static class ResolutionManager
 
     public static Vector2 ReferenceResolution => canvasScaler.referenceResolution;
     public static bool Initialized { get; private set; }
-    public static Vector2 PhysicalDistanceToPixels { get => default; }
-    public static Vector2 PixelsToPhysicalDistance { get => default; }
-    public static float Scale { get => default; }
-    public static float InverseScale { get => default; }
 
-    public static void Init(CanvasScaler canvasScaler) { }
+    public static Vector2 PhysicalDistanceToPixels
+    {
+        get
+        {
+            return new Vector2(ReferenceResolution.x / (float)Screen.width * dpiScale, ReferenceResolution.y / (float)Screen.height * dpiScale);
+        }
+    }
+
+    public static Vector2 PixelsToPhysicalDistance
+    {
+        get
+        {
+            return new Vector2((float)Screen.width / ReferenceResolution.x / dpiScale, (float)Screen.height / ReferenceResolution.y / dpiScale);
+        }
+    }
+
+    public static float Scale
+    {
+        get
+        {
+            return (float)Screen.width / ReferenceResolution.x;
+        }
+    }
+
+    public static float InverseScale
+    {
+        get
+        {
+            return ReferenceResolution.x / (float)Screen.width;
+        }
+    }
+
+    public static void Init(CanvasScaler canvasScaler)
+    {
+        Initialized = true;
+        dpiScale = GetScreenDpiScale();
+        ResolutionManager.canvasScaler = canvasScaler;
+        if (OnReferenceResolution != null)
+        {
+            OnReferenceResolution(canvasScaler.referenceResolution);
+        }
+    }
 
     public static void Destroy()
     {
@@ -33,5 +70,19 @@ public static class ResolutionManager
         }
     }
 
-    private static float GetScreenDpiScale() { return default; }
+    private static float GetScreenDpiScale()
+    {
+        float num = (Screen.dpi == 0f) ? 96f : Screen.dpi;
+        Vector2 vector = ScreenSizeOptimizer.originalSize;
+        if (vector.magnitude == 0f)
+        {
+            vector = new Vector2(Screen.width, Screen.height);
+        }
+        float num2 = vector.magnitude / num;
+        if (num2 < 4.9f)
+        {
+            return 1f;
+        }
+        return num2 / 4.9f;
+    }
 }

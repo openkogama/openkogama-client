@@ -437,10 +437,21 @@ public abstract class MVGameControllerBase : MonoBehaviour, IUpdatecontrollerSub
         {
             DisconnectIsOk = true;
             Game.Peer.Disconnect();
-            AsyncWWWManager.WWWRequest(new GetRequest(GameSessionData.reauthURL, instance.OnReceivedReAuthWebParametersFromHttpRequest, WWWRequestPriority.ExecuteIgnoreAllConstraints));
+            ReloadWorld();
             return true;
         }
         return false;
+    }
+
+    private static void ReloadWorld()
+    {
+        Destroy(instance.gameObject);
+        GameLoader.Cleanup();
+        UpdateController.Clear();
+        AsyncWWWManager.Reset();
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+        GameLoader.UnloadGame();
     }
 
     public static void ApplicationQuit(QuitBaseCallback applicationQuitObject)

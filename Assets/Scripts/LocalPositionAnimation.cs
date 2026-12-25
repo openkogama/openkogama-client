@@ -14,6 +14,16 @@ public class LocalPositionAnimation : MonoBehaviour
 
     public LocalPositionAnimation() { }
 
-    private void Awake() { }
-    private void Update() { }
+    private void Awake()
+    {
+        startPos = transform.localPosition;
+        endPos = startPos + deltaMovement;
+        animatedTime = 0f;
+    }
+
+    private void Update()
+    {
+        animatedTime = (animatedTime + Time.deltaTime) % animationTime;
+        transform.localPosition = Vector3.Lerp(startPos, endPos, (Mathf.Sin(animatedTime / animationTime * ((float)Math.PI * 2f)) + 1f) * 0.5f);
+    }
 }

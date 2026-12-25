@@ -62,17 +62,68 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Camera
 
         public CameraBoxAmbientOcclusionSettings() { }
 
-        private void Start() { }
+        private void Start()
+        {
+            featureOnToggle.Initialize(DataKeys.AmbientOcclusionOn, (bool)cameraBoxSettings.GetSetting(DataKeys.AmbientOcclusionOn, DefaultValues.AmbientOcclusionOn));
+            int intensity = (int)cameraBoxSettings.GetSetting(DataKeys.Intensity, DefaultValues.Intensity);
+            intensitySlider.Initialize(DataKeys.Intensity, intensity, MinMaxValues.IntensityMin, MinMaxValues.IntensityMax);
+            intensityInputField.Initialize(DataKeys.Intensity, intensity);
+            int thickness = (int)cameraBoxSettings.GetSetting(DataKeys.Thickness, DefaultValues.Thickness);
+            thicknessSlider.Initialize(DataKeys.Thickness, thickness, MinMaxValues.ThicknessMin, MinMaxValues.ThicknessMax);
+            thicknessInputField.Initialize(DataKeys.Thickness, thickness);
+            float r = (float)cameraBoxSettings.GetSetting(DataKeys.ColorR, DefaultValues.ColorR);
+            float g = (float)cameraBoxSettings.GetSetting(DataKeys.ColorG, DefaultValues.ColorG);
+            float b = (float)cameraBoxSettings.GetSetting(DataKeys.ColorB, DefaultValues.ColorB);
+            colorImage.color = new Color(r, g, b);
+        }
 
         public void OnSavePressed()
         {
             gameObject.SetActive(value: false);
         }
 
-        public void OnColorPressed() { }
-        public void OnColorEdited() { }
-        public static void InitData(Dictionary<object, object> data) { }
-        public static bool IsKey(string key) { return default; }
-        public object ValueToSend(string key, object value) { return default; }
+        public void OnColorPressed()
+        {
+            Color color = colorImage.color;
+            colorR.Initialize(DataKeys.ColorR, color.r, 0f, 1f);
+            colorG.Initialize(DataKeys.ColorG, color.g, 0f, 1f);
+            colorB.Initialize(DataKeys.ColorB, color.b, 0f, 1f);
+            colorPickerPreview.color = new Color(color.r, color.g, color.b);
+            colorPicker.SetActive(true);
+        }
+
+        public void OnColorEdited()
+        {
+            colorImage.color = new Color(colorR.Value, colorG.Value, colorB.Value);
+            colorPicker.SetActive(false);
+        }
+
+        public static void InitData(Dictionary<object, object> data)
+        {
+            data.TryAdd(DataKeys.AmbientOcclusionOn, DefaultValues.AmbientOcclusionOn);
+            data.TryAdd(DataKeys.Intensity, DefaultValues.Intensity);
+            data.TryAdd(DataKeys.Thickness, DefaultValues.Thickness);
+            data.TryAdd(DataKeys.ColorR, DefaultValues.ColorR);
+            data.TryAdd(DataKeys.ColorG, DefaultValues.ColorG);
+            data.TryAdd(DataKeys.ColorB, DefaultValues.ColorB);
+        }
+
+        public static bool IsKey(string key)
+        {
+            return key == DataKeys.AmbientOcclusionOn || key == DataKeys.Intensity || key == DataKeys.Thickness || key == DataKeys.ColorR || key == DataKeys.ColorG || key == DataKeys.ColorB;
+        }
+
+        public object ValueToSend(string key, object value)
+        {
+            if (key == DataKeys.Intensity || key == DataKeys.Thickness)
+            {
+                return Convert.ToInt32(value);
+            }
+            if (key == DataKeys.ColorR || key == DataKeys.ColorG || key == DataKeys.ColorB)
+            {
+                colorPickerPreview.color = new Color(colorR.Value, colorG.Value, colorB.Value);
+            }
+            return value;
+        }
     }
 }

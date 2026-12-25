@@ -174,7 +174,10 @@ public class MainCameraManager : MonoBehaviour
         cullingMask = MainCamera.cullingMask;
     }
 
-    public void EnableScreenOptimizer() { }
+    public void EnableScreenOptimizer()
+    {
+        screenSizeOptimizer.enabled = true;
+    }
 
     public void PlayPlingSound()
     {

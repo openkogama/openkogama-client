@@ -38,7 +38,22 @@ public class TierUnlockDetailsPopup : MonoBehaviour
 
     public TierUnlockDetailsPopup() { }
 
-    public void Initialize(GamePassTier tierToPurchase, int price, UnityAction OnPurchaseSuccessful) { }
+    public void Initialize(GamePassTier tierToPurchase, int price, UnityAction OnPurchaseSuccessful)
+    {
+        this.tierToPurchase = tierToPurchase;
+        this.price = price;
+        this.OnPurchaseSuccessful = OnPurchaseSuccessful;
+        int num = (int)tierToPurchase;
+        tierText.text = num.ToString();
+        priceText.text = price.ToString();
+        isSubscribed = MVClientSettings.IsSubscriber;
+        freeTryButton.SetActive(isSubscribed || MVClientSettings.RewardedAdsEnabled);
+        if (GamePassesManager.GamePassesActive)
+        {
+            UpdateTierProgressBar();
+        }
+        buttonIcon.enabled = isSubscribed || !GamePassesManager.TogglePreviewState.FreeTryWithoutAdAvailable;
+    }
 
     public void ShowTier()
     {

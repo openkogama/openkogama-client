@@ -47,5 +47,16 @@ public static class WorldObjectDataValidator
         throw new Exception($"Types does not match lazy added data. key {key}, data {lazyAddedData[key].GetType()},  value {value.GetType()}");
     }
 
-    private static bool ValidateForGivenData(Dictionary<object, object> data, string key, object value, string dataName = "") { return default; }
+    private static bool ValidateForGivenData(Dictionary<object, object> data, string key, object value, string dataName = "")
+    {
+        if (!data.ContainsKey(key))
+        {
+            return false;
+        }
+        if (data[key].GetType() != value.GetType())
+        {
+            throw new Exception(string.Format("Types does not match wo {0} data. key {1}, {0} data {2}, value {3}", dataName, key, data[key].GetType(), value.GetType()));
+        }
+        return true;
+    }
 }

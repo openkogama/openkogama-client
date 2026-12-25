@@ -164,9 +164,6 @@ public class HackingToolDetector : MonoBehaviour
 
     public static void Initialize(ApplicationDesc[] banList)
     {
-        DebugLogToChat("Ban list received.");
-        instance.banList = banList;
-        instance.InitiateDetection();
     }
 
     private void InitiateDetection()

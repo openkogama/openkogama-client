@@ -18,7 +18,18 @@ public class AndroidChatController : ChatControllerBase
 
     public AndroidChatController() { }
 
-    public void Initialize() { }
+    public void Initialize()
+    {
+        MVGameControllerBase.OnReceivedGameMsg = (MVGameControllerBase.OnReceivedGameMsgDelegate)Delegate.Combine(MVGameControllerBase.OnReceivedGameMsg, new MVGameControllerBase.OnReceivedGameMsgDelegate(ReceiveMessage));
+        ConsoleDragAndTapHandler enterChatButton = EnterChatButton;
+        enterChatButton.OnClick = (UnityAction)Delegate.Combine(enterChatButton.OnClick, new UnityAction(OnChatModeTapped));
+        SayChatBubbleVisibilityManager.OnSayChatMessageHeard = (Action<Dictionary<object, object>>)Delegate.Combine(SayChatBubbleVisibilityManager.OnSayChatMessageHeard, new Action<Dictionary<object, object>>(OnSayChatMessageHeard));
+        chatConsoleModes = UnityEngine.Object.Instantiate(chatConsoleModes, transform.parent, worldPositionStays: false);
+        transform.SetAsLastSibling();
+        chatConsoleModes.Set(ChatConsoleMode.ChatLobbyMode, ref rectTransform);
+        UpdateLockedState();
+        SetMode(ChatConsoleMode.ChatLobbyMode);
+    }
 
     public void OnChatModeTapped()
     {
@@ -32,6 +43,42 @@ public class AndroidChatController : ChatControllerBase
         }
     }
 
-    public void OnIsPausedStateChange(bool inLobbyState) { }
-    private void SetMode(ChatConsoleMode chatConsoleMode) { }
+    public void OnIsPausedStateChange(bool inLobbyState)
+    {
+        if (chatConsoleModes.ChatConsoleMode == ChatConsoleMode.ChatLobbyMode && !inLobbyState)
+        {
+            SetMode(ChatConsoleMode.PlayMode);
+        }
+        else
+        {
+            SetMode(ChatConsoleMode.ChatLobbyMode);
+        }
+    }
+
+    private void SetMode(ChatConsoleMode chatConsoleMode)
+    {
+        switch (chatConsoleMode)
+        {
+        case ChatConsoleMode.ChatLobbyMode:
+            rectTransform.gameObject.SetActive(value: false);
+            break;
+        case ChatConsoleMode.ChatPlayMode:
+            rectTransform.gameObject.SetActive(value: true);
+            EnterChatButton.SetScrollingEnabled(scrollEnabled: true);
+            PromptRegisterForChatIfApplicable();
+            InputAreaRoot.gameObject.SetActive(!chatLocked);
+            minimizeChat.gameObject.SetActive(value: true);
+            expandChat.gameObject.SetActive(value: false);
+            break;
+        case ChatConsoleMode.PlayMode:
+            rectTransform.gameObject.SetActive(value: true);
+            EnterChatButton.SetScrollingEnabled(scrollEnabled: false);
+            InputAreaRoot.gameObject.SetActive(value: false);
+            minimizeChat.gameObject.SetActive(value: false);
+            expandChat.gameObject.SetActive(value: true);
+            break;
+        }
+        chatConsoleModes.Set(chatConsoleMode, ref rectTransform);
+        ScrollRect.verticalNormalizedPosition = 0f;
+    }
 }

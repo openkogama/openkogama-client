@@ -15,12 +15,34 @@ public class TouchForwardingButton : MonoBehaviour, IPointerUpHandler, IPointerD
 
     public TouchForwardingButton() { }
 
-    public void OnPointerUp(PointerEventData eventData) { }
+    public void OnPointerUp(PointerEventData eventData)
+    {
+        if (initialized)
+        {
+            touchPadAbsolute.OnPointerUp(eventData);
+        }
+    }
 
     private void Start()
     {
         initialized = touchPadAbsolute != null;
     }
 
-    public void OnPointerDown(PointerEventData eventData) { }
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        TouchPadAbsolute.State state = TouchPadAbsolute.State.None;
+        if (horizontalEnabled)
+        {
+            state |= TouchPadAbsolute.State.Horizontal;
+        }
+        if (verticalEnabled)
+        {
+            state |= TouchPadAbsolute.State.Vertical;
+        }
+        if (initialized)
+        {
+            touchPadAbsolute.AxisState = state;
+            touchPadAbsolute.OnPointerDown(eventData);
+        }
+    }
 }

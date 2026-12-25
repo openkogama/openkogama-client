@@ -32,7 +32,7 @@ public class GameLoader : MonoBehaviour
         }
     }
 
-    private void Cleanup()
+    public static void Cleanup()
     {
         CullingApiWrapper.PostDestroyCleanup();
         MVGameControllerBase.PostDestroyCleanup();

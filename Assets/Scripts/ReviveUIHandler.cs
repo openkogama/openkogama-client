@@ -71,7 +71,11 @@ public class ReviveUIHandler : ReviveUIHandlerBase
         base.OnWatchAdClicked();
     }
 
-    public override void OnSubscriberClicked() { }
+    public override void OnSubscriberClicked()
+    {
+        MVGameControllerBase.GameEventManager.AvatarCommandsPlayMode.MoveBodyToSafeSpot(currentSafePointSelected);
+        base.OnSubscriberClicked();
+    }
 
     protected override void OnAdFinishedContinue()
     {

@@ -19,8 +19,55 @@ public class PhysicalBasedCanvasScaling : MonoBehaviour
 
     public PhysicalBasedCanvasScaling() { }
 
-    private void Awake() { }
-    private IEnumerator SetCanvasScaleCoroutine() { return default; }
-    private void SetCanvasScale(float dpi, Vector2 screen) { }
-    private void OnDestroy() { }
+    private void Awake()
+    {
+        storedDPI = 0f;
+        storedScreen = Vector2.zero;
+        StartCoroutine(SetCanvasScaleCoroutine());
+    }
+
+    private IEnumerator SetCanvasScaleCoroutine()
+    {
+        while (true)
+        {
+            yield return new WaitForSecondsRealtime(0.2f);
+            float dpi = ((Screen.dpi > 0f) ? Screen.dpi : baselineDPI);
+            Vector2 screen = new Vector2(Screen.width, Screen.height);
+            if (dpi != storedDPI || screen.x != storedScreen.x || screen.y != storedScreen.y)
+            {
+                storedDPI = dpi;
+                storedScreen = screen;
+                SetCanvasScale(dpi, screen);
+                yield return null;
+                if (OnScreenDimentionsChanged != null)
+                {
+                    OnScreenDimentionsChanged();
+                }
+            }
+        }
+    }
+
+    private void SetCanvasScale(float dpi, Vector2 screen)
+    {
+        float num = (MVGameControllerBase.WebPlayAsTouch ? 1.5f : 1f);
+        if (ScreenSizeOptimizer.IsInHalfResolution && !MVGameControllerBase.WebPlayAsTouch)
+        {
+            dpi *= 0.5f;
+        }
+        float num2 = dpi * num / baselineDPI;
+        float num3 = screen.x / dpi;
+        float num4 = screen.y / dpi;
+        float num5 = num * baseInchThresholds.x;
+        float num6 = num * baseInchThresholds.y;
+        if (num3 < num5 || num4 < num6)
+        {
+            num2 *= Mathf.Min(num3 / num5, num4 / num6);
+        }
+        GetComponent<CanvasScaler>().scaleFactor = num2;
+    }
+
+    private void OnDestroy()
+    {
+        StopAllCoroutines();
+    }
 }

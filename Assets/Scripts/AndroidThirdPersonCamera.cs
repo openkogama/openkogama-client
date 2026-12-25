@@ -163,6 +163,31 @@ public class AndroidThirdPersonCamera : MVCameraBase, ICameraSettings
 
     private void UpdateTargetRotation()
     {
+        Vector3 eulerAngles = targetRotation.EulerAngles;
+        if (!MVGameControllerBase.WebPlayAsTouch)
+        {
+            return;
+        }
+        if (InputActive)
+        {
+            Vector3 input = new Vector3(MVInputWrapper.GetAxisRawWithoutSensitivity(mouseY), MVInputWrapper.GetAxisRawWithoutSensitivity(mouseX), 0f);
+            input = inputMovementPrecisionModifier.GetPrecisionInput(input);
+            input = axisBias.GetBiasedVector(input);
+            eulerAngles.x += input.x * pitchSensitivity;
+            eulerAngles.y += input.y * yawSensitivity;
+        }
+        eulerAngles.x %= 360f;
+        if (eulerAngles.x < 0f)
+        {
+            eulerAngles.x += 360f;
+        }
+        if (eulerAngles.x > 180f)
+        {
+            eulerAngles.x -= 360f;
+        }
+        eulerAngles.x = Mathf.Clamp(eulerAngles.x, minimumY, maximumY);
+        targetRotation.SetTargetRotation(eulerAngles.x, eulerAngles.y);
+        transform.rotation = targetRotation.GetLerpRotation(transform.rotation);
     }
 
     public override void Exit(MVCameraController camController)

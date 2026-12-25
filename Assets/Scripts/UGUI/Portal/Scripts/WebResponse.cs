@@ -12,6 +12,26 @@ namespace UGUI.Portal.Scripts
 
         public WebResponse() { }
 
-        public static Task<WebResponse> FromHttpResponseMessage(HttpResponseMessage httpResponseMessage) { return default; }
+        public static async Task<WebResponse> FromHttpResponseMessage(HttpResponseMessage httpResponseMessage)
+        {
+            WebResponse webResponse = new WebResponse();
+            if (httpResponseMessage == null)
+            {
+                webResponse.IsOk = false;
+                webResponse.ErrorMessage = "No response available";
+                return webResponse;
+            }
+            webResponse.IsOk = httpResponseMessage.IsSuccessStatusCode;
+            string text = await httpResponseMessage.Content.ReadAsStringAsync();
+            if (webResponse.IsOk)
+            {
+                webResponse.Content = text;
+            }
+            else
+            {
+                webResponse.ErrorMessage = text;
+            }
+            return webResponse;
+        }
     }
 }

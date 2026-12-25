@@ -14,7 +14,35 @@ namespace UGUI.Portal.Scripts.Utils.Cache
 
         public KgmCacheManager() { }
 
-        private void Awake() { }
-        public void DownloadImage(string imageUrl, Action<Sprite> onSuccess, Action<string> onError) { }
+        private void Awake()
+        {
+            if (Instance != null)
+            {
+                Destroy(this);
+                return;
+            }
+            DontDestroyOnLoad(gameObject);
+            Instance = this;
+        }
+
+        public void DownloadImage(string imageUrl, Action<Sprite> onSuccess, Action<string> onError)
+        {
+            if (contentImagesCache.TryGet(imageUrl, out Sprite cachedSprite))
+            {
+                if (onSuccess != null)
+                {
+                    onSuccess(cachedSprite);
+                }
+                return;
+            }
+            StartCoroutine(ImageDownloader.Get(imageUrl, (Sprite sprite) =>
+            {
+                contentImagesCache.AddOrUpdate(imageUrl, sprite, timeoutImages, false);
+                if (onSuccess != null)
+                {
+                    onSuccess(sprite);
+                }
+            }, onError));
+        }
     }
 }

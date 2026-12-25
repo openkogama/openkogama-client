@@ -36,18 +36,112 @@ namespace UnityStandardAssets.CrossPlatformInput
 
         public TouchPadAbsolute() { }
 
-        private void OnDisable() { }
-        private void Awake() { }
-        private void OnEnable() { }
-        private void Update() { }
-        private void CreateVirtualAxes() { }
-        private void RegisterAxes() { }
-        private void SetOnPointButton(bool isDown) { }
-        private void UpdateVirtualAxes(Vector3 value) { }
-        public void OnPointerUp(PointerEventData data) { }
-        public void OnPointerDown(PointerEventData data) { }
-        private void UpdateAxis() { }
-        private void Reset() { }
+        private void OnDisable()
+        {
+            dragging = false;
+            UpdateVirtualAxes(Vector3.zero);
+            state = State.Horizontal | State.Vertical;
+        }
+
+        private void Awake()
+        {
+            CreateVirtualAxes();
+        }
+
+        private void OnEnable()
+        {
+            RegisterAxes();
+        }
+
+        private void Update()
+        {
+            if (dragging)
+            {
+                UpdateAxis();
+            }
+        }
+
+        private void CreateVirtualAxes()
+        {
+            horizontalVirtualAxis = new CrossPlatformInputManager.VirtualAxis(horizontalAxisName);
+            verticalVirtualAxis = new CrossPlatformInputManager.VirtualAxis(verticalAxisName);
+        }
+
+        private void RegisterAxes()
+        {
+            CrossPlatformInputManager.RegisterVirtualAxis(horizontalVirtualAxis);
+            CrossPlatformInputManager.RegisterVirtualAxis(verticalVirtualAxis);
+        }
+
+        private void SetOnPointButton(bool isDown)
+        {
+            if (onTouchButtonName != "")
+            {
+                if (isDown)
+                {
+                    CrossPlatformInputManager.SetButtonDown(onTouchButtonName);
+                }
+                else
+                {
+                    CrossPlatformInputManager.SetButtonUp(onTouchButtonName);
+                }
+            }
+        }
+
+        private void UpdateVirtualAxes(Vector3 value)
+        {
+            if ((state & State.Horizontal) != 0)
+            {
+                horizontalVirtualAxis.Update(value.x);
+            }
+            if ((state & State.Vertical) != 0)
+            {
+                verticalVirtualAxis.Update(value.y);
+            }
+        }
+
+        public void OnPointerUp(PointerEventData data)
+        {
+            state = State.Horizontal | State.Vertical;
+            dragging = false;
+            SetOnPointButton(isDown: false);
+            fingerId = -1;
+            UpdateVirtualAxes(Vector3.zero);
+        }
+
+        public void OnPointerDown(PointerEventData data)
+        {
+            if (!dragging)
+            {
+                dragging = true;
+                SetOnPointButton(isDown: true);
+                fingerId = data.pointerId;
+                previousInputPosition = data.position;
+            }
+        }
+
+        private void UpdateAxis()
+        {
+            Touch touch;
+            if (!TryGetTouch(out touch, fingerId))
+            {
+                Reset();
+                return;
+            }
+            Vector2 physicalDistanceToPixels = ResolutionManager.PhysicalDistanceToPixels;
+            Vector2 vector = previousInputPosition - touch.position;
+            previousInputPosition = touch.position;
+            UpdateVirtualAxes(new Vector3(0f - physicalDistanceToPixels.x * vector.x, physicalDistanceToPixels.y * vector.y, 0f));
+        }
+
+        private void Reset()
+        {
+            fingerId = -1;
+            dragging = false;
+            SetOnPointButton(isDown: false);
+            UpdateVirtualAxes(Vector3.zero);
+        }
+
         private bool TryGetTouch(out Touch touch, int fingerId) { touch = default; return default; }
     }
 }

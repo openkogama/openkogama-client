@@ -12,6 +12,19 @@ public class AndroidFirstPersonCamera : FirstPersonCamera
 
     protected override void UpdateCameraRotation()
     {
+        if (!MVGameControllerBase.WebPlayAsTouch || !InputActive)
+        {
+            return;
+        }
+        Vector3 input = new Vector3(MVInputWrapper.GetAxisWithoutSensitivity("Mouse Y"), MVInputWrapper.GetAxisWithoutSensitivity("Mouse X"), 0f);
+        input = inputMovementPrecisionModifier.GetPrecisionInput(input);
+        input.z = 0f;
+        input = axisBias.GetBiasedVector(input);
+        targetRotation.x += input.x * pitchSensitivity;
+        targetRotation.y += input.y * yawSensitivity;
+        targetRotation.x = EulerClamp(targetRotation.x, -maxLookAngleDownward, maxLookAngleUpward);
+        smoothRotation.SetTargetRotation(targetRotation);
+        transform.rotation = smoothRotation.GetLerpRotation(transform.rotation);
     }
 
     private float DegreesBetween(float eulerA, float eulerB)

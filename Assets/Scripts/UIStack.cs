@@ -44,6 +44,7 @@ public class UIStack : MonoBehaviour, IUIStack
             invisibleBlocker = (pushOption & UIPushOption.InvisibleBlocker) != 0;
             hideAllExceptStackbottom = (pushOption & UIPushOption.HideAllExceptStackBottom) != 0;
             suppressInput = (pushOption & UIPushOption.SuppressInput) != 0;
+            allowChatOverlay = (pushOption & UIPushOption.AllowChatOverlay) != 0;
             this.onPop = onPop;
             this.group = group;
         }
@@ -224,14 +225,30 @@ public class UIStack : MonoBehaviour, IUIStack
         return false;
     }
 
-    public bool PeakAllowsChatOverlay() { return default; }
+    public bool PeakAllowsChatOverlay()
+    {
+        if (IsStackEmpty())
+        {
+            return false;
+        }
+        return stackableUiElements[stackableUiElements.Count - 1].allowChatOverlay;
+    }
 
     public GameObject Peak()
     {
         return stackableUiElements[stackableUiElements.Count - 1].gameObject;
     }
 
-    public void DebugStack() { }
+    public void DebugStack()
+    {
+        Debug.Log("### Debugging UI Stack >>>");
+        for (int i = 0; i < stackableUiElements.Count; i++)
+        {
+            StackElement stackElement = stackableUiElements[i];
+            Debug.Log("### " + i + ": " + stackElement.group + " - " + stackElement.name);
+        }
+        Debug.Log("### Debugging UI Stack <<<");
+    }
 
     public bool IsStackEmpty()
     {

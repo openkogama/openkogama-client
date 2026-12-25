@@ -10,7 +10,36 @@ public class JoystickLockAxis
 
     public JoystickLockAxis() { }
 
-    public void Reset(Vector2 startPos) { }
-    public Joystick.SupressAxisFlag UpdateLockToAxis(Vector3 position, float normalizedDistance) { return default; }
-    private Joystick.SupressAxisFlag SetLockToAxis(Vector2 movement, float normalizedDistance) { return default; }
+    public void Reset(Vector2 startPos)
+    {
+        smoothTouchAxis.Reset();
+        prevPos = startPos;
+    }
+
+    public Joystick.SupressAxisFlag UpdateLockToAxis(Vector3 position, float normalizedDistance)
+    {
+        Vector2 vector = position;
+        Vector2 movement = smoothTouchAxis.UpdateSmoothVelocity(prevPos - vector);
+        prevPos = vector;
+        return SetLockToAxis(movement, normalizedDistance);
+    }
+
+    private Joystick.SupressAxisFlag SetLockToAxis(Vector2 movement, float normalizedDistance)
+    {
+        if (normalizedDistance > movementRangeFactor)
+        {
+            return Joystick.SupressAxisFlag.None;
+        }
+        Vector2 normalized = movement.normalized;
+        Joystick.SupressAxisFlag supressAxisFlag = Joystick.SupressAxisFlag.None;
+        if (Mathf.Abs(Vector2.Dot(Vector2.right, normalized)) > minDotForSupress)
+        {
+            supressAxisFlag |= Joystick.SupressAxisFlag.Horizontal;
+        }
+        if (Mathf.Abs(Vector2.Dot(Vector2.up, normalized)) > minDotForSupress)
+        {
+            supressAxisFlag |= Joystick.SupressAxisFlag.Vertical;
+        }
+        return supressAxisFlag;
+    }
 }

@@ -3450,8 +3450,27 @@ public class MVNetworkGame : IPhotonPeerListener
             networkTransformPackage.rotation = QuaternionCompression.ToQuaternion((byte[])photonEvent[(byte)MVParameterKeys.ByteRotation]);
             networkTransformPackage.timestamp = (int)photonEvent[(byte)MVParameterKeys.Timestamp];
             networkTransformPackage.packageType = (TransformPackageType)(byte)photonEvent[(byte)MVParameterKeys.TransformPackageType];
-            transformNetworkManager.AddTransformPackage(woID, networkTransformPackage);
+            if (networkTransformPackage.packageType != TransformPackageType.Teleport || !Teleport(woID, networkTransformPackage))
+            {
+                transformNetworkManager.AddTransformPackage(woID, networkTransformPackage);
+            }
         }
+    }
+
+    private bool Teleport(int woID, NetworkTransformPackage package)
+    {
+        MVWorldObjectClient worldObject = WorldObjectClientManager.GetWorldObjectClient(woID);
+        if (worldObject is MVAvatarLocal avatar)
+        {
+            return avatar.Teleport(package.position, package.rotation);
+        }
+        if (worldObject is MVBuildModeAvatarLocal)
+        {
+            worldObject.WorldPosition = package.position;
+            worldObject.WorldRotation = package.rotation;
+            return true;
+        }
+        return false;
     }
 
     private void OnWorldObjectRPCEvent(ExitGames.Client.Photon.EventData photonEvent)

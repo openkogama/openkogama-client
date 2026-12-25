@@ -52,5 +52,10 @@ public class ScaleAnimation : ScaleAnimationBase
         }
     }
 
-    public override void Stop() { }
+    public override void Stop()
+    {
+        float num = Time.time - beginTime;
+        target.localScale = originalScale * animationCurve.Evaluate(doneTime);
+        Stopped(num - doneTime);
+    }
 }

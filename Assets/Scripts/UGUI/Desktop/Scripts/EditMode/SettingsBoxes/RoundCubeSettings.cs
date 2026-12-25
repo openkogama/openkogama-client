@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -18,18 +19,71 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes
 
         public RoundCubeSettings() { }
 
-        public void Initialize(int woID, GameObject root) { }
+        public void Initialize(int woID, GameObject root)
+        {
+            settingsBase.Initialize(woID, root, MVWorldObjectDocumentationType.RoundCube);
+            Dictionary<object, object> data = MVGameControllerBase.WOCM.GetWorldObjectClient(woID).Data;
+            int num = Convert.ToInt32(data["interval"]);
+            slider.Initialize("interval", num, 30, 3600);
+            minutes.text = GetMinutes(num / 60).ToString();
+            seconds.text = GetSeconds(num).ToString();
+        }
 
         public void OnSettingChanged(string key, object value)
         {
             settingsBase.OnSettingChanged(key, value);
         }
 
-        public void SliderChanged() { }
-        public void OnInputFieldChanged() { }
-        private int GetMinutes(string value) { return default; }
-        private int GetMinutes(int value) { return default; }
-        private int GetSeconds(string value) { return default; }
-        private int GetSeconds(int value) { return default; }
+        public void SliderChanged()
+        {
+            int num = (int)slider.slider.value;
+            minutes.text = GetMinutes((num / 60).ToString()).ToString();
+            seconds.text = GetSeconds(num.ToString()).ToString();
+            settingsBase.OnSettingChanged("interval", num);
+        }
+
+        public void OnInputFieldChanged()
+        {
+            int num = Mathf.Clamp(GetSeconds(seconds.text), 0, 60);
+            int num2 = Mathf.Clamp(GetMinutes(minutes.text), 0, 60);
+            if (num2 == 0)
+            {
+                num = Mathf.Clamp(num, 30, 60);
+            }
+            minutes.text = num2.ToString();
+            seconds.text = num.ToString();
+            slider.slider.value = num2 * 60 + num;
+        }
+
+        private int GetMinutes(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                return 0;
+            }
+            int value2 = int.Parse(value);
+            return GetMinutes(value2);
+        }
+
+        private int GetMinutes(int value)
+        {
+            TimeSpan timeSpan = TimeSpan.FromMinutes(value);
+            return timeSpan.Hours * 60 + timeSpan.Minutes;
+        }
+
+        private int GetSeconds(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                return 0;
+            }
+            int value2 = int.Parse(value);
+            return GetSeconds(value2);
+        }
+
+        private int GetSeconds(int value)
+        {
+            return TimeSpan.FromSeconds(value).Seconds;
+        }
     }
 }

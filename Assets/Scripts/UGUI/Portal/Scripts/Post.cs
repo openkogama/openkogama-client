@@ -1,3 +1,5 @@
+using UnityEngine;
+using System.Text;
 using System;
 using UnityEngine.Networking;
 
@@ -13,6 +15,17 @@ namespace UGUI.Portal.Scripts
             this.payload = payload;
         }
 
-        protected override UnityWebRequest CreateRequest() { return default; }
+        protected override UnityWebRequest CreateRequest()
+        {
+            Debug.Log("Creating post request with payload[" + payload + "]");
+            UnityWebRequest unityWebRequest = UnityWebRequest.PostWwwForm(url, string.Empty);
+            if (!string.IsNullOrWhiteSpace(payload))
+            {
+                unityWebRequest.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(payload));
+            }
+            unityWebRequest.SetRequestHeader("content-type", "application/json; charset=UTF-8");
+            unityWebRequest.SetRequestHeader("accept", "application/json; charset=UTF-8");
+            return unityWebRequest;
+        }
     }
 }

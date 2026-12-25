@@ -167,7 +167,7 @@ public class MVPickupItemBase : MVLogicObject, IPickupStateHandler, IUpdatecontr
         instigatorsInTrigger.Remove(e.instigatorWOID);
     }
 
-    private bool CheckCanUse(int woId, MVInteractableBase avatarInteractable)
+    protected bool CheckCanUse(int woId, MVInteractableBase avatarInteractable)
     {
         if (avatarInteractable.HasModifierEffect(AvatarModifierEffect.DisablePickups) || avatarInteractable.HasModifierEffect(AvatarModifierEffect.DisableWeapons))
         {
@@ -190,7 +190,7 @@ public class MVPickupItemBase : MVLogicObject, IPickupStateHandler, IUpdatecontr
         return true;
     }
 
-    private bool DoPickup(int instigatorWOID)
+    protected bool DoPickup(int instigatorWOID)
     {
         if (MVGameControllerBase.Game.PlayerController.IsEnteringVehicle)
         {

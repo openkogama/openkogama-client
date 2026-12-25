@@ -24,13 +24,102 @@ namespace UGUI.Framework.Scripts.Shared.VehicleUI
 
         public VehicleEnergyMeter() { }
 
-        private void Awake() { }
-        public override void Initialize(bool insideVehicle, MVRigidBody rigidBody) { }
-        public void UpdateEnergy() { }
-        private void OnRefillCallback() { }
-        private IEnumerator StopBlinking() { return default; }
-        private void VisualStuff() { }
-        private void StopBlinkingBar() { }
-        private IEnumerator BlinkingBar() { return default; }
+        private void Awake()
+        {
+            originalColor = progressBarImage.color;
+        }
+
+        public override void Initialize(bool insideVehicle, MVRigidBody rigidBody)
+        {
+            vehicleEnergyContainer = null;
+            if (rigidBody != null)
+            {
+                vehicleEnergyContainer = rigidBody.GetComponent<VehicleEnergyContainer>();
+            }
+            if (vehicleEnergyContainer != null)
+            {
+                updateEnergy = vehicleEnergyContainer.UsingEnergy;
+                vehicleEnergyContainer.OnRefill += OnRefillCallback;
+            }
+            else
+            {
+                updateEnergy = false;
+            }
+            if (!insideVehicle && currentColor.HasValue)
+            {
+                StopBlinkingBar();
+            }
+            UpdateEnergy();
+        }
+
+        public void UpdateEnergy()
+        {
+            if (updateEnergy)
+            {
+                progressBar.Progress = vehicleEnergyContainer.EnergyStatus;
+                VisualStuff();
+            }
+        }
+
+        private void OnRefillCallback()
+        {
+            if (!updateEnergy)
+            {
+                return;
+            }
+            if (currentColor == WarningColor)
+            {
+                StopBlinkingBar();
+            }
+            else if (currentColor == RefillColor)
+            {
+                StopCoroutine(StopBlinking());
+                StartCoroutine(StopBlinking());
+                return;
+            }
+            currentColor = RefillColor;
+            StartCoroutine(BlinkingBar());
+            StartCoroutine(StopBlinking());
+        }
+
+        private IEnumerator StopBlinking()
+        {
+            yield return new WaitForSeconds(3f);
+            currentColor = null;
+        }
+
+        private void VisualStuff()
+        {
+            if (progressBar.Progress <= BlinkingLimit && progressBar.Progress > 0f)
+            {
+                if (!currentColor.HasValue)
+                {
+                    currentColor = WarningColor;
+                    StartCoroutine(BlinkingBar());
+                }
+            }
+            else if (currentColor.HasValue && currentColor == WarningColor)
+            {
+                StopBlinkingBar();
+            }
+        }
+
+        private void StopBlinkingBar()
+        {
+            StopCoroutine(BlinkingBar());
+            progressBarImage.color = originalColor;
+            currentColor = null;
+        }
+
+        private IEnumerator BlinkingBar()
+        {
+            while (updateEnergy && currentColor.HasValue)
+            {
+                progressBarImage.color = currentColor.Value;
+                yield return new WaitForSeconds(BlinkingTime);
+                progressBarImage.color = originalColor;
+                yield return new WaitForSeconds(BlinkingTime);
+            }
+        }
     }
 }

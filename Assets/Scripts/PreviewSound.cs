@@ -14,6 +14,26 @@ public class PreviewSound : MonoBehaviour
 
     public PreviewSound() { }
 
-    private void Start() { }
-    public void OnClick() { }
+    private void Start()
+    {
+        if (playSelected)
+        {
+            index = -1;
+            return;
+        }
+        string text = transform.parent.name.Substring(5);
+        index = int.Parse(text.Substring(0, text.IndexOf(':')));
+        if (index == 0)
+        {
+            Destroy(gameObject);
+        }
+    }
+
+    public void OnClick()
+    {
+        if (onClick != null)
+        {
+            onClick.Invoke(soundCategory, index);
+        }
+    }
 }

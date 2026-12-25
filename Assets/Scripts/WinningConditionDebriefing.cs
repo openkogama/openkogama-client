@@ -32,6 +32,11 @@ public class WinningConditionDebriefing : MonoBehaviour, IDebriefing
 
     private void OnWinningConditionReceived(IWinningCondition winningCondition)
     {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.PopGroups(UIGroupFlags.InventoryUI);
+            x.PopGroups(UIGroupFlags.Popup);
+        });
         if (!isActiveAndEnabled)
         {
             return;
@@ -199,7 +204,23 @@ public class WinningConditionDebriefing : MonoBehaviour, IDebriefing
         StartCoroutine(ShowDebriefingCoroutine());
     }
 
-    private IEnumerator ShowDebriefingCoroutine() { return default; }
+    private IEnumerator ShowDebriefingCoroutine()
+    {
+        debriefing.SetTimerText(string.Empty);
+        yield return StartCoroutine(pTween.To(FadeTime, 0f, 1f, (float t) =>
+        {
+            group.alpha = t;
+        }));
+        yield return StartCoroutine(WaitForFadeOut());
+        yield return StartCoroutine(pTween.To(FadeTime, 1f, 0f, (float t) =>
+        {
+            group.alpha = t;
+            if (t == 0f)
+            {
+                Clear();
+            }
+        }));
+    }
 
     private void Clear()
     {

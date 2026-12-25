@@ -15,8 +15,30 @@ public class JoystickForwardingButton : JoystickBase
 
     public JoystickForwardingButton() { }
 
-    public override void OnDrag(PointerEventData eventData) { }
-    public override void OnPointerDown(PointerEventData eventData) { }
+    public override void OnDrag(PointerEventData eventData)
+    {
+        if (Mathf.Approximately(DeadZone, 0f) || isDragging)
+        {
+            joystickBase.OnDrag(eventData);
+        }
+        else if ((eventData.position - startPosition).magnitude >= DeadZone)
+        {
+            isDragging = true;
+            joystickBase.OnPointerDown(eventData);
+        }
+    }
+
+    public override void OnPointerDown(PointerEventData eventData)
+    {
+        if (Mathf.Approximately(DeadZone, 0f))
+        {
+            joystickBase.OnPointerDown(eventData);
+        }
+        else
+        {
+            startPosition = eventData.position;
+        }
+    }
 
     public override void OnPointerUp(PointerEventData eventData)
     {

@@ -1797,6 +1797,20 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
         SetToSpawnTransform();
     }
 
+    public bool Teleport(Vector3 position, Quaternion rotation)
+    {
+        if (IsEnteringVehicle)
+        {
+            return false;
+        }
+        if (IsSeated)
+        {
+            LeaveVehicle(leaveBecauseOfServer: false);
+        }
+        SetTransform(position, rotation);
+        return true;
+    }
+
     private void SetTransform(Vector3 position, Quaternion rotation)
     {
         WorldObjectClient.WorldPosition = position;

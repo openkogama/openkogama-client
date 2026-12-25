@@ -108,7 +108,10 @@ public abstract class LobbyFlowMenu : MonoBehaviour
         }
     }
 
-    public virtual void GoToPreviousMenu() { }
+    public virtual void GoToPreviousMenu()
+    {
+        GoToMenu(GetPreviousMenuType());
+    }
 
     protected bool CanGoToNextMenu()
     {
@@ -202,6 +205,16 @@ public abstract class LobbyFlowMenu : MonoBehaviour
             {
                 x.Push(spawnRoleMenu.gameObject, UIPushOption.HideAll | UIPushOption.InvisibleBlocker, null, UIGroupFlags.InventoryUI);
             });
+            break;
+        }
+        case LobbyFlowMenuType.Settings:
+        {
+            ProfileSettingsMenu settingsMenu = Object.Instantiate(profileSettingsMenuPrefab);
+            ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+            {
+                x.Push(settingsMenu.gameObject, UIPushOption.HideAll | UIPushOption.InvisibleBlocker, null, UIGroupFlags.InventoryUI);
+            });
+            settingsMenu.UpdateBackButtonVisibility();
             break;
         }
         }

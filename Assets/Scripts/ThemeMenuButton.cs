@@ -21,8 +21,31 @@ public class ThemeMenuButton : MonoBehaviour
 
     public ThemeMenuButton() { }
 
-    protected void Awake() { }
-    private void SetButtonAvailability(List<PlanetPermissionType> planetPermissions) { }
+    protected void Awake()
+    {
+        if (ThemeRepository.Instance.ThemesEnabled)
+        {
+            SetButtonAvailability(MVGameControllerBase.Game.LocalPlayer.PlanetPermissions);
+        }
+        else
+        {
+            button.gameObject.SetActive(value: false);
+        }
+    }
+
+    private void SetButtonAvailability(List<PlanetPermissionType> planetPermissions)
+    {
+        if (planetPermissions.Contains(PlanetPermissionType.CanEditWorld))
+        {
+            button.interactable = true;
+            toolTip.SetText(toolTipStr_ButtonEnabled);
+        }
+        else
+        {
+            button.interactable = false;
+            toolTip.SetText(toolTipStr_ButtonDisabled);
+        }
+    }
 
     public void OnClick()
     {

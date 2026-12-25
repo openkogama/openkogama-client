@@ -24,15 +24,62 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Vehicles
 
         protected VehicleBaseSettings() { }
 
-        public static string SettingsKey(string key) { return default; }
-        public object GetBluePrintData(object key) { return default; }
-        public void Initialize(int woID, GameObject root) { }
+        public static string SettingsKey(string key)
+        {
+            return "BlueprintData\\" + key;
+        }
+
+        public object GetBluePrintData(object key)
+        {
+            return bluePrintData[key];
+        }
+
+        public void Initialize(int woID, GameObject root)
+        {
+            spawnerVehicle = (MVWorldObjectSpawnerVehicle)MVGameControllerBase.WOCM.GetWorldObjectClient(woID);
+            vehicleWoID = spawnerVehicle.SpawnWorldObjectID;
+            vehicleBase = (MVVehicleBase)MVGameControllerBase.WOCM.GetWorldObjectClient(vehicleWoID);
+            settingsBase.Initialize(spawnerVehicle.SpawnWorldObjectID, root, vehicleBase.DocumentationType);
+            bluePrintData = null;
+            if (spawnerVehicle.SpawnWorldObjectID != -1)
+            {
+                if (vehicleBase.Data.TryGetValue("BlueprintData", out object value) && value is Dictionary<object, object> dictionary)
+                {
+                    bluePrintData = dictionary;
+                }
+                if (bluePrintData == null)
+                {
+                    bluePrintData = new Dictionary<object, object>();
+                }
+                BlueprintDataRetrieved();
+            }
+            else
+            {
+                bluePrintData = FillDefaultBlueprintData();
+            }
+            Initialize(root);
+            OnInitialized?.Invoke();
+        }
+
         public abstract void Initialize(GameObject root);
         public abstract Dictionary<object, object> FillDefaultBlueprintData();
         public abstract void BlueprintDataRetrieved();
         public abstract VehicleEnergyForVehicleSettingsConfig GetVehicleEnergySettingsConfig();
-        public void OnVehicleEnergySettingsOpen() { }
-        public void SetCanvasSize(Vector2 size) { }
-        public void ResetCanvasSize() { }
+
+        public void OnVehicleEnergySettingsOpen()
+        {
+            vehicleEnergyForVehicleSettings.gameObject.SetActive(true);
+            SetCanvasSize(VehicleEnergyForVehicleSettings.VehicleEnergyEditingCanvasSize);
+        }
+
+        public void SetCanvasSize(Vector2 size)
+        {
+            canvas.sizeDelta = size;
+        }
+
+        public void ResetCanvasSize()
+        {
+            canvas.sizeDelta = DefaultCanvasSize;
+        }
     }
 }

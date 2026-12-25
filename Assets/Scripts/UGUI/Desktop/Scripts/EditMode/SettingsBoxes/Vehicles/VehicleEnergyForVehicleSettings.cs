@@ -24,9 +24,40 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Vehicles
 
         public VehicleEnergyForVehicleSettings() { }
 
-        private void Start() { }
-        public void OnSavePressed() { }
-        public static bool IsKey(string key) { return default; }
-        public object ValueToSend(string key, object value) { return default; }
+        private void Start()
+        {
+            VehicleEnergyForVehicleSettingsConfig config = vehicleBaseSettings.GetVehicleEnergySettingsConfig();
+            vehicleEnergyOnToggle.Initialize(VehicleBaseSettings.SettingsKey(VehicleEnergyOn), (bool)vehicleBaseSettings.GetBluePrintData(VehicleEnergyOn));
+            int storage = (int)vehicleBaseSettings.GetBluePrintData(VehicleEnergyStorage);
+            storageSlider.Initialize(VehicleBaseSettings.SettingsKey(VehicleEnergyStorage), storage, config.storageMinValue, config.storageMaxValue);
+            storageInputField.Initialize(VehicleBaseSettings.SettingsKey(VehicleEnergyStorage), (float)storage);
+            int consumption = (int)vehicleBaseSettings.GetBluePrintData(VehicleEnergyConsumption);
+            consumptionSlider.Initialize(VehicleBaseSettings.SettingsKey(VehicleEnergyConsumption), consumption, config.consumptionMinValue, config.consumptionMaxValue);
+            consumptionInputField.Initialize(VehicleBaseSettings.SettingsKey(VehicleEnergyConsumption), (float)consumption);
+        }
+
+        public void OnSavePressed()
+        {
+            gameObject.SetActive(false);
+            vehicleBaseSettings.ResetCanvasSize();
+        }
+
+        public static bool IsKey(string key)
+        {
+            return key == VehicleBaseSettings.SettingsKey(VehicleEnergyOn) || key == VehicleBaseSettings.SettingsKey(VehicleEnergyStorage) || key == VehicleBaseSettings.SettingsKey(VehicleEnergyConsumption);
+        }
+
+        public object ValueToSend(string key, object value)
+        {
+            if (key == VehicleBaseSettings.SettingsKey(VehicleEnergyOn))
+            {
+                return value;
+            }
+            if (key == VehicleBaseSettings.SettingsKey(VehicleEnergyStorage) || key == VehicleBaseSettings.SettingsKey(VehicleEnergyConsumption))
+            {
+                return Convert.ToInt32(value);
+            }
+            return value;
+        }
     }
 }

@@ -136,7 +136,7 @@ public abstract class PlaymodeCamera : MVPlaymodeCameraBase
         Vector3 vector4 = transform.position - vector2;
         float magnitude = vector3.magnitude;
         float num2 = Vector3.Dot(vector3.normalized, vector4.normalized);
-        float num3 = Mathf.Sqrt(distance * distance + magnitude * magnitude - 2f * distance * magnitude * num2);
+        float num3 = Mathf.Sqrt(Mathf.Max(0f, distance * distance + magnitude * magnitude - 2f * distance * magnitude * num2));
         actualLookAt = vector2 + vector3;
         currentLookAt = actualLookAt;
         transform.position = actualLookAt - transform.forward * num3;
@@ -166,7 +166,7 @@ public abstract class PlaymodeCamera : MVPlaymodeCameraBase
             float num3 = 0f;
             if (cameraRadius > num2)
             {
-                num3 = Mathf.Sqrt(cameraRadius * cameraRadius - num2 * num2);
+                num3 = Mathf.Sqrt(Mathf.Max(0f, cameraRadius * cameraRadius - num2 * num2));
             }
             float num4 = distance;
             transform.position = intersection - ray.direction * num3;

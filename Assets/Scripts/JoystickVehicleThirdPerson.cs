@@ -28,8 +28,15 @@ public class JoystickVehicleThirdPerson : JoystickBase
 
     public JoystickVehicleThirdPerson() { }
 
-    private void Awake() { }
-    private void OnEnable() { }
+    private void Awake()
+    {
+        CreateVirtualAxes();
+    }
+
+    private void OnEnable()
+    {
+        RegisterAxes();
+    }
 
     private void OnDisable()
     {
@@ -46,9 +53,44 @@ public class JoystickVehicleThirdPerson : JoystickBase
         Reset();
     }
 
-    public override void OnPointerDown(PointerEventData data) { }
-    private void CreateVirtualAxes() { }
-    private void RegisterAxes() { }
-    private void UpdateVirtualAxes(Vector3 value) { }
-    private void Reset() { }
+    public override void OnPointerDown(PointerEventData data)
+    {
+        startPos = data.position;
+        transform.position = data.position;
+    }
+
+    private void CreateVirtualAxes()
+    {
+        m_HorizontalVirtualAxis = new CrossPlatformInputManager.VirtualAxis(horizontalAxisName);
+        m_VerticalVirtualAxis = new CrossPlatformInputManager.VirtualAxis(verticalAxisName);
+    }
+
+    private void RegisterAxes()
+    {
+        CrossPlatformInputManager.RegisterVirtualAxis(m_HorizontalVirtualAxis);
+        CrossPlatformInputManager.RegisterVirtualAxis(m_VerticalVirtualAxis);
+    }
+
+    private void UpdateVirtualAxes(Vector3 value)
+    {
+        Vector3 vector = value - startPos;
+        vector.x = Mathf.Clamp(vector.x, 0f - MovementRangeX, MovementRangeX);
+        vector.y = Mathf.Clamp(vector.y, 0f - MovementRangeY, MovementRangeY);
+        transform.position = startPos + vector;
+        float num = Mathf.Sign(vector.x);
+        float num2 = Mathf.Sign(vector.y);
+        desiredDeltaX = deltaMovementModifierX.Evaluate(Mathf.Abs(vector.x / MovementRangeX)) * num;
+        float value2 = deltaMovementModifierY.Evaluate(Mathf.Abs(vector.y / MovementRangeY)) * num2;
+        currentDeltaX = desiredDeltaX;
+        m_HorizontalVirtualAxis.Update(currentDeltaX);
+        m_VerticalVirtualAxis.Update(value2);
+    }
+
+    private void Reset()
+    {
+        transform.position = startPos;
+        desiredDeltaX = 0f;
+        currentDeltaX = 0f;
+        UpdateVirtualAxes(startPos);
+    }
 }

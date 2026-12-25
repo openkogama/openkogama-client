@@ -39,7 +39,19 @@ public abstract class ReviveUIHandlerBase : MonoBehaviour
 
     protected abstract void OnRewardedAdWatched(RewardedAdResult result);
     protected abstract void OnAdFinishedContinue();
-    public virtual void Initialize(UnityAction onContinueClicked) { }
+
+    public virtual void Initialize(UnityAction onContinueClicked)
+    {
+        continueButton.onClick.AddListener(onContinueClicked);
+        declineButton.onClick.AddListener(onContinueClicked);
+        isSubscriber = MVClientSettings.IsSubscriber;
+        reviveButton.SetActive(value: true);
+        icon.SetActive(MVGameControllerBase.GameMode != MVGameMode.Edit && MVGameControllerBase.GameMode != MVGameMode.SpaceEdit);
+        started = Time.time;
+        duration = MVGameControllerBase.LocalPlayer.ReviveTimeout;
+        MVGameControllerBase.GameEventManager.AvatarCommandsPlayMode.OnReviveTimeElapsed += ReviveTimeElapsed;
+        countdown.SetActive(!isSubscriber);
+    }
 
     private void ReviveTimeElapsed()
     {
@@ -52,6 +64,10 @@ public abstract class ReviveUIHandlerBase : MonoBehaviour
 
     protected virtual void Update()
     {
+        if (isSubscriber)
+        {
+            return;
+        }
         if (Time.time - started < duration)
         {
             float num = 1f - (Time.time - started) / duration;
@@ -88,7 +104,10 @@ public abstract class ReviveUIHandlerBase : MonoBehaviour
         MVNetworkGame game = MVGameControllerBase.Game;
         game.OnWinningConditionFulfilled = (Action<IWinningCondition>)Delegate.Combine(game.OnWinningConditionFulfilled, new Action<IWinningCondition>(RoundEnded));
         watchAdClicked = true;
-        MVGameControllerDesktop.LockCursorManager.CursorLock = false;
+        if (!MVGameControllerBase.WebPlayAsTouch)
+        {
+            MVGameControllerDesktop.LockCursorManager.CursorLock = false;
+        }
         ContinueButtonLockCursor popup = UnityEngine.Object.Instantiate(continuePopup);
         popup.Initialize(OnAdFinishedContinue);
         ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
@@ -97,7 +116,7 @@ public abstract class ReviveUIHandlerBase : MonoBehaviour
             {
                 ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack z, BaseEventData c) =>
                 {
-                    z.Pop();
+                    z.PopGroups(UIGroupFlags.GameObjectUI | UIGroupFlags.InventoryUI);
                 });
             }, UIGroupFlags.Popup);
         });
@@ -111,5 +130,19 @@ public abstract class ReviveUIHandlerBase : MonoBehaviour
         }
     }
 
-    public virtual void OnSubscriberClicked() { }
+    public virtual void OnSubscriberClicked()
+    {
+        ContinueButtonLockCursor popup = UnityEngine.Object.Instantiate(continuePopup);
+        popup.Initialize(OnAdFinishedContinue);
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Push(popup.gameObject, UIPushOption.Blocking | UIPushOption.HideAll, () =>
+            {
+                ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack z, BaseEventData c) =>
+                {
+                    z.Pop();
+                });
+            }, UIGroupFlags.Popup);
+        });
+    }
 }

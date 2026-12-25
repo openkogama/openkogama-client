@@ -74,17 +74,74 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Camera
 
         public CameraBoxVignetteSettings() { }
 
-        private void Start() { }
+        private void Start()
+        {
+            featureOnToggle.Initialize(DataKeys.VignetteOn, (bool)cameraBoxSettings.GetSetting(DataKeys.VignetteOn, DefaultValues.VignetteOn));
+            int intensity = (int)cameraBoxSettings.GetSetting(DataKeys.Intensity, DefaultValues.Intensity);
+            intensitySlider.Initialize(DataKeys.Intensity, intensity, MinMaxValues.IntensityMin, MinMaxValues.IntensityMax);
+            intensityInputField.Initialize(DataKeys.Intensity, intensity);
+            int smoothness = (int)cameraBoxSettings.GetSetting(DataKeys.Smoothness, DefaultValues.Smoothness);
+            smoothnessSlider.Initialize(DataKeys.Smoothness, smoothness, MinMaxValues.SmoothnessMin, MinMaxValues.SmoothnessMax);
+            smoothnessInputField.Initialize(DataKeys.Smoothness, smoothness);
+            int roundness = (int)cameraBoxSettings.GetSetting(DataKeys.Roundness, DefaultValues.Roundness);
+            roundnessSlider.Initialize(DataKeys.Roundness, roundness, MinMaxValues.RoundnessMin, MinMaxValues.RoundnessMax);
+            roundnessInputField.Initialize(DataKeys.Roundness, roundness);
+            roundedToggle.Initialize(DataKeys.Rounded, (bool)cameraBoxSettings.GetSetting(DataKeys.Rounded, DefaultValues.Rounded));
+            float r = (float)cameraBoxSettings.GetSetting(DataKeys.ColorR, DefaultValues.ColorR);
+            float g = (float)cameraBoxSettings.GetSetting(DataKeys.ColorG, DefaultValues.ColorG);
+            float b = (float)cameraBoxSettings.GetSetting(DataKeys.ColorB, DefaultValues.ColorB);
+            colorImage.color = new Color(r, g, b);
+        }
 
         public void OnSavePressed()
         {
             gameObject.SetActive(value: false);
         }
 
-        public void OnColorPressed() { }
-        public void OnColorEdited() { }
-        public static void InitData(Dictionary<object, object> data) { }
-        public static bool IsKey(string key) { return default; }
-        public object ValueToSend(string key, object value) { return default; }
+        public void OnColorPressed()
+        {
+            Color color = colorImage.color;
+            colorR.Initialize(DataKeys.ColorR, color.r, 0f, 1f);
+            colorG.Initialize(DataKeys.ColorG, color.g, 0f, 1f);
+            colorB.Initialize(DataKeys.ColorB, color.b, 0f, 1f);
+            colorPickerPreview.color = new Color(color.r, color.g, color.b);
+            colorPicker.SetActive(true);
+        }
+
+        public void OnColorEdited()
+        {
+            colorImage.color = new Color(colorR.Value, colorG.Value, colorB.Value);
+            colorPicker.SetActive(false);
+        }
+
+        public static void InitData(Dictionary<object, object> data)
+        {
+            data.TryAdd(DataKeys.VignetteOn, DefaultValues.VignetteOn);
+            data.TryAdd(DataKeys.Intensity, DefaultValues.Intensity);
+            data.TryAdd(DataKeys.Smoothness, DefaultValues.Smoothness);
+            data.TryAdd(DataKeys.Roundness, DefaultValues.Roundness);
+            data.TryAdd(DataKeys.Rounded, DefaultValues.Rounded);
+            data.TryAdd(DataKeys.ColorR, DefaultValues.ColorR);
+            data.TryAdd(DataKeys.ColorG, DefaultValues.ColorG);
+            data.TryAdd(DataKeys.ColorB, DefaultValues.ColorB);
+        }
+
+        public static bool IsKey(string key)
+        {
+            return key == DataKeys.VignetteOn || key == DataKeys.Intensity || key == DataKeys.Smoothness || key == DataKeys.Roundness || key == DataKeys.Rounded || key == DataKeys.ColorR || key == DataKeys.ColorG || key == DataKeys.ColorB;
+        }
+
+        public object ValueToSend(string key, object value)
+        {
+            if (key == DataKeys.Intensity || key == DataKeys.Smoothness || key == DataKeys.Roundness)
+            {
+                return Convert.ToInt32(value);
+            }
+            if (key == DataKeys.ColorR || key == DataKeys.ColorG || key == DataKeys.ColorB)
+            {
+                colorPickerPreview.color = new Color(colorR.Value, colorG.Value, colorB.Value);
+            }
+            return value;
+        }
     }
 }

@@ -75,9 +75,43 @@ namespace Assets.Scripts.WorldObjectTypes.MVTextMsg
             protected Keys() { }
         }
 
-        public static float MinValue(string key) { return default; }
-        public static float MaxValue(string key) { return default; }
-        public static Dictionary<object, object> MigrateDataBasedOnVersion(Dictionary<object, object> data) { return default; }
-        public static List<string> GetMigratedDataKeysBasedOnVersion(int version) { return default; }
+        public static float MinValue(string key)
+        {
+            return minValues.GetValueOrDefault(key, 0f);
+        }
+
+        public static float MaxValue(string key)
+        {
+            return maxValues.GetValueOrDefault(key, float.PositiveInfinity);
+        }
+
+        public static Dictionary<object, object> MigrateDataBasedOnVersion(Dictionary<object, object> data)
+        {
+            int version = data.GetValueOrDefault(Keys.VersionKey, 1);
+            if (version == 1)
+            {
+                string text = data.GetValueOrDefault(Keys.TextKey, (string)DefaultData[Keys.TextKey]);
+                data[Keys.TextKey] = Regex.Replace(text, "<size=(\\d+)>", (Match match) =>
+                {
+                    float size = float.Parse(match.Groups[1].Value) / FontSizeConversion;
+                    return string.Format("<size={0}>", size * (float)data.GetValueOrDefault(Keys.TextSizeKey, DefaultData[Keys.TextSizeKey]));
+                });
+            }
+            return data;
+        }
+
+        public static List<string> GetMigratedDataKeysBasedOnVersion(int version)
+        {
+            if (version == LatestVersion)
+            {
+                return null;
+            }
+            List<string> list = new List<string>(new string[] { Keys.VersionKey });
+            if (version == 1)
+            {
+                list.Add(Keys.TextKey);
+            }
+            return list;
+        }
     }
 }

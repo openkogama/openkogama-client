@@ -51,7 +51,75 @@ public class TierUnlockedItemElement : MonoBehaviour
         itemAmountText.text = "x" + tierShopItemData.Count;
     }
 
-    private GameObject CreatePreviewObjectClone() { return default; }
+    private GameObject CreatePreviewObjectClone()
+    {
+        previewObject.SetupTierInventory();
+        bool activeSelf = previewObject.GameObject.activeSelf;
+        previewObject.GameObject.SetActive(value: false);
+        bool flag = false;
+        GreyOutObjectScript[] componentsInChildren = previewObject.GameObject.GetComponentsInChildren<GreyOutObjectScript>();
+        foreach (GreyOutObjectScript greyOutObjectScript in componentsInChildren)
+        {
+            if (!greyOutObjectScript.IsGreyedIn)
+            {
+                greyOutObjectScript.GreyIn();
+                flag = true;
+            }
+        }
+        GameObject gameObject = Object.Instantiate(previewObject.GameObject);
+        previewObject.GameObject.SetActive(activeSelf);
+        JetPackVisualization jetPackVisualization = null;
+        MonoBehaviour[] componentsInChildren2 = gameObject.GetComponentsInChildren<MonoBehaviour>();
+        foreach (MonoBehaviour monoBehaviour in componentsInChildren2)
+        {
+            monoBehaviour.enabled = false;
+            if (monoBehaviour is TintObject)
+            {
+                ((TintObject)monoBehaviour).TeamTint(team);
+            }
+            if (monoBehaviour is MVPickupOwner)
+            {
+                ((MVPickupOwner)monoBehaviour).findWorldObjectParent = false;
+            }
+            if (monoBehaviour is JetPackVisualization)
+            {
+                jetPackVisualization = (JetPackVisualization)monoBehaviour;
+            }
+        }
+        ParticleSystem[] componentsInChildren3 = gameObject.GetComponentsInChildren<ParticleSystem>();
+        foreach (ParticleSystem particleSystem in componentsInChildren3)
+        {
+            particleSystem.Stop();
+            particleSystem.gameObject.SetActive(value: false);
+        }
+        UseInteractorVisualization[] componentsInChildren4 = gameObject.GetComponentsInChildren<UseInteractorVisualization>();
+        foreach (UseInteractorVisualization useInteractorVisualization in componentsInChildren4)
+        {
+            useInteractorVisualization.Disable();
+        }
+        if (jetPackVisualization == null)
+        {
+            RotateLocal rotateLocal = gameObject.AddComponent<RotateLocal>();
+            rotateLocal.rotationSpeed = 70f;
+        }
+        else
+        {
+            RotateLocal rotateLocal2 = jetPackVisualization.gameObject.AddComponent<RotateLocal>();
+            rotateLocal2.rotationSpeed = 70f;
+            jetPackVisualization.transform.localPosition = Vector3.zero;
+            cameraOffset.x += 0.075f;
+            cameraOffset.z -= 0.5f;
+        }
+        gameObject.SetActive(value: true);
+        if (flag)
+        {
+            foreach (GreyOutObjectScript greyOutObjectScript2 in componentsInChildren)
+            {
+                greyOutObjectScript2.GreyOut();
+            }
+        }
+        return gameObject;
+    }
 
     private Color GetTeamColor(MVTeam team)
     {

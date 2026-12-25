@@ -40,5 +40,22 @@ public class JumpTouchForwardingButton : MonoBehaviour, IPointerUpHandler, IPoin
         startPos = eventData.position;
     }
 
-    public void OnDrag(PointerEventData eventData) { }
+    public void OnDrag(PointerEventData eventData)
+    {
+        if (!touchPadEnabled && initialized && (eventData.position - startPos).magnitude > DeadZone)
+        {
+            TouchPadAbsolute.State state = TouchPadAbsolute.State.None;
+            if (horizontalEnabled)
+            {
+                state |= TouchPadAbsolute.State.Horizontal;
+            }
+            if (verticalEnabled)
+            {
+                state |= TouchPadAbsolute.State.Vertical;
+            }
+            touchPadAbsolute.AxisState = state;
+            touchPadAbsolute.OnPointerDown(eventData);
+            touchPadEnabled = true;
+        }
+    }
 }

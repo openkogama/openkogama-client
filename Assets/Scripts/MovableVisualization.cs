@@ -91,7 +91,29 @@ public class MovableVisualization : MonoBehaviour, IUpdatecontrollerSubscriberFi
         return gameObject;
     }
 
-    private static void RemoveAllComponentsInChildrenExclude(System.Type[] exclude, GameObject gameObject) { }
+    private static void RemoveAllComponentsInChildrenExclude(System.Type[] exclude, GameObject gameObject)
+    {
+        Component[] componentsInChildren = gameObject.GetComponentsInChildren<Component>();
+        foreach (Component component in componentsInChildren)
+        {
+            if (component.GetType() == typeof(Transform))
+            {
+                continue;
+            }
+            bool flag = true;
+            foreach (System.Type type in exclude)
+            {
+                if (type == component.GetType())
+                {
+                    flag = false;
+                }
+            }
+            if (flag)
+            {
+                UnityEngine.Object.Destroy(component);
+            }
+        }
+    }
 
     public void ChangeLOD(bool newVisible)
     {

@@ -16,7 +16,10 @@ public class RotateUIElement : MonoBehaviour
 
     public RotateUIElement() { }
 
-    private void Awake() { }
+    private void Awake()
+    {
+        originalRotation = transform.rotation;
+    }
 
     private void Update()
     {

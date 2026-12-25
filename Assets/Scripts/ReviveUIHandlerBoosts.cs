@@ -32,13 +32,34 @@ public class ReviveUIHandlerBoosts : ReviveUIHandlerBase
 
     public ReviveUIHandlerBoosts() { }
 
-    public override void Initialize(UnityAction onContinueClicked) { }
+    public override void Initialize(UnityAction onContinueClicked)
+    {
+        base.Initialize(onContinueClicked);
+        if (GamePassesManager.GamePassesActive)
+        {
+            tier = GamePassesManager.PlayerPlanetData.previewGamePassTier;
+        }
+        bool flag = GamePassesManager.GamePassesActive && IsInTempClass();
+        bool flag2 = GamePassesManager.GamePassesActive && IsInTempTier();
+        defaultUI.SetActive(!flag && flag2);
+        tempClassUI.SetActive(flag || !flag2);
+        foreach (Boost activeBoost in MVGameControllerBase.LocalPlayer.BoostController.GetActiveBoosts())
+        {
+            Object.Instantiate(boostImageSelector.GetBoostVisualization(activeBoost.Type), boostContent.transform, worldPositionStays: false);
+        }
+        if (flag || !flag2)
+        {
+            Rect rect = targetTexture.rectTransform.rect;
+            spawnRolePreviewer.SetupPreviewer((int)rect.width, (int)rect.height);
+            ChangeBackground();
+        }
+    }
 
     private void ChangeBackground()
     {
-        backgroundTier1.SetActive(tier == GamePassTier.Tier1);
-        backgroundTier2.SetActive(tier == GamePassTier.Tier2);
-        backgroundTier3.SetActive(tier == GamePassTier.Tier3);
+        backgroundTier1.SetActive(GamePassesManager.GamePassesActive && tier == GamePassTier.Tier1);
+        backgroundTier2.SetActive(GamePassesManager.GamePassesActive && tier == GamePassTier.Tier2);
+        backgroundTier3.SetActive(GamePassesManager.GamePassesActive && tier == GamePassTier.Tier3);
     }
 
     protected override void OnAdFinishedContinue()
@@ -52,6 +73,10 @@ public class ReviveUIHandlerBoosts : ReviveUIHandlerBase
 
     private bool IsInTempClass()
     {
+        if (!GamePassesManager.GamePassesActive)
+        {
+            return false;
+        }
         GamePassTier gamePassTier = MVGameControllerBase.LocalPlayer.SpawnRoleDataMediator.TierRequirement;
         GamePassTier gamePassTier2 = GamePassesManager.PlayerPlanetData.gamePassTier;
         return (int)gamePassTier > (int)gamePassTier2;
@@ -59,6 +84,10 @@ public class ReviveUIHandlerBoosts : ReviveUIHandlerBase
 
     private bool IsInTempTier()
     {
+        if (!GamePassesManager.GamePassesActive)
+        {
+            return false;
+        }
         GamePassTier gamePassTier = MVGameControllerBase.LocalPlayer.SpawnRoleDataMediator.TierRequirement;
         GamePassTier previewGamePassTier = GamePassesManager.PlayerPlanetData.previewGamePassTier;
         return (int)gamePassTier > (int)previewGamePassTier;

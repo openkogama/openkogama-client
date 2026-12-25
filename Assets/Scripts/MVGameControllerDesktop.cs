@@ -7,6 +7,8 @@ using UnityEngine.Events;
 
 public class MVGameControllerDesktop : MVGameControllerBase
 {
+    private const int ReloadFrames = 60;
+
     [SerializeField]
     private GameObject eventSystem;
     private bool applicationHasFocus = true;
@@ -58,8 +60,11 @@ public class MVGameControllerDesktop : MVGameControllerBase
         FullScreenController.Init(Screen.width, Screen.height, init: true);
 #else
         InitStandAlone(developmentMode: false);
-        FullScreenController.FullScreen = false;
-        Screen.SetResolution(940, 482, FullScreenMode.Windowed);
+        if (Time.frameCount <= ReloadFrames)
+        {
+            FullScreenController.FullScreen = false;
+            Screen.SetResolution(940, 482, FullScreenMode.Windowed);
+        }
         FullScreenController.Init(940, 482, init: true);
         Invoke(nameof(RestoreWindowFrame), 0.5f);
 #endif
