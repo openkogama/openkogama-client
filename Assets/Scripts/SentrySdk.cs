@@ -17,6 +17,7 @@ public class SentrySdk : MonoBehaviour
     private Dsn _dsn;
     private bool _initialized;
     private bool sendDefaultPii = true;
+    private static readonly bool Reporting = false;
     private bool Debug = true;
     private static SentrySdk _instance;
 
@@ -24,7 +25,7 @@ public class SentrySdk : MonoBehaviour
 
     public void Initialize(SentryConfig sentryConfig)
     {
-        if (!sentryConfig.isEnabled)
+        if (!Reporting || !sentryConfig.isEnabled)
         {
             UnityEngine.Debug.LogWarning("The client Sentry SDK is disabled for region.");
         }

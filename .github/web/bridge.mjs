@@ -123,6 +123,7 @@ function bridge(web) {
         if (!ready) {
           ready = true;
           console.log(`connected as peer ${peer}`);
+          send(Buffer.concat([Buffer.from([0xf3, 0, 1, 6, 0x1e, 1, 4, 1, 0]), Buffer.alloc(32)]));
           early.splice(0).forEach(send);
         }
       } else if (type === 4) return close("server disconnected");
@@ -155,6 +156,7 @@ function bridge(web) {
   }, 50);
 
   web.on("message", data => {
+    if (data[0] === 0xf3 && data[1] === 0) return;
     if (data[0] === 0xf3 && data[1] === 6 && data[2] === 1 && data.length >= 11) {
       const pong = Buffer.from("f30701" + "0000" + "2a" + "0002" + "0169" + "00000000" + "0269" + "00000000", "hex");
       data.copy(pong, 10, 7, 11);
