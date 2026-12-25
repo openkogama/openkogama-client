@@ -106,7 +106,7 @@ public class BrowserSocket : IPhotonSocket
             int length;
             while (id != 0 && (length = BrowserSocketPeek(id)) >= 0)
             {
-                byte[] message = new byte[length];
+                byte[] message = new byte[Mathf.Max(length, 3)];
                 BrowserSocketRead(id, message, length);
                 if (length > 0)
                 {

@@ -59,4 +59,7 @@ await shot("later");
 await writeFile(join(out, "client.log"), log.join("\n"));
 await browser.close();
 bridge.kill();
-process.exit(0);
+const text = log.join("\n");
+const entered = text.includes("Activating Culling") && !/RuntimeError|halted/.test(text);
+console.log(JSON.stringify({ server, entered, lines: log.length }));
+process.exit(entered ? 0 : 1);
