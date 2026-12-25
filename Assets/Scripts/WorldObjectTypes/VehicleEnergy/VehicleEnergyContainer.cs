@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace WorldObjectTypes.VehicleEnergy
@@ -46,13 +47,92 @@ namespace WorldObjectTypes.VehicleEnergy
             consumingEnergy = consuming;
         }
 
-        public void RefillEnergy(VehicleEnergyRefill vehicleEnergyRefill) { }
-        private void ConfirmPrediction(VehicleEnergyRefill vehicleEnergyRefill) { }
-        private void FixedUpdate() { }
-        public void RollbackPrediction(int spawnerId) { }
-        private void DoRollback(int key, VehicleEnergyRefill vehicleEnergyRefill) { }
-        private void RollbackPrediction(VehicleEnergyRefill existingRefill) { }
-        private void DoPrediction(VehicleEnergyRefill vehicleEnergyRefill) { }
-        private void DoRefillEnergy(VehicleEnergyRefill vehicleEnergyRefill) { }
+        public void RefillEnergy(VehicleEnergyRefill vehicleEnergyRefill)
+        {
+            VehicleEnergyRefillPrediction existing;
+            if (vehicleEnergyRefill.prediction)
+            {
+                if (!predictions.ContainsKey(vehicleEnergyRefill.spawnerId))
+                {
+                    DoPrediction(vehicleEnergyRefill);
+                    DoRefillEnergy(vehicleEnergyRefill);
+                }
+            }
+            else if (predictions.TryGetValue(vehicleEnergyRefill.spawnerId, out existing))
+            {
+                if (existing.vehicleEnergyRefill.spawnerId == vehicleEnergyRefill.spawnerId && Mathf.Abs(existing.vehicleEnergyRefill.amount - vehicleEnergyRefill.amount) < 0.01f)
+                {
+                    ConfirmPrediction(vehicleEnergyRefill);
+                }
+                else
+                {
+                    RollbackPrediction(existing.vehicleEnergyRefill);
+                }
+            }
+        }
+
+        private void ConfirmPrediction(VehicleEnergyRefill vehicleEnergyRefill)
+        {
+            predictions.Remove(vehicleEnergyRefill.spawnerId);
+        }
+
+        private void FixedUpdate()
+        {
+            counter++;
+            if (counter <= 50)
+            {
+                return;
+            }
+            counter = 0;
+            foreach (KeyValuePair<int, VehicleEnergyRefillPrediction> prediction in predictions.ToList())
+            {
+                if (Time.time - prediction.Value.timestamp > 5f)
+                {
+                    DoRollback(prediction.Key, prediction.Value.vehicleEnergyRefill);
+                }
+            }
+        }
+
+        public void RollbackPrediction(int spawnerId)
+        {
+            if (predictions.TryGetValue(spawnerId, out VehicleEnergyRefillPrediction existing))
+            {
+                DoRollback(spawnerId, existing.vehicleEnergyRefill);
+            }
+        }
+
+        private void DoRollback(int key, VehicleEnergyRefill vehicleEnergyRefill)
+        {
+            RollbackPrediction(vehicleEnergyRefill);
+            predictions.Remove(key);
+        }
+
+        private void RollbackPrediction(VehicleEnergyRefill existingRefill)
+        {
+            energyStorage -= existingRefill.amount * originalEnergyStorage;
+            if (energyStorage < 0f)
+            {
+                energyStorage = 0f;
+            }
+        }
+
+        private void DoPrediction(VehicleEnergyRefill vehicleEnergyRefill)
+        {
+            predictions.Add(vehicleEnergyRefill.spawnerId, new VehicleEnergyRefillPrediction
+            {
+                vehicleEnergyRefill = vehicleEnergyRefill,
+                timestamp = Time.time
+            });
+        }
+
+        private void DoRefillEnergy(VehicleEnergyRefill vehicleEnergyRefill)
+        {
+            energyStorage += vehicleEnergyRefill.amount * originalEnergyStorage;
+            if (energyStorage > originalEnergyStorage)
+            {
+                energyStorage = originalEnergyStorage;
+            }
+            OnRefill?.Invoke();
+        }
     }
 }

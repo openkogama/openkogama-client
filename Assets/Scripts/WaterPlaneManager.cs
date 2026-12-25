@@ -1,4 +1,6 @@
 using System;
+using Assets.Scripts.ProfileSettings;
+using MV.WorldObject.MetaData;
 using UnityEngine;
 
 public class WaterPlaneManager : MonoBehaviour
@@ -35,7 +37,17 @@ public class WaterPlaneManager : MonoBehaviour
         }
     }
 
-    public bool IsLethal { get => default; set { } }
+    public bool IsLethal
+    {
+        get
+        {
+            return water.IsLethal;
+        }
+        set
+        {
+            water.IsLethal = value;
+        }
+    }
 
     public WaterPlaneManager() { }
 
@@ -78,8 +90,15 @@ public class WaterPlaneManager : MonoBehaviour
         }
     }
 
-    protected void OnEnable() { }
-    protected void OnDisable() { }
+    protected void OnEnable()
+    {
+        ProfileSettingsManager.ProfileSettingsChanged[ProfileSettingKey.LightQuality] = (Action<object>)Delegate.Combine(ProfileSettingsManager.ProfileSettingsChanged[ProfileSettingKey.LightQuality], new Action<object>(HandleQualityChanged));
+    }
+
+    protected void OnDisable()
+    {
+        ProfileSettingsManager.ProfileSettingsChanged[ProfileSettingKey.LightQuality] = (Action<object>)Delegate.Remove(ProfileSettingsManager.ProfileSettingsChanged[ProfileSettingKey.LightQuality], new Action<object>(HandleQualityChanged));
+    }
 
     public void AddWaterPlaneLogicCube(MVWaterPlane logicCube)
     {
@@ -153,6 +172,14 @@ public class WaterPlaneManager : MonoBehaviour
         }
     }
 
-    private void HandleSkyboxColorChanged(Color newColor) { }
-    private void HandleQualityChanged(object value) { }
+    private void HandleSkyboxColorChanged(Color newColor)
+    {
+        water.WaterHorizon = newColor;
+    }
+
+    private void HandleQualityChanged(object value)
+    {
+        audioHD = (int)(LightingQualityLevel)value != 0;
+        water.waterMode = (audioHD ? Water.WaterMode.Reflective : Water.WaterMode.Simple);
+    }
 }

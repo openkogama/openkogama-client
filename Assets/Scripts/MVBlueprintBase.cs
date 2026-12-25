@@ -100,7 +100,7 @@ public class MVBlueprintBase : MVGroup
         return true;
     }
 
-    private void MapDataToFields()
+    protected void MapDataToFields()
     {
         if (!Data.ContainsKey("BlueprintData"))
         {

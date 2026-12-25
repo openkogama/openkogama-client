@@ -15,7 +15,28 @@ public class VehicleEquipable : MVEquipable
         this.currentItem = currentItem;
     }
 
-    public override bool Equip(AvatarItemType type, AvatarEquipableType equipType, Dictionary<object, object> itemData, int variantID = 0) { return default; }
+    public override bool Equip(AvatarItemType type, AvatarEquipableType equipType, Dictionary<object, object> itemData, int variantID = 0)
+    {
+        if (equipType == AvatarEquipableType.Modifier)
+        {
+            if (type == AvatarItemType.Health)
+            {
+                interactableLocal.Heal(float.PositiveInfinity, null);
+                return true;
+            }
+            return false;
+        }
+        Dictionary<object, object> dictionary = new Dictionary<object, object>();
+        dictionary.Add("type", (int)type);
+        dictionary.Add("variantId", variantID);
+        dictionary.Add("updateItemState", 4);
+        if (itemData != null)
+        {
+            dictionary.Add("itemData", itemData);
+        }
+        currentItem.Value = dictionary;
+        return true;
+    }
 
     public override void Holster()
     {

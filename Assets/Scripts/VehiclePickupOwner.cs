@@ -21,7 +21,13 @@ public class VehiclePickupOwner : MVPickupOwner
         IsLocal = false;
     }
 
-    protected override void SetupItemTransform() { }
+    protected override void SetupItemTransform()
+    {
+        currentItem.transform.parent = mountTransform;
+        currentItem.transform.localPosition = Vector3.zero;
+        currentItem.transform.localRotation = Quaternion.identity;
+        currentItem.OnEquip();
+    }
 
     protected override void Unequip()
     {

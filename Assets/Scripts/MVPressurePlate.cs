@@ -168,7 +168,15 @@ public class MVPressurePlate : MVLogicObject, IIsLogicObjectFiringEventHandler, 
         MVGameControllerBase.OperationRequests.TriggerBoxExit(Id, instigatorWOID);
     }
 
-    public override void Destroy() { }
+    public override void Destroy()
+    {
+        plateObject.TriggerBoxEvents.TriggerEnter -= triggerBoxEvents_TriggerEnter;
+        plateObject.TriggerBoxEvents.TriggerExit -= triggerBoxEvents_TriggerExit;
+        plateObject.TriggerBoxEvents.TriggerEnter -= useInteractor.TriggerBoxEvents_TriggerEnter;
+        plateObject.TriggerBoxEvents.TriggerExit -= useInteractor.TriggerBoxEvents_TriggerExit;
+        useInteractor.OnDestroy(Data);
+        base.Destroy();
+    }
 
     public override Bounds GetLocalBounds(BoundsContext boundsContext)
     {

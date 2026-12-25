@@ -105,5 +105,21 @@ public class MVPointLight : MVLogicObject, ILogicWorldObject
         lightObject.PointLightPlaneMesh.materials[0].SetColor("_TintColor", new Color(array[0], array[1], array[2], 1f));
     }
 
-    private void SetLightToData() { }
+    private void SetLightToData()
+    {
+        if (Data.ContainsKey("color"))
+        {
+            float[] array = (float[])Data["color"];
+            lightComponent.color = new Color(array[0], array[1], array[2]);
+        }
+        if (Data.ContainsKey("intensity") && Data.ContainsKey("range"))
+        {
+            float num = (float)Data["range"];
+            lightComponent.intensity = (float)Data["intensity"];
+            lightComponent.range = num;
+            float num2 = Mathf.Max(num / 10f * 0.5f, 0.03f);
+            lightObject.PointLightPlaneTransform.localScale = new Vector3(num2, num2, num2);
+            cullingSubscriberBase.Radius = num;
+        }
+    }
 }

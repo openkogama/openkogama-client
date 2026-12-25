@@ -193,7 +193,7 @@ public class MVCubeModelInstance : MVCubeModelBase
         previewBox.Show(PrefabPool.Instance.PreviewBoxMaterial, GetCorners(bounds));
     }
 
-    private Vector3[] GetCorners(Bounds bounds)
+    public Vector3[] GetCorners(Bounds bounds)
     {
         float num = 0f;
         num = ((MVGameControllerBase.GameMode != MVGameMode.Edit || !MVGameControllerBase.EditModeUI.IsGridSnap()) ? 0.0625f : 1f);

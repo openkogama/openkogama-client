@@ -160,7 +160,18 @@ public class UseLever : MVLogicObject, IIsLogicObjectFiringEventHandler, ILogicW
         LogicObjectManager.ResetChunk(Id, MVGameControllerBase.WOCM);
     }
 
-    public override void Destroy() { }
+    public override void Destroy()
+    {
+        if (MVGameControllerBase.EditModeUI != null)
+        {
+            IEditModeUI editModeUI = MVGameControllerBase.EditModeUI;
+            editModeUI.EditModeChange = (Action<EditModeChangeArgs>)Delegate.Remove(editModeUI.EditModeChange, new Action<EditModeChangeArgs>(OnEditModeChange));
+        }
+        useLeverObject.TriggerBoxEvents.TriggerEnter -= useLeverObject.UseInteractor.TriggerBoxEvents_TriggerEnter;
+        useLeverObject.TriggerBoxEvents.TriggerExit -= useLeverObject.UseInteractor.TriggerBoxEvents_TriggerExit;
+        useLeverObject.UseInteractor.OnDestroy(Data);
+        base.Destroy();
+    }
 
     public void OnEditModeChange(EditModeChangeArgs arg)
     {

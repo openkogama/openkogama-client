@@ -262,7 +262,10 @@ public class MVTeamManager
         return GetPlayersInTeam(team).Count;
     }
 
-    public int GetNoOfPlayersInTeamWithoutLocalPlayer(MVTeam team) { return default; }
+    public int GetNoOfPlayersInTeamWithoutLocalPlayer(MVTeam team)
+    {
+        return MVGameControllerBase.Game.MVPlayerContainer.ActivePlayers.Where((MVPlayer player) => player.Team == team && player != MVGameControllerBase.Game.MVPlayerContainer.LocalPlayer).ToList().Count;
+    }
 
     public override string ToString()
     {
