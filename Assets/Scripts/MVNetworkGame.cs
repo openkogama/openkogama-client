@@ -3238,6 +3238,12 @@ public class MVNetworkGame : IPhotonPeerListener
             ProfileSettingsManager.Init(new ProfileSettingsState());
         }
         string streamingAssetsUrl = (string)returnValues[(byte)MVParameterKeys.AssetBundleRootUrl];
+#if UNITY_WEBGL && !UNITY_EDITOR
+        if (streamingAssetsUrl.Contains("/bundles-") && !streamingAssetsUrl.EndsWith("-webgl/", StringComparison.Ordinal))
+        {
+            streamingAssetsUrl = streamingAssetsUrl.TrimEnd('/') + "-webgl/";
+        }
+#endif
         Urls.Init(apiUrl, streamingAssetsUrl);
         TM.LoadLanguage(MVGameControllerBase.GameSessionData.language);
     }

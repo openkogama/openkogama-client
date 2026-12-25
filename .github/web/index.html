@@ -4,13 +4,19 @@
 <canvas id="unity-canvas" width="940" height="482" tabindex="-1"></canvas>
 <script src="Build/WebGLBuild.loader.js"></script>
 <script>
-  const session = new URLSearchParams(location.search).get("session");
+  const query = new URLSearchParams(location.search);
+  const session = query.get("session");
+  const bridged = text => {
+    const data = JSON.parse(text);
+    if (query.has("bridge") && data.serverIP) data.serverIP = query.get("bridge");
+    return JSON.stringify(data);
+  };
   let resolve;
   const game = new Promise(done => resolve = done);
   const reply = (request, data) => game.then(instance =>
     instance.SendMessage("BrowserComm", "ExternalCallback", JSON.stringify({ callbackId: JSON.parse(request).callbackId, data })));
   window.UNITY_sendSessionUrl = request => reply(request, session);
-  window.UNITY_sendPlayerParams = request => fetch(session).then(response => response.text()).then(text => reply(request, text));
+  window.UNITY_sendPlayerParams = request => fetch(session).then(response => response.text()).then(text => reply(request, bridged(text)));
   window.UNITY_sendLoadStats = request => reply(request, JSON.stringify({ DOMReady: 0, PluginInit: 0 }));
   window.get_browser_version = () => game.then(instance => instance.SendMessage("BrowserComm", "GiveBrowserInfo", "Chrome,120"));
   createUnityInstance(document.getElementById("unity-canvas"), {

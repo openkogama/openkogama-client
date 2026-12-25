@@ -1,0 +1,37 @@
+name: live
+
+on:
+  push:
+    branches: [work]
+    paths: [".github/web/live.mjs", ".github/web/bridge.mjs", ".github/workflows/live.yml"]
+
+jobs:
+  join:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        name: [garden, kogamarp]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh run list -w web -b work -s success -L 1 --json databaseId -q '.[0].databaseId')
+          gh run download "$id" -n web -D web
+          cp .github/web/index.html web/index.html
+      - run: |
+          npm install --no-save playwright ws
+          npx playwright install --with-deps chromium
+          node .github/web/live.mjs web out "https://${{ matrix.name }}.cartoonchaoos.pl"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-${{ matrix.name }}
+          path: out

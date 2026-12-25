@@ -1,0 +1,62 @@
+import { chromium } from "playwright";
+import { createServer } from "node:http";
+import { readFile, mkdir, writeFile } from "node:fs/promises";
+import { extname, join, normalize } from "node:path";
+import { spawn } from "node:child_process";
+import { createWriteStream } from "node:fs";
+
+const [root, out, server] = process.argv.slice(2);
+const types = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm" };
+await mkdir(out, { recursive: true });
+createServer(async (request, response) => {
+  const path = normalize(new URL(request.url, "http://x").pathname);
+  const body = await readFile(join(root, path === "/" ? "index.html" : path)).catch(() => null);
+  response.writeHead(body ? 200 : 404, { "content-type": path === "/" ? "text/html" : types[extname(path)] ?? "application/octet-stream" });
+  response.end(body);
+}).listen(9000);
+
+const content = await (await fetch(`${server}/api/content?client=3.5.25`)).json();
+const session = `${server}/session?` + new URLSearchParams({
+  mode: "play", client: "3.5.25", unity: "6000.2.7f2", name: "webtest",
+  patches: "world-switch,teleport,camera" + (content.themesVersion ? ",themes" : ""), ...(content.themesVersion && { themes: content.themesVersion }),
+});
+const first = await (await fetch(session)).json();
+const bridge = spawn("node", [".github/web/bridge.mjs", "9100", first.serverIP.replace(/^ws:\/\//, "")]);
+const bridgeLog = createWriteStream(join(out, "bridge.log"));
+bridge.stdout.pipe(bridgeLog);
+bridge.stderr.pipe(bridgeLog);
+
+const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const page = await browser.newPage({ viewport: { width: 940, height: 482 } });
+const log = [];
+page.on("console", message => message.text().includes("AudioContext") || log.push(`[${message.type()}] ${message.text()}`));
+page.on("pageerror", error => log.push(`[pageerror] ${error.stack ?? error}`));
+page.on("requestfailed", request => log.push(`[failed] ${request.url()} ${request.failure()?.errorText}`));
+page.on("response", response => { if (response.status() >= 400) log.push(`[${response.status()}] ${response.url()}`); });
+page.on("websocket", socket => {
+  log.push(`[socket] ${socket.url()}`);
+  socket.on("close", () => log.push("[socket] closed"));
+});
+await page.route(/\/bundles-[^/]+\//, (route, request) => {
+  const url = request.url();
+  return url.includes("-webgl/") ? route.continue() : route.fulfill({ status: 302, headers: { location: url.replace(/(\/bundles-[^/]+)\//, "$1-webgl/"), "access-control-allow-origin": "*" } });
+});
+await page.goto("http://127.0.0.1:9000/?" + new URLSearchParams({ session, bridge: "ws://127.0.0.1:9100" }));
+const shot = name => page.screenshot({ path: join(out, name + ".png"), timeout: 60000 }).catch(error => log.push("[shot] " + error.message));
+for (let i = 1; i <= 8; i++) {
+  await page.waitForTimeout(12000);
+  await shot("load-" + i);
+}
+await page.mouse.click(470, 179);
+await page.waitForTimeout(12000);
+await shot("playing");
+await page.keyboard.down("w");
+await page.waitForTimeout(3000);
+await page.keyboard.up("w");
+await shot("walked");
+await page.waitForTimeout(15000);
+await shot("later");
+await writeFile(join(out, "client.log"), log.join("\n"));
+await browser.close();
+bridge.kill();
+process.exit(0);
