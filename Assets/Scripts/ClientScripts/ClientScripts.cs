@@ -67,6 +67,8 @@ public unsafe class ClientScripts : MonoBehaviour
     private bool worldReady;
     private bool nudged;
     private bool touched;
+    private const int FetchLimit = 8;
+    private int fetching;
     private const float TouchHeight = 370f;
     private const float SwipeStart = 10f;
     private const float SwipeNotch = 40f;
@@ -773,20 +775,26 @@ public unsafe class ClientScripts : MonoBehaviour
             {
                 continue;
             }
-            bool fetched = true;
+            HashSet<string> missing = new HashSet<string>();
             foreach (Entry entry in script.Value)
             {
-                if (File.Exists(Path.Combine(store, entry.hash)))
+                if (missing.Contains(entry.hash) || File.Exists(Path.Combine(store, entry.hash)))
                 {
                     continue;
                 }
-                using (UnityWebRequest request = UnityWebRequest.Get(root + "/api/scripts/" + entry.hash))
+                missing.Add(entry.hash);
+                while (fetching >= FetchLimit)
                 {
-                    request.timeout = 10;
-                    yield return request.SendWebRequest();
-                    fetched = request.result == UnityWebRequest.Result.Success && Keep(store, entry.hash, request.downloadHandler.data) && fetched;
+                    yield return null;
                 }
+                fetching++;
+                StartCoroutine(Fetch(entry.hash));
             }
+            while (fetching > 0)
+            {
+                yield return null;
+            }
+            bool fetched = script.Value.TrueForAll(entry => File.Exists(Path.Combine(store, entry.hash)));
             if (fetched && Apply(script.Key, script.Value))
             {
                 applied[script.Key] = signature.ToString();
@@ -802,6 +810,26 @@ public unsafe class ClientScripts : MonoBehaviour
         {
             announced = joined;
             Log(joined.Length == 0 ? "no scripts from " + root : "scripts from " + root + ": " + joined);
+        }
+    }
+
+    private IEnumerator Fetch(string hash)
+    {
+        using (UnityWebRequest request = UnityWebRequest.Get(root + "/api/scripts/" + hash))
+        {
+            request.timeout = 30;
+            yield return request.SendWebRequest();
+            try
+            {
+                if (request.result == UnityWebRequest.Result.Success)
+                {
+                    Keep(store, hash, request.downloadHandler.data);
+                }
+            }
+            finally
+            {
+                fetching--;
+            }
         }
     }
 

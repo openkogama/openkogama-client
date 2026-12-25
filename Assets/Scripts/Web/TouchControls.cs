@@ -15,6 +15,9 @@ public class TouchControls : MonoBehaviour
     private const float StickFull = 0.8f;
     private const float LookScale = 0.22f;
     private const float TapTime = 0.35f;
+    private const float InterfaceScale = 1.4f;
+    private readonly HashSet<int> enlarged = new HashSet<int>();
+    private float enlargeAt;
     private const float TapDistance = 10f;
     private const float ShortestPress = 0.08f;
     private const float GlideFade = 11f;
@@ -284,6 +287,7 @@ public class TouchControls : MonoBehaviour
 
     private void Update()
     {
+        Enlarge();
         Settle();
         bool active = locked && MVGameControllerBase.IsInitialized && MVGameControllerBase.PlayModeUI != null && !MVGameControllerBase.PlayModeUI.IsInPauseMenu && !ClientScripts.Blocking && !Typing();
         if (active != Active)
@@ -308,6 +312,34 @@ public class TouchControls : MonoBehaviour
         Look = turn * (LookScale * Mathf.Lerp(0.8f, 1.5f, pace / 1400f));
         Steer();
         Animate();
+    }
+
+    private void Enlarge()
+    {
+        if (Time.unscaledTime < enlargeAt)
+        {
+            return;
+        }
+        enlargeAt = Time.unscaledTime + 0.5f;
+        foreach (CanvasScaler scaler in FindObjectsByType<CanvasScaler>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (!enlarged.Add(scaler.GetInstanceID()))
+            {
+                continue;
+            }
+            if (scaler.uiScaleMode == CanvasScaler.ScaleMode.ScaleWithScreenSize)
+            {
+                scaler.referenceResolution /= InterfaceScale;
+            }
+            else
+            {
+                scaler.scaleFactor *= InterfaceScale;
+            }
+            if (Application.absoluteURL.Contains("touch=1"))
+            {
+                Debug.Log("canvas " + scaler.name + " " + scaler.uiScaleMode + " " + scaler.referenceResolution + " " + scaler.scaleFactor);
+            }
+        }
     }
 
     private void Settle()

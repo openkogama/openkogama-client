@@ -117,6 +117,10 @@ if (phone) {
   await tap(422, 60);
   await tap(236, 31);
   await shot("menu");
+  if (server.includes("garden")) {
+    await tap(422, 178);
+    await shot("settings");
+  }
   await finish();
 }
 await page.mouse.click(470, 179);

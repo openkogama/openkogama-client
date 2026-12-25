@@ -26,7 +26,7 @@ namespace runtime {
         constexpr int FailureLimit = 10;
         constexpr std::chrono::seconds FailureWindow(10);
 #ifdef __EMSCRIPTEN__
-        constexpr std::chrono::milliseconds CallBudget(250);
+        constexpr std::chrono::milliseconds CallBudget(1000);
 #else
         constexpr std::chrono::milliseconds CallBudget(50);
 #endif
