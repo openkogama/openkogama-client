@@ -70,7 +70,7 @@ public class WaterPlaneManager : MonoBehaviour
         underwaterCameraPlaneRenderer = underwaterCameraPlane.GetComponent<Renderer>();
         water.gameObject.SetActive(value: false);
         mainCamera = Camera.main;
-        lowPassFilter = mainCamera.GetComponent<AudioLowPassFilter>();
+        lowPassFilter = mainCamera.GetComponentInChildren<AudioLowPassFilter>();
         reverbFilter = mainCamera.GetComponent<AudioReverbFilter>();
     }
 
@@ -148,6 +148,7 @@ public class WaterPlaneManager : MonoBehaviour
     private void UpdateUnderwaterCameraEffects()
     {
         bool flag = mainCamera.transform.position.y < transform.position.y;
+        water.isCameraAboveWater = !flag;
         underwaterCameraPlaneRenderer.enabled = flag;
         if (underwaterCameraPlaneRenderer.enabled)
         {
@@ -155,7 +156,11 @@ public class WaterPlaneManager : MonoBehaviour
         }
         if (lowPassFilter == null)
         {
-            lowPassFilter = mainCamera.GetComponent<AudioLowPassFilter>();
+            lowPassFilter = mainCamera.GetComponentInChildren<AudioLowPassFilter>();
+        }
+        if (lowPassFilter == null || reverbFilter == null)
+        {
+            return;
         }
         if (flag && !lowPassFilter.enabled)
         {

@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { createWriteStream } from "node:fs";
 
 const [root, out, server] = process.argv.slice(2);
@@ -17,7 +18,7 @@ createServer(async (request, response) => {
 
 const content = await (await fetch(`${server}/api/content?client=3.5.25`)).json();
 const session = `${server}/session?` + new URLSearchParams({
-  mode: "play", client: "3.5.25", unity: "6000.2.7f2", name: "webtest",
+  mode: "play", client: "3.5.25", unity: "6000.2.7f2", name: "webtest", key: randomUUID().replaceAll("-", ""),
   patches: "world-switch,teleport,camera" + (content.themesVersion ? ",themes" : ""), ...(content.themesVersion && { themes: content.themesVersion }),
 });
 const first = await (await fetch(session)).json();
@@ -61,5 +62,5 @@ await browser.close();
 bridge.kill();
 const text = log.join("\n");
 const entered = text.includes("Activating Culling") && !/RuntimeError|halted/.test(text);
-console.log(JSON.stringify({ server, entered, lines: log.length }));
+console.log(JSON.stringify({ server, entered, exceptions: (text.match(/Exception: /g) ?? []).length, lines: log.length }));
 process.exit(entered ? 0 : 1);
