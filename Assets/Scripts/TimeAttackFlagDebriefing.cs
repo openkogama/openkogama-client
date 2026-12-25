@@ -40,8 +40,12 @@ public class TimeAttackFlagDebriefing : MonoBehaviour
         if (!MVGameControllerBase.SpawnRoleDataMediatorLocal.SpawnRoleModeTypeWrapper.IsInMode(SpawnRoleModeType.Hidden))
         {
             previousAvatarModeType = SpawnRoleModeType.Playing;
+            if (MVGameControllerBase.EditModeUI != null && MVGameControllerBase.EditModeUI.IsInPlayInEditMode)
+            {
+                OnEnterPlayModeFromEditMode();
+            }
         }
-        gameObject.SetActive(value: false);
+        gameObject.SetActive(shouldStartFlagCountdown);
     }
 
     private void OnDestroy()
@@ -107,7 +111,15 @@ public class TimeAttackFlagDebriefing : MonoBehaviour
         SendNotification(captureTime, flag);
     }
 
-    private void OnEnterPlayModeFromEditMode() { }
+    private void OnEnterPlayModeFromEditMode()
+    {
+        WinningConditionControl.TryGetPrioritizedStat(out var statType);
+        if (!isDebriefingOn && statType == GameStatCounterType.TimeAttackFlag)
+        {
+            MVGameControllerBase.PlayModeUI.IsInPauseMenu = true;
+            shouldStartFlagCountdown = true;
+        }
+    }
 
     public void InitializeCountDown()
     {
@@ -272,7 +284,19 @@ public class TimeAttackFlagDebriefing : MonoBehaviour
         }
     }
 
-    private void ExitDebriefing() { }
+    private void ExitDebriefing()
+    {
+        canvasGroup.alpha = 0f;
+        isWaitingForStart = true;
+        isExitingDebriefing = false;
+        waitStartTime = Time.time;
+        MVGameControllerBase.Game.LocalPlayer.ResetCheckpoint();
+        MVGameControllerBase.FlagDebriefingControl.EndFlagDebriefing();
+        if (previousAvatarModeType != SpawnRoleModeType.Playing)
+        {
+            MVGameControllerBase.GameEventManager.AvatarCommandsPlayMode.EnterPlayingState();
+        }
+    }
 
     private void EndDebriefingEarly()
     {

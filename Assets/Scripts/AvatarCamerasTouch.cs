@@ -23,13 +23,66 @@ public class AvatarCamerasTouch : MonoBehaviour, IAvatarCameraController
 
     public AvatarCamerasTouch() { }
 
-    public void Initialize(MVAvatarLocal avatarLocal) { }
-    public void ActivateCameraController() { }
-    public void SetCamera(CameraType cameraType) { }
-    public void SetCamera(MVCameraBase cameraBase) { }
-    public void PushCamera(CameraType cameraType) { }
-    public void PushCamera(MVCameraBase cameraBase) { }
-    public void RemoveCamera(CameraType cameraType) { }
-    public void RemoveCamera(MVCameraBase cameraBase) { }
-    public List<MVCameraBase> GetCameraBases() { return default; }
+    public void Initialize(MVAvatarLocal avatarLocal)
+    {
+        firstPersonMobileCamera.Initialize(avatarLocal);
+        thirdPersonMobileCamera.Initialize(avatarLocal);
+        lobbyStateCamera.Initialize(avatarLocal);
+        timeAttackFlagDebriefingCamera.Initialize(avatarLocal);
+        timeAttackFlagCountdownCamera.Initialize(avatarLocal);
+        ghostCamera.Initialize(avatarLocal);
+        deadCamera.Initialize(avatarLocal);
+        avatarCamerasWrapper.Add(firstPersonMobileCamera);
+        avatarCamerasWrapper.Add(thirdPersonMobileCamera);
+        avatarCamerasWrapper.Add(lobbyStateCamera);
+        avatarCamerasWrapper.Add(timeAttackFlagDebriefingCamera);
+        avatarCamerasWrapper.Add(timeAttackFlagCountdownCamera);
+        avatarCamerasWrapper.Add(ghostCamera);
+        avatarCamerasWrapper.Add(deadCamera);
+        cameraController.Initialize(GetCameraBases());
+        if (!MVGameControllerBase.MainCameraManager.IsCameraControllerSet())
+        {
+            ActivateCameraController();
+        }
+    }
+
+    public void ActivateCameraController()
+    {
+        MVGameControllerBase.MainCameraManager.SetCameraController(cameraController);
+    }
+
+    public void SetCamera(CameraType cameraType)
+    {
+        cameraController.SetCamera(cameraType);
+    }
+
+    public void SetCamera(MVCameraBase cameraBase)
+    {
+        cameraController.SetCamera(cameraBase);
+    }
+
+    public void PushCamera(CameraType cameraType)
+    {
+        cameraController.PushCamera(cameraType);
+    }
+
+    public void PushCamera(MVCameraBase cameraBase)
+    {
+        cameraController.PushCamera(cameraBase);
+    }
+
+    public void RemoveCamera(CameraType cameraType)
+    {
+        cameraController.RemoveCamera(cameraType);
+    }
+
+    public void RemoveCamera(MVCameraBase cameraBase)
+    {
+        cameraController.RemoveCamera(cameraBase);
+    }
+
+    public List<MVCameraBase> GetCameraBases()
+    {
+        return avatarCamerasWrapper.GetCameraBases();
+    }
 }

@@ -1,3 +1,4 @@
+using WorldObjectInteractionSystem.UseSystem;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -48,7 +49,36 @@ public class MVWorldObjectSpawnerVehicle : MVWorldObjectSpawner
         }
     }
 
-    public override void Initialize() { }
+    public override void Initialize()
+    {
+        if (GetChild("spawnWorldObjectID") == null)
+        {
+            Debug.LogError("Could not get spawnPoint child spawnWorldObjectID. This should only happend when creating a spawner with a new vehicle");
+            return;
+        }
+        base.Initialize();
+        MVVehicleBase mVVehicleBase = (MVVehicleBase)GetChild(spawnWorldObjectID);
+        useInteractor = new UseInteractor(this, spawnerObject.UseInteractorRotator, reset: true, triggerBoxEvents.Collider, Use, CheckCanUse, 3.5f);
+        triggerBoxEvents.TriggerEnterOverride += useInteractor.TriggerBoxEvents_TriggerEnter;
+        triggerBoxEvents.TriggerExitOverride += useInteractor.TriggerBoxEvents_TriggerExit;
+        InitializeCommon();
+        useInteractor.AddRequirement(new GameCoinLogic(spawnerObject.UseInteractorRotator));
+        useInteractor.AddRequirement(new LevelBasedUseRequirement(spawnerObject.UseInteractorRotator));
+        useInteractor.AddRequirement(new GameRankRequirement(spawnerObject.UseInteractorRotator, this, hasUseButtonWhenFree: false));
+        useInteractor.AddRequirement(new RewardedAdRequirement(spawnerObject.UseInteractorRotator));
+        useInteractor.UpdateData(Data);
+        lodGameObject = mVVehicleBase.Visualization.gameObject;
+        interactionFlags |= mVVehicleBase.InteractionFlags;
+        interactionFlags |= InteractionFlags.DirectlySelectable;
+        interactionFlags |= InteractionFlags.CanUseLevel;
+        interactionFlags |= InteractionFlags.CanUseGameCoins;
+        interactionFlags |= InteractionFlags.CanUseRewardedAd;
+        pickupItemObjectScript = gameObject.AddComponent<GreyOutObjectScript>();
+        pickupItemObjectScript.pickupObject = MVGameControllerBase.WOCM.GetWorldObjectClient(spawnWorldObjectID).GameObject;
+        pickupItemObjectScript.InitializeOriginalMaterials();
+        initFlag = true;
+        SetupCulling();
+    }
 
     protected void SetupCulling()
     {

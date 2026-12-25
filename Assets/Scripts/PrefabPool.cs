@@ -1,3 +1,4 @@
+using Assets.Scripts.WorldObjectTypes.MeleeWeapon;
 using System;
 using System.Collections.Generic;
 using IngameController.MVEditor;
@@ -596,6 +597,51 @@ public class PrefabPool : MonoBehaviour
         };
     }
 
-    public static EquipableData GetPickupPrefab(AvatarItemType avatarItemType, int itemId) { return default; }
-    private void BuildLookupTables() { }
+    public static EquipableData GetPickupPrefab(AvatarItemType avatarItemType, int itemId)
+    {
+        if (avatarItemType == AvatarItemType.MeleeWeapon)
+        {
+            return instance.meleeWeaponPrefabLUT[MeleeWeaponData.IsLegacySword(itemId)];
+        }
+        return instance.pickupPrefabLUT[avatarItemType];
+    }
+
+    private void BuildLookupTables()
+    {
+        pickupPrefabLUT = new Dictionary<AvatarItemType, EquipableData>
+        {
+            { AvatarItemType.CenterGun, new EquipableData(avatarCenterGunPrefab, AvatarEquipableType.Weapon) },
+            { AvatarItemType.ImpulseGun, new EquipableData(avatarImpulseGunPrefab, AvatarEquipableType.Weapon) },
+            { AvatarItemType.Health, new EquipableData(avatarHealthPrefab, AvatarEquipableType.Modifier) },
+            { AvatarItemType.Bazooka, new EquipableData(avatarBazookaPrefab, AvatarEquipableType.Weapon) },
+            { AvatarItemType.RailGun, new EquipableData(avatarRailGunPrefab, AvatarEquipableType.Weapon) },
+            { AvatarItemType.Mutant, new EquipableData(avatarMutantPrefab, AvatarEquipableType.Modifier) },
+            { AvatarItemType.MeleeWeapon, new EquipableData(avatarMeleeWeaponPrefab, AvatarEquipableType.Weapon) },
+            { AvatarItemType.Shotgun, new EquipableData(avatarShotgunPrefab, AvatarEquipableType.Weapon) },
+            { AvatarItemType.Flamethrower, new EquipableData(avatarFlamethrowerPrefab, AvatarEquipableType.Weapon) },
+            { AvatarItemType.CubeGun, new EquipableData(avatarCubeGunPrefab, AvatarEquipableType.Weapon) },
+            { AvatarItemType.NinjaRun, new EquipableData(avatarNinjaRunPrefab, AvatarEquipableType.Modifier) },
+            { AvatarItemType.SixShooter, new EquipableData(avatarSixShooterPrefab, AvatarEquipableType.Weapon) },
+            { AvatarItemType.DoubleSixShooter, new EquipableData(avatarDoubleSixShooterPrefab, AvatarEquipableType.Weapon) },
+            { AvatarItemType.ThrowingStar, new EquipableData(avatarThrowingStarPrefab, AvatarEquipableType.Weapon) },
+            { AvatarItemType.MultiThrowingStar, new EquipableData(avatarMultiThrowingStarPrefab, AvatarEquipableType.Weapon) },
+            { AvatarItemType.MouseGun, new EquipableData(avatarMouseGunPrefab, AvatarEquipableType.Weapon) },
+            { AvatarItemType.GrowthGun, new EquipableData(avatarGrowthGunPrefab, AvatarEquipableType.Weapon) },
+            { AvatarItemType.MousePack, new EquipableData(avatarMousePackPrefab, AvatarEquipableType.Modifier) },
+            { AvatarItemType.GrowthPack, new EquipableData(avatarGrowthPackPrefab, AvatarEquipableType.Modifier) },
+            { AvatarItemType.HealRay, new EquipableData(avatarHealRayPrefab, AvatarEquipableType.Weapon) },
+            { AvatarItemType.Costume, new EquipableData(avatarCostumePrefab, AvatarEquipableType.Weapon) },
+            { AvatarItemType.CustomGun, new EquipableData(avatarCustomGunPrefab, AvatarEquipableType.Weapon) }
+        };
+        meleeWeaponPrefabLUT = new Dictionary<bool, EquipableData>
+        {
+            { false, new EquipableData(avatarMeleeWeaponPrefab, AvatarEquipableType.Weapon) },
+            { true, new EquipableData(avatarSwordPrefab, AvatarEquipableType.Weapon) }
+        };
+        jetPackPrefabLUT = new Dictionary<MVJetPack.JetPackType, VehicleBaseObject>
+        {
+            { MVJetPack.JetPackType.JetPack, mvJetPackPrefab },
+            { MVJetPack.JetPackType.JetPackDeluxe, mvJetPackDeluxePrefab }
+        };
+    }
 }
