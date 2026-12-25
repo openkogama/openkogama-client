@@ -26,6 +26,7 @@ PlayerSettings:
   webGLCompressionFormat: 2
   webGLExceptionSupport: 3
   webGLDataCaching: 0
+  webGLDebugSymbols: 2
   webGLInitialMemorySize: 64
   webGLMaximumMemorySize: 2048
   visibleInBackground: 1

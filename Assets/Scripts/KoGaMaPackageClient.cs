@@ -294,6 +294,28 @@ public class KoGaMaPackageClient
             return new MVAvatarSpawnRoleCreator(worldObjectData, worldObjects);
         case WorldObjectType.GameOptionsDataObject:
             return new MVGameOptionDataObject(worldObjectData, worldObjects);
+        case WorldObjectType.VehicleEnergy:
+            return new WorldObjectTypes.VehicleEnergy.MVVehicleEnergy(worldObjectData, worldObjects);
+        case WorldObjectType.WorldObjectSpawnerVehicleEnergy:
+            return new WorldObjectTypes.VehicleEnergy.MVWorldObjectSpawnerVehicleEnergy(worldObjectData, worldObjects);
+        case WorldObjectType.ModelTransparency:
+            return new WorldObjectTypes.MVObjectTransparency.MVObjectTransparency(worldObjectData, worldObjects);
+        case WorldObjectType.Door:
+            return new WorldObjectTypes.MVDoor.MVDoor(worldObjectData, worldObjects);
+        case WorldObjectType.BlueprintDoor:
+            return new WorldObjectTypes.MVDoor.MVDoorBlueprint(worldObjectData, worldObjects);
+        case WorldObjectType.PickupMeleeWeapon:
+            return new Assets.Scripts.WorldObjectTypes.MeleeWeapon.MVMeleeWeaponBase(worldObjectData, worldObjects);
+        case WorldObjectType.BlueprintMeleeWeapon:
+            return new Assets.Scripts.WorldObjectTypes.MeleeWeapon.MVMeleeWeaponBaseBlueprint(worldObjectData, worldObjects);
+        case WorldObjectType.PickupCostume:
+            return new Assets.Scripts.WorldObjectTypes.Costume.MVCostumeBase(worldObjectData, worldObjects);
+        case WorldObjectType.BlueprintCostume:
+            return new Assets.Scripts.WorldObjectTypes.Costume.MVCostumeBaseBlueprint(worldObjectData, worldObjects);
+        case WorldObjectType.PickupCustomGun:
+            return new Assets.Scripts.WorldObjectTypes.CustomGun.MVCustomGunBase(worldObjectData, worldObjects);
+        case WorldObjectType.BlueprintCustomGun:
+            return new Assets.Scripts.WorldObjectTypes.CustomGun.MVCustomGunBlueprint(worldObjectData, worldObjects);
         default:
             Debug.LogError("WOCM trying to create unknown type: " + worldObjectType);
             return null;
