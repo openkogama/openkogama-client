@@ -7,6 +7,12 @@
 <script>
   const query = new URLSearchParams(location.search);
   const session = query.get("session");
+  const files = new URL("/StreamingAssets", session).href;
+  const near = url => String(url).replace(files, location.origin + "/StreamingAssets");
+  const open = XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open = function (method, url, ...rest) { return open.call(this, method, near(url), ...rest); };
+  const fetched = window.fetch;
+  window.fetch = (url, options) => fetched(typeof url === "string" ? near(url) : url, options);
   const bridged = text => {
     const data = JSON.parse(text);
     if (query.has("bridge") && data.serverIP) data.serverIP = query.get("bridge");
@@ -24,7 +30,7 @@
     dataUrl: "Build/WebGLBuild.data",
     frameworkUrl: "Build/WebGLBuild.framework.js",
     codeUrl: "Build/WebGLBuild.wasm",
-    streamingAssetsUrl: "StreamingAssets",
+    streamingAssetsUrl: files,
     companyName: "Multiverse ApS",
     productName: "KoGaMa",
     productVersion: "3.5.25",

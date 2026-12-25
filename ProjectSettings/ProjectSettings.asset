@@ -38,3 +38,4 @@ PlayerSettings:
       m_Width: 128
       m_Height: 128
       m_Kind: 0
+  insecureHttpOption: 2
