@@ -594,6 +594,7 @@ public abstract class MVGameControllerBase : MonoBehaviour, IUpdatecontrollerSub
         if (ok)
         {
             ClientScripts.Connect(sessionUrl);
+            ServerContent.Load(sessionUrl);
         }
     }
 
@@ -624,6 +625,7 @@ public abstract class MVGameControllerBase : MonoBehaviour, IUpdatecontrollerSub
         string text3 = Encoding.UTF8.GetString(bytes);
         Debug.Log(text3);
         ClientScripts.Connect(text3);
+        ServerContent.Load(text3);
         AsyncWWWManager.WWWRequest(new GetRequest(text3, OnReceivedSessionData, WWWRequestPriority.ExecuteIgnoreAllConstraints));
     }
 
@@ -676,8 +678,17 @@ public abstract class MVGameControllerBase : MonoBehaviour, IUpdatecontrollerSub
             Debug.Log(gameSessionData.pingURL);
             Debug.Log(gameSessionData.disconnectURL);
             SetGameSessionData(gameSessionData);
-            StartGame();
+            StartCoroutine(StartGameWithContent());
         }
+    }
+
+    private IEnumerator StartGameWithContent()
+    {
+        while (ServerContent.Pending)
+        {
+            yield return null;
+        }
+        StartGame();
     }
 
     private void ReceivedLoadStatsCallback(bool ok, string data)

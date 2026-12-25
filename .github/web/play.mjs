@@ -19,7 +19,8 @@ createServer(async (request, response) => {
 }).listen(9000);
 
 const world = (await (await fetch(`${api}/api/worlds?name=city&template=city`, { method: "POST", body: "" })).json()).id;
-const session = `${api}/session?` + new URLSearchParams({ mode, world, client: "3.5.25", unity: "6000.2.7f2", transport: "ws", patches: "world-switch,teleport,camera" });
+const themes = (await (await fetch(`${api}/api/content?client=3.5.25`)).json()).themesVersion;
+const session = `${api}/session?` + new URLSearchParams({ mode, world, client: "3.5.25", unity: "6000.2.7f2", transport: "ws", patches: "world-switch,teleport,camera" + (themes ? ",themes" : ""), ...(themes && { themes }) });
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const page = await browser.newPage({ viewport: { width: 940, height: 482 } });
 const log = [];

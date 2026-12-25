@@ -39,7 +39,7 @@ public class SoundInventoryController : MonoBehaviour, IHandleSettingChanged
         }
         DebugPrintSound(data);
         originalURL = (string)data["url"];
-        urls = audioUrls.urls;
+        urls = ServerContent.WithSounds(audioUrls.urls);
         this.inventoryController = UnityEngine.Object.Instantiate(inventoryControllerPrefab, base.transform, worldPositionStays: false);
         InventoryController inventoryController = this.inventoryController;
         inventoryController.OnPageTurned = (UnityAction<int>)Delegate.Combine(inventoryController.OnPageTurned, new UnityAction<int>(PageTurned));

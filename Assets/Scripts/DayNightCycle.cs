@@ -1,3 +1,4 @@
+using Newtonsoft.Json.Linq;
 using System;
 using Borodar.FarlandSkies.CloudyCrownPro.DotParams;
 using ThemeTimers;
@@ -69,6 +70,17 @@ public class DayNightCycle : MonoBehaviour
         {
             isPaused = value;
         }
+    }
+
+    public void Customize(JObject cycle, string name)
+    {
+        _sunrise = (float?)cycle["sunrise"] ?? _sunrise;
+        _sunset = (float?)cycle["sunset"] ?? _sunset;
+        _moonrise = (float?)cycle["moonrise"] ?? _moonrise;
+        _moonset = (float?)cycle["moonset"] ?? _moonset;
+        colorPresets = Instantiate(colorPresets);
+        colorPresets.name = "ColorPresets " + name;
+        colorPresets.Customize(cycle);
     }
 
     public int ColorPreset

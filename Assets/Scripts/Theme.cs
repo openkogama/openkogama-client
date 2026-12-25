@@ -12,7 +12,11 @@ public abstract class Theme : MonoBehaviour
     private List<ThemeComponent> components = new List<ThemeComponent>();
 
     public bool OverrideSkyboxManager => overrideSkyboxManager;
-    public RectTransform ThemeButtonImagePrefab => themeButtonImagePrefab;
+    public RectTransform ThemeButtonImagePrefab
+    {
+        get => themeButtonImagePrefab;
+        set => themeButtonImagePrefab = value;
+    }
     public abstract string Identifier { get; }
     public abstract string DisplayName { get; }
     public abstract string Description { get; }

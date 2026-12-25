@@ -1,3 +1,4 @@
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using ThemeAttributes;
@@ -135,6 +136,119 @@ public abstract class CloudyThemeBase : Theme
     {
         base.ThemeReset();
         dayNightCycle.Reset();
+    }
+
+    protected void SetDefaults(JObject settings)
+    {
+        foreach (JProperty setting in settings.Properties())
+        {
+            JToken value = setting.Value;
+            switch (setting.Name)
+            {
+                case "useDayNightCycle":
+                    useDayNightCycle.SetDefault((bool)value);
+                    break;
+                case "useServerTime":
+                    useServerTime.SetDefault((bool)value);
+                    break;
+                case "colorPresetIndex":
+                    colorPreset.SetDefault((int)value);
+                    break;
+                case "gameStartTime":
+                    gameStartTime.SetDefault((float)value);
+                    break;
+                case "cycleLength":
+                    cycleLength.SetDefault((float)value);
+                    break;
+                case "sunAltitude":
+                    sunAltitude.SetDefault((float)value);
+                    break;
+                case "sunLongitude":
+                    sunLongitude.SetDefault((float)value);
+                    break;
+                case "moonAltitude":
+                    moonAltitude.SetDefault((float)value);
+                    break;
+                case "moonLongitude":
+                    moonLongitude.SetDefault((float)value);
+                    break;
+                case "topColor":
+                    topColor.SetDefault(ServerContent.ToColor(value));
+                    break;
+                case "bottomColor":
+                    bottomColor.SetDefault(ServerContent.ToColor(value));
+                    break;
+                case "starsTint":
+                    starsTint.SetDefault(ServerContent.ToColor(value));
+                    break;
+                case "starsExtinction":
+                    starsExtinction.SetDefault((float)value);
+                    break;
+                case "starsTwinklingSpeed":
+                    starsTwinkilingSpeed.SetDefault((float)value);
+                    break;
+                case "sunTint":
+                    sunTint.SetDefault(ServerContent.ToColor(value));
+                    break;
+                case "sunSize":
+                    sunSize.SetDefault((float)value);
+                    break;
+                case "sunHeight":
+                    sunHeight.SetDefault((float)value);
+                    break;
+                case "sunAxis":
+                    sunAxis.SetDefault((float)value);
+                    break;
+                case "sunLightContrast":
+                    sunLightContrast.SetDefault((float)value);
+                    break;
+                case "sunLightIntensity":
+                    sunLightIntensity.SetDefault((float)value);
+                    break;
+                case "sunFlareBrightness":
+                    sunFlareBrightness.SetDefault((float)value);
+                    break;
+                case "moonTint":
+                    moonTint.SetDefault(ServerContent.ToColor(value));
+                    break;
+                case "moonSize":
+                    moonSize.SetDefault((float)value);
+                    break;
+                case "moonHeight":
+                    moonHeight.SetDefault((float)value);
+                    break;
+                case "moonAxis":
+                    moonAxis.SetDefault((float)value);
+                    break;
+                case "moonLightContrast":
+                    moonLightContrast.SetDefault((float)value);
+                    break;
+                case "moonLightIntensity":
+                    moonLightIntensity.SetDefault((float)value);
+                    break;
+                case "moonFlareBrightness":
+                    moonFlareBrightness.SetDefault((float)value);
+                    break;
+                case "cloudsHeight":
+                    cloudsHeight.SetDefault((float)value);
+                    break;
+                case "cloudsOffset":
+                    cloudsOffset.SetDefault((float)value);
+                    break;
+                case "cloudsRotationSpeed":
+                    cloudsRotationSpeed.SetDefault((float)value);
+                    break;
+                case "useFog":
+                    useFog.SetDefault((bool)value);
+                    break;
+                case "fogDensity":
+                    fogDensity.SetDefault((float)value);
+                    break;
+                case "exposure":
+                    exposure.SetDefault((float)value);
+                    break;
+            }
+        }
     }
 
     protected override void InitializeAttributes()

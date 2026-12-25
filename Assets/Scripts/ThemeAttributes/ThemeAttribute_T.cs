@@ -13,6 +13,11 @@ namespace ThemeAttributes
 
         public T Value => value;
 
+        public void SetDefault(T value)
+        {
+            this.value = value;
+        }
+
         protected ThemeAttribute() { }
 
         public virtual void Initialize(SettingsWrapper settings, string key, int groups, Action<T> onChange)

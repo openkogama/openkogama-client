@@ -1,3 +1,4 @@
+using Newtonsoft.Json.Linq;
 using System;
 using UnityEngine;
 
@@ -16,6 +17,17 @@ public class CloudyTheme : CloudyThemeBase
     public override string Description => description;
 
     public CloudyTheme() { }
+
+    public void Customize(string name, string title, string text, JObject settings)
+    {
+        identifier = name;
+        displayName = Validate(title.Replace('"', '\''));
+        description = Validate(text.Replace('"', '\''));
+        if (settings != null)
+        {
+            SetDefaults(settings);
+        }
+    }
 
     private string Validate(string str)
     {

@@ -1,3 +1,4 @@
+using Newtonsoft.Json.Linq;
 using System;
 using System.Reflection;
 using Borodar.FarlandSkies.CloudyCrownPro.DotParams;
@@ -74,6 +75,12 @@ public class DayNightCycleColorPresets : ScriptableObject
     }
 
     public DayNightCycleColorPresets() { }
+
+    public void Customize(JObject cycle)
+    {
+        presets[0].Cleanup();
+        ServerContent.Fill(presets[0], cycle);
+    }
 
     protected void OnEnable()
     {

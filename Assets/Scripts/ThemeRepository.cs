@@ -52,6 +52,17 @@ public class ThemeRepository : ScriptableObject
         Instance = null;
     }
 
+    public bool Has(string identifier)
+    {
+        return IdentifierToTheme.ContainsKey(identifier);
+    }
+
+    public void Add(Theme theme)
+    {
+        themePrefabs.Add(theme);
+        IdentifierToTheme[theme.Identifier] = theme;
+    }
+
     public Theme GetThemePrefab(string identifier)
     {
         if (IdentifierToTheme.ContainsKey(identifier))
