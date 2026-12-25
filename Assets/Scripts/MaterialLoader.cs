@@ -116,10 +116,23 @@ public class MaterialLoader : MonoBehaviour
         {
             TextureAtlasData.StreamAtlasUVsToMaterial(CubeModelMaterial);
             TextureAtlasData.StreamAtlasUVsToMaterial(CubeModelMaterialTransp);
+            RefreshMaterialCopies(texture);
         }
         if (isGameModeInitialized && MVGameControllerBase.GameSessionData.gameMode != MVGameMode.Play && MVGameControllerBase.GameSessionData.gameMode != MVGameMode.SpacePlay)
         {
             MVGameControllerBase.Game.MaterialRepository.GenerateMaterialButtonTextures();
+        }
+    }
+
+    private void RefreshMaterialCopies(Texture texture)
+    {
+        foreach (Material material in Resources.FindObjectsOfTypeAll<Material>())
+        {
+            if (material.shader == CubeModelMaterial.shader || material.shader == CubeModelMaterialTransp.shader)
+            {
+                material.SetTexture("_MainTex", texture);
+                TextureAtlasData.StreamAtlasUVsToMaterial(material);
+            }
         }
     }
 

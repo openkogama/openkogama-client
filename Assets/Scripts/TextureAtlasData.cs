@@ -7,6 +7,7 @@ public static class TextureAtlasData
     public const int NrOfTiles = 69;
     public const int DefaultNrOfColumns = 16;
     public const int TileMarginSizeInTiles = 3;
+    private const int SmallestAtlasWidth = 512;
     private const int AnimationScrollVertical = 0;
     private const int AnimationScrollHorizontal = 1;
     private const int AnimationExpandAndContract = 2;
@@ -151,7 +152,9 @@ public static class TextureAtlasData
 
     public static void StreamAtlasUVsToMaterial(in Material material)
     {
-        material.SetVector("_TileUVData", TileUVData(material.mainTexture.width, material.mainTexture.height));
-        material.SetInt("_AtlasColumns", AtlasColumns(material.mainTexture.width));
+        int scale = Mathf.Max(1, SmallestAtlasWidth / material.mainTexture.width);
+        int width = material.mainTexture.width * scale;
+        material.SetVector("_TileUVData", TileUVData(width, material.mainTexture.height * scale));
+        material.SetInt("_AtlasColumns", AtlasColumns(width));
     }
 }
