@@ -33,6 +33,10 @@ public static class TextCommand
 
     public static void Resolve(string commandLine)
     {
+        if (ScriptHooks.Command(commandLine))
+        {
+            return;
+        }
         Command command = commandLine;
         switch (command.Name.ToLower())
         {

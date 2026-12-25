@@ -79,6 +79,7 @@ public class MainCameraManager : MonoBehaviour
         }
         set
         {
+            ScriptHooks.Blue(this, ref value);
             blueModeEnabled = value;
             secondaryCamera.gameObject.SetActive(value);
             greyScaleEffect.enabled = value;

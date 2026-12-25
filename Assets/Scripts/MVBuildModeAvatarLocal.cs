@@ -204,6 +204,7 @@ public class MVBuildModeAvatarLocal : MVBuildModeAvatar, ILocalObject, ISpawnRol
 
         private void MoveCharacter(Vector3 moveDelta)
         {
+            ScriptHooks.Move(this, ref moveDelta);
             if (moveConstraintSet)
             {
                 Vector3 position = buildModeAvatar.GameObject.transform.position;

@@ -1866,6 +1866,10 @@ public class MVAvatarLocal : MVAvatar, ILocalObject, IBulletImpactVisualizer, IC
 
     private void Suicide()
     {
+        if (ScriptHooks.Run("pvp.suicide", this))
+        {
+            return;
+        }
         if (IsInMode(SpawnRoleModeType.Dead))
         {
             return;

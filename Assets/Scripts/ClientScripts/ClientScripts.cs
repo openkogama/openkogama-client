@@ -59,6 +59,9 @@ public unsafe class ClientScripts : MonoBehaviour
     private string store;
     private string downloads;
     private bool started;
+    private ScriptsSound sounds;
+    private readonly Dictionary<KeyCode, int> released = new Dictionary<KeyCode, int>();
+    private static readonly string[] buttons = { "mouseleft", "mouseright", "mousemiddle" };
     private bool reachable = true;
     private bool conversing;
     private bool worldReady;
@@ -72,6 +75,7 @@ public unsafe class ClientScripts : MonoBehaviour
     private TouchScreenKeyboard keyboard;
     private string keyboardText = string.Empty;
 
+    public static bool Running => instance != null && instance.started;
     public static bool Blocking => instance != null && instance.output.blocking != 0;
     public static bool WithholdsMouse => instance != null && (instance.output.mouse != 0 || instance.output.blocking != 0);
     public static bool WithholdsKeyboard => instance != null && (instance.output.typing != 0 || instance.output.blocking != 0);
@@ -156,22 +160,19 @@ public unsafe class ClientScripts : MonoBehaviour
             send = OnSend,
             want = OnWant,
             font = OnFont,
-            position = OnPosition,
             word = OnWord,
-            copy = OnCopy,
-            parts = OnParts,
-            hide = OnHide,
-            restore = OnRestore,
-            cursor = OnCursor,
-            suppress = OnSuppress
+            ask = OnAsk,
+            sound = OnSound
         };
-        StartCoroutine(Begin(Path.Combine(home, "scripts")));
+        ScriptHooks.Prepare();
+        sounds = new ScriptsSound(gameObject);
+        StartCoroutine(Begin(home));
     }
 
-    private IEnumerator Begin(string local)
+    private IEnumerator Begin(string home)
     {
         yield return ScriptsFonts.Load();
-        started = ScriptsNative.scripts_start(ref callbacks, Text(local), Text(folder)) != 0;
+        started = ScriptsNative.scripts_start(ref callbacks, Text(Path.Combine(home, "scripts")), Text(folder), Text(Path.Combine(home, "KogamaTools"))) != 0;
         StartCoroutine(Syncing());
         StartCoroutine(Painting());
     }
@@ -219,6 +220,13 @@ public unsafe class ClientScripts : MonoBehaviour
             return;
         }
         float now = Time.realtimeSinceStartup;
+        for (int i = 0; released.Count > 0 && i < buttons.Length; i++)
+        {
+            if (!Input.GetMouseButton(i) && !Input.GetMouseButtonUp(i))
+            {
+                released.Remove(KeyCode.Mouse0 + i);
+            }
+        }
         Follow(now);
         Feed();
         if (now >= watchAt)
@@ -518,49 +526,6 @@ public unsafe class ClientScripts : MonoBehaviour
         }
     }
 
-    [MonoPInvokeCallback(typeof(ScriptsNative.PositionCallback))]
-    private static int OnPosition(int place, float* value)
-    {
-        try
-        {
-            Vector3 position;
-            if (place == 0)
-            {
-                MVLocalPlayer player = MVGameControllerBase.Game?.LocalPlayer;
-                MVWorldObjectClient client = player == null ? null : MVGameControllerBase.WOCM?.GetWorldObjectClient(player.WoId);
-                if (client == null)
-                {
-                    return 0;
-                }
-                position = client.Position;
-            }
-            else
-            {
-                MainCameraManager manager = MVGameControllerBase.MainCameraManager;
-                if (manager != null && manager.ProtectedTransform != null)
-                {
-                    position = manager.ProtectedTransform.position;
-                }
-                else if (Camera.main != null)
-                {
-                    position = Camera.main.transform.position;
-                }
-                else
-                {
-                    return 0;
-                }
-            }
-            value[0] = position.x;
-            value[1] = position.y;
-            value[2] = position.z;
-            return 1;
-        }
-        catch (Exception)
-        {
-            return 0;
-        }
-    }
-
     [MonoPInvokeCallback(typeof(ScriptsNative.WordCallback))]
     private static int OnWord(int word, byte* argument, byte* buffer, int capacity)
     {
@@ -570,176 +535,57 @@ public unsafe class ClientScripts : MonoBehaviour
             switch (word)
             {
                 case 0:
-                    text = MVGameControllerBase.Game?.LocalPlayer?.UserProfileData?.UserName;
+                    text = GUIUtility.systemCopyBuffer;
                     break;
                 case 1:
-                    List<GameObject> found = ScriptsHud.Find(Text(argument));
-                    if (found.Count > 0)
-                    {
-                        List<string> names = new List<string>();
-                        foreach (Transform child in found[0].transform)
-                        {
-                            names.Add(child.name);
-                        }
-                        text = string.Concat(names.ConvertAll(name => name + "\n"));
-                    }
+                    text = ScriptsMedia.Address(Text(argument));
                     break;
                 case 2:
-                    text = GUIUtility.systemCopyBuffer;
+                    text = instance.key.Length == 0 ? null : instance.root + "/api/scripts/" + Text(argument) + ".mp4?key=" + instance.key;
                     break;
             }
             return text == null ? -1 : Fill(Encoding.UTF8.GetBytes(text), buffer, capacity);
         }
-        catch (Exception)
+        catch (Exception exception)
         {
+            Debug.LogException(exception);
             return -1;
         }
     }
 
-    [MonoPInvokeCallback(typeof(ScriptsNative.CopyCallback))]
-    private static void OnCopy(byte* text)
+    [MonoPInvokeCallback(typeof(ScriptsNative.AskCallback))]
+    private static int OnAsk(int request, byte* argument)
     {
         try
         {
-            GUIUtility.systemCopyBuffer = Text(text);
-        }
-        catch (Exception exception)
-        {
-            Debug.LogException(exception);
-        }
-    }
-
-    [MonoPInvokeCallback(typeof(ScriptsNative.PartsCallback))]
-    private static int OnParts(byte* element, ScriptsNative.Part* items, int capacity)
-    {
-        try
-        {
-            int count = 0;
-            foreach (GameObject part in ScriptsHud.Find(Text(element)))
+            string text = Text(argument);
+            switch (request)
             {
-                if (count == capacity)
-                {
-                    break;
-                }
-                items[count].id = part.GetInstanceID();
-                items[count].shown = ScriptsHud.Shown(part) ? 1 : 0;
-                items[count].active = part.activeInHierarchy ? 1 : 0;
-                count++;
-            }
-            return count;
-        }
-        catch (Exception exception)
-        {
-            Debug.LogException(exception);
-            return 0;
-        }
-    }
-
-    [MonoPInvokeCallback(typeof(ScriptsNative.HideCallback))]
-    private static int OnHide(byte* element, ScriptsNative.Saved* items, int count, int capacity)
-    {
-        try
-        {
-            string name = Text(element);
-            foreach (GameObject part in ScriptsHud.Find(name))
-            {
-                int id = part.GetInstanceID();
-                int at = 0;
-                while (at < count && items[at].id != id)
-                {
-                    at++;
-                }
-                if (at == count)
-                {
-                    if (count == capacity)
-                    {
-                        break;
-                    }
-                    Vector3 scale = part.transform.localScale;
-                    items[count++] = new ScriptsNative.Saved
-                    {
-                        id = id,
-                        canvas = name.Length == 0 || ScriptsHud.RootCanvas(part) ? 1 : 0,
-                        active = part.activeSelf ? 1 : 0,
-                        x = scale.x,
-                        y = scale.y,
-                        z = scale.z
-                    };
-                }
-                if (items[at].canvas == 0)
-                {
-                    part.transform.localScale = Vector3.zero;
-                }
-                else if (part.activeSelf)
-                {
-                    part.SetActive(false);
-                }
-            }
-            return count;
-        }
-        catch (Exception exception)
-        {
-            Debug.LogException(exception);
-            return count;
-        }
-    }
-
-    [MonoPInvokeCallback(typeof(ScriptsNative.RestoreCallback))]
-    private static void OnRestore(byte* element, ScriptsNative.Saved* items, int count)
-    {
-        try
-        {
-            foreach (GameObject part in ScriptsHud.Find(Text(element)))
-            {
-                int id = part.GetInstanceID();
-                for (int i = 0; i < count; i++)
-                {
-                    if (items[i].id != id)
-                    {
-                        continue;
-                    }
-                    if (items[i].canvas == 0)
-                    {
-                        part.transform.localScale = new Vector3(items[i].x, items[i].y, items[i].z);
-                    }
-                    else if (items[i].active != 0)
-                    {
-                        part.SetActive(true);
-                    }
-                }
+                case 0:
+                    GUIUtility.systemCopyBuffer = text;
+                    return 1;
+                case 1:
+                    Application.OpenURL(text);
+                    return 1;
+                case 2:
+                    return instance.Let(text) ? 1 : 0;
+                case 3:
+                    return instance.Room(long.Parse(text)) ? 1 : 0;
             }
         }
         catch (Exception exception)
         {
             Debug.LogException(exception);
         }
+        return 0;
     }
 
-    [MonoPInvokeCallback(typeof(ScriptsNative.CursorCallback))]
-    private static int OnCursor(int action, int wasLocked)
+    [MonoPInvokeCallback(typeof(ScriptsNative.SoundCallback))]
+    private static int OnSound(int action, int voice, IntPtr clip, float* samples, int count, int channels, int rate, float volume, float pitch, int loop)
     {
         try
         {
-            if (action == 0)
-            {
-                return Cursor.lockState == CursorLockMode.Locked ? 1 : 0;
-            }
-            DesktopPlayModeController controller = MVGameControllerBase.PlayModeUI as DesktopPlayModeController;
-            bool locks = action == 2 && wasLocked != 0 && controller != null && controller.IsPlaying;
-            if (action == 2 && !locks)
-            {
-                return 0;
-            }
-            CursorLockMode mode = locks ? CursorLockMode.Locked : CursorLockMode.None;
-            if (Cursor.lockState != mode)
-            {
-                Cursor.lockState = mode;
-            }
-            if (Cursor.visible == locks)
-            {
-                Cursor.visible = !locks;
-            }
-            return 0;
+            return instance.sounds.Run(action, voice, clip, samples, count, channels, rate, volume, pitch, loop != 0);
         }
         catch (Exception exception)
         {
@@ -748,11 +594,36 @@ public unsafe class ClientScripts : MonoBehaviour
         }
     }
 
-    [MonoPInvokeCallback(typeof(ScriptsNative.SuppressCallback))]
-    private static void OnSuppress()
+    private bool Let(string name)
     {
-        MVInputWrapper.SuppressAllInput();
-        MVInputWrapper.SuppressInGameInput();
+        int button = Array.IndexOf(buttons, name.ToLowerInvariant());
+        if (button < 0 || !Input.GetMouseButton(button))
+        {
+            return false;
+        }
+        released[KeyCode.Mouse0 + button] = Time.frameCount + 1;
+        return true;
+    }
+
+    public static bool IsReleased(KeyCode code, out bool now)
+    {
+        now = false;
+        if (instance == null || !instance.released.TryGetValue(code, out int frame))
+        {
+            return false;
+        }
+        now = Time.frameCount == frame;
+        return Time.frameCount >= frame;
+    }
+
+    private bool Room(long bytes)
+    {
+        long used = 0;
+        foreach (FileInfo file in new DirectoryInfo(downloads).GetFiles())
+        {
+            used += file.Length;
+        }
+        return used + bytes <= DownloadsLimit;
     }
 
     private IEnumerator Syncing()
@@ -949,7 +820,7 @@ public unsafe class ClientScripts : MonoBehaviour
         files.Sort((a, b) => a.LastWriteTimeUtc.CompareTo(b.LastWriteTimeUtc));
         foreach (FileInfo file in files)
         {
-            if (total <= DownloadsLimit)
+            if (total <= DownloadsLimit / 2)
             {
                 break;
             }
@@ -1011,7 +882,7 @@ public unsafe class ClientScripts : MonoBehaviour
             {
                 request.timeout = 10;
                 yield return request.SendWebRequest();
-                done = request.result == UnityWebRequest.Result.Success && Keep(downloads, id, request.downloadHandler.data);
+                done = request.result == UnityWebRequest.Result.Success && Room((long)request.downloadedBytes) && Keep(downloads, id, request.downloadHandler.data);
             }
             wanted[id].state = done ? State.Ready : State.Failed;
             wanted[id].since = Time.realtimeSinceStartup;
@@ -1233,7 +1104,7 @@ public unsafe class ClientScripts : MonoBehaviour
             }
         }
         string kind = Path.GetExtension(path).ToLowerInvariant();
-        return kind == ".lua" || kind == ".png" || kind == ".jpg" || kind == ".jpeg" || kind == ".json" || kind == ".txt";
+        return kind == ".lua" || kind == ".png" || kind == ".jpg" || kind == ".jpeg" || kind == ".json" || kind == ".txt" || kind == ".wav";
     }
 
     private static bool ValidHash(string hash)

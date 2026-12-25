@@ -18,6 +18,7 @@ public class SettingsSlider : MonoBehaviour
 
     public void Initialize(string key, float value, float minValue, float maxValue)
     {
+        ScriptHooks.Slider(this, ref value, ref minValue, ref maxValue);
         this.key = key;
         slider.maxValue = maxValue;
         slider.minValue = minValue;
@@ -26,6 +27,7 @@ public class SettingsSlider : MonoBehaviour
 
     public void Initialize(string key, int value, int minValue, int maxValue)
     {
+        ScriptHooks.Slider(this, ref value, ref minValue, ref maxValue);
         this.key = key;
         slider.maxValue = maxValue;
         slider.minValue = minValue;
@@ -34,6 +36,7 @@ public class SettingsSlider : MonoBehaviour
 
     public void ValueChanged()
     {
+        ScriptHooks.Run("settings.slider_changed", this);
         float value = slider.value;
         if (round)
         {

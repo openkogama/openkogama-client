@@ -18,40 +18,11 @@ internal static unsafe class ScriptsNative
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate int FontCallback(byte* name, byte* data, int capacity);
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    public delegate int PositionCallback(int place, float* value);
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate int WordCallback(int word, byte* argument, byte* buffer, int capacity);
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    public delegate void CopyCallback(byte* text);
+    public delegate int AskCallback(int request, byte* argument);
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    public delegate int PartsCallback(byte* element, Part* items, int capacity);
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    public delegate int HideCallback(byte* element, Saved* items, int count, int capacity);
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    public delegate void RestoreCallback(byte* element, Saved* items, int count);
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    public delegate int CursorCallback(int action, int wasLocked);
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    public delegate void SuppressCallback();
-
-    [StructLayout(LayoutKind.Sequential)]
-    public struct Part
-    {
-        public int id;
-        public int shown;
-        public int active;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    public struct Saved
-    {
-        public int id;
-        public int canvas;
-        public int active;
-        public float x;
-        public float y;
-        public float z;
-    }
+    public delegate int SoundCallback(int action, int voice, IntPtr clip, float* samples, int count, int channels, int rate, float volume, float pitch, int loop);
 
     [StructLayout(LayoutKind.Sequential)]
     public struct Callbacks
@@ -60,14 +31,9 @@ internal static unsafe class ScriptsNative
         public SendCallback send;
         public WantCallback want;
         public FontCallback font;
-        public PositionCallback position;
         public WordCallback word;
-        public CopyCallback copy;
-        public PartsCallback parts;
-        public HideCallback hide;
-        public RestoreCallback restore;
-        public CursorCallback cursor;
-        public SuppressCallback suppress;
+        public AskCallback ask;
+        public SoundCallback sound;
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -127,7 +93,7 @@ internal static unsafe class ScriptsNative
     }
 
     [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
-    public static extern int scripts_start(ref Callbacks callbacks, byte[] local, byte[] server);
+    public static extern int scripts_start(ref Callbacks callbacks, byte[] local, byte[] server, byte[] home);
     [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
     public static extern void scripts_key(int code, int down);
     [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
@@ -154,4 +120,10 @@ internal static unsafe class ScriptsNative
     public static extern void scripts_frame(double dt, float width, float height, float scale, out Output output);
     [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
     public static extern void scripts_stop();
+    [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
+    public static extern int scripts_event(byte[] name, long* args, int count, long* result);
+    [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
+    public static extern int scripts_flag(byte[] name, out double value);
+    [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
+    public static extern int scripts_command(byte[] line);
 }

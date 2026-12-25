@@ -5,7 +5,7 @@ public static class ScriptsInput
 {
     public static bool GetKey(KeyCode key)
     {
-        return Input.GetKey(key) && !ClientScripts.Withholds(key);
+        return Input.GetKey(key) && !ClientScripts.IsReleased(key, out _) && !ClientScripts.Withholds(key);
     }
 
     public static bool GetKeyDown(KeyCode key)
@@ -15,7 +15,7 @@ public static class ScriptsInput
 
     public static bool GetKeyUp(KeyCode key)
     {
-        return Input.GetKeyUp(key) && !ClientScripts.IsConsumed(key);
+        return (ClientScripts.IsReleased(key, out bool now) ? now : Input.GetKeyUp(key)) && !ClientScripts.IsConsumed(key);
     }
 
     public static string InputString => ClientScripts.WithholdsKeyboard ? string.Empty : Input.inputString;
@@ -46,7 +46,12 @@ public class ScriptsPointerInput : BaseInput
 
     public override bool GetMouseButton(int button)
     {
-        return base.GetMouseButton(button) && !ClientScripts.Withholds(Button(button));
+        return base.GetMouseButton(button) && !ClientScripts.IsReleased(Button(button), out _) && !ClientScripts.Withholds(Button(button));
+    }
+
+    public override bool GetMouseButtonUp(int button)
+    {
+        return ClientScripts.IsReleased(Button(button), out bool now) ? now : base.GetMouseButtonUp(button);
     }
 
     public override Vector2 mouseScrollDelta => ClientScripts.WithholdsMouse ? Vector2.zero : base.mouseScrollDelta;

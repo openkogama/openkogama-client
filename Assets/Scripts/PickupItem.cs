@@ -30,7 +30,7 @@ public abstract class PickupItem : MonoBehaviour
     public virtual int Quantity => 0;
     public virtual Color CrossHairColor => Color.green;
     public virtual float ChargeState => 0f;
-    public virtual bool FirstPerson => firstPersonTransform != null;
+    public virtual bool FirstPerson => firstPersonTransform != null && !ScriptHooks.Flag("third_person");
     public virtual bool GunMode => true;
     public virtual bool IsHandEquippable => handTransform != null;
     public virtual bool ThirdPersonGunMode => IsHandEquippable && !FirstPerson && GunMode;

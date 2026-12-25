@@ -72,6 +72,7 @@ public class EditorWorldObjectCreation : MonoBehaviour, ICloneHandler, IAddItemF
 
     public void OnAddNewPrototype(string name, float scale)
     {
+        ScriptHooks.Real("editor.add_prototype", this, 2, ref scale);
         while (!esm.ParentGroupIsRoot && esm.ParentGroup.HasInteractionFlag(InteractionFlags.CantAddChildren))
         {
             esm.ExitGroup();

@@ -10,6 +10,14 @@ var Browser = {
     }
   },
 
+  ScriptsMediaAddress: function (data, length) {
+    var address = URL.createObjectURL(new Blob([HEAPU8.slice(data, data + length)], { type: "video/mp4" }));
+    var size = lengthBytesUTF8(address) + 1;
+    var text = _malloc(size);
+    stringToUTF8(address, text, size);
+    return text;
+  },
+
   BrowserSocketOpen__deps: ["$BrowserSockets"],
   BrowserSocketOpen: function (url, protocol) {
     var entry = { state: 0, messages: [], socket: null };

@@ -50,7 +50,7 @@ namespace Assets.Scripts.Pickups
         }
 
         public override bool HasUnlimitedAmmo => base.HasUnlimitedAmmo || Configuration.maxAmmo >= UnlimitedAmmoAmmount;
-        public override bool FirstPerson => !Configuration.thirdPersonCamera;
+        public override bool FirstPerson => !Configuration.thirdPersonCamera && !ScriptHooks.Flag("third_person");
         public override float ChargeState => currentCharge;
         public override int Quantity => currentAmmo;
         public override int MaxAmmo => CalculateMaxAmmo(Mathf.Max(0, (int)Configuration.maxAmmo));

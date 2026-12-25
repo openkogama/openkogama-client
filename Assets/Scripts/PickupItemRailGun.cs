@@ -95,6 +95,10 @@ public class PickupItemRailGun : PickupItemWithDelay
 
     private void DoChargingAnimation()
     {
+        if (ScriptHooks.Flag("railgun_override"))
+        {
+            return;
+        }
         currentCharge = chargeCurve.Evaluate((Time.time - chargeBeginTime) / curveChargeLength);
         chargeAudioSource.pitch = 0.2f + currentCharge;
         if (owner.IsLocal && canDoFOVZoom)

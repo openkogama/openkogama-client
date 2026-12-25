@@ -23,6 +23,10 @@ public class NotificationController : MonoBehaviour
 
     public static void OnNotificationReceived(NotificationType type, Dictionary<object, object> data)
     {
+        if (ScriptHooks.Flag("hide_notifications"))
+        {
+            return;
+        }
         switch (type)
         {
         case NotificationType.FriendRequest:

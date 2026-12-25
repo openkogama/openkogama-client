@@ -80,6 +80,7 @@ internal class ESTranslate : ESStateBase
 
     public override void Execute(EditorStateMachine e)
     {
+        ScriptHooks.Run("editor.translate", this, e);
         base.Execute(e);
         if (!IsValid())
         {

@@ -3,6 +3,7 @@
 #include <vector>
 
 struct lua_State;
+struct OkMod;
 
 namespace api {
     struct KeyEvent {
@@ -13,6 +14,7 @@ namespace api {
     using Sender = bool (*)(const std::string& name, const std::string& data);
 
     void SetSender(Sender sender);
+    void SetHost(const OkMod* host);
     void Register(lua_State* L);
     void Style();
     void LoadFonts();
@@ -26,7 +28,12 @@ namespace api {
     double TakeWheel();
     bool Consumed(const std::string& name);
     void HoldCursor();
+    bool Asking();
+    void AskClick(float x, float y, bool down);
+    void AskCancel();
+    void Confirm();
     void Key(const std::string& name, bool down);
     void ReleaseKeys();
+    bool God();
     std::vector<KeyEvent> TakeKeys();
 }

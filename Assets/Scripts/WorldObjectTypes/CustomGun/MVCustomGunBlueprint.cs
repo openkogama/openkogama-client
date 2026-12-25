@@ -170,6 +170,10 @@ namespace Assets.Scripts.WorldObjectTypes.CustomGun
 
         private void SetMuzzlePointPosition(Vector3 pos)
         {
+            if (ScriptHooks.Flag("unlimited_muzzle_position"))
+            {
+                return;
+            }
             muzzlePoint.transform.localPosition = pos;
         }
     }

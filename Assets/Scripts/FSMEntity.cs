@@ -93,6 +93,10 @@ public class FSMEntity
 
     public void PushState(EditorEvent nextState, EditorEvent overridePushState)
     {
+        if (ScriptHooks.Run("editor.push_state", this, (int)nextState))
+        {
+            return;
+        }
         if (!lockState)
         {
             if (overridePushState == EditorEvent.UndefinedState)

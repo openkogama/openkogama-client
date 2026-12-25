@@ -40,6 +40,7 @@ namespace UGUI.Desktop.Scripts.EditMode.Gizmo
 
         public void RotateStep(RotationMode rotationMode, float rotationSpeed)
         {
+            ScriptHooks.Real("editor.rotate_step", this, 2, ref rotationSpeed);
             if (IsRotationInvalid())
             {
                 return;

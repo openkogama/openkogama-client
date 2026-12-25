@@ -15,6 +15,10 @@ internal class PaintCubes : CubeModelTool
 
     public override void Execute(CubeModelingStateMachine e)
     {
+        if (ScriptHooks.Run("editor.paint_cubes", this, e))
+        {
+            return;
+        }
         base.Execute(e);
         if (waitForMouseUp)
         {

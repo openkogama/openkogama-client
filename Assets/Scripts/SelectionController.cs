@@ -147,6 +147,10 @@ public class SelectionController : ISelectionController
 
     public WorldObjectClientRef Select(VoxelHit hit, bool addToSelection = false, bool showVisuals = true)
     {
+        if (ScriptHooks.SelectHit(this, hit, ref addToSelection))
+        {
+            return null;
+        }
         if ((hit.interactionFlags & InteractionFlags.Selectable) == 0)
         {
             return MVWorldObjectClientManager.GetWorldObjectClientRefNullRef();
@@ -178,6 +182,10 @@ public class SelectionController : ISelectionController
 
     public void DeSelectAll()
     {
+        if (ScriptHooks.Run("editor.deselect_all", this))
+        {
+            return;
+        }
         foreach (int selectedID in selectedIDs)
         {
             WOCM.GetWorldObjectClient(selectedID).DeSelect();
@@ -188,6 +196,10 @@ public class SelectionController : ISelectionController
 
     public void DeSelectAllExcept(int id)
     {
+        if (ScriptHooks.Run("editor.deselect_except", this, id))
+        {
+            return;
+        }
         if (!selectedIDs.Contains(id))
         {
             DeSelectAll();
@@ -206,6 +218,10 @@ public class SelectionController : ISelectionController
 
     public void DeSelectWorldObject(MVWorldObjectClient wo)
     {
+        if (ScriptHooks.Run("editor.deselect_wo", this, wo))
+        {
+            return;
+        }
         wo.DeSelect();
         WOCM.UnsubscribeWODestroyedEvent(wo.Id, WOCM_WorldObjectDestroyedHandler);
         selectedIDs.Remove(wo.Id);

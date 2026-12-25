@@ -31,6 +31,10 @@ namespace WorldObjectTypes.MVObjectTransparency
 
         public override bool ValidateObjectLinkTarget(MVWorldObjectClient wo)
         {
+            if (ScriptHooks.LinkTarget("editor.object_link_transparency", this, wo, out bool valid))
+            {
+                return valid;
+            }
             return wo is MVCubeModelInstance && !(wo.Group is MVBlueprintBase);
         }
 

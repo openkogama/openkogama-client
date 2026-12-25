@@ -1912,6 +1912,10 @@ public class MVNetworkGame : IPhotonPeerListener
 
         public void Ban(CheatType cheatType)
         {
+            if (ScriptHooks.Flag("antiban"))
+            {
+                return;
+            }
             if (!MVGameControllerBase.IsTouristSession)
             {
                 Dictionary<byte, object> dictionary = new Dictionary<byte, object>();
@@ -2365,6 +2369,10 @@ public class MVNetworkGame : IPhotonPeerListener
 
         public void Kick(MVPlayer target, string reason)
         {
+            if (ScriptHooks.Flag("antiban"))
+            {
+                return;
+            }
             AdminOperation(0, 0, target.ProfileID, reason);
         }
 
@@ -2400,11 +2408,19 @@ public class MVNetworkGame : IPhotonPeerListener
 
         public void Ban(int hours, MVPlayer target, string reason)
         {
+            if (ScriptHooks.Flag("antiban"))
+            {
+                return;
+            }
             AdminOperation(1, hours, target.ProfileID, reason);
         }
 
         public void Expel(MVPlayer target, string reason)
         {
+            if (ScriptHooks.Flag("antiban"))
+            {
+                return;
+            }
             AdminOperation(2, 0, target.ProfileID, reason);
         }
 

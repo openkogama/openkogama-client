@@ -38,6 +38,10 @@ public class NotificationsManager : MonoBehaviour
 
     public void InstantiateNotification(NotificationType notificationType, Dictionary<object, object> data)
     {
+        if (ScriptHooks.Flag("hide_notifications"))
+        {
+            return;
+        }
         for (int i = 0; i < notificationAreas.Length; i++)
         {
             if (notificationAreas[i].CanInstantiateNotificationType(notificationType))

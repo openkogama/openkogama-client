@@ -14,7 +14,7 @@ public class MVMaterial
     public PhysicalProperties PhysicalProperties { get; private set; }
     public AvatarModifierPackageType ModifierPackageType { get; private set; }
     public Texture2D ButtonTexture { get; private set; }
-    public bool IsAvailable => MVMaterialRepository.AllowDestructibleMaterialSelection || PhysicalProperties.toughness == 0f;
+    public bool IsAvailable => ScriptHooks.Flag("destructibles_unlock") || MVMaterialRepository.AllowDestructibleMaterialSelection || PhysicalProperties.toughness == 0f;
     public bool IsDestructible => PhysicalProperties.toughness != 0f;
 
     public MVMaterial()

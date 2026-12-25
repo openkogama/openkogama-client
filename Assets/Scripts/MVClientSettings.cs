@@ -78,7 +78,7 @@ public static class MVClientSettings
         }
     }
 
-    public static bool IsSubscriber => MVGameControllerBase.Game.LocalPlayer.SubscriptionRules.SubscriptionType != SubscriptionType.None;
+    public static bool IsSubscriber => ScriptHooks.Flag("free_elite") || MVGameControllerBase.Game.LocalPlayer.SubscriptionRules.SubscriptionType != SubscriptionType.None;
 
     public static bool IsFlagSet(ClientSettingFlags flag)
     {

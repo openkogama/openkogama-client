@@ -103,6 +103,10 @@ public abstract class MVRigidBody : MVComponent
 
         public bool Update()
         {
+            if (ScriptHooks.Flag("no_crush"))
+            {
+                return false;
+            }
             if (Time.time - updateTime < updateInterval && stuckObjects.Count == 0)
             {
                 return false;

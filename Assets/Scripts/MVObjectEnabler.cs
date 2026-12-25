@@ -27,6 +27,10 @@ public class MVObjectEnabler : MVLogicObject, ILogicWorldObject
 
     public override bool ValidateObjectLinkTarget(MVWorldObjectClient wo)
     {
+        if (ScriptHooks.LinkTarget("editor.object_link_enabler", this, wo, out bool valid))
+        {
+            return valid;
+        }
         return wo is MVCubeModelInstance;
     }
 

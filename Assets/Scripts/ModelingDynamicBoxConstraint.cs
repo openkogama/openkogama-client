@@ -26,6 +26,10 @@ public class ModelingDynamicBoxConstraint : ModelingBoxConstraint
 
     public override bool CanAddCubeAt(IntVector pos)
     {
+        if (ScriptHooks.Flag("no_build_limit"))
+        {
+            return true;
+        }
         Vector3 vector = MathFunctions.AbsVector(new Vector3(pos.x, pos.y, pos.z));
         if (vector.x > (float)((short)Size.x - 1) || vector.y > (float)((short)Size.y - 1) || vector.z > (float)((short)Size.z - 1))
         {

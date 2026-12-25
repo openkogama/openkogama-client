@@ -10,6 +10,10 @@ public class ConstraintVisualizer : MonoBehaviour
 
     public void Init(MVCubeModelBase targetCubeModel, IModelingConstraint constraint, string layer = "UIItems")
     {
+        if (ScriptHooks.Flag("no_build_limit"))
+        {
+            return;
+        }
         this.constraint = constraint;
         gameObject.layer = LayerMask.NameToLayer(layer);
         transform.rotation = targetCubeModel.WorldRotation;

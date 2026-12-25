@@ -1,9 +1,22 @@
 #include "api.h"
+#include "build.h"
+#include "chat.h"
+#include "editor.h"
+#include "files.h"
 #include "frame.h"
 #include "game.h"
+#include "host.h"
 #include "images.h"
+#include "overhead.h"
+#include "parts.h"
+#include "platform.h"
+#include "profile.h"
 #include "runtime.h"
+#include "sound.h"
 #include "textures.h"
+#include "tools.h"
+#include "vehicles.h"
+#include "video.h"
 #include "imgui.h"
 #include <algorithm>
 #include <cstring>
@@ -21,40 +34,20 @@
 namespace fs = std::filesystem;
 
 namespace {
-    constexpr int ElementLimit = 256;
     constexpr int TextLimit = 64 << 10;
     constexpr int PathLimit = 4096;
 
-    enum Place { PlayerPlace, CameraPlace };
-    enum Word { PlayerWord, ChildrenWord, ClipboardWord };
-    enum Pointer { IsLocked, Free, Return };
-
-    struct PartItem {
-        int id;
-        int shown;
-        int active;
-    };
-
-    struct SavedItem {
-        int id;
-        int canvas;
-        int active;
-        float scale[3];
-    };
+    enum Word { ClipboardWord, MediaWord, StreamWord };
+    enum Request { CopyRequest, BrowseRequest, ReleaseRequest, RoomRequest };
 
     struct Callbacks {
         void (*log)(const char* text, int length);
         int (*send)(const char* name, const char* data, int length);
         int (*want)(const char* id, char* path, int capacity);
         int (*font)(const char* name, unsigned char* data, int capacity);
-        int (*position)(int place, float* value);
         int (*word)(int word, const char* argument, char* buffer, int capacity);
-        void (*copy)(const char* text);
-        int (*parts)(const char* element, PartItem* items, int capacity);
-        int (*hide)(const char* element, SavedItem* items, int count, int capacity);
-        void (*restore)(const char* element, const SavedItem* items, int count);
-        int (*cursor)(int action, int wasLocked);
-        void (*suppress)();
+        int (*ask)(int request, const char* argument);
+        int (*sound)(int action, int voice, const void* clip, const float* samples, int count, int channels, int rate, float volume, float pitch, int loop);
     };
 
     struct CommandItem {
@@ -168,7 +161,15 @@ namespace {
         return clipboard.c_str();
     }
 
-    void Copy(ImGuiContext*, const char* text) { game_.copy(text); }
+    void Copy(ImGuiContext*, const char* text) { game_.ask(CopyRequest, text); }
+
+    bool Stream(const std::string& id, std::string& url) {
+        bool known = false;
+        url = images::Served(id) ? Ask(StreamWord, id, known) : std::string();
+        return known;
+    }
+
+    bool Room(std::uintmax_t bytes) { return game_.ask(RoomRequest, std::to_string(bytes).c_str()) != 0; }
 
     void Release() {
         ops.clear();
@@ -178,16 +179,7 @@ namespace {
     }
 }
 
-namespace game {
-    bool PlayerPosition(float* value) { return game_.position(PlayerPlace, value) != 0; }
-
-    bool CameraPosition(float* value) { return game_.position(CameraPlace, value) != 0; }
-
-    std::string PlayerName() {
-        bool known = false;
-        return Ask(PlayerWord, {}, known);
-    }
-
+namespace platform {
     std::vector<unsigned char> Font(const std::string& file) {
         int size = game_.font(file.c_str(), nullptr, 0);
         if (size <= 0) return {};
@@ -196,65 +188,45 @@ namespace game {
         return data;
     }
 
-    std::vector<Part> Parts(const std::string& element) {
-        PartItem found[ElementLimit];
-        int count = std::min(game_.parts(element.c_str(), found, ElementLimit), ElementLimit);
-        std::vector<Part> parts;
-        for (int i = 0; i < count; i++) parts.push_back({found[i].id, found[i].shown != 0, found[i].active != 0});
-        return parts;
+    void Browse(const std::string& url) { game_.ask(BrowseRequest, url.c_str()); }
+
+    bool Release(const char* key) { return game_.ask(ReleaseRequest, key) != 0; }
+
+    int Sound(Voice action, int voice, const void* clip, const float* samples, int count, int channels, int rate, float volume, float pitch, bool loop) {
+        return game_.sound((int)action, voice, clip, samples, count, channels, rate, volume, pitch, loop);
     }
 
-    void Hide(const std::string& element, std::map<int, Saved>& saved) {
-        std::vector<SavedItem> entries;
-        for (const auto& entry : saved)
-            entries.push_back({entry.first, entry.second.canvas, entry.second.active, {entry.second.scale[0], entry.second.scale[1], entry.second.scale[2]}});
-        int known = (int)entries.size();
-        entries.resize(entries.size() + ElementLimit);
-        int count = std::min(game_.hide(element.c_str(), entries.data(), known, (int)entries.size()), (int)entries.size());
-        for (int i = known; i < count; i++) {
-            Saved state;
-            state.canvas = entries[i].canvas != 0;
-            state.active = entries[i].active != 0;
-            std::copy(entries[i].scale, entries[i].scale + 3, state.scale);
-            saved[entries[i].id] = state;
-        }
-    }
-
-    void Restore(const std::string& element, const std::map<int, Saved>& saved) {
-        std::vector<SavedItem> entries;
-        for (const auto& entry : saved)
-            entries.push_back({entry.first, entry.second.canvas, entry.second.active, {entry.second.scale[0], entry.second.scale[1], entry.second.scale[2]}});
-        game_.restore(element.c_str(), entries.data(), (int)entries.size());
-    }
-
-    bool Children(const std::string& element, std::vector<std::string>& names) {
+    std::u16string Media(const fs::path& file) {
         bool known = false;
-        std::string joined = Ask(ChildrenWord, element, known);
-        if (!known) return false;
-        for (size_t at = 0; at < joined.size();) {
-            size_t end = joined.find('\n', at);
-            if (end == std::string::npos) end = joined.size();
-            names.push_back(joined.substr(at, end - at));
-            at = end + 1;
-        }
-        return true;
+        std::string url = Ask(MediaWord, file.u8string(), known);
+        return fs::u8path(url).u16string();
     }
-
-    bool CursorLocked() { return game_.cursor(IsLocked, 0) != 0; }
-
-    void FreeCursor() { game_.cursor(::Free, 0); }
-
-    void ReturnCursor(bool wasLocked) { game_.cursor(::Return, wasLocked); }
-
-    void SuppressInput() { game_.suppress(); }
 }
 
-EXPORT int scripts_start(const Callbacks* callbacks, const char* local, const char* server) {
+EXPORT int scripts_start(const Callbacks* callbacks, const char* local, const char* server, const char* home) {
     if (started) return 0;
     game_ = *callbacks;
     runtime::SetLogger(Log);
     api::SetSender(Send);
     images::SetSource(Want);
+    video::SetStream(Stream);
+    video::SetSpace(Room);
+    files::SetRoot(fs::u8path(home));
+    if (const OkMod* api = host::Api()) {
+        game::Attach(api);
+        overhead::Attach(api);
+        vehicles::Attach(api);
+        parts::Attach(api);
+        video::Attach(api);
+        sound::Attach(api);
+        chat::Attach(api);
+        profile::Attach(api);
+        build::Attach(api);
+        tools::Attach(api);
+        editor::Attach(api);
+        api::SetHost(api);
+    }
+    else Log("scripts cannot reach the game");
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
     ImGuiIO& io = ImGui::GetIO();
@@ -320,11 +292,21 @@ EXPORT int scripts_consumed(int code) {
 }
 
 EXPORT void scripts_message(const char* name, const char* data, int length) {
-    if (started) runtime::Emit("message", {runtime::Arg::Of(std::string(name)), runtime::Arg::Of(std::string(data, (size_t)length))});
+    if (!started) return;
+    std::string body(data, (size_t)length);
+    if (std::strcmp(name, overhead::Channel) == 0) overhead::Set(body);
+    else runtime::Emit("message", {runtime::Arg::Of(std::string(name)), runtime::Arg::Of(body)});
 }
 
 EXPORT void scripts_loading() {
-    if (started) api::Unblock();
+    if (!started) return;
+    game::ForgetPlaced();
+    game::LeaveRide();
+    vehicles::Clear();
+    parts::Clear();
+    api::Unblock();
+    overhead::Clear();
+    video::Hide();
 }
 
 EXPORT void scripts_world() {
@@ -338,16 +320,42 @@ EXPORT void scripts_watch() {
 }
 
 EXPORT void scripts_late() {
-    if (started) api::HoldCursor();
+    if (!started) return;
+    vehicles::Late();
+    game::ApplyPlaced();
+    game::Carry(true);
+    api::HoldCursor();
+    tools::Apply();
+    overhead::Apply();
+}
+
+EXPORT int scripts_event(const char* name, int64_t* args, int count, int64_t* result) {
+    return started ? host::Event(name, args, count, result) : 0;
+}
+
+EXPORT int scripts_flag(const char* name, double* value) {
+    return started && host::Flag(name, *value);
+}
+
+EXPORT int scripts_command(const char* line) {
+    return started && runtime::Ask("command", {runtime::Arg::Of(std::string(line))});
 }
 
 EXPORT void scripts_frame(double dt, float width, float height, float scale, Output* output) {
     *output = {};
     if (!started) return;
+    host::Fresh();
+    game::Carry(false);
     runtime::Tick(dt);
+    vehicles::Tick();
+    parts::Tick();
     api::Maintain(dt);
+    tools::Apply();
+    editor::Tick(dt);
     api::HoldCursor();
     if (api::Blocking()) game::SuppressInput();
+    video::Tick();
+    sound::Tick();
     images::Sweep();
     Release();
     ImGuiIO& io = ImGui::GetIO();
@@ -388,6 +396,9 @@ EXPORT void scripts_frame(double dt, float width, float height, float scale, Out
 EXPORT void scripts_stop() {
     if (!started) return;
     runtime::Close();
+    video::Hide();
+    sound::Close();
+    host::Clear();
     Release();
     ImGui::DestroyContext();
     started = false;

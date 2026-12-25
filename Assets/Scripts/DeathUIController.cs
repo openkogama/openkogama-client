@@ -345,6 +345,10 @@ public class DeathUIController : MonoBehaviour
 
     private void StartDeathBriefing(string deathText)
     {
+        if (ScriptHooks.Flag("fast_respawn"))
+        {
+            return;
+        }
         ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
         {
             x.Push(UnityEngine.Object.Instantiate(invisibleBlocker), UIPushOption.InvisibleBlocker | UIPushOption.SuppressInput, null, UIGroupFlags.Popup);

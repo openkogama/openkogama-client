@@ -688,6 +688,7 @@ public class MVWorldObjectClient : MVWorldObject
 
     public virtual Vector3 GetClosestGridPoint(float gridSize, Vector3 position)
     {
+        ScriptHooks.Real("editor.grid_point", this, 2, ref gridSize);
         return SharedCubeFunctions.GetClosestGridPoint(position, gameObject.transform.rotation, gridSize, gameObject.transform.localScale);
     }
 

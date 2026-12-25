@@ -7,6 +7,12 @@ using MV.WorldObject;
 
 public class LogicObjectManager
 {
+    public delegate bool LoopChecker(ref bool loop);
+    public delegate bool LinkChecker(ref ReportSeverity severity, ref ValidateLinkStatus status);
+
+    public static LoopChecker LoopCheck;
+    public static LinkChecker LinkCheck;
+
     protected Dictionary<int, IInputSignalReceiver> logicWorldObjects = new Dictionary<int, IInputSignalReceiver>();
     public readonly bool trackLoops;
     public const int updateInterval = 100;
@@ -144,6 +150,12 @@ public class LogicObjectManager
 
     public static ValidateLinkStatus ValidateLink(int linkOutputWoId, int linkInputWoId, IWorldObjectManager worldObjectManager, bool validateLoops, out ReportSeverity reportSeverity)
     {
+        reportSeverity = default;
+        ValidateLinkStatus answer = default;
+        if (LinkCheck != null && LinkCheck(ref reportSeverity, ref answer))
+        {
+            return answer;
+        }
         if (linkInputWoId <= 0)
         {
             reportSeverity = ReportSeverity.Error;
@@ -214,6 +226,10 @@ public class LogicObjectManager
 
     private static void ValidateLink(int woIdFrom, int woIdTo, IWorldObjectManager worldObjectManager, ref bool loopDetected)
     {
+        if (LoopCheck != null && LoopCheck(ref loopDetected))
+        {
+            return;
+        }
         if (woIdFrom == woIdTo)
         {
             loopDetected = true;

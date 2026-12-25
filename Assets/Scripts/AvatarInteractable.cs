@@ -187,6 +187,7 @@ public class AvatarInteractable : MVInteractable, IMoveHitHandler
 
     private void DoKilledNotification(MVPlayer damageDealer, PlayerKilledByType defaultDamageType)
     {
+        ScriptHooks.Run("pvp.killed", this);
         PlayerKilledByType playerKilledByType = defaultDamageType;
         int actorNr;
         if (damageDealer != null)
@@ -234,6 +235,7 @@ public class AvatarInteractable : MVInteractable, IMoveHitHandler
 
     public void DieFromStuck()
     {
+        ScriptHooks.Run("pvp.stuck", this);
         int actorNr = MVGameControllerBase.Game.LocalPlayer.ActorNr;
         Dictionary<object, object> gameMsgData = GameMessages.MakePlayerKilledMessage(actorNr, actorNr, PlayerKilledByType.Crushed);
         MVGameControllerBase.OperationRequests.PostGameMsg(MVGameMsgType.AvatarKilled, gameMsgData);
@@ -252,6 +254,7 @@ public class AvatarInteractable : MVInteractable, IMoveHitHandler
 
     public void DieFromFalling()
     {
+        ScriptHooks.Run("pvp.fell", this);
         int actorNr = MVGameControllerBase.Game.LocalPlayer.ActorNr;
         Dictionary<object, object> gameMsgData = GameMessages.MakePlayerKilledMessage(actorNr, actorNr, PlayerKilledByType.FallOffWorld);
         MVGameControllerBase.OperationRequests.PostGameMsg(MVGameMsgType.AvatarKilled, gameMsgData);
@@ -270,6 +273,7 @@ public class AvatarInteractable : MVInteractable, IMoveHitHandler
 
     public void DieFromBeingStuck()
     {
+        ScriptHooks.Run("pvp.stuck_long", this);
         int actorNr = MVGameControllerBase.Game.LocalPlayer.ActorNr;
         Dictionary<object, object> gameMsgData = GameMessages.MakePlayerKilledMessage(actorNr, actorNr, PlayerKilledByType.Crushed);
         MVGameControllerBase.OperationRequests.PostGameMsg(MVGameMsgType.AvatarKilled, gameMsgData);

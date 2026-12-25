@@ -16,11 +16,19 @@ public class ModelingBoxCountConstraint : ModelingBoxConstraint
 
     public override bool CanAddCubeAt(IntVector pos)
     {
+        if (ScriptHooks.Flag("no_build_limit"))
+        {
+            return true;
+        }
         return base.CanAddCubeAt(pos);
     }
 
     public override bool CanRemoveCubeAt(IntVector pos)
     {
+        if (ScriptHooks.Flag("no_build_limit"))
+        {
+            return true;
+        }
         bool flag = minCubesCount < cubeModel.CubeCount;
         if (!flag)
         {
