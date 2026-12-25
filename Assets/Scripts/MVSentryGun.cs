@@ -323,5 +323,9 @@ public class MVSentryGun : MVLogicObject, ILogicWorldObject
         return sentryGunBeamType2 == sentryGunBeamType;
     }
 
-    public override bool OnClickHandler(EditorStateMachine esm, Collider collider) { return default; }
+    public override bool OnClickHandler(EditorStateMachine esm, Collider collider)
+    {
+        esm.SelectWO(Id, addToSelection: false, showVisuals: false);
+        return base.OnClickHandler(esm, collider);
+    }
 }

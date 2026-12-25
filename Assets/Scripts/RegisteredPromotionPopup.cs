@@ -73,7 +73,22 @@ public class RegisteredPromotionPopup : MonoBehaviour
         StartCoroutine(FadeOutAndPopPromotion());
     }
 
-    public void OnViewAdClicked() { }
+    public void OnViewAdClicked()
+    {
+        if (!withAd)
+        {
+            StartCoroutine(FadeOutAndPopPromotion());
+            return;
+        }
+        Debug.Log("Showing Ad");
+        waitingForAd = true;
+        continueButton.interactable = false;
+        startTime = Time.time;
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IRegisterPromotionAdController x, BaseEventData y) =>
+        {
+            x.ShowRegisteredPromotion();
+        });
+    }
 
     private IEnumerator FadeOutAndPopPromotion()
     {

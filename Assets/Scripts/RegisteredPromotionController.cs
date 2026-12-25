@@ -26,11 +26,31 @@ public class RegisteredPromotionController : MonoBehaviour, IRegisterPromotionAd
     private UnityAction<bool, bool> onPromotionWasPopped;
     private bool eligibleForPromotionOrAd;
 
-    public bool IsPromotionOrAdWithoutPromotionAvailable { get => default; }
+    public bool IsPromotionOrAdWithoutPromotionAvailable
+    {
+        get
+        {
+            if (MVGameControllerBase.SpawnRoleDataMediatorLocal.SpawnRoleModeTypeWrapper.IsInMode(SpawnRoleModeType.Playing) || MVGameControllerBase.JoinState != MVJoinState.Playing || !eligibleForPromotionOrAd || !MVGameControllerBase.IsPlaying)
+            {
+                return false;
+            }
+            return IsPromotionAvailable() || IsAdWithoutPromotionAvailable();
+        }
+    }
 
     public RegisteredPromotionController() { }
 
-    public void Initialize() { }
+    public void Initialize()
+    {
+        enabled = true;
+        joinTheElitePromoInterval = MVGameControllerBase.Game.EliteSettings.ElitePromotionInterval;
+        EmbeddedSiteConfigData currentSiteData = embeddedPlayerConfig.GetCurrentSiteData();
+        embedded = currentSiteData.siteEnum != EmbeddedSite.None;
+        subscriber = MVClientSettings.IsSubscriber;
+        showTouristPromotion = currentSiteData.showTouristPromotion;
+        timeBeforeShownPromotion = Mathf.Min(playFromKogamaPromoInterval, joinTheElitePromoInterval);
+        MVGameControllerBase.SpawnRoleDataMediatorLocal.SpawnRoleMode.OnChange += OnChangeMode;
+    }
 
     private void Update()
     {
@@ -47,10 +67,38 @@ public class RegisteredPromotionController : MonoBehaviour, IRegisterPromotionAd
         return flag2 && showTouristPromotion && flag;
     }
 
-    private bool IsAdWithoutPromotionAvailable() { return default; }
-    private void OnChangeMode(SpawnRoleModeType type) { }
-    public void ShowPromotionOrAd(UnityAction<bool, bool> onPop) { }
-    private void ShowAdWithoutPromotion() { }
+    private bool IsAdWithoutPromotionAvailable()
+    {
+        bool flag = !MVClientSettings.ShowTouristPromotion || !showTouristPromotion;
+        return embedded && flag && MVClientSettings.InterstitialsAdsEnabled && MVGameControllerBase.AdManager.ReadyForInterstitialAdRequest;
+    }
+
+    private void OnChangeMode(SpawnRoleModeType type)
+    {
+        if (type == SpawnRoleModeType.Dead)
+        {
+            eligibleForPromotionOrAd = true;
+        }
+    }
+
+    public void ShowPromotionOrAd(UnityAction<bool, bool> onPop)
+    {
+        eligibleForPromotionOrAd = false;
+        onPromotionWasPopped = onPop;
+        if (IsAdWithoutPromotionAvailable())
+        {
+            ShowAdWithoutPromotion();
+        }
+        else
+        {
+            ShowRegisteredPromotionPopup();
+        }
+    }
+
+    private void ShowAdWithoutPromotion()
+    {
+        MVGameControllerBase.AdManager.RequestInterstitial(OnAdWithoutPromotionCallback, AdContext.RegisteredInterstitialWithoutPromotion);
+    }
 
     private void OnAdWithoutPromotionCallback(InterstitialAdResult obj)
     {
@@ -92,7 +140,24 @@ public class RegisteredPromotionController : MonoBehaviour, IRegisterPromotionAd
         }
     }
 
-    public void ShowRegisteredPromotion() { }
-    public void OnRegisteredPromotionShownCallback(InterstitialAdResult obj) { }
-    private void OnDestroy() { }
+    public void ShowRegisteredPromotion()
+    {
+        MVGameControllerBase.AdManager.RequestInterstitial(OnRegisteredPromotionShownCallback, embedded ? AdContext.RegisteredEmbeddedPromotion : AdContext.RegisteredElitePromotion);
+    }
+
+    public void OnRegisteredPromotionShownCallback(InterstitialAdResult obj)
+    {
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack x, BaseEventData y) =>
+        {
+            x.Pop();
+        });
+    }
+
+    private void OnDestroy()
+    {
+        if (MVGameControllerBase.IsAlive)
+        {
+            MVGameControllerBase.SpawnRoleDataMediatorLocal.SpawnRoleMode.OnChange -= OnChangeMode;
+        }
+    }
 }

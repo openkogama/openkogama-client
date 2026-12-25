@@ -29,5 +29,15 @@ public class DeathPromotionController : MonoBehaviour, IDeathPromotionSelector
         }
     }
 
-    public void TryShowPromotionOrAd(UnityAction<bool, bool> onPromotionPopped) { }
+    public void TryShowPromotionOrAd(UnityAction<bool, bool> onPromotionPopped)
+    {
+        if (adController != null && adController.IsPromotionOrAdWithoutPromotionAvailable)
+        {
+            adController.ShowPromotionOrAd(onPromotionPopped);
+        }
+        else
+        {
+            onPromotionPopped(false, false);
+        }
+    }
 }

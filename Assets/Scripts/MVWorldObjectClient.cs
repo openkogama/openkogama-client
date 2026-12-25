@@ -248,8 +248,8 @@ public class MVWorldObjectClient : MVWorldObject
     public virtual Vector3 InputConnectorOffset => new Vector3(-1f, 0f, 0f);
     public virtual Vector3 OutputConnectorOffset => new Vector3(1f, 0f, 0f);
     public virtual Vector3 ObjectConnectorOffset => new Vector3(0f, 0f, -1f);
-    public virtual Quaternion InputConnectorRotation { get => default; }
-    public virtual Quaternion OutputConnectorRotation { get => default; }
+    public virtual Quaternion InputConnectorRotation => Quaternion.identity;
+    public virtual Quaternion OutputConnectorRotation => Quaternion.identity;
     public virtual Quaternion ObjectConnectorRotation => Quaternion.identity;
     public MVRuntimeDataVariables RuntimeDataVariables => runtimeDataVariables;
 
