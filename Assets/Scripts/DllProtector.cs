@@ -6,8 +6,10 @@ using UnityEngine;
 
 public static class DllProtector
 {
+#if !UNITY_WEBGL || UNITY_EDITOR
     [DllImport("DLLProtector")]
     private static extern uint GetCrcData(byte[] buffer, int len);
+#endif
 
     private static int FirstIndexOf(byte[] data, int startIndex, byte val)
     {
@@ -23,6 +25,9 @@ public static class DllProtector
 
     public static List<FileData> GetCRCData()
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        return new List<FileData>();
+#else
         byte[] array = new byte[10240];
         uint crcData = GetCrcData(array, 10240);
         List<FileData> result = null;
@@ -35,6 +40,7 @@ public static class DllProtector
             Debug.LogError("Buffer is too small, causing undefined behavior in DllProtector.");
         }
         return result;
+#endif
     }
 
     private static List<FileData> ParseCrcData(byte[] crcData, uint numOfWrittenBytes)

@@ -165,7 +165,13 @@ public unsafe class ClientScripts : MonoBehaviour
             cursor = OnCursor,
             suppress = OnSuppress
         };
-        started = ScriptsNative.scripts_start(ref callbacks, Text(Path.Combine(home, "scripts")), Text(folder)) != 0;
+        StartCoroutine(Begin(Path.Combine(home, "scripts")));
+    }
+
+    private IEnumerator Begin(string local)
+    {
+        yield return ScriptsFonts.Load();
+        started = ScriptsNative.scripts_start(ref callbacks, Text(local), Text(folder)) != 0;
         StartCoroutine(Syncing());
         StartCoroutine(Painting());
     }

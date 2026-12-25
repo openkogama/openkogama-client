@@ -464,15 +464,19 @@ public abstract class MVGameControllerBase : MonoBehaviour, IUpdatecontrollerSub
         }
     }
 
+#if !UNITY_WEBGL || UNITY_EDITOR
     [DllImport("user32.dll")]
     private static extern bool SetWindowPos(IntPtr hwnd, int hWndInsertAfter, int x, int Y, int cx, int cy, int wFlags);
 
     [DllImport("user32.dll")]
     public static extern IntPtr FindWindow(string className, string windowName);
+#endif
 
     public static void SetPosition(int x, int y, int resX = 0, int resY = 0)
     {
+#if !UNITY_WEBGL || UNITY_EDITOR
         SetWindowPos(FindWindow(null, "KoGaMa"), 0, x, y, resX, resY, (resX * resY == 0) ? 1 : 0);
+#endif
     }
 
     protected void OnApplicationQuit()
@@ -569,8 +573,17 @@ public abstract class MVGameControllerBase : MonoBehaviour, IUpdatecontrollerSub
             return;
         }
         BrowserComm.ToJavaScript.GetBrowserVersion();
+        BrowserComm.ToJavaScript.ExternalCall("sendSessionUrl", ConnectScripts);
         BrowserComm.ToJavaScript.ExternalCall("sendPlayerParams", StartGameWithSessionData);
         BrowserComm.ToJavaScript.ExternalCall("sendLoadStats", ReceivedLoadStatsCallback);
+    }
+
+    private void ConnectScripts(bool ok, string sessionUrl)
+    {
+        if (ok)
+        {
+            ClientScripts.Connect(sessionUrl);
+        }
     }
 
     protected virtual void InitStandAlone(bool developmentMode)

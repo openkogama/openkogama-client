@@ -117,7 +117,34 @@ public class JetPackMotor : MVRigidBody
         return stuckEvaluator.Update();
     }
 
-    public void Init(MVRuntimeDataVariable jetMode, JetPackMotorConfig jetPackMotorConfig) { }
+    public void Init(MVRuntimeDataVariable jetMode, JetPackMotorConfig jetPackMotorConfig)
+    {
+        Init();
+        AvatarInteractable interactableLocal = jetPackMotorConfig.interactableLocal;
+        bounceState = new BounceState(interactableLocal);
+        thrust = jetPackMotorConfig.thrustStrength;
+        density = jetPackMotorConfig.density;
+        thrustOutOfEnergyMax = jetPackMotorConfig.outOfEnergyThrustMax;
+        smoothController = jetPackMotorConfig.avatarController;
+        HashSet<int> worldIDsRecursive = worldObjectParent.WorldIDsRecursive;
+        Controller.IgnoreWoIds = worldIDsRecursive;
+        stuckEvaluator = new StuckEvaluator(Controller.GetOverlappingObjects);
+        movableMotorState = new MVMovableMotorState();
+        interactable = interactableLocal;
+        MvCharacterController controller = jetPackMotorConfig.avatarController.Controller;
+        controller.OnControllerColliderHit = (Action<MVControllerColliderHit>)Delegate.Combine(controller.OnControllerColliderHit, new Action<MVControllerColliderHit>(interactableLocal.HandleMoveHit));
+        MvCharacterController controller2 = jetPackMotorConfig.avatarController.Controller;
+        controller2.OnControllerColliderHit = (Action<MVControllerColliderHit>)Delegate.Combine(controller2.OnControllerColliderHit, new Action<MVControllerColliderHit>(bounceState.HandleMoveHit));
+        MvCharacterController controller3 = jetPackMotorConfig.avatarController.Controller;
+        controller3.OnControllerColliderHit = (Action<MVControllerColliderHit>)Delegate.Combine(controller3.OnControllerColliderHit, new Action<MVControllerColliderHit>(impactState.HandleMoveHit));
+        vehicleInteractable = jetPackMotorConfig.vehicleInteractable;
+        vehicleEnergyContainer = base.gameObject.AddComponent<VehicleEnergyContainer>();
+        vehicleEnergyContainer.Init(jetPackMotorConfig.vehicleEnergyContainerConfig);
+        jetMode.OnChange = (MVRuntimeDataVariable.OnChangeDelegate)Delegate.Combine(jetMode.OnChange, (MVRuntimeDataVariable.OnChangeDelegate)((object jetModeVal) =>
+        {
+            OnJetModeChange((MVJetPack.JetModeType)jetModeVal);
+        }));
+    }
 
     private void OnJetModeChange(MVJetPack.JetModeType jetModeType)
     {
@@ -159,8 +186,37 @@ public class JetPackMotor : MVRigidBody
         }
     }
 
-    private Vector3 GetVelocity(Vector3 velocity, Vector3 baseVelocity) { return default; }
-    private void ApplyJetImpulse(float jetpackThrust) { }
+    private Vector3 GetVelocity(Vector3 velocity, Vector3 baseVelocity)
+    {
+        velocity -= velocity * (MathFunctions.Pow2(JetpackAirFriction) * Time.deltaTime);
+        velocity = ApplyInputVelocityChange(velocity, baseVelocity);
+        if (!groundState.Grounded)
+        {
+            velocity = ApplyGravity(velocity, velocityPrevFrame, interactable);
+        }
+        velocity = bounceState.ApplyBounceVelocity(velocity);
+        if (Thrust)
+        {
+            ApplyJetImpulse(OutOfEnergy ? Mathf.Clamp(thrust, 0f, thrustOutOfEnergyMax) : thrust);
+        }
+        if (Thrust && LeaveMode)
+        {
+            ApplyJetImpulse(ThrustLeaveMode);
+            Transform transform = base.transform;
+            transform.RotateAround(Controller.Center + transform.position, Vector3.up, UnityEngine.Random.Range(leaveModeRotationRange.Key, leaveModeRotationRange.Value) * Time.deltaTime);
+            velocity += transform.rotation * Vector3.forward * UnityEngine.Random.Range(0f, LeaveModeForward);
+        }
+        velocity = GetImpulse(velocity, interactable);
+        velocity = MVRigidBody.VelocityDamping(velocity, 1f, interactable);
+        return velocity;
+    }
+
+    private void ApplyJetImpulse(float jetpackThrust)
+    {
+        float num = Mathf.Clamp(Velocity.y, 0f, VelocityConstant);
+        float num2 = (VelocityConstant - num) / VelocityConstant;
+        AddImpulse(Vector3.up * (jetpackThrust * num2 * Time.fixedDeltaTime));
+    }
 
     protected void DealImpactDamage(Vector3 curVelocity, Vector3 prevVelocity)
     {
@@ -179,8 +235,36 @@ public class JetPackMotor : MVRigidBody
         return GroundChange.UnChanged;
     }
 
-    private Vector3 ApplyInputVelocityChange(Vector3 velocity, Vector3 baseVelocity) { return default; }
-    private Vector3 GetDesiredHorizontalVelocity() { return default; }
+    private Vector3 ApplyInputVelocityChange(Vector3 velocity, Vector3 baseVelocity)
+    {
+        Vector3 vector = GetDesiredHorizontalVelocity();
+        if (groundState.Grounded && !Thrust)
+        {
+            vector = MVRigidBody.AdjustGroundVelocityToNormal(vector, groundState.GroundNormal) + baseVelocity;
+        }
+        Vector3 vector2 = (vector - velocity) * (Time.fixedDeltaTime / 0.02f);
+        vector2 *= MathFunctions.Pow2(JetpackAirFriction);
+        velocity += vector2;
+        return velocity;
+    }
+
+    private Vector3 GetDesiredHorizontalVelocity()
+    {
+        float num = interactable.HandleModifierEffect(AvatarModifierEffect.Speed, RunSpeed);
+        float b = InputMoveDirection.magnitude * num;
+        float t = SpeedSmoothing * Time.deltaTime;
+        speed = Mathf.Lerp(speed, b, t);
+        if (InputMoveDirection.magnitude == 0f)
+        {
+            speed = 0f;
+        }
+        if (groundState.Grounded)
+        {
+            float time = Mathf.Asin(velocityPrevFrame.normalized.y) * 57.29578f;
+            speed *= slopeSpeedMultiplier.Evaluate(time);
+        }
+        return InputMoveDirection * speed;
+    }
 
     public void RefillEnergy(VehicleEnergyRefill vehicleEnergyRefill)
     {
@@ -192,5 +276,8 @@ public class JetPackMotor : MVRigidBody
         return vehicleEnergyContainer.UsingEnergy;
     }
 
-    public void RollbackRefillEnergyPrediction(int spawnerId) { }
+    public void RollbackRefillEnergyPrediction(int spawnerId)
+    {
+        vehicleEnergyContainer.RollbackPrediction(spawnerId);
+    }
 }

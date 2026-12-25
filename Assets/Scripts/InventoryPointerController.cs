@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UGUI.Desktop.Scripts.EditMode.Inventories;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -25,8 +26,34 @@ public class InventoryPointerController : MonoBehaviour
 
     public InventoryPointerController() { }
 
-    private void Start() { }
-    public void CreateBubble(int category, int slot, bool showBubble) { }
+    private void Start()
+    {
+        PlayerShopInventoryRepository playerShopInventoryRepository = MVGameControllerBase.EditModeUI.PlayerShopInventoryRepository;
+        playerShopInventoryRepository.OnInventoryItemAdded = (Action<int, int, bool>)Delegate.Combine(playerShopInventoryRepository.OnInventoryItemAdded, new Action<int, int, bool>(CreateBubble));
+    }
+
+    public void CreateBubble(int category, int slot, bool showBubble)
+    {
+        if (!showBubble)
+        {
+            return;
+        }
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (IUIStack handler, BaseEventData data) =>
+        {
+            handler.PopToGroup(UIGroupFlags.MainUI);
+        });
+        ClearImmediate();
+        slotToHighlight = slot;
+        categoryToOpen = category;
+        button.onClick.AddListener(RemoveBubbles);
+        ExecuteEvents.ExecuteHierarchy(gameObject, null, (TextBubbleController x, BaseEventData y) =>
+        {
+            bubbleId = x.ShowBubble2D(pointToTransform.position, ((Vector2)pointToTransform.position + pointerBodyDirectionOffset) * 2f, bubbleLifetimeWhileShown, bubbleContent, transform);
+            open = UnityEngine.Object.Instantiate(openButton);
+            open.onClick.AddListener(OpenAtSlot);
+            x.AddElement(bubbleId, (RectTransform)open.transform);
+        });
+    }
 
     private void RemoveBubbles()
     {

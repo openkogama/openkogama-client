@@ -2918,6 +2918,10 @@ public class MVNetworkGame : IPhotonPeerListener
         this.embeddedSiteConfigData = embeddedSiteConfigData;
         MVGameControllerBase.JoinState = MVJoinState.Joining;
         Peer = new PhotonPeer(this, MVGameControllerBase.GameSessionData.ConnectionProtocol);
+#if UNITY_WEBGL && !UNITY_EDITOR
+        Peer.SocketImplementationConfig[ConnectionProtocol.WebSocket] = typeof(BrowserSocket);
+        Peer.SocketImplementationConfig[ConnectionProtocol.WebSocketSecure] = typeof(BrowserSocket);
+#endif
         Peer.DisconnectTimeout = 20000;
         Peer.SentCountAllowance = 8;
         Peer.DebugOut = photonLoggingConfig.untilConnectedDebugLevel;

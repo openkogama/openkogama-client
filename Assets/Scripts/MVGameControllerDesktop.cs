@@ -53,11 +53,16 @@ public class MVGameControllerDesktop : MVGameControllerBase
     protected override void Start()
     {
         base.Start();
+#if UNITY_WEBGL && !UNITY_EDITOR
+        InitWebGL(developmentMode: false);
+        FullScreenController.Init(Screen.width, Screen.height, init: true);
+#else
         InitStandAlone(developmentMode: false);
         FullScreenController.FullScreen = false;
         Screen.SetResolution(940, 482, FullScreenMode.Windowed);
         FullScreenController.Init(940, 482, init: true);
         Invoke(nameof(RestoreWindowFrame), 0.5f);
+#endif
     }
 
     private void RestoreWindowFrame()

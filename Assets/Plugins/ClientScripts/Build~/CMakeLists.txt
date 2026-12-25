@@ -22,6 +22,6 @@ set_target_properties(clientscripts PROPERTIES PREFIX "" CXX_VISIBILITY_PRESET h
 enable_testing()
 add_executable(scripts_test test/scripts_test.cpp test/game.cpp)
 target_link_libraries(scripts_test PRIVATE core)
-target_compile_definitions(scripts_test PRIVATE FONT="${CMAKE_SOURCE_DIR}/../../../Resources/ScriptFonts/selawk.bytes")
+target_compile_definitions(scripts_test PRIVATE FONT="${CMAKE_SOURCE_DIR}/../../../StreamingAssets/ScriptFonts/selawk.bytes")
 add_test(NAME scripts COMMAND scripts_test ${CMAKE_SOURCE_DIR}/test)
 set_tests_properties(scripts PROPERTIES TIMEOUT 300)

@@ -171,7 +171,9 @@ public class HackingToolDetector : MonoBehaviour
 
     private void InitiateDetection()
     {
+#if !UNITY_WEBGL || UNITY_EDITOR
         StartCoroutine(Scan_Coroutine());
+#endif
         DebugLogToChat("Scan thread started.");
         StartCoroutine(HandleReports());
     }
@@ -182,6 +184,7 @@ public class HackingToolDetector : MonoBehaviour
         instance = null;
     }
 
+#if !UNITY_WEBGL || UNITY_EDITOR
     private IEnumerator Scan_Coroutine()
     {
         float waitDuration = WaitTime;
@@ -197,6 +200,7 @@ public class HackingToolDetector : MonoBehaviour
     {
         ProcessScanner.StartScan(Instance.banList);
     }
+#endif
 
     private IEnumerator HandleReports()
     {

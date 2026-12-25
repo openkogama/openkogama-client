@@ -1,3 +1,4 @@
+#if !UNITY_WEBGL || UNITY_EDITOR
 using System;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
@@ -26,3 +27,4 @@ namespace CSUACSelfElevation
         }
     }
 }
+#endif

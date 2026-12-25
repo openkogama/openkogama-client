@@ -180,7 +180,61 @@ public class LaserPointer : MonoBehaviour, ILaserPointer
         ChangeState(state);
     }
 
-    private void LateUpdate() { }
+    private void LateUpdate()
+    {
+        if (isLocal && isFiring != isActive)
+        {
+            isFiring = isActive;
+            SyncState(new Dictionary<object, object> { { "fire", isFiring } });
+        }
+        if (!isLocal)
+        {
+            Vector3 position = transform.parent.position;
+            Vector3 vector = cube.position + relativeTargetPosition - position;
+            vector.y = 0f;
+            vector.Normalize();
+            cube.position = position + Vector3.up + vector * 1.25f;
+        }
+        cube.LookAt(cube.position + relativeTargetPosition, cube.parent.up);
+        if (lineRenderer.enabled)
+        {
+            lineRenderer.SetPosition(0, cube.position);
+            if (isActive)
+            {
+                lineRenderer.SetPosition(1, cube.position + relativeTargetPosition);
+            }
+        }
+        float num;
+        if (isActive)
+        {
+            num = ((!isLocal) ? 1f : 0.8f);
+        }
+        else
+        {
+            num = 0f;
+        }
+        if (currentLaserAlpha < num)
+        {
+            currentLaserAlpha = Mathf.Min(num, currentLaserAlpha + Time.deltaTime * 4f);
+        }
+        else if (currentLaserAlpha > num)
+        {
+            currentLaserAlpha = Mathf.Max(num, currentLaserAlpha - Time.deltaTime * 4f);
+        }
+        beamColor.a = currentLaserAlpha;
+        lineRenderer.enabled = beamColor.a > Mathf.Epsilon;
+        lineRenderer.material.SetColor("_TintColor", beamColor);
+        if (isLocal && !lineRenderer.enabled)
+        {
+            Transform parent = cube.parent;
+            Vector3 forward = parent.position + parent.forward * 10f - cube.position;
+            Vector3 up = cube.parent.up;
+            Quaternion b = Quaternion.LookRotation(forward, up);
+            Quaternion a = Quaternion.LookRotation(cube.forward, up);
+            Quaternion quaternion = Quaternion.Slerp(a, b, Time.deltaTime * 10f);
+            relativeTargetPosition = quaternion * Vector3.forward * Mathf.Lerp(relativeTargetPosition.magnitude, 10f, Time.deltaTime * 5f);
+        }
+    }
 
     private IEnumerator DoDeactivateLaserAfterDuration()
     {

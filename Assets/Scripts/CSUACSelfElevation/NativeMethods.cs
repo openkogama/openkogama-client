@@ -1,3 +1,4 @@
+#if !UNITY_WEBGL || UNITY_EDITOR
 using System;
 using System.Runtime.InteropServices;
 
@@ -42,3 +43,4 @@ namespace CSUACSelfElevation
         public static extern IntPtr GetSidSubAuthority(IntPtr pSid, uint nSubAuthority);
     }
 }
+#endif

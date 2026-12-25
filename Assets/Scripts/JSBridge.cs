@@ -1,15 +1,25 @@
 using System;
 using System.Collections;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Text;
 using UnityEngine;
 
 public static class JSBridge
 {
+#if UNITY_WEBGL && !UNITY_EDITOR
+    [DllImport("__Internal")]
+    private static extern void BrowserEval(string script);
+#endif
+
     private static void DoKGMEval(string str)
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        BrowserEval(str);
+#else
         Debug.Log(str);
         Debug.LogWarning("Attempting to use js eval in non webGL context");
+#endif
     }
 
     public static void ExternalEval(string script)

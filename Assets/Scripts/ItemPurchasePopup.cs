@@ -23,19 +23,26 @@ public class ItemPurchasePopup : MonoBehaviour
 
     public ItemPurchasePopup() { }
 
-    private void Initialize(RawImage image, string nameText, string priceGold, string desc) { }
-
-    public void Initialize(RawImage image, ShopItem item)
+    private void Initialize(RawImage image, string nameText, string priceGold, string desc)
     {
-        this.item = item;
-        itemName.text = item.name;
-        cost.text = item.priceGold.ToString();
-        nonSubscriberCost.text = item.priceGold.ToString();
+        itemName.text = nameText;
+        cost.text = priceGold;
+        nonSubscriberCost.text = priceGold;
         itemImage.texture = image.texture;
-        description.text = item.description;
+        description.text = desc;
     }
 
-    public void Initialize(RawImage image, InventoryItem invItem) { }
+    public void Initialize(RawImage image, ShopItem shopItem)
+    {
+        item = shopItem;
+        Initialize(image, item.name, item.priceGold.ToString(), item.description);
+    }
+
+    public void Initialize(RawImage image, InventoryItem invItem)
+    {
+        item = new ShopItem(invItem);
+        Initialize(image, invItem.name, invItem.priceGold.ToString(), invItem.description);
+    }
 
     public void OnPurchaseClicked()
     {
@@ -57,7 +64,10 @@ public class ItemPurchasePopup : MonoBehaviour
         }
     }
 
-    private void PurchaseItem(IPurchaseClientShopItem x) { }
+    private void PurchaseItem(IPurchaseClientShopItem x)
+    {
+        x.PurchaseItem(item);
+    }
 
     private void ConfirmationCallback(bool result)
     {

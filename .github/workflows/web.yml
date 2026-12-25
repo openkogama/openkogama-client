@@ -1,0 +1,104 @@
+name: web
+
+on:
+  push:
+    branches: [work]
+
+concurrency:
+  group: web
+  cancel-in-progress: true
+
+env:
+  ORIGINAL: https://cdn.openkogama.org/versions/a631e2735a38f1c77d364b794e1de6765e19f83be9732fe012eb2610ab64a9eb.zip
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: server
+          key: server-linux-1
+      - uses: actions/setup-dotnet@v4
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          dotnet-version: 10.0.x
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          for name in openkogama-server openkogama-photon openkogama-mods; do git clone -q --depth 1 "https://github.com/openkogama/$name"; done
+          dotnet publish openkogama-server/openkogama-server.csproj -c Release -r linux-x64 --self-contained -o server
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server-linux
+          path: server
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: library-web-${{ hashFiles('Packages/manifest.json', 'ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: library-web-
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: WebGL
+          buildName: WebGLBuild
+          allowDirtyBuild: true
+      - run: |
+          curl -fsS "$ORIGINAL" -o original.zip
+          echo "$(basename "$ORIGINAL" .zip)  original.zip" | sha256sum -c
+          mkdir web
+          cp -r build/WebGL/WebGLBuild/. web/
+          ls -l web web/Build
+          python3 .github/web/pack.py original.zip build/WebGL/WebGLBuild/Build/WebGLBuild.data web/Build/WebGLBuild.data
+          cp .github/web/index.html web/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: web
+
+  play:
+    needs: [server, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [play, edit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+      - uses: actions/download-artifact@v4
+        with:
+          name: server-linux
+          path: server
+      - uses: actions/download-artifact@v4
+        with:
+          name: web
+          path: web
+      - run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          mkdir -p server/scripts/served
+          echo 'print("from server", require("util").name)' > server/scripts/served/main.lua
+          echo 'return { name = "util" }' > server/scripts/served/util.lua
+          chmod +x server/openkogama-server
+          (cd server && ./openkogama-server > ../server.log 2>&1) &
+          for i in $(seq 60); do grep -q "http 8080" server.log && break; sleep 1; done
+          cp .github/web/play.mjs play.mjs
+          node play.mjs web out ${{ matrix.mode }} ours
+      - if: always()
+        run: mkdir -p out && cp server.log out/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web-${{ matrix.mode }}
+          path: out

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MV.Common;
 using MV.WorldObject;
 
 public class InteractionDataHandler : InteractionDataHandlerBase
@@ -33,5 +34,12 @@ public class InteractionDataHandler : InteractionDataHandlerBase
         return true;
     }
 
-    private bool IsDead(InteractionData interaction) { return default; }
+    private bool IsDead(InteractionData interaction)
+    {
+        if (worldObjectParent is MVAvatarRemote mVAvatarRemote)
+        {
+            return mVAvatarRemote.IsInMode(SpawnRoleModeType.Dead);
+        }
+        return false;
+    }
 }

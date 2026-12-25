@@ -56,7 +56,17 @@ public class GameSessionData
     public bool interstitialsAdsEnabledDefault;
     public bool rewardedAdsEnabledDefault;
 
-    public ConnectionProtocol ConnectionProtocol => ConnectionProtocol.Udp;
+    public ConnectionProtocol ConnectionProtocol
+    {
+        get
+        {
+            if (serverIP.StartsWith("wss://", StringComparison.Ordinal))
+            {
+                return ConnectionProtocol.WebSocketSecure;
+            }
+            return serverIP.StartsWith("ws://", StringComparison.Ordinal) ? ConnectionProtocol.WebSocket : ConnectionProtocol.Udp;
+        }
+    }
 
     public GameSessionData()
     {

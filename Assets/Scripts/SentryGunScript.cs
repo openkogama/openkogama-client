@@ -80,7 +80,7 @@ public class SentryGunScript : MonoBehaviour
 
     public void SetLaserRange(float range)
     {
-        if (MVGameControllerBase.GameMode == MVGameMode.Edit)
+        if (MVGameControllerBase.GameMode == MVGameMode.Edit || MVGameControllerBase.GameMode == MVGameMode.SpaceEdit)
         {
             rangeVisualization.SetRadius(range);
         }

@@ -13,8 +13,20 @@ namespace Assets.Scripts.IngameController.CubeModeling
 
         public MuzzleEditController() { }
 
-        private void Awake() { }
-        private void OnDisable() { }
+        private void Awake()
+        {
+            if (InMuzzleEdit)
+            {
+                resetPositionButton.SetActive(value: true);
+                resetRotationButton.SetActive(value: true);
+            }
+        }
+
+        private void OnDisable()
+        {
+            resetPositionButton.SetActive(value: false);
+            resetRotationButton.SetActive(value: false);
+        }
 
         public static void EnterMuzzleEdit()
         {
