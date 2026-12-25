@@ -62,6 +62,7 @@ for (let i = 1; i <= 8; i++) {
 }
 if (phone) {
   const touches = await page.context().newCDPSession(page);
+  log.push("[page] " + await page.evaluate(() => `${innerWidth}x${innerHeight}`));
   const send = (type, ...points) => touches.send("Input.dispatchTouchEvent", { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
   const tap = async (x, y) => { await send("touchStart", [x, y]); await page.waitForTimeout(250); await send("touchEnd"); await page.waitForTimeout(3000); };
   await shot("lobby");

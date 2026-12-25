@@ -116,7 +116,6 @@ public class TouchControls : MonoBehaviour
         {
             if (Available)
             {
-                Debug.Log("touch lock " + value);
                 locked = value;
                 return;
             }
