@@ -64,6 +64,7 @@ public class TouchControls : MonoBehaviour
         public Vector2 last;
         public Vector2 speed;
         public float at;
+        public int frame;
         public bool turning;
         public bool moved;
     }
@@ -434,7 +435,7 @@ public class TouchControls : MonoBehaviour
 
     private void Land(Touch touch)
     {
-        Finger finger = new Finger { start = touch.position, last = touch.position, at = Time.unscaledTime };
+        Finger finger = new Finger { start = touch.position, last = touch.position, at = Time.unscaledTime, frame = Time.frameCount };
         fingers[touch.fingerId] = finger;
         Control nearest = null;
         float best = float.MaxValue;
@@ -467,12 +468,17 @@ public class TouchControls : MonoBehaviour
         }
     }
 
+    private static bool Tapped(Finger finger)
+    {
+        return Time.unscaledTime - finger.at < TapTime || Time.frameCount - finger.frame <= 2;
+    }
+
     private void Lift(int id)
     {
         Finger finger = fingers[id];
         fingers.Remove(id);
         KeyCode label = KeyCode.None;
-        if (finger.control == null && !finger.moved && Time.unscaledTime - finger.at < TapTime)
+        if (finger.control == null && !finger.moved && Tapped(finger))
         {
             label = ClientScripts.KeyAt(finger.last, unit);
         }
@@ -492,7 +498,7 @@ public class TouchControls : MonoBehaviour
             Up(finger.control.key);
             finger.control.tapped?.Invoke();
         }
-        else if (label == KeyCode.None && !finger.moved && Time.unscaledTime - finger.at < TapTime)
+        else if (label == KeyCode.None && !finger.moved && Tapped(finger))
         {
             Down(KeyCode.Mouse0);
             Up(KeyCode.Mouse0);

@@ -69,6 +69,14 @@ if (phone) {
   await (server.includes("garden") ? tap(422, 145) : tap(783, 345));
   await page.waitForTimeout(9000);
   await shot("playing");
+  if (server.includes("garden")) {
+    await tap(800, 102, 100);
+    await page.waitForTimeout(4000);
+    await shot("label");
+    await tap(800, 84, 100);
+    await page.waitForTimeout(4000);
+    await shot("plot");
+  }
   await send("touchStart", [110, 290]);
   for (let i = 1; i <= 10; i++) { await send("touchMove", [110, 290 - i * 6]); await page.waitForTimeout(100); }
   await page.waitForTimeout(3000);
@@ -96,8 +104,6 @@ if (phone) {
     await shot("scrolled");
     await tap(20, 200);
     await shot("closed");
-    await tap(800, 82, 100);
-    await shot("label");
   }
   await tap(422, 60);
   await tap(236, 26);
