@@ -23,7 +23,7 @@ const session = `${api}/session?` + new URLSearchParams({ mode, world, client: "
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const page = await browser.newPage({ viewport: { width: 940, height: 482 } });
 const log = [];
-page.on("console", message => log.push(`[${message.type()}] ${message.text()}`));
+page.on("console", message => message.text().includes("AudioContext") || log.push(`[${message.type()}] ${message.text()}`));
 page.on("pageerror", error => log.push(`[pageerror] ${error.stack ?? error}`));
 page.on("requestfailed", request => log.push(`[failed] ${request.url()} ${request.failure()?.errorText}`));
 page.on("response", response => { if (response.status() >= 400) log.push(`[${response.status()}] ${response.url()}`); });
@@ -46,14 +46,25 @@ for (let i = 0; i < 48 && !ready; i++) {
 await page.waitForTimeout(20000);
 await shot("ready");
 if (mode === "play") {
-  await page.mouse.click(470, 330);
-  await page.waitForTimeout(8000);
+  await page.mouse.click(470, 179);
+  await page.waitForTimeout(10000);
   await shot("clicked");
+  await page.mouse.move(560, 230, { steps: 10 });
+  await page.waitForTimeout(1000);
+  await shot("looked");
 }
 await page.keyboard.down("w");
 await page.waitForTimeout(3000);
 await page.keyboard.up("w");
 await shot("walk");
+await page.keyboard.press("Space");
+await page.waitForTimeout(300);
+await shot("jump");
+if (mode === "edit") {
+  await page.mouse.click(917, 22);
+  await page.waitForTimeout(10000);
+  await shot("played");
+}
 const scripts = log.some(line => line.includes("from server") && line.includes("util"));
 await writeFile(join(out, "client.log"), log.join("\n"));
 await browser.close();

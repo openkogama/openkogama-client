@@ -387,6 +387,12 @@ public class PrefabPool : MonoBehaviour
     private Material indentMaterial;
     [SerializeField]
     private TransformGizmo transformGizmo;
+#if UNITY_WEBGL
+    [SerializeField]
+    private GameObject gameDistributionPrefab;
+    [SerializeField]
+    private GameObject pokiAdsPrefab;
+#endif
     [Header("Touch")]
     [SerializeField]
     [Space(20f)]

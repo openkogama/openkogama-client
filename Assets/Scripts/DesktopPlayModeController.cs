@@ -61,7 +61,11 @@ public class DesktopPlayModeController : ModeControllerBase, IPlayModeUI, IActiv
         uiStack.Push(stackBottom, UIPushOption.None, null, UIGroupFlags.StackBottom);
         CreateGUI();
         uiStack.SubscribeToStackChanges(OnStackChanged);
+#if UNITY_WEBGL && !UNITY_EDITOR
+        lockCursorManager = gameObject.AddComponent<LockCursorManager3DMode_WebGL>();
+#else
         lockCursorManager = gameObject.AddComponent<LockCursorManager3DMode>();
+#endif
         MVGameControllerDesktop.RegisterPlayModeController(this);
         if (MVGameControllerBase.Game.LocalPlayer.IsReady)
         {
