@@ -52,7 +52,12 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Camera
         public CameraBoxLensDistortionSettings() { }
 
         private void Start() { }
-        public void OnSavePressed() { }
+
+        public void OnSavePressed()
+        {
+            gameObject.SetActive(value: false);
+        }
+
         public static void InitData(Dictionary<object, object> data) { }
         public static bool IsKey(string key) { return default; }
         public object ValueToSend(string key, object value) { return default; }

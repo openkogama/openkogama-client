@@ -18,8 +18,36 @@ namespace UGUI.Desktop.Scripts.EditMode.Gizmo
 
         public GizmoRotationModeButton() { }
 
-        private void Awake() { }
-        public void ResetColors() { }
-        public void Highlight() { }
+        private void Awake()
+        {
+            button = GetComponent<UnityEngine.UI.Button>();
+            gradient = GetComponent<GradientEffect>();
+            originalTextColor = text.color;
+            originalColorBlock = button.colors;
+            selectedColorBlock = new ColorBlock
+            {
+                normalColor = Color.green,
+                highlightedColor = Color.green,
+                pressedColor = Color.green,
+                selectedColor = Color.green,
+                disabledColor = originalColorBlock.disabledColor,
+                colorMultiplier = originalColorBlock.colorMultiplier,
+                fadeDuration = originalColorBlock.fadeDuration
+            };
+        }
+
+        public void ResetColors()
+        {
+            gradient.enabled = true;
+            text.color = originalTextColor;
+            button.colors = originalColorBlock;
+        }
+
+        public void Highlight()
+        {
+            gradient.enabled = false;
+            text.color = selectedTextColor;
+            button.colors = selectedColorBlock;
+        }
     }
 }

@@ -24,7 +24,25 @@ namespace Assets.Scripts.WorldObjectTypes.EditablePickupItem
 
             protected Keys() { }
 
-            public static List<string> GetKeys() { return default; }
+            public static List<string> GetKeys()
+            {
+                return new List<string>
+                {
+                    Name,
+                    Damage,
+                    MaxAmmo,
+                    ImpulseStrength,
+                    RecoilStrength,
+                    AttackAnimationTime,
+                    AttackCooldown,
+                    Range,
+                    Radius,
+                    FireSoundEffect,
+                    FireSoundEffectVolume,
+                    HitSoundEffect,
+                    HitSoundEffectVolume
+                };
+            }
         }
     }
 }

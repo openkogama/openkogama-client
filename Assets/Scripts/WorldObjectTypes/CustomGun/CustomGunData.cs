@@ -225,7 +225,43 @@ namespace Assets.Scripts.WorldObjectTypes.CustomGun
 
             protected Keys() { }
 
-            public static new List<string> GetKeys() { return default; }
+            public static new List<string> GetKeys()
+            {
+                List<string> keys = EditablePickupItemData.Keys.GetKeys();
+                keys.AddRange(new string[]
+                {
+                    MovementSpeedWhileHeld,
+                    FireMode,
+                    MuzzlePosition,
+                    MuzzleDirection,
+                    MuzzleFlareOnFire,
+                    MuzzleFlareSize,
+                    MuzzleFlareColor,
+                    ThirdPersonCamera,
+                    SmokeOnFire,
+                    ShotsPerBurst,
+                    BurstCooldownBetweenShots,
+                    ProjectilesPerShot,
+                    ChargeEnabled,
+                    ChargeTime,
+                    ChargeSoundEffect,
+                    ChargeSoundEffectVolume,
+                    ChargeParticlesEnabled,
+                    ChargeParticlesSize,
+                    ChargeParticlesColor,
+                    ChargeZoomEnabled,
+                    ChargeZoomAmmount,
+                    ChargeZoomTime,
+                    ProjectileSpeed,
+                    ProjectileSize,
+                    ProjectileColor,
+                    ProjectileTrailColor,
+                    SparksOnHit,
+                    SparksSize,
+                    SparksColor
+                });
+                return keys;
+            }
         }
 
         public static Dictionary<object, object> DefaultData()

@@ -10,7 +10,7 @@ namespace WorldObjectTypes.VehiclesBase.Shared
         [SerializeField]
         protected BulletImpactVisualizer bulletImpactVisualizer;
 
-        public IBulletImpactVisualizer BulletImpactVisualizer { get => default; }
+        public IBulletImpactVisualizer BulletImpactVisualizer => bulletImpactVisualizer;
         public AudioSource VehicleEnergyPickupSound => vehicleEnergyPickupSound;
 
         public VehicleBaseObject() { }

@@ -59,10 +59,49 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Camera
 
         public CameraBoxColorsSettings() { }
 
-        private void Start() { }
-        public void OnSavePressed() { }
-        public static void InitData(Dictionary<object, object> data) { }
-        public static bool IsKey(string key) { return default; }
-        public static object ValueToSend(string key, object value) { return default; }
+        private void Start()
+        {
+            colorsOnToggle.Initialize(DataKeys.ColorsOn, (bool)cameraBoxSettings.GetSetting(DataKeys.ColorsOn, DefaultValues.Colors));
+            int postExposure = (int)cameraBoxSettings.GetSetting(DataKeys.PostExposure, DefaultValues.PostExposure);
+            postExposureSlider.Initialize(DataKeys.PostExposure, postExposure, MinMaxValues.PostExposureMin, MinMaxValues.PostExposureMax);
+            postExposureInputField.Initialize(DataKeys.PostExposure, postExposure);
+            int temperature = (int)cameraBoxSettings.GetSetting(DataKeys.Temperature, DefaultValues.Temperature);
+            temperatureSlider.Initialize(DataKeys.Temperature, temperature, MinMaxValues.TemperatureMin, MinMaxValues.TemperatureMax);
+            temperatureInputField.Initialize(DataKeys.Temperature, temperature);
+            int saturation = (int)cameraBoxSettings.GetSetting(DataKeys.Saturation, DefaultValues.Saturation);
+            saturationSlider.Initialize(DataKeys.Saturation, saturation, MinMaxValues.SaturationMin, MinMaxValues.SaturationMax);
+            saturationInputField.Initialize(DataKeys.Saturation, saturation);
+            int contrast = (int)cameraBoxSettings.GetSetting(DataKeys.Contrast, DefaultValues.Contrast);
+            contrastSlider.Initialize(DataKeys.Contrast, contrast, MinMaxValues.ContrastMin, MinMaxValues.ContrastMax);
+            contrastInputField.Initialize(DataKeys.Contrast, contrast);
+        }
+
+        public void OnSavePressed()
+        {
+            gameObject.SetActive(value: false);
+        }
+
+        public static void InitData(Dictionary<object, object> data)
+        {
+            data.TryAdd(DataKeys.ColorsOn, DefaultValues.Colors);
+            data.TryAdd(DataKeys.PostExposure, DefaultValues.PostExposure);
+            data.TryAdd(DataKeys.Temperature, DefaultValues.Temperature);
+            data.TryAdd(DataKeys.Saturation, DefaultValues.Saturation);
+            data.TryAdd(DataKeys.Contrast, DefaultValues.Contrast);
+        }
+
+        public static bool IsKey(string key)
+        {
+            return key == DataKeys.ColorsOn || key == DataKeys.PostExposure || key == DataKeys.Temperature || key == DataKeys.Saturation || key == DataKeys.Contrast;
+        }
+
+        public static object ValueToSend(string key, object value)
+        {
+            if (key == DataKeys.PostExposure || key == DataKeys.Temperature || key == DataKeys.Saturation || key == DataKeys.Contrast)
+            {
+                return Convert.ToInt32(value);
+            }
+            return value;
+        }
     }
 }

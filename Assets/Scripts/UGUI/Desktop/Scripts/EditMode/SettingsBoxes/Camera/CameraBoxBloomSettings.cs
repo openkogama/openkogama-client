@@ -71,7 +71,12 @@ namespace UGUI.Desktop.Scripts.EditMode.SettingsBoxes.Camera
         public CameraBoxBloomSettings() { }
 
         private void Start() { }
-        public void OnSavePressed() { }
+
+        public void OnSavePressed()
+        {
+            gameObject.SetActive(value: false);
+        }
+
         public void OnColorPressed() { }
         public void OnColorEdited() { }
         public static void InitData(Dictionary<object, object> data) { }

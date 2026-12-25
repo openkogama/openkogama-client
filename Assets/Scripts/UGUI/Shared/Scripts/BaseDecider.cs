@@ -1,3 +1,4 @@
+using UnityEngine.SceneManagement;
 using System;
 using UnityEngine;
 
@@ -17,7 +18,35 @@ namespace UGUI.Shared.Scripts
             Debug.Log("BaseDecider - " + msg);
         }
 
-        private void Awake() { }
-        public void StartButtonPressed(bool mobile) { }
+        private void Awake()
+        {
+            canvas.gameObject.SetActive(value: false);
+            if (MVGameControllerBase.WebPlayAsTouch)
+            {
+                Log("Starting directly Base");
+                SceneManager.LoadScene("Base");
+            }
+            else
+            {
+                Log("Starting directly DesktopBase");
+                SceneManager.LoadScene("DesktopBase");
+            }
+        }
+
+        public void StartButtonPressed(bool mobile)
+        {
+            MVGameControllerBase.WebPlayAsTouchInitialized = true;
+            MVGameControllerBase.WebPlayAsTouch = mobile;
+            if (mobile)
+            {
+                Log("Starting by button Base");
+                SceneManager.LoadScene("Base");
+            }
+            else
+            {
+                Log("Starting by button DesktopBase");
+                SceneManager.LoadScene("DesktopBase");
+            }
+        }
     }
 }
