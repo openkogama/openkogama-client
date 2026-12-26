@@ -92,6 +92,10 @@ public class PostProcessingManager : MonoBehaviour
         if (TouchControls.Available)
         {
             Toggle(IsPostProcessEffectsEnabled);
+            if (TryGetComponent(out Camera view))
+            {
+                view.depthTextureMode = DepthTextureMode.None;
+            }
             OnIsPostProcessEffectsEnabledChanged += Toggle;
         }
         OnPostProcessCameraCubeAddedRemoved = (Action<bool>)Delegate.Combine(OnPostProcessCameraCubeAddedRemoved, new Action<bool>(HandlePostProcessCubeAddedRemoved));
@@ -111,7 +115,7 @@ public class PostProcessingManager : MonoBehaviour
         {
             IsPostProcessEffectsEnabled = flag;
         }
-        if (flag || !TouchControls.Available)
+        if (!TouchControls.Available)
         {
             Camera.main.depthTextureMode |= DepthTextureMode.Depth;
         }
@@ -134,7 +138,7 @@ public class PostProcessingManager : MonoBehaviour
         RenderTexture rtB = RenderTexture.GetTemporary(src.width, src.height, 0, src.format);
         RenderTexture currentDst = rtA;
         RenderTexture currentSrc = src;
-        if (activePasses.ContainsKey(Pass.AO_DOF))
+        if (activePasses.ContainsKey(Pass.AO_DOF) && !TouchControls.Available)
         {
             RunPassThenSwitchTextures(Pass.AO_DOF);
         }

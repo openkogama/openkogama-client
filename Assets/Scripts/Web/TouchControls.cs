@@ -18,6 +18,9 @@ public class TouchControls : MonoBehaviour
     private const float InterfaceScale = 1.4f;
     private readonly HashSet<int> enlarged = new HashSet<int>();
     private float enlargeAt;
+    private const float DriftPace = 110f;
+    private float drift;
+    private static float firstRatio;
     private const float SampleTime = 5f;
     private const float SlowFrame = 1f / 28f;
     private static readonly float[] sharpnessSteps = { 1.5f, 1.2f, 1f, 0.8f };
@@ -121,6 +124,7 @@ public class TouchControls : MonoBehaviour
 
     public static bool Available => available ??= Application.platform == RuntimePlatform.WebGLPlayer && (Application.isMobilePlatform || Application.absoluteURL.Contains("touch=1"));
     public static float PixelRatio { get; private set; } = 1f;
+    public static float Softened => firstRatio > 0f ? PixelRatio / firstRatio : 1f;
     public static bool Active { get; private set; }
     public static Vector2 Move { get; private set; }
     public static Vector2 Look { get; private set; }
@@ -328,17 +332,21 @@ public class TouchControls : MonoBehaviour
         float pace = Time.unscaledDeltaTime > 0f ? turn.magnitude / Time.unscaledDeltaTime : 0f;
         Look = turn * (LookScale * Mathf.Lerp(0.8f, 1.5f, pace / 1400f));
         Steer();
+        bool drifting = Mathf.Abs(Move.x) > 0.2f && Move.y > -0.5f && !Turning();
+        drift = Mathf.MoveTowards(drift, drifting ? Move.x : 0f, (drifting ? 1.6f : 6f) * Time.unscaledDeltaTime);
+        Look += new Vector2(drift * DriftPace * Time.unscaledDeltaTime * LookScale, 0f);
         Animate();
     }
 
     private void Enlarge()
     {
-        if (Time.unscaledTime < enlargeAt)
+        if (Time.unscaledTime < enlargeAt && Screen.width == width)
         {
             return;
         }
         enlargeAt = Time.unscaledTime + 0.5f;
         PixelRatio = Mathf.Max(0.5f, BrowserPixelRatio());
+        firstRatio = firstRatio > 0f ? firstRatio : PixelRatio;
         foreach (Canvas canvas in InterfaceCache.Canvases)
         {
             if (canvas == null || !enlarged.Add(canvas.GetInstanceID()) || !canvas.TryGetComponent(out CanvasScaler scaler))
@@ -423,6 +431,7 @@ public class TouchControls : MonoBehaviour
         Move = Vector2.zero;
         Look = Vector2.zero;
         glide = Vector2.zero;
+        drift = 0f;
     }
 
     private void Layout()

@@ -347,7 +347,8 @@ public unsafe class ClientScripts : MonoBehaviour
     {
         if (TouchControls.Available)
         {
-            return Mathf.Max(1f, Mathf.Round(Screen.height / TouchHeight * 4f) / 4f);
+            float softened = TouchControls.Softened;
+            return Mathf.Max(1f, Mathf.Round(Screen.height / softened / TouchHeight * 4f) / 4f) * softened;
         }
         float unit = Application.isMobilePlatform ? 160f : 96f;
         bool dense = Application.isMobilePlatform || Application.platform == RuntimePlatform.WebGLPlayer;
