@@ -7,8 +7,10 @@
     if (made && /webgl/.test(kind) && this.id === "unity-canvas") context = made;
     return made;
   };
+  let samples = 0;
   const wrap = () => {
     calls = {};
+    if (window.probeReport && samples++) return;
     for (const name of new Set([...Object.getOwnPropertyNames(WebGL2RenderingContext.prototype), ...Object.getOwnPropertyNames(WebGLRenderingContext.prototype)])) {
       if (/^[A-Z]|^constructor$|^canvas$|^drawingBuffer/.test(name) || typeof context[name] !== "function") continue;
       const original = context[name], entry = calls[name] = [0, 0];

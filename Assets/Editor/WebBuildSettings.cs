@@ -13,7 +13,7 @@ public static class WebBuildSettings
         PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.FullWithoutStacktrace;
         PlayerSettings.WebGL.debugSymbolMode = WebGLDebugSymbolMode.External;
         PlayerSettings.WebGL.wasm2023 = true;
-        PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.WebGL, Il2CppCodeGeneration.OptimizeSize);
+        PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.WebGL, Il2CppCodeGeneration.OptimizeSpeed);
         foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
         {
             PropertyInfo property = assembly.GetType("UnityEditor.WebGL.UserBuildSettings")?.GetProperty("codeOptimization", BindingFlags.Public | BindingFlags.Static);
@@ -21,7 +21,7 @@ public static class WebBuildSettings
             {
                 continue;
             }
-            property.SetValue(null, Enum.Parse(property.PropertyType, "DiskSize"));
+            property.SetValue(null, Enum.Parse(property.PropertyType, "RuntimeSpeed"));
             Debug.Log("web code optimization: " + property.GetValue(null));
         }
     }

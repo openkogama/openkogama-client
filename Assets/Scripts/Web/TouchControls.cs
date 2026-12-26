@@ -21,7 +21,10 @@ public class TouchControls : MonoBehaviour
     private float enlargeAt;
     private static float firstRatio;
     private const float SampleTime = 5f;
-    private const float SlowFrame = 1f / 28f;
+    private const float SlowFrame = 1f / 50f;
+    private static readonly float[] reaches = { 1.8f, 1.4f, 1.1f };
+    private int reach;
+    private bool reaching;
     private static readonly float[] sharpnessSteps = { 1.5f, 1.2f, 1f, 0.8f };
     private int sharpness;
     private int sampleFrame;
@@ -419,27 +422,51 @@ public class TouchControls : MonoBehaviour
             return;
         }
         float passed = Time.unscaledTime - sampleAt;
-        if (sharpness < 0 || passed < SampleTime)
+        if (!reaching)
+        {
+            reaching = true;
+            Reach();
+        }
+        if (passed < SampleTime)
         {
             return;
         }
         float took = passed / Mathf.Max(1, Time.frameCount - sampleFrame);
         sampleAt = Time.unscaledTime;
         sampleFrame = Time.frameCount;
+        if (sharpness < 0)
+        {
+            if (took > SlowFrame && reach < reaches.Length - 1)
+            {
+                reach++;
+                Reach();
+            }
+            return;
+        }
         if (tookBefore > 0f && took > tookBefore * 0.93f)
         {
             BrowserSharpness(sharpnessSteps[sharpness - 1]);
             sharpness = -1;
             return;
         }
-        if (took < SlowFrame || sharpness == sharpnessSteps.Length - 1)
+        if (took < SlowFrame)
         {
             tookBefore = 0f;
+            return;
+        }
+        if (sharpness == sharpnessSteps.Length - 1)
+        {
+            sharpness = -1;
             return;
         }
         tookBefore = took;
         sharpness++;
         BrowserSharpness(sharpnessSteps[sharpness]);
+    }
+
+    private void Reach()
+    {
+        CullingApiWrapper.ChangeDistances(reaches[reach], MVGameControllerBase.MainCameraManager.MainCamera);
     }
 
     private void Settle()

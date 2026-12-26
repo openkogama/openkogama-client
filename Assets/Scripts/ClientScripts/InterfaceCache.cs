@@ -9,6 +9,7 @@ public static class InterfaceCache
 {
     private const float CanvasInterval = 0.5f;
     private const float EntryInterval = 1f;
+    private const float TouchInterval = 0.3f;
 
     private sealed class Entry
     {
@@ -40,7 +41,7 @@ public static class InterfaceCache
     public static GameObject[] Find(Type type, string also)
     {
         Refresh();
-        if (entries.TryGetValue((type, also), out Entry entry) && entry.stamp == stamp && Time.unscaledTime < entry.until && Array.TrueForAll(entry.objects, item => item != null))
+        if (entries.TryGetValue((type, also), out Entry entry) && (entry.stamp == stamp || (TouchControls.Available && Time.unscaledTime < entry.until - EntryInterval + TouchInterval)) && Time.unscaledTime < entry.until && Array.TrueForAll(entry.objects, item => item != null))
         {
             return entry.objects;
         }
