@@ -18,6 +18,13 @@ public class TouchControls : MonoBehaviour
     private const float InterfaceScale = 1.4f;
     private readonly HashSet<int> enlarged = new HashSet<int>();
     private float enlargeAt;
+    private const float SampleTime = 5f;
+    private const float SlowFrame = 1f / 28f;
+    private static readonly float[] sharpnessSteps = { 1.5f, 1.2f, 1f, 0.8f };
+    private int sharpness;
+    private int sampleFrame;
+    private float sampleAt;
+    private float tookBefore;
     private const float TapDistance = 10f;
     private const float ShortestPress = 0.08f;
     private const float GlideFade = 11f;
@@ -94,6 +101,9 @@ public class TouchControls : MonoBehaviour
     private static extern float BrowserPixelRatio();
     [DllImport("__Internal")]
     private static extern void BrowserVibrate(int milliseconds);
+
+    [DllImport("__Internal")]
+    private static extern void BrowserSharpness(float ratio);
 #else
     private static float BrowserPixelRatio()
     {
@@ -101,6 +111,10 @@ public class TouchControls : MonoBehaviour
     }
 
     private static void BrowserVibrate(int milliseconds)
+    {
+    }
+
+    private static void BrowserSharpness(float ratio)
     {
     }
 #endif
@@ -241,7 +255,7 @@ public class TouchControls : MonoBehaviour
         {
             KeyCode key = drawerKeys[i];
             int column = i % 9;
-            Control control = Add(key, new Vector2(0.5f, 1f), new Vector2((column - 4) * 48f, -92f - i / 9 * 48f), 21f, false, null);
+            Control control = Add(key, new Vector2(0.5f, 1f), new Vector2((column - 4) * 48f, -124f - i / 9 * 48f), 21f, false, null);
             control.visible = () => drawer;
             control.tapped = () => Pin(key);
         }
@@ -290,6 +304,7 @@ public class TouchControls : MonoBehaviour
     private void Update()
     {
         Enlarge();
+        Sharpen();
         Settle();
         bool active = locked && MVGameControllerBase.IsInitialized && MVGameControllerBase.PlayModeUI != null && !MVGameControllerBase.PlayModeUI.IsInPauseMenu && !ClientScripts.Blocking && !Typing();
         if (active != Active)
@@ -324,9 +339,9 @@ public class TouchControls : MonoBehaviour
         }
         enlargeAt = Time.unscaledTime + 0.5f;
         PixelRatio = Mathf.Max(0.5f, BrowserPixelRatio());
-        foreach (CanvasScaler scaler in FindObjectsByType<CanvasScaler>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (Canvas canvas in InterfaceCache.Canvases)
         {
-            if (!enlarged.Add(scaler.GetInstanceID()))
+            if (canvas == null || !enlarged.Add(canvas.GetInstanceID()) || !canvas.TryGetComponent(out CanvasScaler scaler))
             {
                 continue;
             }
@@ -343,6 +358,38 @@ public class TouchControls : MonoBehaviour
                 Debug.Log("canvas " + scaler.name + " " + scaler.uiScaleMode + " " + scaler.referenceResolution + " " + scaler.scaleFactor);
             }
         }
+    }
+
+    private void Sharpen()
+    {
+        if (!Active || Time.timeSinceLevelLoad < 10f)
+        {
+            sampleAt = Time.unscaledTime;
+            sampleFrame = Time.frameCount;
+            return;
+        }
+        float passed = Time.unscaledTime - sampleAt;
+        if (sharpness < 0 || passed < SampleTime)
+        {
+            return;
+        }
+        float took = passed / Mathf.Max(1, Time.frameCount - sampleFrame);
+        sampleAt = Time.unscaledTime;
+        sampleFrame = Time.frameCount;
+        if (tookBefore > 0f && took > tookBefore * 0.93f)
+        {
+            BrowserSharpness(sharpnessSteps[sharpness - 1]);
+            sharpness = -1;
+            return;
+        }
+        if (took < SlowFrame || sharpness == sharpnessSteps.Length - 1)
+        {
+            tookBefore = 0f;
+            return;
+        }
+        tookBefore = took;
+        sharpness++;
+        BrowserSharpness(sharpnessSteps[sharpness]);
     }
 
     private void Settle()
@@ -506,7 +553,7 @@ public class TouchControls : MonoBehaviour
 
     private static bool Tapped(Finger finger)
     {
-        return Time.unscaledTime - finger.at < TapTime || Time.frameCount - finger.frame <= 2;
+        return Time.unscaledTime - finger.at < TapTime || Time.frameCount - finger.frame <= 4;
     }
 
     private void Lift(int id)

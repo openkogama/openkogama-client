@@ -145,10 +145,18 @@ bool ready() {
     return true;
 }
 
+uint64_t mix(uint64_t hash, const char *text) {
+    for (; text && *text; text++) hash = (hash ^ (unsigned char)*text) * 1099511628211ull;
+    return (hash ^ 255) * 1099511628211ull;
+}
+
+constexpr uint64_t HashStart = 14695981039346656037ull;
+
 void *find_class(const char *type) {
-    static std::unordered_map<std::string, void *> classes;
+    static std::unordered_map<uint64_t, void *> classes;
     if (!ready() || !type) return nullptr;
-    auto known = classes.find(type);
+    uint64_t key = mix(HashStart, type);
+    auto known = classes.find(key);
     if (known != classes.end()) return known->second;
     std::string full = type;
     size_t dot = full.rfind('.');
@@ -162,7 +170,7 @@ void *find_class(const char *type) {
         found = il2.class_from_name(image, space.c_str(), name.c_str());
         if (!found && dot != std::string::npos) found = il2.class_from_name(image, "", type);
     }
-    if (found) classes[type] = found;
+    if (found) classes[key] = found;
     return found;
 }
 
@@ -205,13 +213,13 @@ void *class_for(ok_object self, const char *type) {
     return klass;
 }
 
-std::string class_key(void *klass) { return std::to_string(reinterpret_cast<uintptr_t>(klass)); }
-
 void *find_method(void *klass, const char *method, int args, const char *argtypes = nullptr) {
-    static std::unordered_map<std::string, void *> methods;
+    static std::unordered_map<uint64_t, void *> methods;
     if (!method || !klass) return nullptr;
     bool typed = args > 0 && argtypes && (int)std::strlen(argtypes) >= args;
-    std::string key = class_key(klass) + "::" + method + "/" + std::to_string(args) + (typed ? std::string(argtypes, args) : std::string());
+    uint64_t key = mix(HashStart ^ reinterpret_cast<uintptr_t>(klass), method);
+    key = (key ^ (uint64_t)(args + 1)) * 1099511628211ull;
+    for (int i = 0; typed && i < args; i++) key = (key ^ (unsigned char)argtypes[i]) * 1099511628211ull;
     auto known = methods.find(key);
     if (known != methods.end()) return known->second;
     void *found = typed ? overload(klass, method, args, argtypes) : il2.class_get_method_from_name(klass, method, args);
@@ -220,9 +228,9 @@ void *find_method(void *klass, const char *method, int args, const char *argtype
 }
 
 bool find_field(void *klass, const char *name, Field &out) {
-    static std::unordered_map<std::string, Field> fields;
+    static std::unordered_map<uint64_t, Field> fields;
     if (!name || !klass) return false;
-    std::string key = class_key(klass) + "::" + name;
+    uint64_t key = mix(HashStart ^ reinterpret_cast<uintptr_t>(klass), name);
     auto known = fields.find(key);
     if (known != fields.end()) {
         out = known->second;

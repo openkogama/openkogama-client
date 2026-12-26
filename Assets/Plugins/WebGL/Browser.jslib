@@ -87,6 +87,10 @@ var Browser = {
 
   BrowserVibrate: function (milliseconds) {
     if (navigator.vibrate) navigator.vibrate(milliseconds);
+  },
+
+  BrowserSharpness: function (ratio) {
+    Module.devicePixelRatio = Math.min(ratio, window.devicePixelRatio || 1);
   }
 };
 

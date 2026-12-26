@@ -89,7 +89,17 @@ public class PostProcessingManager : MonoBehaviour
         resampleMaterial = new Material(resampleShader);
         postProcessMaterial.hideFlags = HideFlags.HideAndDontSave;
         resampleMaterial.hideFlags = HideFlags.HideAndDontSave;
+        if (TouchControls.Available)
+        {
+            Toggle(IsPostProcessEffectsEnabled);
+            OnIsPostProcessEffectsEnabledChanged += Toggle;
+        }
         OnPostProcessCameraCubeAddedRemoved = (Action<bool>)Delegate.Combine(OnPostProcessCameraCubeAddedRemoved, new Action<bool>(HandlePostProcessCubeAddedRemoved));
+    }
+
+    private void Toggle(bool on)
+    {
+        enabled = on;
     }
 
     public bool Initialize(PostProcessingSettings data)
@@ -101,7 +111,10 @@ public class PostProcessingManager : MonoBehaviour
         {
             IsPostProcessEffectsEnabled = flag;
         }
-        Camera.main.depthTextureMode |= DepthTextureMode.Depth;
+        if (flag || !TouchControls.Available)
+        {
+            Camera.main.depthTextureMode |= DepthTextureMode.Depth;
+        }
         return flag;
     }
 
@@ -344,6 +357,7 @@ public class PostProcessingManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        OnIsPostProcessEffectsEnabledChanged -= Toggle;
         OnPostProcessCameraCubeAddedRemoved = (Action<bool>)Delegate.Remove(OnPostProcessCameraCubeAddedRemoved, new Action<bool>(HandlePostProcessCubeAddedRemoved));
     }
 }

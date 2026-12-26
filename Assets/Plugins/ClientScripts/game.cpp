@@ -150,6 +150,14 @@ namespace game {
         std::vector<ok_object> Interface(const std::string& type, const char* also) {
             std::vector<ok_object> objects;
             ok_object system = SystemType(type + ", Assembly-CSharp");
+#ifdef __EMSCRIPTEN__
+            int64_t wanted[] = {(int64_t)system, Pointer(also ? also : "")};
+            ok_object cached = system ? (ok_object)api->invoke(0, "InterfaceCache", "Find", 2, wanted, "os", 'o') : 0;
+            const ok_object* items = cached ? (const ok_object*)api->array_data(cached) : nullptr;
+            int length = items ? api->array_length(cached) : 0;
+            objects.assign(items, items + length);
+            return objects;
+#endif
             ok_object canvas = CanvasType();
             if (!system || !canvas) return objects;
             int64_t search[] = {(int64_t)canvas, IncludeInactive, ByInstance};
@@ -445,6 +453,12 @@ namespace game {
 
     std::vector<ok_object> PlayButtons() {
         std::vector<ok_object> buttons;
+#ifdef __EMSCRIPTEN__
+        ok_object cached = api ? api->call_static_obj("InterfaceCache", "Buttons") : 0;
+        const ok_object* items = cached ? (const ok_object*)api->array_data(cached) : nullptr;
+        buttons.assign(items, items + (items ? api->array_length(cached) : 0));
+        return buttons;
+#endif
         ok_object type = api ? SystemType("LobbyStateButton, Assembly-CSharp") : 0;
         if (!type) return buttons;
         int64_t search[] = {(int64_t)type, 0, ByInstance};
