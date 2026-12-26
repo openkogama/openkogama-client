@@ -19,7 +19,6 @@ public static class InterfaceCache
 
     private static readonly Dictionary<(Type, string), Entry> entries = new Dictionary<(Type, string), Entry>();
     private static readonly List<Canvas> roots = new List<Canvas>();
-    private static readonly List<Component> found = new List<Component>();
     private static readonly List<LobbyStateButton> buttons = new List<LobbyStateButton>();
     private static LobbyStateButton[] shown = Array.Empty<LobbyStateButton>();
     private static Canvas[] canvases = Array.Empty<Canvas>();
@@ -49,8 +48,7 @@ public static class InterfaceCache
         FieldInfo field = string.IsNullOrEmpty(also) ? null : type.GetField(also, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
         foreach (Canvas root in roots)
         {
-            root.GetComponentsInChildren(type, true, found);
-            foreach (Component component in found)
+            foreach (Component component in root.GetComponentsInChildren(type, true))
             {
                 objects.Add(component.gameObject);
                 if (field != null && field.GetValue(component) is GameObject extra && extra != null)
@@ -59,7 +57,6 @@ public static class InterfaceCache
                 }
             }
         }
-        found.Clear();
         GameObject[] result = new GameObject[objects.Count];
         objects.CopyTo(result);
         entries[(type, also)] = new Entry { objects = result, stamp = stamp, until = Time.unscaledTime + EntryInterval };
