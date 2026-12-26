@@ -119,7 +119,7 @@ if (phone) {
     await tap(20, 200);
     await shot("closed");
   }
-  await tap(422, 60);
+  await (server.includes("garden") ? tap(422, 100) : tap(422, 60));
   await tap(274, 130);
   await shot("typing");
   if (await page.evaluate(() => document.activeElement?.tagName === "INPUT")) {
