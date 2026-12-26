@@ -69,8 +69,8 @@ public unsafe class ClientScripts : MonoBehaviour
     private bool touched;
     private const int FetchLimit = 8;
     private int fetching;
-    private const float ReadableText = 11f;
-    private const float TouchHeight = 370f;
+    private const float ReadableText = 14.5f;
+    private const float TouchHeight = 285f;
     private const float SwipeStart = 10f;
     private const float SwipeNotch = 40f;
     private const float HoldTime = 0.18f;

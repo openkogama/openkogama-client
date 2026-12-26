@@ -13,13 +13,12 @@ public class TouchControls : MonoBehaviour
     private const float StickRadius = 58f;
     private const float StickDeadZone = 0.1f;
     private const float StickFull = 0.8f;
-    private const float LookScale = 0.22f;
+    private const float LookScale = 0.5f;
+    private const float LookDegrees = 0.5f;
     private const float TapTime = 0.35f;
     private const float InterfaceScale = 1.4f;
     private readonly HashSet<int> enlarged = new HashSet<int>();
     private float enlargeAt;
-    private const float DriftPace = 110f;
-    private float drift;
     private static float firstRatio;
     private const float SampleTime = 5f;
     private const float SlowFrame = 1f / 28f;
@@ -60,6 +59,9 @@ public class TouchControls : MonoBehaviour
     private int height;
     private int moving = -1;
     private bool drawer;
+    private Control chat;
+    private ChatControllerUGUI chatPanel;
+    private float chatAt;
 
     private class Press
     {
@@ -107,6 +109,12 @@ public class TouchControls : MonoBehaviour
 
     [DllImport("__Internal")]
     private static extern void BrowserSharpness(float ratio);
+
+    [DllImport("__Internal")]
+    private static extern void BrowserChatZone(float x, float y, float width, float height);
+
+    [DllImport("__Internal")]
+    private static extern string BrowserChatTake();
 #else
     private static float BrowserPixelRatio()
     {
@@ -120,6 +128,15 @@ public class TouchControls : MonoBehaviour
     private static void BrowserSharpness(float ratio)
     {
     }
+
+    private static void BrowserChatZone(float x, float y, float width, float height)
+    {
+    }
+
+    private static string BrowserChatTake()
+    {
+        return string.Empty;
+    }
 #endif
 
     public static bool Available => available ??= Application.platform == RuntimePlatform.WebGLPlayer && (Application.isMobilePlatform || Application.absoluteURL.Contains("touch=1"));
@@ -128,6 +145,7 @@ public class TouchControls : MonoBehaviour
     public static bool Active { get; private set; }
     public static Vector2 Move { get; private set; }
     public static Vector2 Look { get; private set; }
+    public static Vector2 Turn { get; private set; }
 
     public static bool CursorLocked
     {
@@ -156,6 +174,9 @@ public class TouchControls : MonoBehaviour
             DontDestroyOnLoad(host);
             instance = host.AddComponent<TouchControls>();
             Time.maximumDeltaTime = 0.1f;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            WebGLInput.captureAllKeyboardInput = false;
+#endif
         }
     }
 
@@ -249,24 +270,24 @@ public class TouchControls : MonoBehaviour
             float cross = Mathf.Min(Mathf.Min(Line(x, y, 0f, 0.3f, 0f, 0.55f), Line(x, y, 0f, -0.3f, 0f, -0.55f)), Mathf.Min(Line(x, y, 0.3f, 0f, 0.55f, 0f), Line(x, y, -0.3f, 0f, -0.55f, 0f)));
             return Mathf.Min(Mathf.Min(Mathf.Abs(far - 0.4f) - 0.05f, far - 0.1f), cross - 0.05f);
         }));
-        Add(KeyCode.E, right, new Vector2(-72f, 166f), 28f, true, null);
-        Control menu = Add(KeyCode.None, top, new Vector2(200f, -26f), 19f, false, Draw((x, y) => Mathf.Min(Line(x, y, -0.38f, 0f, 0.38f, 0f), Mathf.Min(Line(x, y, -0.38f, 0.3f, 0.38f, 0.3f), Line(x, y, -0.38f, -0.3f, 0.38f, -0.3f))) - 0.07f));
+        Add(KeyCode.E, right, new Vector2(-150f, 138f), 28f, true, null);
+        Control menu = Add(KeyCode.None, top, new Vector2(232f, -66f), 19f, false, Draw((x, y) => Mathf.Min(Line(x, y, -0.38f, 0f, 0.38f, 0f), Mathf.Min(Line(x, y, -0.38f, 0.3f, 0.38f, 0.3f), Line(x, y, -0.38f, -0.3f, 0.38f, -0.3f))) - 0.07f));
         menu.tapped = () => MVGameControllerDesktop.CursorLock(false);
-        Add(KeyCode.T, top, new Vector2(246f, -26f), 19f, false, Draw((x, y) => Mathf.Min(Box(x, y - 0.08f, 0.42f, 0.28f) - 0.08f, Line(x, y, -0.18f, -0.25f, -0.28f, -0.5f) - 0.08f)));
-        Control more = Add(KeyCode.None, top, new Vector2(200f, -72f), 19f, false, Draw((x, y) => Mathf.Min(Line(x, y, 0f, 0f, 0f, 0f), Mathf.Min(Line(x, y, -0.36f, 0f, -0.36f, 0f), Line(x, y, 0.36f, 0f, 0.36f, 0f))) - 0.11f));
+        chat = Add(KeyCode.None, top, new Vector2(232f, -110f), 19f, false, Draw((x, y) => Mathf.Min(Box(x, y - 0.08f, 0.42f, 0.28f) - 0.08f, Line(x, y, -0.18f, -0.25f, -0.28f, -0.5f) - 0.08f)));
+        Control more = Add(KeyCode.None, top, new Vector2(232f, -154f), 19f, false, Draw((x, y) => Mathf.Min(Line(x, y, 0f, 0f, 0f, 0f), Mathf.Min(Line(x, y, -0.36f, 0f, -0.36f, 0f), Line(x, y, 0.36f, 0f, 0.36f, 0f))) - 0.11f));
         more.tapped = () => drawer = !drawer;
         for (int i = 0; i < drawerKeys.Length; i++)
         {
             KeyCode key = drawerKeys[i];
             int column = i % 9;
-            Control control = Add(key, new Vector2(0.5f, 1f), new Vector2((column - 4) * 48f, -124f - i / 9 * 48f), 21f, false, null);
+            Control control = Add(key, new Vector2(0.5f, 1f), new Vector2((column - 4) * 48f - 14f, -200f - i / 9 * 48f), 21f, false, null);
             control.visible = () => drawer;
             control.tapped = () => Pin(key);
         }
         for (int i = 0; i < PinnedLimit; i++)
         {
             int slot = i;
-            Control control = Add(KeyCode.None, top, new Vector2(200f + (i + 1) % 3 * 46f, -72f - (i + 1) / 3 * 46f), 19f, false, null);
+            Control control = Add(KeyCode.None, top, new Vector2(278f, -66f - i * 44f), 19f, false, null);
             control.visible = () => slot < pinned.Count && !drawer;
         }
     }
@@ -317,12 +338,14 @@ public class TouchControls : MonoBehaviour
             Release();
             root.SetActive(active);
         }
+        Chat();
         if (!active)
         {
             return;
         }
         Layout();
         Look = Vector2.zero;
+        Turn = Vector2.zero;
         Vector2 turn = Read();
         if (turn == Vector2.zero && !Turning())
         {
@@ -330,12 +353,31 @@ public class TouchControls : MonoBehaviour
             turn = glide * Time.unscaledDeltaTime;
         }
         float pace = Time.unscaledDeltaTime > 0f ? turn.magnitude / Time.unscaledDeltaTime : 0f;
-        Look = turn * (LookScale * Mathf.Lerp(0.8f, 1.5f, pace / 1400f));
+        turn *= Mathf.Lerp(0.8f, 1.5f, pace / 1400f);
+        Look = turn * LookScale;
+        Turn = turn * LookDegrees;
         Steer();
-        bool drifting = Mathf.Abs(Move.x) > 0.2f && Move.y > -0.5f && !Turning();
-        drift = Mathf.MoveTowards(drift, drifting ? Move.x : 0f, (drifting ? 1.6f : 6f) * Time.unscaledDeltaTime);
-        Look += new Vector2(drift * DriftPace * Time.unscaledDeltaTime * LookScale, 0f);
         Animate();
+    }
+
+    private void Chat()
+    {
+        if (chatPanel == null && Time.unscaledTime >= chatAt)
+        {
+            chatAt = Time.unscaledTime + 1f;
+            chatPanel = FindFirstObjectByType<ChatControllerUGUI>();
+        }
+        Rect zone = Rect.zero;
+        if (chatPanel != null && !ClientScripts.Blocking && chatPanel.CanWrite)
+        {
+            zone = Active ? new Rect(chat.center - Vector2.one * (chat.radius * unit), Vector2.one * (chat.radius * 2f * unit)) : chatPanel.WritingArea();
+        }
+        BrowserChatZone(zone.x / Screen.width, 1f - zone.yMax / Screen.height, zone.width / Screen.width, zone.height / Screen.height);
+        string text = BrowserChatTake();
+        if (!string.IsNullOrWhiteSpace(text) && chatPanel != null)
+        {
+            chatPanel.MessageController.Submit(text);
+        }
     }
 
     private void Enlarge()
@@ -430,8 +472,8 @@ public class TouchControls : MonoBehaviour
         drawer = false;
         Move = Vector2.zero;
         Look = Vector2.zero;
+        Turn = Vector2.zero;
         glide = Vector2.zero;
-        drift = 0f;
     }
 
     private void Layout()
@@ -507,7 +549,7 @@ public class TouchControls : MonoBehaviour
             Vector2 step = touch.position - finger.last;
             finger.last = touch.position;
             finger.moved |= (touch.position - finger.start).magnitude > TapDistance * unit;
-            if (touch.fingerId == moving || !finger.turning || !finger.moved)
+            if (touch.fingerId == moving || !finger.turning)
             {
                 continue;
             }

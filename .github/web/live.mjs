@@ -84,10 +84,10 @@ if (phone) {
   await page.waitForTimeout(15000);
   await writeFile(join(out, "cpu.json"), JSON.stringify((await touches.send("Profiler.stop")).profile));
   if (server.includes("garden")) {
-    await tap(800, 102, 100);
+    await tap(785, 135, 100);
     await page.waitForTimeout(4000);
     await shot("label");
-    await tap(800, 84, 100);
+    await tap(785, 111, 100);
     await page.waitForTimeout(4000);
     await shot("plot");
   }
@@ -104,12 +104,12 @@ if (phone) {
   await page.waitForTimeout(400);
   await shot("jump");
   await send("touchEnd");
-  await tap(236, 85);
+  await tap(274, 182);
   await shot("keys");
-  await tap(309, 109);
+  await tap(292, 236);
   await shot("key");
   if (server.includes("garden")) {
-    await tap(759, 194);
+    await tap(667, 227);
     await shot("shop");
     await send("touchStart", [422, 260]);
     for (let i = 1; i <= 12; i++) { await send("touchMove", [422, 260 - i * 10]); await page.waitForTimeout(100); }
@@ -120,7 +120,16 @@ if (phone) {
     await shot("closed");
   }
   await tap(422, 60);
-  await tap(236, 31);
+  await tap(274, 130);
+  await shot("typing");
+  if (await page.evaluate(() => document.activeElement?.tagName === "INPUT")) {
+    await page.keyboard.type("/c", { delay: 80 });
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(3000);
+    log.push("[chat] sent");
+  } else log.push("[chat] input did not open");
+  await shot("chat");
+  await tap(274, 78);
   await shot("menu");
   if (server.includes("garden")) {
     await tap(422, 178);

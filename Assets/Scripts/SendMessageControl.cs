@@ -143,6 +143,12 @@ public class SendMessageControl : MonoBehaviour
         }
     }
 
+    public void Submit(string text)
+    {
+        inputField.text = text;
+        Send();
+    }
+
     public void OnInputFieldChange()
     {
         string text = inputField.text;

@@ -46,6 +46,29 @@ public class ChatControllerUGUI : ChatControllerBase
         messageController2.SpamWarning = (UnityAction)Delegate.Combine(messageController2.SpamWarning, new UnityAction(WarnForSpam));
         base.MessageController.InitializeToSayChat(sayChatVisible: false);
         base.ScrollRect.onValueChanged.AddListener(ScrollbarChanged);
+        if (TouchControls.Available)
+        {
+            foreach (Graphic graphic in inputField.GetComponentsInChildren<Graphic>(true))
+            {
+                graphic.raycastTarget = false;
+            }
+        }
+    }
+
+    public bool CanWrite => !chatLocked && !waitForLocalPlayerReady;
+
+    public Rect WritingArea()
+    {
+        if (!inputField.isActiveAndEnabled || canvasGroup.alpha < 0.1f)
+        {
+            return Rect.zero;
+        }
+        Canvas canvas = inputField.GetComponentInParent<Canvas>().rootCanvas;
+        Camera view = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+        Vector3[] corners = new Vector3[4];
+        ((RectTransform)inputField.transform).GetWorldCorners(corners);
+        Vector2 from = RectTransformUtility.WorldToScreenPoint(view, corners[0]);
+        return new Rect(from, RectTransformUtility.WorldToScreenPoint(view, corners[2]) - from);
     }
 
     public void SubscribeToMessages()
@@ -125,7 +148,7 @@ public class ChatControllerUGUI : ChatControllerBase
 
     private void ChatHotkeyPressed()
     {
-        if (!inputField.isFocused)
+        if (!inputField.isFocused && !TouchControls.Available)
         {
             PromptRegisterForChatIfApplicable();
             ChatFocusChanged(enterChatMode: true);

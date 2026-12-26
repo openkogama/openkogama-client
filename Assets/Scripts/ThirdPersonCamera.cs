@@ -80,8 +80,19 @@ public class ThirdPersonCamera : PlaymodeCamera, ICameraSettings
             autoRotate = !MVGameControllerBase.PlayModeUI.IsInPauseMenu;
             if (autoRotate && (ignoreInputTypes & IgnoreInputTypes.MouseMovement) == 0)
             {
-                num2 += MVInputWrapper.GetAxis("Mouse X") * mouseSensitivity;
-                num += MVInputWrapper.GetAxis("Mouse Y") * mouseSensitivity;
+                if (TouchControls.Active)
+                {
+                    if (!ClientScripts.Blocking && !MVInputWrapper.IsInGameInputSuppressed)
+                    {
+                        num2 += TouchControls.Turn.x * MVInputWrapper.MouseSensitivityModifier;
+                        num += TouchControls.Turn.y * MVInputWrapper.MouseSensitivityModifier;
+                    }
+                }
+                else
+                {
+                    num2 += MVInputWrapper.GetAxis("Mouse X") * mouseSensitivity;
+                    num += MVInputWrapper.GetAxis("Mouse Y") * mouseSensitivity;
+                }
             }
             num = MathFunctions.NormalizeAngle(num);
             if (num > 180f)
