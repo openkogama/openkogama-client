@@ -47,6 +47,7 @@ await page.route(/\/bundles-[^/]+\//, (route, request) => {
   const url = request.url();
   return url.includes("-webgl/") ? route.continue() : route.fulfill({ status: 302, headers: { location: url.replace(/(\/bundles-[^/]+)\//, "$1-webgl/"), "access-control-allow-origin": "*" } });
 });
+await page.addInitScript({ path: ".github/web/probe.js" });
 await page.goto(`http://${phone ? "game.test" : "127.0.0.1"}:9000/?` + new URLSearchParams({ session, bridge: "ws://127.0.0.1:9100", ...(phone && { touch: 1 }) }));
 const shot = name => page.screenshot({ path: join(out, name + ".png"), timeout: 60000 }).catch(error => log.push("[shot] " + error.message));
 async function finish() {
@@ -78,6 +79,10 @@ if (phone) {
   await (server.includes("garden") ? tap(422, 145) : tap(783, 345));
   await page.waitForTimeout(9000);
   await shot("playing");
+  await touches.send("Profiler.enable");
+  await touches.send("Profiler.start");
+  await page.waitForTimeout(15000);
+  await writeFile(join(out, "cpu.json"), JSON.stringify((await touches.send("Profiler.stop")).profile));
   if (server.includes("garden")) {
     await tap(800, 102, 100);
     await page.waitForTimeout(4000);
@@ -99,7 +104,7 @@ if (phone) {
   await page.waitForTimeout(400);
   await shot("jump");
   await send("touchEnd");
-  await tap(345, 31);
+  await tap(236, 85);
   await shot("keys");
   await tap(309, 109);
   await shot("key");

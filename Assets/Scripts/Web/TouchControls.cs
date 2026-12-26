@@ -137,6 +137,7 @@ public class TouchControls : MonoBehaviour
             GameObject host = new GameObject("TouchControls");
             DontDestroyOnLoad(host);
             instance = host.AddComponent<TouchControls>();
+            Time.maximumDeltaTime = 0.1f;
         }
     }
 
@@ -234,7 +235,7 @@ public class TouchControls : MonoBehaviour
         Control menu = Add(KeyCode.None, top, new Vector2(200f, -26f), 19f, false, Draw((x, y) => Mathf.Min(Line(x, y, -0.38f, 0f, 0.38f, 0f), Mathf.Min(Line(x, y, -0.38f, 0.3f, 0.38f, 0.3f), Line(x, y, -0.38f, -0.3f, 0.38f, -0.3f))) - 0.07f));
         menu.tapped = () => MVGameControllerDesktop.CursorLock(false);
         Add(KeyCode.T, top, new Vector2(246f, -26f), 19f, false, Draw((x, y) => Mathf.Min(Box(x, y - 0.08f, 0.42f, 0.28f) - 0.08f, Line(x, y, -0.18f, -0.25f, -0.28f, -0.5f) - 0.08f)));
-        Control more = Add(KeyCode.None, top, new Vector2(292f, -26f), 19f, false, Draw((x, y) => Mathf.Min(Line(x, y, 0f, 0f, 0f, 0f), Mathf.Min(Line(x, y, -0.36f, 0f, -0.36f, 0f), Line(x, y, 0.36f, 0f, 0.36f, 0f))) - 0.11f));
+        Control more = Add(KeyCode.None, top, new Vector2(200f, -72f), 19f, false, Draw((x, y) => Mathf.Min(Line(x, y, 0f, 0f, 0f, 0f), Mathf.Min(Line(x, y, -0.36f, 0f, -0.36f, 0f), Line(x, y, 0.36f, 0f, 0.36f, 0f))) - 0.11f));
         more.tapped = () => drawer = !drawer;
         for (int i = 0; i < drawerKeys.Length; i++)
         {
@@ -247,7 +248,7 @@ public class TouchControls : MonoBehaviour
         for (int i = 0; i < PinnedLimit; i++)
         {
             int slot = i;
-            Control control = Add(KeyCode.None, top, new Vector2(200f + i * 46f, -72f), 19f, false, null);
+            Control control = Add(KeyCode.None, top, new Vector2(200f + (i + 1) % 3 * 46f, -72f - (i + 1) / 3 * 46f), 19f, false, null);
             control.visible = () => slot < pinned.Count && !drawer;
         }
     }
@@ -521,6 +522,10 @@ public class TouchControls : MonoBehaviour
                 Debug.Log("tap " + finger.start / unit + " " + label);
             }
         }
+        else if (Application.absoluteURL.Contains("touch=1"))
+        {
+            Debug.Log("touch " + finger.start / unit + " " + finger.control?.key + " " + finger.moved + " " + (Time.unscaledTime - finger.at) + " " + (Time.frameCount - finger.frame));
+        }
         if (label != KeyCode.None)
         {
             Down(label);
@@ -603,7 +608,7 @@ public class TouchControls : MonoBehaviour
     {
         float fast = 1f - Mathf.Exp(-22f * Time.unscaledDeltaTime);
         float slow = 1f - Mathf.Exp(-9f * Time.unscaledDeltaTime);
-        Vector2 home = new Vector2(104f, 96f) * unit;
+        Vector2 home = new Vector2(104f, 76f) * unit;
         stickBase.sizeDelta = Vector2.one * (StickRadius * 2f * unit);
         stickKnob.sizeDelta = Vector2.one * (StickRadius * 0.86f * unit);
         stickBase.position = moving >= 0 ? stickCenter : Vector2.Lerp(stickBase.position, home, slow);

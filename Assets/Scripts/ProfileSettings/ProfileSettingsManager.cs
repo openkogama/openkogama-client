@@ -23,7 +23,7 @@ namespace Assets.Scripts.ProfileSettings
 
         public static float mouseSensitivity = 50.5f;
 
-        public static SettingsPlatform SettingsPlatform => SettingsPlatform.Standalone;
+        public static SettingsPlatform SettingsPlatform => TouchControls.Available ? SettingsPlatform.Touch : Application.platform == RuntimePlatform.WebGLPlayer ? SettingsPlatform.WebGL : SettingsPlatform.Standalone;
         public static TargetFrameRateValue TargetFrameRate { get; private set; }
         public static TextureQualityLevel TextureQualityLevel { get; private set; }
         public static FilterMode TextureFilter { get; private set; }
@@ -231,6 +231,12 @@ namespace Assets.Scripts.ProfileSettings
 
         private static void SetFrameRateSetting(TargetFrameRateValue value)
         {
+            if (Application.platform == RuntimePlatform.WebGLPlayer)
+            {
+                QualitySettings.vSyncCount = value == TargetFrameRateValue.Low ? 2 : 1;
+                Application.targetFrameRate = -1;
+                return;
+            }
             SetFrameRateDesktop(value);
         }
 
